@@ -296,7 +296,7 @@ static void groove_edit01( void )
 		}
 		if( menu_decide_se() ){
 			if( Sys->routine_2 == 1 ){
-				if( ( edit_point[0] > 4000 || edit_point[1] > 4000 ) && !option_w.point_free ) Sys->routine_1 = 5 ;
+				if( ( edit_point[0] > 4000 || edit_point[1] > 4000 ) && !OPTION_OPEN( point_free ) ) Sys->routine_1 = 5 ;
 				else if( Sys->routine_3 != edit_no ){
 					Sys->routine_1 = 4 ;
 					edit_yes = 1 ;

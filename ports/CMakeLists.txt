@@ -957,8 +957,8 @@ set(INSTALL_TARGETS cvs2)
 if(CVS2_DC)
     list(APPEND INSTALL_TARGETS cvs2dc)
 endif()
-# cmake --install BUILD --prefix FOLDER: the executables, SDL's DLL (on x86 Linux its .so), PLAYING.md and
-# cvs2.cfg (unless there is one)
+# cmake --install BUILD --prefix FOLDER: the executables, SDL's DLL (on x86 Linux its .so) and PLAYING.md; no cvs2.cfg,
+# which the game makes, so an upgrade unpacked over a folder never replaces a player's
 if(WIN32)
     get_filename_component(TOOL_BIN ${CMAKE_C_COMPILER} DIRECTORY)
     set(DLL_DIRS ${TOOL_BIN})
@@ -985,9 +985,6 @@ elseif(NOT NINTENDO_3DS AND NOT PSP)
 endif()
 if(NOT NINTENDO_3DS AND NOT PSP)
     install(FILES ${PORT}/dist/PLAYING.md DESTINATION .)
-    install(CODE "if(NOT EXISTS \"\${CMAKE_INSTALL_PREFIX}/cvs2.cfg\")
-        file(INSTALL \"${PORT}/dist/cvs2.cfg\" DESTINATION \"\${CMAKE_INSTALL_PREFIX}\")
-    endif()")
 endif()
 
 # the Media Engine test (port/psp/me_test.c): its own EBOOT, in me/, for a test folder of its own

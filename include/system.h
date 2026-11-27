@@ -22,7 +22,7 @@
 #define RAM_ADRS( adrs )	( adrs )
 #endif
 #ifdef HOST_PORT
-extern int host_unlock ;	/* the host's unlock = all: the Dreamcast's bosses and hidden stages in each game */
+extern int host_unlock ;	/* the host's unlock = all: every character in each game, and on the Dreamcast the hidden stages and the options' secrets too */
 extern int host_english ;	/* the host's language = en: the Dreamcast's English patch */
 #endif
 
@@ -366,6 +366,16 @@ typedef struct OPTION_WORK {
 } OPTION_WORK;
 
 extern OPTION_WORK option_def ;	/* the options at first */
+
+/* an option's secret as the menus and the game see it: on the host, unlock = all opens each for the session, and
+   option_w (which the memory card keeps) is left as it was won */
+#ifdef HOST_PORT
+#define OPTION_OPEN( secret )	( option_w.secret || host_unlock )
+#define OPTION_STAGES	( host_unlock ? 3 : option_w.stage_open )
+#else
+#define OPTION_OPEN( secret )	( option_w.secret )
+#define OPTION_STAGES	( option_w.stage_open )
+#endif
 
 /* an edited groove */
 typedef struct EDIT_GROOVE {

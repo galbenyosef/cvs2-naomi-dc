@@ -169,11 +169,11 @@ static void cs_option_01( void )
 				menu_se_cursor( 0 ) ;
 				if( sw & KEY_UP ){
 					Sys->routine_2 -- ;
-					if( Sys->routine_2 == 6 && !option_w.side_open ) Sys->routine_2 -- ;
+					if( Sys->routine_2 == 6 && !OPTION_OPEN( side_open ) ) Sys->routine_2 -- ;
 				}
 				if( sw & KEY_DOWN ){
 					Sys->routine_2 ++ ;
-					if( Sys->routine_2 == 6 && !option_w.side_open ) Sys->routine_2 ++ ;
+					if( Sys->routine_2 == 6 && !OPTION_OPEN( side_open ) ) Sys->routine_2 ++ ;
 				}
 				Sys->routine_2 = ( Sys->routine_2 + 8 ) % 8 ;
 			}
@@ -290,10 +290,10 @@ static void game_option_move( void )
 				menu_se_cursor( 0 ) ;
 				if( sw & KEY_UP ){
 					Sys->timer2 -- ;
-					if( Sys->timer2 == 10 && !option_w.edit_open ) Sys->timer2 -- ;
+					if( Sys->timer2 == 10 && !OPTION_OPEN( edit_open ) ) Sys->timer2 -- ;
 				} else if( sw & KEY_DOWN ){
 					Sys->timer2 ++ ;
-					if( Sys->timer2 == 10 && !option_w.edit_open ) Sys->timer2 ++ ;
+					if( Sys->timer2 == 10 && !OPTION_OPEN( edit_open ) ) Sys->timer2 ++ ;
 				}
 				Sys->timer2 = ( Sys->timer2 + 13 ) % 13 ;
 			} else if( sw & ( KEY_LEFT | KEY_RIGHT ) ){
@@ -961,7 +961,7 @@ void option_set00( void )
 		w->dir = 0 ;
 	}
 	n = 19 ;
-	if( !option_w.edit_open ) n -- ;
+	if( !OPTION_OPEN( edit_open ) ) n -- ;
 	for( i = 0 ; i < n ; i ++ ){
 		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
 		w->work_func = opt_obj_main ;
@@ -980,7 +980,7 @@ void option_set00( void )
 		w->timer1 = 0 ;
 	}
 	n = 37 ;
-	if( !option_w.edit_open ) n = 35 ;
+	if( !OPTION_OPEN( edit_open ) ) n = 35 ;
 	for( i = 0 ; i < n ; i ++ ){
 		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
 		w->work_func = opt_obj_main ;
@@ -1038,7 +1038,7 @@ void op_menu_set00( void )
 		w->dir = 0 ;
 	}
 	n = 8 ;
-	if( !option_w.side_open ) n -- ;
+	if( !OPTION_OPEN( side_open ) ) n -- ;
 	for( j = 0 ; j < n ; j ++ ){
 		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
 		w->work_func = opt_obj_main ;

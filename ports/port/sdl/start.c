@@ -3,6 +3,7 @@
  * decrypted; the Japanese Dreamcast disc), and cvs2.cfg
  */
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -150,6 +151,223 @@ static void keep(const char* key, const char* value) {
     snprintf(config[i].value, sizeof config[i].value, "%s", value);
 }
 
+/* cvs2.cfg's settings on this build, each shown in the file commented out, with its default and a note */
+enum { ON_PC = 1, ON_WIN = 2, ON_3DS = 4, ON_PSP = 8, ON_MISTER = 16, ON_HELD = ON_3DS | ON_MISTER, ON_ALL = 31 };
+enum { NEEDS_ANY, NEEDS_ARC, NEEDS_DC, NEEDS_BOTH };      /* the versions built in that it needs */
+#if defined(__3DS__)
+#define ON_HERE ON_3DS
+#elif defined(__PSP__)
+#define ON_HERE ON_PSP
+#elif defined(CVS2_MISTER)
+#define ON_HERE ON_MISTER
+#elif defined(_WIN32)
+#define ON_HERE (ON_PC | ON_WIN)
+#else
+#define ON_HERE ON_PC
+#endif
+
+static const struct {
+    const char* key;
+    const char* value;
+    unsigned char where, needs;
+    const char* note;   /* lines, each written after "# " */
+} settings[] = {
+    { "arcade", "roms/cvs2", ON_PC | ON_HELD, NEEDS_ARC,
+      "Where the arcade's data is (gdl-0007a.chd or gdl-0008.chd, and cvs2gd.zip), in this folder or a full path" },
+    { "dc", "disc", ON_ALL, NEEDS_DC,
+      "Where the Dreamcast disc is (an image, or its files), in this folder or a full path" },
+    { "mode", "arcade", ON_PC | ON_3DS, NEEDS_BOTH,
+      "Which to start when both are found: arcade or dc (asked the first time)" },
+    { "version", "auto", ON_PC | ON_HELD, NEEDS_ARC,
+      "The arcade disc when both are there: auto (GDL-0007A), 0007a or 0008" },
+    { "country", "auto", ON_PC | ON_HELD, NEEDS_ARC,
+      "The arcade board's country: auto (GDL-0007A Japan, GDL-0008 the USA), usa or japan (Fightcade's).\n"
+      "A change resets the arcade's settings once" },
+    { "freeplay", "off", ON_PC, NEEDS_ARC,
+      "The arcade's free play: on (START starts a game, no coins) or off (F1's FREE PLAY sets it too)" },
+    { "freeplay", "off", ON_HELD, NEEDS_ARC, "The arcade's free play: on (START starts a game, no coins) or off" },
+    { "unlock", "earned", ON_PC, NEEDS_ANY,
+      "Every hidden fighter in every game: all, or earned (as won). On the arcade, Evil Ryu, Orochi Iori, Shin Akuma\n"
+      "and God Rugal; on the Dreamcast Shin Akuma, God Rugal, the hidden stages and the options' secrets (F1's UNLOCK\n"
+      "sets it there). The memory card keeps only what you really won" },
+    { "unlock", "earned", ON_HELD, NEEDS_ANY,
+      "Every hidden fighter in every game: all, or earned (as won). On the arcade, Evil Ryu, Orochi Iori, Shin Akuma\n"
+      "and God Rugal; on the Dreamcast Shin Akuma, God Rugal, the hidden stages and the options' secrets. The memory\n"
+      "card keeps only what you really won" },
+    { "unlock", "earned", ON_PSP, NEEDS_ANY,
+      "Shin Akuma, God Rugal, the hidden stages and the options' secrets in every game: all, or earned (as won).\n"
+      "The memory card keeps only what you really won" },
+    { "sound_limit", "off", ON_PC, NEEDS_ANY,
+      "The sound kept within range where loud voices meet the music: on, or off for the board's own mix, which clips\n"
+      "there (F1's SOUND LIMIT sets it too)" },
+    { "sound_limit", "on", ON_HELD | ON_PSP, NEEDS_ANY,
+      "The sound kept within range where loud voices meet the music: on, or off for the board's own mix, which clips\n"
+      "there" },
+    { "language", "en", ON_PC, NEEDS_DC,
+      "The Dreamcast's language with the English translation patch 1.2's .dcp there: en or ja. Unset, the game asks\n"
+      "once (F1's DC LANGUAGE sets it too)" },
+    { "language", "en", ON_3DS | ON_PSP, NEEDS_DC,
+      "The Dreamcast's language with the English translation patch 1.2's .dcp there: en or ja. Unset, the game asks\n"
+      "once" },
+    { "language", "en", ON_MISTER, NEEDS_DC,
+      "The Dreamcast's language with the English translation patch 1.2's .dcp there: en or ja. Unset, the patch is\n"
+      "installed when it is found" },
+    /* the PC's */
+    { "scale", "integer", ON_PC, NEEDS_ANY,
+      "Scaling: integer (the largest whole multiple of 640 by 480 that fits, so every pixel of the game's art is the\n"
+      "same size), fit (as large as fits, at 4:3) or stretch (the whole window)" },
+    { "pillars", "on", ON_PC, NEEDS_ANY,
+      "Round a picture smaller than the window: on (CvS2's diamonds) or off (black)" },
+    { "fullscreen", "off", ON_PC, NEEDS_ANY,
+      "Full screen: off, desktop (the whole screen at the desktop's mode) or exclusive (a display mode of its own:\n"
+      "the desktop's size at 240 or 120 Hz where the display has them, else 60)" },
+    { "fullscreen_kind", "desktop", ON_PC, NEEDS_ANY,
+      "The full screen Alt+Enter goes to from a window: desktop or exclusive (the last chosen)" },
+    { "refresh", "auto", ON_PC, NEEDS_ANY, "Exclusive full screen's refresh: auto, or 60 for 60 Hz" },
+    { "vrr", "auto", ON_PC, NEEDS_ANY,
+      "Exclusive full screen's pacing: a display with variable refresh (G-Sync, FreeSync) on follows\n"
+      "the game's 59.94 Hz; without, each frame is held to a whole number of refreshes (60.02 Hz at 240 Hz). auto\n"
+      "(NVIDIA's driver says; with no NVIDIA driver, the game's 59.94 Hz as in a window), on, or off for a display\n"
+      "without" },
+    { "renderer", "gpu", ON_PC, NEEDS_ANY,
+      "What draws the picture: gpu (the graphics card; OpenGL where it has neither Vulkan nor Direct3D 12),\n"
+      "gl (OpenGL) or soft (the CPU, at the arcade's 640 by 480)" },
+    { "render", "exact", ON_PC, NEEDS_ANY,
+      "soft's picture: exact, fast, lite, lite+fast, half, fast+half, nofog or nosort (PLAYING.md says what each\n"
+      "does)" },
+    { "resolution", "auto", ON_PC, NEEDS_ANY,
+      "The GPU's and GL's: drawn at auto (the size it is shown at, a whole multiple of 640 by 480) or 1 to 12 times\n"
+      "640 by 480" },
+    { "aa", "1", ON_PC, NEEDS_ANY, "The GPU's: 1 to 4, auto drawn that many times larger again, filtered down" },
+    { "sprites", "sharp", ON_PC, NEEDS_ANY,
+      "The GPU's sprites: sharp, smooth, pixel (the nearest texel) or arcade, each from the arcade's 640 by 480" },
+    { "hud", "arcade", ON_PC, NEEDS_ANY, "The GPU's HUD: arcade, smooth or sharp" },
+    { "console", "no", ON_WIN, NEEDS_ANY,
+      "A console beside the game with what it reports, yes or no (started from a terminal, it writes there)" },
+    /* the 3DS's */
+    { "scale", "aspect", ON_3DS, NEEDS_ANY,
+      "The top screen: aspect draws the game 1:1 in the middle, stretch fills it (the bottom screen's NATIVE and\n"
+      "STRETCH)" },
+    { "wide", "on", ON_3DS, NEEDS_ANY,
+      "on draws on all 800 of the top screen's columns, the game's 640 one to one; off, 400. On by default on a New\n"
+      "3DS, off on an Old 3DS (the bottom screen's HI RES and LO RES)" },
+    { "pillars", "on", ON_3DS | ON_PSP, NEEDS_ANY,
+      "The bars beside the picture: on (CvS2's diamonds) or off (black)" },
+    { "keys", "Y,X,L,B,A,R", ON_3DS, NEEDS_ANY,
+      "The buttons for light, medium and heavy punch, then light, medium and heavy kick (the bottom screen's\n"
+      "CONTROLS sets them)" },
+    /* the PSP's */
+    { "clock", "222", ON_PSP, NEEDS_ANY,
+      "The CPU's MHz: 222 (the PSP's own), 266 or 333, from the next start (SELECT + TRIANGLE's options set it too)" },
+    { "scale", "normal", ON_PSP, NEEDS_ANY, "The screen: normal keeps 4:3, stretch fills it" },
+};
+#define SETTINGS ((int)(sizeof settings / sizeof settings[0]))
+
+/* how the file starts, or the part added to an older one */
+#define TEMPLATE_HOW "To change a setting, remove the # at the start of its line and set its value"
+#if !defined(__3DS__) && !defined(__PSP__) && !defined(CVS2_MISTER)
+#define TEMPLATE_MORE "# The game keeps the controls (F1) and the window's size here too.\n"
+#else
+#define TEMPLATE_MORE ""
+#endif
+
+static int setting_here(int i) {
+    int n = settings[i].needs;
+    return (settings[i].where & ON_HERE) && (n != NEEDS_ARC || built[ARCADE]) && (n != NEEDS_DC || built[DC]) &&
+           (n != NEEDS_BOTH || (built[ARCADE] && built[DC]));
+}
+
+/* the line names the key, commented out or not */
+static int mentions(const char* line, const char* key) {
+    size_t n = strlen(key);
+    line += strspn(line, " \t#");
+    if (strncmp(line, key, n) != 0) {
+        return 0;
+    }
+    line += n;
+    line += strspn(line, " \t");
+    return *line == '=';
+}
+
+/* cvs2.cfg made from the settings, or each setting the file doesn't name added at its end, commented out: the
+   player's own lines are kept as they are */
+static void config_template(void) {
+    char line[1100];
+    char seen[SETTINGS];
+    int marked = 0, missing = 0, ended = 1, exists, i;
+    FILE* f = fopen(config_path, "r");
+    memset(seen, 0, sizeof seen);
+    exists = f != NULL;
+    while (f != NULL && fgets(line, sizeof line, f) != NULL) {
+        size_t n = strlen(line);
+        marked |= strstr(line, TEMPLATE_HOW) != NULL;
+        for (i = 0; i < SETTINGS; i++) {
+            seen[i] |= mentions(line, settings[i].key);
+        }
+        ended = n > 0 && line[n - 1] == '\n';
+    }
+    if (f != NULL) {
+        fclose(f);
+    }
+    for (i = 0; i < SETTINGS; i++) {
+        missing += setting_here(i) && !seen[i];
+    }
+    if (missing == 0 || (f = fopen(config_path, exists ? "a" : "w")) == NULL) {
+        return;
+    }
+    if (!ended) {
+        fputs("\n", f);
+    }
+    if (!exists) {
+        fputs("# cvs2.cfg: the game's settings, one \"key = value\" a line; a line that starts with # is a note.\n"
+              "# " TEMPLATE_HOW ". Each is shown with its default.\n" TEMPLATE_MORE,
+              f);
+    } else if (!marked) {
+        fputs("\n# The settings this version reads, each with its default.\n# " TEMPLATE_HOW ".\n", f);
+    }
+    for (i = 0; i < SETTINGS; i++) {
+        if (setting_here(i) && !seen[i]) {
+            const char* s = settings[i].note;
+            fputs("#\n", f);
+            while (*s != 0) {
+                size_t n = strcspn(s, "\n");
+                fprintf(f, "# %.*s\n", (int)n, s);
+                s += n + (s[n] == '\n');
+            }
+            fprintf(f, "# %s = %s\n", settings[i].key, settings[i].value);
+        }
+    }
+    fclose(f);
+    host_log(exists ? "%s: %d settings it didn't name added, commented out" : "%s: made, its %d settings commented out",
+             config_path, missing);
+}
+
+/* a yes or no setting, as players write it: its own words (all and earned, on and off), on, yes, true or 1, and off,
+   no, false or 0, in any case; anything else is said in the log and taken as def */
+static int word_is(const char* v, const char* w) {
+    for (; *v != 0 && *w != 0; v++, w++) {
+        if (tolower((unsigned char)*v) != *w) {
+            return 0;
+        }
+    }
+    return *v == 0 && *w == 0;
+}
+
+static int config_flag(const char* key, const char* yes, const char* no, int def) {
+    const char* v = config_get(key);
+    if (v == NULL) {
+        return def;
+    }
+    if (word_is(v, yes) || word_is(v, "on") || word_is(v, "yes") || word_is(v, "true") || word_is(v, "1")) {
+        return 1;
+    }
+    if (word_is(v, no) || word_is(v, "off") || word_is(v, "no") || word_is(v, "false") || word_is(v, "0")) {
+        return 0;
+    }
+    host_log("%s: \"%s\" is neither %s nor %s; %s", key, v, yes, no, def ? yes : no);
+    return def;
+}
+
 static void read_config(void) {
     char line[1100];
     FILE* f;
@@ -184,56 +402,93 @@ const char* config_get(const char* key) {
     return NULL;
 }
 
-/* the key's line is changed in place, or added */
+/* the line added to text, with its newline */
+static int add_line(char** text, size_t* len, const char* line) {
+    size_t n = strlen(line);
+    char* grown = realloc(*text, *len + n + 2);
+    if (grown == NULL) {
+        return 0;
+    }
+    *text = grown;
+    memcpy(*text + *len, line, n + 1);
+    *len += n;
+    if ((*text)[*len - 1] != '\n') {
+        (*text)[(*len)++] = '\n';
+        (*text)[*len] = 0;
+    }
+    return 1;
+}
+
+/* the key's line is changed in place; else it goes after its line commented out (the template's), or at the end. A
+   missing file starts as the template */
 void config_set(const char* key, const char* value) {
     char* text = NULL;
     size_t len = 0;
-    char line[1100], copy[1100], tmp[1110];
-    int done = 0;
+    char line[1100], copy[1100], tmp[1110], set[1100];
+    int done = 0, noted = -1, short_of = 0, i;
     FILE* f;
     keep(key, value);
+    snprintf(set, sizeof set, "%s = %s\n", key, value);
+    if ((f = fopen(config_path, "r")) == NULL) {
+        config_template();
+    } else {
+        fclose(f);
+    }
     f = fopen(config_path, "r");
-    while (f != NULL && fgets(line, sizeof line, f) != NULL) {
+    for (i = 0; f != NULL && fgets(line, sizeof line, f) != NULL; i++) {
+        char* v;
+        snprintf(copy, sizeof copy, "%s", line);
+        if (parse_line(copy, &v) == NULL && noted < 0 && line[strspn(line, " \t")] == '#' && mentions(line, key)) {
+            noted = i;
+        }
+    }
+    if (f != NULL) {
+        fclose(f);
+    }
+    f = fopen(config_path, "r");
+    for (i = 0; f != NULL && fgets(line, sizeof line, f) != NULL; i++) {
         char* v;
         char* k;
-        char* grown;
-        size_t n;
         snprintf(copy, sizeof copy, "%s", line);
         k = parse_line(copy, &v);
         if (k != NULL && strcmp(k, key) == 0) {
             if (done) {
                 continue;
             }
-            snprintf(line, sizeof line, "%s = %s\n", key, value);
+            snprintf(line, sizeof line, "%s", set);
             done = 1;
         }
-        n = strlen(line);
-        grown = realloc(text, len + n + 2);
-        if (grown == NULL) {
+        if (!add_line(&text, &len, line)) {
+            short_of = 1;
             break;
-        }
-        text = grown;
-        memcpy(text + len, line, n + 1);
-        len += n;
-        if (text[len - 1] != '\n') {
-            text[len++] = '\n';
-            text[len] = 0;
         }
     }
     if (f != NULL) {
         fclose(f);
     }
-    snprintf(tmp, sizeof tmp, "%s.new", config_path);
-    f = fopen(tmp, "w");
-    if (f != NULL) {
-        int whole;
-        if (len == 0) {
-            whole = fputs("# where each mode's data is (arcade=, dc=), the mode to start in when both are found, and the settings\n", f) >= 0;
-        } else {
-            whole = fputs(text, f) >= 0;
+    if (!done && noted >= 0) {
+        /* again, the new line after the commented one, if the key had no line of its own */
+        free(text);
+        text = NULL;
+        len = 0;
+        f = fopen(config_path, "r");
+        for (i = 0; f != NULL && fgets(line, sizeof line, f) != NULL; i++) {
+            if (!add_line(&text, &len, line) || (i == noted && !add_line(&text, &len, set))) {
+                short_of = 1;
+                break;
+            }
         }
+        if (f != NULL) {
+            fclose(f);
+        }
+        done = 1;
+    }
+    snprintf(tmp, sizeof tmp, "%s.new", config_path);
+    f = short_of ? NULL : fopen(tmp, "w");     /* no memory for it all: the file left as it is */
+    if (f != NULL) {
+        int whole = len == 0 || fputs(text, f) >= 0;
         if (!done) {
-            whole = fprintf(f, "%s = %s\n", key, value) >= 0 && whole;
+            whole = fputs(set, f) >= 0 && whole;
         }
         if (fclose(f) == 0 && whole) {
             remove(config_path);
@@ -332,6 +587,12 @@ int pick_game(int argc, char** argv) {
         }
     }
     read_config();
+    config_template();
+    for (i = 0; i < config_n; i++) {
+        if (strchr(config[i].key, ' ') == NULL) {   /* the settings, not the PC's controls */
+            host_log("%s: %s = %s", CONFIG, config[i].key, config[i].value);
+        }
+    }
     for (i = 0; i < MODES; i++) {
         path[i] = getenv(modes[i].env) != NULL ? getenv(modes[i].env)
                   : beside_exe(config_get(modes[i].name) != NULL ? config_get(modes[i].name) : modes[i].folder, folder[i],
@@ -882,20 +1143,19 @@ int start_game(void) {
     if (unlock != NULL) {
         host_unlock = atoi(unlock) != 0;
     } else {
-        unlock = getenv("CVS2_FRAMES") == NULL ? config_get("unlock") : NULL;
-        host_unlock = unlock != NULL && strcmp(unlock, "all") == 0;
+        host_unlock = getenv("CVS2_FRAMES") == NULL && config_flag("unlock", "all", "earned", 0);
     }
+    host_log("unlock: %s", host_unlock ? "all" : "earned");
     if (getenv("CVS2_FREEPLAY") != NULL) {
         host_freeplay = atoi(getenv("CVS2_FREEPLAY")) != 0;
     } else {
-        host_freeplay = getenv("CVS2_FRAMES") == NULL && config_get("freeplay") != NULL &&
-                        strcmp(config_get("freeplay"), "on") == 0;
+        host_freeplay = getenv("CVS2_FRAMES") == NULL && config_flag("freeplay", "on", "off", 0);
     }
     /* the limiter: CVS2_SNDLIMIT, or cvs2.cfg's sound_limit = on or off (not in a test run), or the host's default */
     if (getenv("CVS2_SNDLIMIT") != NULL) {
         limit = atoi(getenv("CVS2_SNDLIMIT")) != 0;
-    } else if (getenv("CVS2_FRAMES") == NULL && config_get("sound_limit") != NULL) {
-        limit = strcmp(config_get("sound_limit"), "on") == 0;
+    } else if (getenv("CVS2_FRAMES") == NULL) {
+        limit = config_flag("sound_limit", "on", "off", limit);
     }
     aica_set_limit(limit);
     host_log("sound: %s",

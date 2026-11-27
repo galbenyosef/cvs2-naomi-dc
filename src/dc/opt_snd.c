@@ -251,7 +251,7 @@ static void op_sound_enable_sub( Sint8 add )
 {
 	Sint8 sec, i, n ;
 
-	switch( sec = option_w.code_open , option_w.stage_open ){	/* sec read in the switch's test */
+	switch( sec = OPTION_OPEN( code_open ) , OPTION_STAGES ){	/* sec read in the switch's test */
 	case 0:
 	default:
 		while( 1 ){

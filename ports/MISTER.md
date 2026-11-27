@@ -92,8 +92,14 @@ F12 (or the pad's OSD button) opens it. Its options are Pinedra's own, as for it
 output the frame rate follows. For a 15 kHz CRT, Pinedra Collection's "Enable 240p mode" (its Settings page) draws the
 game in 240 lines, shown without interlace. A line in `games/cvs2/env.txt` sets it for this game alone:
 `PND_240P=1` on, `PND_240P=0` off. The game's own settings are in its options or the arcade's test program, and
-kept in `games/cvs2`. `sound_limit = off` in `games/cvs2/cvs2.cfg` lets the sound clip where loud voices meet
-the music, as the arcade board's own mix does; it is on by default, which keeps the sound within range.
+kept in `games/cvs2`. The game writes `games/cvs2/cvs2.cfg` at its first start with every setting commented out, each
+with its default and a note: to change a setting, remove the # at the start of its line and set its value. An older
+file gets the settings it doesn't name added at its end, its own lines left as they are. `sound_limit = off` there
+lets the sound clip where loud voices meet the music, as the arcade board's own mix does; it is on by default, which
+keeps the sound within range.
+`unlock = all` there opens every hidden fighter in each game, from the next start: on the arcade Evil Ryu, Orochi
+Iori, Shin Akuma and God Rugal; on the Dreamcast Shin Akuma, God Rugal, the hidden stages and the options'
+secrets. The memory card keeps only what was really won.
 
 A TV with only S-Video or composite: `vga_mode=svideo` or `vga_mode=cvbs` in MiSTer.ini (with `vga_scaler=0`), and
 15 kHz in the OSD. Pinedra's core makes the colour.

@@ -63,6 +63,9 @@ An arcade stick's top row punches and its bottom row kicks, as on the cabinet.
 ## Settings
 
 F1 sets the picture while you play. `cvs2.cfg` beside the executable keeps every setting, each explained there.
+The game writes it at its first start with every setting commented out, each with its default and a note: to
+change a setting, remove the # at the start of its line and set its value. A newer version adds the settings it
+brings to an older file, at its end, and leaves your own lines as they are. The log says what it read.
 
 ### Renderer (`renderer`)
 
@@ -168,12 +171,22 @@ playing as Japan and GDL-0008 (`cvs2`) as the USA; `country = usa` or `japan` se
 start. Fightcade's board is a Japanese one, whichever disc. The game keeps its settings for one country, so a
 change of country resets the arcade's settings (the test program's) to that country's defaults, once.
 
-### Unlock (`unlock`, the Dreamcast)
+### Unlock (`unlock`)
 
-F1's UNLOCK, or `unlock = all`: Shin Akuma and God Rugal on the select screen and the two hidden stages, from the next
-game on. Your memory card keeps only what you really won, and the options' own secrets (the groove edit mode and the
-rest) still have to be won. The arcade has nothing to unlock by playing: its secrets are the operator's passwords in
-the test program (F2).
+`unlock = all` (or `on`, `yes` or `1`, in any case; `earned`, the default, or `off`) opens what the game keeps
+hidden, from the next game on; the log says `unlock: all` or `unlock: earned` as each game starts:
+
+- The arcade, both discs: Evil Ryu, Orochi Iori, Shin Akuma and God Rugal (Shin Gouki on GDL-0007A, Ultimate Rugal
+  on GDL-0008) on the select screen, which the arcade keeps closed to everyone. The arcade picks the stages itself,
+  so the bosses' two stages stay the bosses'. Set it in `cvs2.cfg` (or `CVS2_UNLOCK=1`): F1's row on the arcade is
+  free play.
+- The Dreamcast, with F1's UNLOCK too: Shin Akuma and God Rugal, the two hidden stages, and the options' secrets:
+  the groove edit mode, the extra options, edited grooves over 4000 points, the bosses' code (light and medium
+  punch held as an arcade game starts) and the whole music test. A fighter's extra colour stays the one you make in
+  the colour edit mode.
+
+The memory card keeps only what you really won, as it was; a groove saved with more than 4000 points stays yours,
+and stays out of network games, as the game has it.
 
 ### Language (`language`, the Dreamcast)
 

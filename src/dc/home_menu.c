@@ -192,7 +192,7 @@ void cs_main_menu01( void )
 	rp_from_end = 0 ;
 	unk_8C265250 = 0 ;
 	mode_no = 0 ;
-	if( option_w.edit_open ){
+	if( OPTION_OPEN( edit_open ) ){
 		mode_max = 9 ;
 		mode_tbl = mode_tbl_9 ;
 	} else {
@@ -627,7 +627,7 @@ static void home_obj_set( void )
 	Sint8 i ;
 
 	i = 0 ;
-	if( !option_w.edit_open ){
+	if( !OPTION_OPEN( edit_open ) ){
 		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
 		w->work_func = home_obj_main ;
 		w->disp_flag = 0 ;

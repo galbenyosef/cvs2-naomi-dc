@@ -1337,6 +1337,12 @@ void match_conf_set( void )
 	Sys->char_enable[1] = 0x9fff ;
 	Sys->ex_col_enable[0] = 0 ;
 	Sys->ex_col_enable[1] = 0 ;
+#ifdef HOST_PORT
+	if( host_unlock ){	/* the two hidden characters and the two bosses, for this game only */
+		Sys->char_enable[0] = 0xffffffff ;
+		Sys->char_enable[1] = 0xffff ;
+	}
+#endif
 }
 
 void sys_conf_dummy_0( void ) {}

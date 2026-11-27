@@ -84,7 +84,10 @@ service button, held while touched.
 
 ## Settings
 
-`cvs2.cfg` has one `key = value` a line. The bottom screen's buttons set the first two:
+`cvs2.cfg` has one `key = value` a line. The game writes it at its first start with every setting commented out,
+each with its default and a note: to change a setting, remove the # at the start of its line and set its value. A
+newer version adds the settings it brings to an older file, at its end, and leaves your own lines as they are. The
+bottom screen's buttons set the first two:
 
 - `scale = stretch` fills the top screen (NATIVE and STRETCH); the default draws the game 1:1 in the middle, with
   CvS2's diamonds in the bars beside it.
@@ -96,7 +99,12 @@ service button, held while touched.
 - `country = usa` or `japan` sets the arcade board's country for both discs; by default (`auto`) GDL-0007A plays
   as Japan (Japanese names and text) and GDL-0008 as the USA. Fightcade's board is Japan's. A change of country
   resets the arcade's settings once.
+- `unlock = all` opens every hidden fighter in each game: on the arcade Evil Ryu, Orochi Iori, Shin Akuma and God
+  Rugal; on the Dreamcast Shin Akuma, God Rugal, the hidden stages and the options' secrets. The memory card
+  keeps only what was really won. `earned`, the default, leaves them to be won.
 - `arcade =` and `dc =` set other data folders.
+
+A change to `cvs2.cfg` takes effect when the game next starts.
 
 ## Building it
 

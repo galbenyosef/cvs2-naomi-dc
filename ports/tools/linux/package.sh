@@ -34,7 +34,7 @@ touch "$s/roms/cvs2/PUT gdl-0007a.chd OR gdl-0008.chd AND cvs2gd.zip HERE.txt" "
 lic=$port/LICENSE; [ -f "$lic" ] || lic=${CVS2_DECOMP:-$port/..}/LICENSE    # the public tree has it at its root
 cp "$lic" "$s/LICENSE.txt"
 cp "$port/NOTICE.md" "$s/NOTICE.md"
-chmod 644 "$s"/*.md "$s/LICENSE.txt" "$s/cvs2.cfg" "$s"/*/*/*.txt "$s"/disc/*.txt
+chmod 644 "$s"/*.md "$s/LICENSE.txt" "$s"/*/*/*.txt "$s"/disc/*.txt
 # every file with the commit's time (SOURCE_DATE_EPOCH), so one commit makes the same package
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@${SOURCE_DATE_EPOCH:-0}" \
     -C "$stage" -cf "$stage/$name.tar" "$name"

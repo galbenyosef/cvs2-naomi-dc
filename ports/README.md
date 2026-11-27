@@ -81,8 +81,10 @@ The game's C, its symbols and its tables come from the folder above: each progra
 (`functions*.tsv`) and the words in it that hold addresses (`pointers*.tsv`). For a separate checkout of the
 decompilation, pass `-DCVS2_DECOMP=FOLDER`. `-DCVS2_DC=OFF` builds the arcade's alone.
 
-`cmake --install build --prefix FOLDER` makes a folder to play from: the executables, the DLLs, `PLAYING.md`
-and a sample `cvs2.cfg` (kept if the folder has one), from `port/dist`.
+`cmake --install build --prefix FOLDER` makes a folder to play from: the executables, the DLLs and`
+PLAYING.md` (from `port/dist`). The game makes `cvs2.cfg` at its first start, every setting it reads listed
+commented out with its default (`settings[]` in `port/sdl/start.c`), and adds to an older one each setting it
+doesn't name, leaving the player's lines as they are; no package ships one, so an upgrade never replaces it.
 
 Both versions run at their boards' own 59.94 frames a second, whatever the monitor's refresh rate: a timer paces
 every renderer, and vsync only times each present to a refresh. Where vsync would hold the game back (a display
@@ -162,9 +164,10 @@ controls, a line each (`p1 b1 = key:A, pad:x`), and the settings, the scaling an
 
 F2 runs the arcade's own test program (the game's settings, its book-keeping and the board's tests); its EXIT goes
 back to the game. Free play is the board's setting, not the test program's: F1's FREE PLAY or `freeplay = on` in
-`cvs2.cfg` sets it, at once (the game reads `nlaGetCreditConf`'s answer as it goes). On the Dreamcast, F1's UNLOCK
-or `unlock = all` opens both bosses and the two hidden stages for each game (`match_conf_set`), never in what the
-memory card saves.
+`cvs2.cfg` sets it, at once (the game reads `nlaGetCreditConf`'s answer as it goes). `unlock = all` (and F1's UNLOCK
+on the Dreamcast) opens the hidden fighters for each game (`match_conf_set`): on the arcade the four it never opens;
+on the Dreamcast both bosses and the two hidden stages, and the options' secrets through
+`OPTION_OPEN`, which leaves `option_w` as won. None of it reaches what the memory card saves.
 
 Saves are kept beside the executable: the Dreamcast's memory card as `vmu_save_A1.bin` (a VMU's 128 KB flash
 image, as Flycast keeps it), the arcade's settings and book-keeping as `eeprom.bin` and `backup.bin` (the US

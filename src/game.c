@@ -357,7 +357,7 @@ static Sint8 com_member_ck( Sint8 no, Sint8 side, Sint8 kind )
 void BossModeCk( PLAYER_WORK *pl )
 {
 #ifdef TARGET_DC
-	if( option_w.code_open ){
+	if( OPTION_OPEN( code_open ) ){
 		if( ( sw_work[pl->pl_index].now & KEY_BUTTON ) == ( KEY_LP | KEY_MP ) ) pl->code_flag = 1 ;
 	}
 	if( Sys->home_mode != HOME_ARCADE ) pl->code_flag = 0 ;

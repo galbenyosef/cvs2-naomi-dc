@@ -50,7 +50,10 @@ The buttons are the Dreamcast pad's X Y L A B R, in that order.
 ## Settings
 
 SELECT + TRIANGLE opens the options over the game: the CPU clock and the screen (4:3 or stretched). START goes back
-to the game. They are kept in `cvs2.cfg`, one `key = value` a line:
+to the game. They are kept in `cvs2.cfg`, one `key = value` a line. The game writes it at its first start with
+every setting commented out, each with its default and a note: to change a setting, remove the # at the start of its
+line and set its value. A newer version adds the settings it brings to an older file, at its end, and leaves your
+own lines as they are. The settings:
 
 - `clock = 222`, `266` or `333`: the CPU's MHz, the bus at half. 222, the PSP's own speed, is the default. A new
   clock takes effect when the game next starts.
@@ -58,6 +61,9 @@ to the game. They are kept in `cvs2.cfg`, one `key = value` a line:
 - `pillars = off` leaves those bars black.
 - `sound_limit = off` lets the sound clip where loud voices meet the music, as the arcade board's own mix does;
   on by default, which keeps the sound within range.
+- `unlock = all` (set in the file, when the game next starts) opens Shin Akuma, God Rugal, the hidden stages and
+  the options' secrets in each game; the memory card keeps only what was really won. `earned`, the default, leaves
+  them to be won.
 
 The options are written in the game's own font, read from the disc's `FONT.BIN`.
 
