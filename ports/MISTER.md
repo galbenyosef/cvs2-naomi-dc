@@ -1,8 +1,8 @@
 # Capcom vs. SNK 2 on the MiSTer
 
 The arcade game and the Dreamcast version, run on the DE10-Nano's ARM and drawn by the Pinedra GPU core. Pinedra
-GPU must be installed first (release 20261123 or later); it is not part of this package, and no other core is
-needed.
+GPU must be installed first (release 20261123 or later, 20261124 for `rate`); it is not part of this package, and
+no other core is needed.
 
 - Pinedra GPU: [download and install it](https://www.patreon.com/pinedragpu/posts/pinedra-gpu-for-175129847) as its
   author describes on [Patreon](https://www.patreon.com/pinedragpu).
@@ -87,11 +87,11 @@ controls, as on the cabinet; its EXIT goes back to the game. The Dreamcast versi
 
 ## The OSD
 
-F12 (or the pad's OSD button) opens it. Its options are Pinedra's own, as for its games: the analog output
-(31 kHz 480p or 15 kHz), interlaced or progressive at 15 kHz, 60 or 50 Hz (the game is made for 60), and which
-output the frame rate follows. For a 15 kHz CRT, Pinedra Collection's "Enable 240p mode" (its Settings page) draws the
-game in 240 lines, shown without interlace. A line in `games/cvs2/env.txt` sets it for this game alone:
-`PND_240P=1` on, `PND_240P=0` off. The game's own settings are in its options or the arcade's test program, and
+F12 (or the pad's OSD button) opens it. The analog video settings are Pinedra's own, set once for every game in
+Pinedra Collection under Settings, Display (release 20261122 or later; the OSD says so): the analog output (31 kHz
+480p or 15 kHz), interlaced or progressive at 15 kHz, 60 or 50 Hz (the game is made for 60), and which output the
+frame rate follows. For a 15 kHz CRT, `PND_240P=1` in `games/cvs2/env.txt` draws the game in 240 lines, shown
+without interlace (`PND_240P=0` off). The game's own settings are in its options or the arcade's test program, and
 kept in `games/cvs2`. The game writes `games/cvs2/cvs2.cfg` at its first start with every setting commented out, each
 with its default and a note: to change a setting, remove the # at the start of its line and set its value. An older
 file gets the settings it doesn't name added at its end, its own lines left as they are. `sound_limit = off` there
@@ -117,10 +117,11 @@ vsync = off
 sound_limit = off
 ```
 
-- **Speed.** `arcade` (59.79) is the board on a cabinet's VGA monitor at 31 kHz: the OSD's analog output at 31 kHz
-  480p. `arcade15` (59.01) is the board at 15 kHz, which draws 480 lines interlaced: the OSD's 15 kHz, interlaced,
-  with Pinedra's 240p mode off (240p is a common choice on a CRT, but not what the board drew). The game asks
-  Pinedra for its rate on the analog output.
+- **Speed.** `arcade` (59.79) is the board on a cabinet's VGA monitor at 31 kHz: Display's 31 kHz 480p. `arcade15`
+  (59.01) is the board at 15 kHz, which draws 480 lines interlaced: Display's 15 kHz, interlaced, with 240p off
+  (240p is a common choice on a CRT, but not what the board drew). The game asks Pinedra for its rate on the analog
+  output (release 20261124 or later, GPU core 1.4.0; before it the game keeps the rate and the CRT stays near 60).
+  `games/cvs2/logs/last-run.log` then says `pinedra: the analog output at 59.0050 a second for 59.0133 asked`.
 - **Pacing.** `vsync = off` paces the game by its own clock at the rate, as the CRT scans. Or keep vsync and lock
   the game to the scan itself: `vsync_adjust=1` under `[CVS2 Pinedra]` in MiSTer.ini, which also has HDMI follow
   the rate. On a FreeSync TV on HDMI, `vrr = on` instead.
@@ -128,7 +129,7 @@ sound_limit = off
   as it is.
 
 A TV with only S-Video or composite: `vga_mode=svideo` or `vga_mode=cvbs` in MiSTer.ini (with `vga_scaler=0`), and
-15 kHz in the OSD. Pinedra's core makes the colour.
+15 kHz in Pinedra Collection's Display settings. Pinedra's core makes the colour.
 
 ## The ARM's clock
 
