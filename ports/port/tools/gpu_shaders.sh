@@ -34,7 +34,8 @@ array() {
 }
 
 {
-    echo "/* rd_gpu_shaders.h  rd_gpu.hlsl, rd_gpu_resolve.hlsl and rd_gpu_count.hlsl, built by port/tools/gpu_shaders.sh with fxc and dxc: do not edit */"
+    echo "/* rd_gpu_shaders.h  rd_gpu.hlsl, rd_gpu_resolve.hlsl and rd_gpu_count.hlsl, built by port/tools/gpu_shaders.sh with fxc and dxc: do not edit"
+    echo " */"
     echo
     array rd_gpu_vs_dxbc "$TMP/vs.dxbc"
     echo

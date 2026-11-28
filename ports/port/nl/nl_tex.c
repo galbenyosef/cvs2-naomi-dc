@@ -222,9 +222,11 @@ static int unpack_level(int kind, int w, int h, const void* data, void* out) {
     }
 }
 
-/* of a PAL4 level in 8x8 blocks, those whose 32 bytes of source are from `from` to `to` (each a multiple of 32) */
-static void unpack_pal4_blocks(int w, int h, const uint8_t* b, uint8_t* out, size_t from, size_t to) {
+/* of a PAL4 level in 8x8 blocks, those whose 32 bytes of source are from `from` to `to` (each a multiple of 32);
+   box: the texels they cover (x0, y0, x1, y1, the ends exclusive) */
+static void unpack_pal4_blocks(int w, int h, const uint8_t* b, uint8_t* out, size_t from, size_t to, int box[4]) {
     int x, y;
+    box[0] = w, box[1] = h, box[2] = box[3] = 0;
     twiddle_axes((uint32_t)w, (uint32_t)h);
     for (y = 0; y < h; y += 8) {
         for (x = 0; x < w; x += 8) {
@@ -233,6 +235,8 @@ static void unpack_pal4_blocks(int w, int h, const uint8_t* b, uint8_t* out, siz
                 const uint8_t* s = b + at;
                 uint8_t* o = out + y * w + x;
                 BLOCK8(o, w, NIBBLE);
+                box[0] = x < box[0] ? x : box[0], box[1] = y < box[1] ? y : box[1];
+                box[2] = x + 8 > box[2] ? x + 8 : box[2], box[3] = y + 8 > box[3] ? y + 8 : box[3];
             }
         }
     }
@@ -391,6 +395,7 @@ static void let_go(void* texels) {
 static void unpack_changed(NL_TEX* t, const uint8_t* src, size_t bytes) {
     size_t n = source_kept(t->type, t->tex.width, t->tex.height), first, end;
     uint8_t *p = t->tex.texels, *kept = p + bytes;
+    int box[4];
     for (first = 0; first < n && memcmp(kept + first, src + first, 32) == 0; first += 32) {
     }
     if (first == n) {
@@ -409,9 +414,24 @@ static void unpack_changed(NL_TEX* t, const uint8_t* src, size_t bytes) {
     }
     memcpy(kept + first, src + first, end - first);
     HOST_WRITTEN(HOST_W_KEEP, end - first);
-    unpack_pal4_blocks(t->tex.width, t->tex.height, kept, p, first, end);
+    unpack_pal4_blocks(t->tex.width, t->tex.height, kept, p, first, end, box);
     t->kept_from = src;
+#ifdef RD_TEX_BOXES
+    if (t->tex.box_from != 0 && t->tex.box_to == t->tex.serial && t->tex.box_frame == drawn) {
+        uint16_t* b = t->tex.box;
+        b[0] = box[0] < b[0] ? (uint16_t)box[0] : b[0], b[1] = box[1] < b[1] ? (uint16_t)box[1] : b[1];
+        b[2] = box[2] > b[2] ? (uint16_t)box[2] : b[2], b[3] = box[3] > b[3] ? (uint16_t)box[3] : b[3];
+    } else {
+        t->tex.box_from = t->tex.serial;
+        t->tex.box[0] = (uint16_t)box[0], t->tex.box[1] = (uint16_t)box[1];
+        t->tex.box[2] = (uint16_t)box[2], t->tex.box[3] = (uint16_t)box[3];
+        t->tex.box_frame = drawn;
+    }
+    t->tex.box_to = ++serials;
+    t->tex.serial = t->tex.box_to;
+#else
     t->tex.serial = ++serials;
+#endif
 }
 
 /* a load that changes no texels keeps the serial */

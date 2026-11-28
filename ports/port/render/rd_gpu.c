@@ -1933,6 +1933,8 @@ static int build(float* zscale) {
             int j, k, fitted = 0;
             /* hud smooth or arcade: only sprites read as sprites; arcade: the front in the game's pixels */
             int as_sprite = sprite(s, o) && (hud_mode == RD_HUD_SHARP || s->origin == RD_SPRITE);
+            /* hud smooth's front read texel by texel: its texels moved with its corners, and read only from its own */
+            int whole = hud_mode == RD_HUD_SMOOTH && sprite(s, o) && !as_sprite && !s->bilinear;
             int blocks = hud_mode == RD_HUD_ARCADE && s->origin == RD_FRONT && exact_edges;
             if (cull(s, &t->v[0], &t->v[1], &t->v[2])) {
                 continue;
@@ -1948,15 +1950,23 @@ static int build(float* zscale) {
                 snapped = *t;
                 for (j = 0; j < 3; j++) {
                     float x = snap16(t->v[j].x), y = snap16(t->v[j].y);
-                    if (is_corner(x, y)) {
+                    if (is_corner(x, y) && hud_mode != RD_HUD_ARCADE) {
+                        /* hud smooth or sharp: on the edge of the pixels it covers at 640 by 480, those whose centres
+                           are on or past it, as rd_soft.c finds them. Rounded to the nearest, a corner half a pixel
+                           from two others a hair apart (a fighter's tiles) went one way and they the other: a crack */
+                        x = ceilf(t->v[j].x - 0.5f), y = ceilf(t->v[j].y - 0.5f);
+                    } else if (is_corner(x, y)) {
                         x = floorf(x + 0.5f), y = floorf(y + 0.5f);
                     } else if (slanted) {
                         x = t->v[j].x, y = t->v[j].y;
                     }
                     snapped.v[j].x = x, snapped.v[j].y = y;
                 }
-                {
-                    /* the game's planes kept: 1/w, and u and v over w, at the moved corners from the triangle as it was */
+                if (!whole) {
+                    /* the game's planes kept: 1/w, and u and v over w, at the moved corners from the triangle as it was.
+                       Not for whole: its texels stay on the game pixels they fill at 640 by 480, as its neighbours'
+                       edges do (left where the game put them, a fighter's tile showed a clear texel through a pixel
+                       its neighbour no longer covered) */
                     const RD_VTX *a = &o->v[0], *b = &o->v[1], *c = &o->v[2];
                     double inv = 1.0 / edge(a->x, a->y, b->x, b->y, c->x, c->y);
                     int level = a->z == b->z && b->z == c->z;
@@ -1983,17 +1993,18 @@ static int build(float* zscale) {
                 put_vertex(&g[j], &t->v[j], s->flat ? &t->v[2] : &t->v[j], s, *zscale, (float)i);
             }
             /* a sprite: textured, its 1/w the same at each corner. Half a quad has the quad's u and v, from and to.
-               cf.w 2: its texels fitted to it; 4: the front in the game's pixels */
+               cf.w 2: its texels fitted to it; 4: the front in the game's pixels; 5: whole, its texels read only
+               between its u and v (past them, a tile showed its neighbour's clear texels: a seam) */
             if (blocks) {
                 for (j = 0; j < 3; j++) {
                     g[j].cf[3] = 4.0f;
                 }
-            } else if (as_sprite) {
+            } else if (as_sprite || whole) {
                 float b[4];
                 b[0] = fminf(o->v[0].u, fminf(o->v[1].u, o->v[2].u)), b[1] = fminf(o->v[0].v, fminf(o->v[1].v, o->v[2].v));
                 b[2] = fmaxf(o->v[0].u, fmaxf(o->v[1].u, o->v[2].u)), b[3] = fmaxf(o->v[0].v, fmaxf(o->v[1].v, o->v[2].v));
                 for (j = 0; j < 3; j++) {
-                    g[j].cf[3] = fitted ? 2.0f : 1.0f;
+                    g[j].cf[3] = whole ? 5.0f : fitted ? 2.0f : 1.0f;
                     memcpy(g[j].uvb, fitted ? fb : b, sizeof b);
                 }
             }

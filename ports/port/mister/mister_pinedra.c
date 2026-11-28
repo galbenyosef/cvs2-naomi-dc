@@ -85,13 +85,25 @@ static int open_gl(void) {
     if (size != NULL && (sscanf(size, "%dx%d", &w, &h) != 2 || w < 64 || h < 48 || w > RD_WIDTH || h > RD_HEIGHT)) {
         w = RD_WIDTH, h = RD_HEIGHT;
     }
+    {
+        /* cvs2.cfg's rate as the analog scan's (HDMI follows it with vsync_adjust), and its vrr; env.txt's PND_
+           settings go first */
+        char hz[16];
+        snprintf(hz, sizeof hz, "%.4f", mister_rate());
+        setenv("PND_SCAN_HZ", hz, 0);
+        if (config_on("vrr") == 1) {
+            setenv("PND_VRR", "1", 0);
+        }
+    }
     if (!pnd_open(w, h)) {
         host_log("gl: no %dx%d context", w, h);
         close_gl();
         return 0;
     }
     opened = 1;
-    vsynced = pnd_swap_interval != NULL && (vsync == NULL || atoi(vsync) != 0);
+    /* CVS2_VSYNC=0 or 1 for a test; else vsync = off, or vrr = on, paces the game by its own clock */
+    vsynced = pnd_swap_interval != NULL &&
+              (vsync != NULL ? atoi(vsync) != 0 : config_on("vsync") != 0 && config_on("vrr") != 1);
     if (pnd_swap_interval != NULL) {
         pnd_swap_interval(vsynced);
     }

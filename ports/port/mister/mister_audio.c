@@ -18,6 +18,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
+#include <sys/syscall.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -27,7 +29,7 @@
 
 #define OUT_RATE 48000
 #define TARGET 3.0                  /* frames kept queued */
-#define FRAME_BYTES (OUT_RATE / 59.94 * 4)
+#define FRAME_BYTES (OUT_RATE * 4 * snd_base_us() / 1e6)    /* a frame's, at the game's rate */
 #define FADE 128                    /* samples to silence where the ring runs dry, and back after */
 #define GUARD_BYTES (OUT_RATE / 250 * 4)    /* 4 ms: less left than this with no frame come, the guard fades out */
 
@@ -155,7 +157,7 @@ static void* guard_thread(void* arg) {
         uint64_t now = mister_us();
         struct timespec t;
         int q;
-        if (!faded && put_at != 0 && now - put_at > SND_FRAME_US && (q = queued()) >= 0 && q < GUARD_BYTES) {
+        if (!faded && put_at != 0 && now - put_at > snd_base_us() && (q = queued()) >= 0 && q < GUARD_BYTES) {
             int16_t tail[FADE * 2];
             int i;
             for (i = 0; i < FADE; i++) {
@@ -166,7 +168,7 @@ static void* guard_thread(void* arg) {
             faded = 1;
         }
         /* until the next frame is due, or 2 ms while it is late */
-        now = faded || put_at == 0 ? now + 20000 : now - put_at < SND_FRAME_US ? put_at + SND_FRAME_US : now + 2000;
+        now = faded || put_at == 0 ? now + 20000 : now - put_at < snd_base_us() ? put_at + snd_base_us() : now + 2000;
         t.tv_sec = (time_t)(now / 1000000u);     /* mister_us's clock, the condition's (mister_audio_open) */
         t.tv_nsec = (long)(now % 1000000u) * 1000;
         pthread_cond_timedwait(&out_changed, &out_lock, &t);
@@ -200,7 +202,7 @@ static void publish(const int16_t* s, int n) {
     frames = q / FRAME_BYTES;
     if (frames < 0.25 || faded) {
         /* ran dry: silence ahead to fill the ring again, then this frame, brought up from it */
-        int fill = (int)((TARGET - 1) * OUT_RATE / 59.94);
+        int fill = (int)((TARGET - 1) * OUT_RATE * snd_base_us() / 1e6);
         if (dry_left > 0 && put_at != 0) {
             dry_left--;
             host_log("audio: ran dry at frame %u, %u us after the last frame's sound%s", host_frame(),
@@ -261,10 +263,14 @@ static void run_pending(void) {
 static void* make_thread(void* arg) {
     /* CVS2_SNDCPU=N's CPU, CVS2_PIN's, else any: not the game thread's alone, which Pinedra's driver pins to one */
     const char* on = getenv("CVS2_SNDCPU");
+    const char* nice = getenv("CVS2_SNDNICE");
     cpu_set_t set;
     long c, n = sysconf(_SC_NPROCESSORS_ONLN);
     (void)arg;
     pthread_setname_np(pthread_self(), "SDLAudio");    /* the name Pinedra's PND_AUDIO_CORE places */
+    /* ahead of MiSTer's main program on CPU1, as Pinedra's driver thread is (nice -10, or CVS2_SNDNICE): behind it,
+       a frame's sound can take a frame or more while the driver is busy, and the game waits for it */
+    setpriority(PRIO_PROCESS, (id_t)syscall(SYS_gettid), nice != NULL ? atoi(nice) : -10);
     CPU_ZERO(&set);
     if (on != NULL) {
         CPU_SET(atoi(on), &set);
@@ -360,33 +366,70 @@ void mister_audio_open(void) {
              threaded ? "on a thread of its own" : "on the game's thread");
 }
 
-/* a frame's sound as long as the frame took, up to two, while the game runs under 60 fps: the music keeps its time
+static int by_size(const void* a, const void* b) {
+    uint32_t x = *(const uint32_t*)a, y = *(const uint32_t*)b;
+    return x < y ? -1 : x > y;
+}
+
+/* the game's frames a second: paced by the vblank, the refresh the driver's vsync follows (HDMI's, unless MiSTer.ini's
+   vsync_adjust makes it the analog output's, cvs2.cfg's rate), measured as the middle half of 64 frames' lengths;
+   else the rate. A test run's is the board's, as the PC's (the frames' lengths time the opening, naomi_board.c) */
+static double frame_rate(uint64_t gap) {
+    static uint32_t gaps[64], shown_us;
+    static int n;
+    if (mister_test_run() && getenv("CVS2_FPS") == NULL) {
+        return 0;
+    }
+    if (!mister_gl_vsynced() || wav != NULL) {
+        return mister_rate();
+    }
+    if (gap > 0 && gap < 100000) {
+        gaps[n++] = (uint32_t)gap;
+    }
+    if (n == 64) {
+        uint32_t sum = 0, mid;
+        int i;
+        qsort(gaps, 64, sizeof *gaps, by_size);
+        for (i = 16; i < 48; i++) {
+            sum += gaps[i];
+        }
+        mid = sum / 32;
+        shown_us = mid > 1000000 / 70 && mid < 1000000 / 50 ? mid : shown_us;
+        n = 0;
+    }
+    return shown_us != 0 ? 1e6 / shown_us : mister_rate();
+}
+
+/* a frame's sound as long as the frame took, up to two, while the game runs under its rate: the music keeps its time
    and the queue doesn't run dry (as on the 3DS and the PSP) */
 static void frame_length(void) {
     static uint64_t last;
     static int64_t owed;
     static uint32_t more;
     uint64_t now = mister_us();
-    int64_t room = SND_FRAME_US;
+    int64_t base, room;
+    snd_set_rate(frame_rate(last != 0 ? now - last : 0));   /* each frame: a restart puts the sound's statics back */
+    base = snd_base_us();
+    room = base;
     if (wav != NULL) {
         return;     /* a saved run's sound is the same every run (as on the PSP) */
     }
     if (last != 0) {
         /* no more than the sound's thread makes in 70% of the frame's time: more would hold the game up */
-        double cost = (double)mister_audio_make_us / (SND_FRAME_US + more);
+        double cost = (double)mister_audio_make_us / (base + more);
         if (cost > 0) {
-            room = (int64_t)(0.7 * (double)(now - last) / cost) - SND_FRAME_US;
+            room = (int64_t)(0.7 * (double)(now - last) / cost) - base;
         }
-        owed += (int64_t)(now - last) - (SND_FRAME_US + more);
-        owed = owed < -(int64_t)SND_FRAME_US ? -(int64_t)SND_FRAME_US : owed > 4 * SND_FRAME_US ? 4 * SND_FRAME_US : owed;
+        owed += (int64_t)(now - last) - (base + more);
+        owed = owed < -(int64_t)base ? -(int64_t)base : owed > 4 * base ? 4 * base : owed;
         if (level > TARGET + 1.5 && owed > 0) {
             owed = 0;
         }
     }
     last = now;
-    room = room < 0 ? 0 : room < SND_FRAME_US ? room : SND_FRAME_US;
+    room = room < 0 ? 0 : room < base ? room : base;
     more = owed <= 0 ? 0 : owed < room ? (uint32_t)owed : (uint32_t)room;
-    snd_set_frame_us(SND_FRAME_US + more);
+    snd_set_frame_us(base + more);
 }
 
 void mister_audio_frame(void) {

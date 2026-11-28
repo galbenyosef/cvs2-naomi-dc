@@ -101,6 +101,32 @@ keeps the sound within range.
 Iori, Shin Akuma and God Rugal; on the Dreamcast Shin Akuma, God Rugal, the hidden stages and the options'
 secrets. The memory card keeps only what was really won.
 
+The game runs at 59.94 frames a second, the TV's refresh set to match. `rate` in `games/cvs2/cvs2.cfg` sets
+another: `arcade` (59.79, the arcade board at 31 kHz), `arcade15` (59.01, at 15 kHz) or 57 to 61. The analog
+output scans at it. With vsync, though, the game waits for the MiSTer's HDMI timing, made even with no HDMI cable,
+which stays at MiSTer.ini's `video_mode` unless `vsync_adjust=1` or `2` there has it follow the game. Without that,
+a CRT scans at the rate while the game runs at HDMI's, a frame dropped now and then. `vrr = on`, for a FreeSync TV
+on HDMI, shows each frame as it comes, the game paced by its own clock; `vsync = off` paces it so without variable
+refresh.
+
+As the arcade, in `games/cvs2/cvs2.cfg`:
+
+```
+rate = arcade
+vsync = off
+sound_limit = off
+```
+
+- **Speed.** `arcade` (59.79) is the board on a cabinet's VGA monitor at 31 kHz: the OSD's analog output at 31 kHz
+  480p. `arcade15` (59.01) is the board at 15 kHz, which draws 480 lines interlaced: the OSD's 15 kHz, interlaced,
+  with Pinedra's 240p mode off (240p is a common choice on a CRT, but not what the board drew). The game asks
+  Pinedra for its rate on the analog output.
+- **Pacing.** `vsync = off` paces the game by its own clock at the rate, as the CRT scans. Or keep vsync and lock
+  the game to the scan itself: `vsync_adjust=1` under `[CVS2 Pinedra]` in MiSTer.ini, which also has HDMI follow
+  the rate. On a FreeSync TV on HDMI, `vrr = on` instead.
+- **The sound.** `sound_limit = off` plays the board's own mix, clipping where it clips. The MiSTer's sound is on time
+  as it is.
+
 A TV with only S-Video or composite: `vga_mode=svideo` or `vga_mode=cvbs` in MiSTer.ini (with `vga_scaler=0`), and
 15 kHz in the OSD. Pinedra's core makes the colour.
 

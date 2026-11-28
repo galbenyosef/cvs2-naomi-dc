@@ -30,6 +30,10 @@ enum { RD_ARGB1555, RD_RGB565, RD_ARGB4444, RD_PAL4 = 5, RD_PAL8 = 6 };
    timer, gauges, words and menus); a sprite */
 enum { RD_SCENE, RD_FRONT, RD_SPRITE };
 
+#ifdef CVS2_MISTER
+#define RD_TEX_BOXES    /* rd_gl1's paletted textures sent again only where they changed */
+#endif
+
 /* untwiddled, a byte a texel for the palette formats */
 typedef struct rd_texture {
     int width, height;
@@ -47,6 +51,13 @@ typedef struct rd_texture {
     /* a PAL4 square drawn, point sampled, only from its corner this many texels on a side (0: all of it), its texels
        past that whatever they were: a front end may draw them as the corner's edge */
     int corner;
+#ifdef RD_TEX_BOXES
+    /* its texels changed since serial box_from only in box (x0, y0, x1, y1, the ends exclusive), up to serial box_to:
+       its changes in one frame given to the renderer (box_frame), each from the serial the one before left (0: not
+       known). A renderer holding box_from's texels while serial is box_to sends only the box */
+    uint32_t box_from, box_to, box_frame;
+    uint16_t box[4];
+#endif
 } RD_TEXTURE;
 
 typedef struct {

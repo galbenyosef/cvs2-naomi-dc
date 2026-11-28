@@ -397,6 +397,9 @@ typedef struct {
 } GTEX;
 
 #define EVICT_FRAMES 600
+#define EVICT_BYTES (16u << 20)    /* the textures' memory past which those unused for EVICT_FRAMES are let go: a
+                                      match's come to about 11 MB, and below it a super's pictures, unused for a
+                                      while, aren't made again when it comes (256 KB each, 3 at once) */
 
 static GTEX* gtex;
 static int ngtex, maxgtex;
@@ -507,8 +510,22 @@ static void free_name(GLuint name) {
     names[n_names++] = name;
 }
 
+/* about what e's texture takes as sent, its mips too: a palette one's indices a byte each (the driver keeps them) */
+static uint32_t gtex_bytes(const GTEX* e) {
+    uint32_t b = e->name == 0 ? 0 : (uint32_t)(e->w * e->h);
+    b = e->form == -2 ? b : e->form >= 0 || (tex16 && e->format != RD_PAL4 && e->format != RD_PAL8) ? 2 * b : 4 * b;
+    return e->levels > 0 ? b / 3 * 4 : b;
+}
+
 static void evict(void) {
     int i, n = 0;
+    uint32_t bytes = 0;
+    for (i = 0; i < ngtex; i++) {
+        bytes += gtex_bytes(&gtex[i]);
+    }
+    if (bytes <= EVICT_BYTES) {
+        return;
+    }
     for (i = 0; i < ngtex; i++) {
         if (frame_no - gtex[i].used > EVICT_FRAMES) {
             free_name(gtex[i].name);
@@ -575,6 +592,10 @@ static uint32_t us_since(uint64_t t0) {
     return (uint32_t)((SDL_GetPerformanceCounter() - t0) * 1000000u / SDL_GetPerformanceFrequency());
 }
 
+static uint32_t us_between(uint64_t t0, uint64_t t1) {
+    return (uint32_t)((t1 - t0) * 1000000u / SDL_GetPerformanceFrequency());
+}
+
 /* t's GL texture for this palette, made or sent again as need be; 0 when it can't be had */
 static GTEX pooled[RD_POOL];       /* the pool's slots' textures */
 
@@ -599,6 +620,7 @@ static GTEX* pool_texture(GTEX* e, const RD_TEXTURE* t, int palette, int form, u
         bind(0, p->name);
         active(0);
         if (p->form != form || p->w == 0) {
+            rd_gl1_stats.remakes++;
             p->min = p->mag = p->wrap_s = p->wrap_t = 0;
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 0);
             glTexImage2D(GL_TEXTURE_2D, 0, format == GL_RGB ? GL_RGB : GL_RGBA, t->width, t->height, 0, format, type, d);
@@ -626,6 +648,30 @@ static int entries_of(const RD_TEXTURE* t) {
     return t->format == RD_PAL4 ? 16 : 256;
 }
 
+#ifdef RD_TEX_BOXES
+/* of a texture whose GL copy holds the texels of e's serial, only the box they changed in since (t's box), sent;
+   0 where that isn't known */
+static int grow(void** p, int* room, int want, size_t size);
+
+static int clut_box(const GTEX* e, const RD_TEXTURE* t) {
+    static uint8_t* part;
+    static int room;
+    const uint8_t* all = level_texels(t, 0);
+    int x0 = t->box[0], y0 = t->box[1], w = t->box[2] - x0, h = t->box[3] - y0, y;
+    if (t->box_from == 0 || e->serial != t->box_from || t->serial != t->box_to || t->levels != 0 || w <= 0 || h <= 0 ||
+        t->box[2] > t->width || t->box[3] > t->height ||
+        !grow((void**)&part, &room, w * h, 1)) {
+        return 0;
+    }
+    for (y = 0; y < h; y++) {
+        memcpy(part + (size_t)y * w, all + (size_t)(y0 + y) * t->width + x0, (size_t)w);
+    }
+    glTexSubImage2D(GL_TEXTURE_2D, 0, x0, y0, w, h, GL_COLOR_INDEX, GL_UNSIGNED_BYTE, part);
+    rd_gl1_stats.upload_bytes += (uint32_t)(w * h);
+    return 1;
+}
+#endif
+
 /* clut: e as its own paletted texture, its colours sent at every use and its indices when they change */
 static GTEX* clut_texture(GTEX* e, const RD_TEXTURE* t, int palette, uint32_t ph) {
     int n = entries_of(t), k, remake = e->name == 0 || e->form != -2 || e->w != t->width || e->h != t->height ||
@@ -643,10 +689,18 @@ static GTEX* clut_texture(GTEX* e, const RD_TEXTURE* t, int palette, uint32_t ph
     bind(0, e->name);
     active(0);
     if (remake) {
+        rd_gl1_stats.remakes++;
         e->min = e->mag = e->wrap_s = e->wrap_t = 0;
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, t->levels);
     }
-    glColorTableEXT(GL_TEXTURE_2D, GL_RGBA8, n, GL_RGBA, GL_UNSIGNED_BYTE, pt);
+    if (remake || !e->own || e->pal_hash != ph) {    /* a GL texture keeps its palette */
+        rd_gl1_stats.cluts++;
+        glColorTableEXT(GL_TEXTURE_2D, GL_RGBA8, n, GL_RGBA, GL_UNSIGNED_BYTE, pt);
+    }
+#ifdef RD_TEX_BOXES
+    same = same || (!remake && e->own && clut_box(e, t));
+    rd_gl1_stats.uploads += same && e->serial != t->serial;
+#endif
     for (k = 0; !same && k <= t->levels; k++) {
         int w = t->width >> k, h = t->height >> k;
         w = w < 1 ? 1 : w;
@@ -667,7 +721,7 @@ static GTEX* clut_texture(GTEX* e, const RD_TEXTURE* t, int palette, uint32_t ph
     return e;
 }
 
-static GTEX* texture(const RD_TEXTURE* t, int palette, int sampling) {
+static GTEX* texture_made(const RD_TEXTURE* t, int palette, int sampling) {
     int pal = is_pal(t), k, remake, form;
     uint32_t ph;
     GTEX* e;
@@ -708,6 +762,7 @@ static GTEX* texture(const RD_TEXTURE* t, int palette, int sampling) {
     bind(0, e->name);
     active(0);
     if (remake) {
+        rd_gl1_stats.remakes++;
         e->min = e->mag = e->wrap_s = e->wrap_t = 0;
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, t->levels);
     }
@@ -733,6 +788,23 @@ static GTEX* texture(const RD_TEXTURE* t, int palette, int sampling) {
     e->pal_hash = ph;
     e->w = t->width, e->h = t->height, e->levels = t->levels, e->format = t->format, e->form = form;
     e->own = 1;
+    return e;
+}
+
+/* t's GL texture, its time counted in us_tex where it was sent (rd_gl1_timed 2) */
+static GTEX* texture(const RD_TEXTURE* t, int palette, int sampling) {
+    uint64_t t0;
+    int uploads, cluts;
+    GTEX* e;
+    if (rd_gl1_timed < 2) {
+        return texture_made(t, palette, sampling);
+    }
+    uploads = rd_gl1_stats.uploads, cluts = rd_gl1_stats.cluts;
+    t0 = SDL_GetPerformanceCounter();
+    e = texture_made(t, palette, sampling);
+    if (rd_gl1_stats.uploads != uploads || rd_gl1_stats.cluts != cluts) {
+        rd_gl1_stats.us_tex += us_since(t0);
+    }
     return e;
 }
 
@@ -2244,8 +2316,8 @@ static int grid_shallow(int nshal) {
 }
 
 /* the depths a deep one is cut at: those of the shallow ones in [st, en) its box meets, in no order; -1 when they
-   reach the limit, where only their order says which are kept */
-static int deep_cuts(const SHAL* b, float lo, float hi, int st, int en, int n, int grid) {
+   reach the limit, where only their order says which are kept. any: only whether there is one (1 or 0) */
+static int deep_cuts(const SHAL* b, float lo, float hi, int st, int en, int n, int grid, int any) {
     uint32_t bx0 = order_key(b->x0, 0), bx1 = order_key(b->x1, ~0u), by0 = order_key(b->y0, 0), by1 = order_key(b->y1, ~0u);
     int nc = 0, x, y, c[4];
     if (!grid) {
@@ -2297,6 +2369,9 @@ static int deep_cuts(const SHAL* b, float lo, float hi, int st, int en, int n, i
                 }
                 if (s->hi != s->lo && s->hi > lo && s->hi < hi) {
                     cuts[nc++] = s->hi;
+                }
+                if (any && nc > 0) {
+                    return 1;
                 }
                 if (nc >= 2 * n - 1) {
                     return grid ? -1 : nc;
@@ -2420,10 +2495,16 @@ static void put_trans(void) {
         if (sweep) {
             nc = e->nc;
             memcpy(cuts, &swept[e->at], (size_t)nc * sizeof *cuts);
+        } else if (nparts + 3 > n / 2 + 256) {
+            /* the parts all made: it is cut no more, and goes by its far end if any shallow one cuts it */
+            if (deep_cuts(&e->b, e->lo, e->hi, e->st, e->en, n, grid, 1)) {
+                items[e->item].key = e->lo;
+            }
+            continue;
         } else {
-            nc = deep_cuts(&e->b, e->lo, e->hi, e->st, e->en, n, grid);
+            nc = deep_cuts(&e->b, e->lo, e->hi, e->st, e->en, n, grid, 0);
             if (nc < 0) {
-                nc = deep_cuts(&e->b, e->lo, e->hi, e->st, e->en, n, 0);
+                nc = deep_cuts(&e->b, e->lo, e->hi, e->st, e->en, n, 0, 0);
             }
         }
         if (nc == 0) {
@@ -2702,12 +2783,9 @@ void rd_gl1_memory(RD_GL1_MEMORY* m) {
     int i;
     memset(m, 0, sizeof *m);
     for (i = 0; i < ngtex; i++) {
-        const GTEX* e = &gtex[i];
-        int pal = e->format == RD_PAL4 || e->format == RD_PAL8;
-        size_t n = (size_t)e->w * e->h * (e->form >= 0 || (tex16 && !pal) ? 2 : 4);
-        if (e->name != 0 && e->own) {
+        if (gtex[i].name != 0 && gtex[i].own) {
             m->textures++;
-            m->texels += e->levels > 1 ? n * 4 / 3 : n;
+            m->texels += gtex_bytes(&gtex[i]);
         }
     }
     m->arrays = (size_t)maxgtex * (sizeof *gtex + 2 * sizeof *hash) + conv_room * sizeof *conv +
@@ -2762,8 +2840,17 @@ static void draw_batches(int upto) {
         if (pointed != verts) {
             pointers();
         }
-        set_state(&batches[drawn]);
-        glDrawElements(GL_TRIANGLES, batches[drawn].count, GL_UNSIGNED_INT, &ix[batches[drawn].first]);
+        if (rd_gl1_timed > 1) {
+            uint64_t t0 = SDL_GetPerformanceCounter(), t1;
+            set_state(&batches[drawn]);
+            t1 = SDL_GetPerformanceCounter();
+            glDrawElements(GL_TRIANGLES, batches[drawn].count, GL_UNSIGNED_INT, &ix[batches[drawn].first]);
+            rd_gl1_stats.us_state += us_between(t0, t1);
+            rd_gl1_stats.us_calls += us_since(t1);
+        } else {
+            set_state(&batches[drawn]);
+            glDrawElements(GL_TRIANGLES, batches[drawn].count, GL_UNSIGNED_INT, &ix[batches[drawn].first]);
+        }
     }
     /* all but a new batch drawn: the GL has read their vertices and indices, so the next ones take their place, and
        the arrays stay in the cache */

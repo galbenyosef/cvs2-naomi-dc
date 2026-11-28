@@ -200,6 +200,15 @@ static const struct {
     { "sound_limit", "off", ON_PC, NEEDS_ANY,
       "The sound kept within range where loud voices meet the music: on, or off for the board's own mix, which clips\n"
       "there (F1's SOUND LIMIT sets it too)" },
+    { "audio_device", "default", ON_PC, NEEDS_ANY,
+      "The sound's output: default (the system's, followed as it changes), or an output by its name, or a part of it\n"
+      "only one output's name has (any case). Not found, not opened or unplugged, the default plays and the log\n"
+      "lists the outputs or says why (F1's SOUND OUTPUT sets it too)" },
+    { "audio_exclusive", "on", ON_WIN, NEEDS_ANY,
+      "The sound's output to itself (WASAPI's exclusive mode), for the least delay: on, or off to share it. Other\n"
+      "programs on that output are silent while the game holds it, back while it is paused or not in front. Where\n"
+      "it's refused (another program holds the output exclusively, or the output can't take the game's rate beside\n"
+      "what it already plays) or fails, the output is shared, and the log says why (F1's SOUND MODE sets it too)" },
     { "sound_limit", "on", ON_HELD | ON_PSP, NEEDS_ANY,
       "The sound kept within range where loud voices meet the music: on, or off for the board's own mix, which clips\n"
       "there" },
@@ -212,6 +221,14 @@ static const struct {
     { "language", "en", ON_MISTER, NEEDS_DC,
       "The Dreamcast's language with the English translation patch 1.2's .dcp there: en or ja. Unset, the patch is\n"
       "installed when it is found" },
+    { "rate", "dc", ON_PC | ON_MISTER, NEEDS_ANY,
+      "The game's frames a second, the sound kept in time with them: dc (59.94, the default), arcade (59.79, the\n"
+      "arcade board at 31 kHz), arcade15 (59.01, at 15 kHz) or a number from 57 to 61" },
+    { "vrr", "auto", ON_MISTER, NEEDS_ANY,
+      "Variable refresh: on for a FreeSync TV on HDMI (each frame shown as it comes, the game paced by its own clock);\n"
+      "auto and off: the TV's refresh at the game's rate (MiSTer.ini's vsync_adjust=1 or 2 makes HDMI follow it)" },
+    { "vsync", "auto", ON_MISTER, NEEDS_ANY,
+      "auto or on: the game paced by the TV's refreshes; off: by its own clock" },
     /* the PC's */
     { "scale", "integer", ON_PC, NEEDS_ANY,
       "Scaling: integer (the largest whole multiple of 640 by 480 that fits, so every pixel of the game's art is the\n"
@@ -226,9 +243,12 @@ static const struct {
     { "refresh", "auto", ON_PC, NEEDS_ANY, "Exclusive full screen's refresh: auto, or 60 for 60 Hz" },
     { "vrr", "auto", ON_PC, NEEDS_ANY,
       "Exclusive full screen's pacing: a display with variable refresh (G-Sync, FreeSync) on follows\n"
-      "the game's 59.94 Hz; without, each frame is held to a whole number of refreshes (60.02 Hz at 240 Hz). auto\n"
-      "(NVIDIA's driver says; with no NVIDIA driver, the game's 59.94 Hz as in a window), on, or off for a display\n"
-      "without" },
+      "the game's rate; without, each frame is held to a whole number of refreshes (60.02 Hz at 240 Hz, at the\n"
+      "default rate only). auto (NVIDIA's driver says; with no NVIDIA driver, the game's rate as in a window), on, or\n"
+      "off for a display without" },
+    { "vsync", "auto", ON_PC, NEEDS_ANY,
+      "Each picture shown at a refresh: auto (off only where the display is slower than the game's rate and would\n"
+      "hold it back), on, or off (no wait for the display; the picture may tear)" },
     { "renderer", "gpu", ON_PC, NEEDS_ANY,
       "What draws the picture: gpu (the graphics card; OpenGL where it has neither Vulkan nor Direct3D 12),\n"
       "gl (OpenGL) or soft (the CPU, at the arcade's 640 by 480)" },
@@ -400,6 +420,31 @@ const char* config_get(const char* key) {
         }
     }
     return NULL;
+}
+
+/* rate: arcade (the board at 31 kHz, Kamui's JAMMA 31 kHz mode: 852 by 530 at 27 MHz), arcade15 (at 15 kHz: 852 by
+   537 interlaced at 13.5 MHz, a frame each field), dc (the Dreamcast's VGA, 858 by 525 at 27 MHz, the default) or 57
+   to 61; CVS2_FPS, for a test, any (0 as fast as it goes) */
+double config_rate(void) {
+    const char* fps = getenv("CVS2_FPS");
+    const char* r = config_get("rate");
+    double hz;
+    if (fps != NULL) {
+        return atof(fps);
+    }
+    if (r != NULL && strcmp(r, "arcade") == 0) {
+        return 27000000.0 / (852.0 * 530.0);
+    }
+    if (r != NULL && strcmp(r, "arcade15") == 0) {
+        return 2 * 13500000.0 / (852.0 * 537.0);
+    }
+    hz = r != NULL ? atof(r) : 0;
+    return hz >= 57 && hz <= 61 ? hz : 27000000.0 / (858.0 * 525.0);
+}
+
+int config_on(const char* key) {
+    const char* v = config_get(key);
+    return v != NULL && strcmp(v, "on") == 0 ? 1 : v != NULL && strcmp(v, "off") == 0 ? 0 : -1;
 }
 
 /* the line added to text, with its newline */

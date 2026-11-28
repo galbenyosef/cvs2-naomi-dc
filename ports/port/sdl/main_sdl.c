@@ -15,6 +15,7 @@
 #endif
 
 #include "naomi_host.h"
+#include "snd.h"
 #include "naomi_input.h"
 #include "rd.h"
 #ifdef CVS2_SDL3
@@ -36,6 +37,7 @@ void config_read(void);             /* start.c */
 void sdl_audio_open(void);         /* sdl_audio.c */
 void sdl_audio_frame(void);
 void sdl_audio_close(void);
+void sdl_audio_event(const SDL_Event* e);   /* an output unplugged */
 void snd_close(void);
 
 static SDL_Window* window;
@@ -258,7 +260,7 @@ static void screenshot(void) {
     save_bmp(name, frame, RD_WIDTH, RD_HEIGHT);
 }
 
-/* both boards: a 27 MHz pixel clock, 858 by 525 */
+/* the default rate, 59.94 Hz: 858 by 525 at 27 MHz */
 #define BOARD_RATE (27000000.0 / (858.0 * 525.0))
 static double frame_rate = BOARD_RATE;
 static double next_at;      /* the next frame's time, in performance counter ticks */
@@ -268,18 +270,16 @@ static int sync_keep;       /* after a stall, the frames kept on the display's r
 static void sync_snap(void);
 #endif
 
+/* after cvs2.cfg is read: its rate, and each frame's sound as long */
 static void pace_init(void) {
-    const char* fps = getenv("CVS2_FPS");
-    if (fps != NULL) {
-        frame_rate = atof(fps);
-    } else if (getenv("CVS2_FRAMES") != NULL) {
-        frame_rate = 0;
-    }
+    frame_rate = getenv("CVS2_FRAMES") != NULL && getenv("CVS2_FPS") == NULL ? 0 : config_rate();
+    snd_set_rate(frame_rate);
 }
 
 /* sleep most of the way, then spin the last 2 ms */
 static void pace(void) {
     double freq = (double)SDL_GetPerformanceFrequency(), step, now;
+    snd_set_rate(frame_rate);   /* again after a restart, which puts the sound's statics back */
     if (frame_rate <= 0) {
         return;
     }
@@ -305,8 +305,9 @@ static void pace(void) {
 
 #ifdef CVS2_SDL3
 /* The timer paces every renderer; vsync only times each present to a refresh. A display slower than the game's
-   59.94 Hz (a 50 Hz TV) would hold it back, so there vsync is off: from the display's mode, or measured, when the
-   frames come late with it on and in time without (a GL driver waits in the next frame's drawing, not the present) */
+   rate (a 50 Hz TV, or 60 Hz for rate = 61) would hold it back, so there vsync is off: from the display's mode, or
+   measured, when the frames come late with it on and in time without (a GL driver waits in the next frame's drawing,
+   not the present). cvs2.cfg's vsync = on or off decides it instead */
 enum { VSYNC_TRUSTED, VSYNC_TRIED_OFF, VSYNC_KEPT_OFF, VSYNC_NOT_THE_CAUSE };
 static int vsync_on = -1, vsync_trial;
 static Uint64 watch_last, watch_with;
@@ -314,21 +315,21 @@ static Uint64 watch_gaps[120];
 static int watch_frames;
 
 /* Exclusive full screen at the board's rate, with vsync. A display with variable refresh (VRR: G-Sync, FreeSync) on
-   follows the timer's 59.94 Hz, each frame shown as it comes. One without shows each frame for a whole number N of
+   follows the timer's rate, each frame shown as it comes. One without shows each frame for a whole number N of
    its refreshes, and against the timer one frame in every few hundred for one more (at 240 Hz, every 3 s): there the
    frames are locked to N refreshes (60.02 Hz at 240.08, 60.00 at 60), each present 2 ms before its refresh by the
    compositor's clock, the sound stretched to match (sdl_audio.c). Locked frames on a VRR display come unevenly (the
    clock means nothing there), so they are only for a display known to be without. Which: cvs2.cfg's vrr = on or off,
    else NVIDIA's driver, asked after a second of frames (it says so only for a program presenting), else not known,
-   and the timer stays. The presents themselves can't tell: SDL's swapchains queue them, not waiting a refresh each */
+   and the timer stays. At another rate the timer paces whichever, and the log says which. The presents themselves
+   can't tell: SDL's swapchains queue them, not waiting a refresh each */
 enum { SYNC_TIMER, SYNC_ASKING, SYNC_VRR, SYNC_LOCKED };
 static int sync_mode, sync_n, sync_frames;
 static float sync_hz;
 static double sync_lead;    /* ticks before the refresh */
 
 static int vrr_wanted(void) {
-    const char* v = config_get("vrr");
-    return v != NULL && strcmp(v, "on") == 0 ? 1 : v != NULL && strcmp(v, "off") == 0 ? 0 : -1;
+    return config_on("vrr");
 }
 
 /* the last refresh's time and the period, in performance counter ticks */
@@ -342,7 +343,7 @@ static int sync_clock(Uint64* last, Uint64* period) {
 }
 
 static void sync_say(const char* text) {
-    static char said[240];
+    static char said[320];
     if (strcmp(said, text) != 0) {
         snprintf(said, sizeof said, "%s", text);
         host_log("%s", text);
@@ -352,7 +353,7 @@ static void sync_say(const char* text) {
 /* vrr: 1 on, 0 off, -1 not known; how: who says */
 static void sync_set(int vrr, const char* how) {
     double freq = (double)SDL_GetPerformanceFrequency();
-    char text[240];
+    char text[320];
     Uint64 last, period;
     sync_mode = SYNC_TIMER, sync_step = 0, sync_keep = 0;
     if (vrr == 1) {
@@ -360,8 +361,12 @@ static void sync_set(int vrr, const char* how) {
         snprintf(text, sizeof text, "pacing: VRR on (%s): the timer at %.2f Hz, the display (%.2f Hz at most) following",
                  how, frame_rate, sync_hz);
     } else if (vrr < 0) {
-        snprintf(text, sizeof text, "pacing: VRR not known (%s): the timer at %.2f Hz (vrr = off locks the frames to the "
-                 "refreshes, for a display without)", how, frame_rate);
+        snprintf(text, sizeof text, "pacing: VRR not known (%s): the timer at %.2f Hz%s", how, frame_rate,
+                 fabs(frame_rate - BOARD_RATE) > 0.001 ? ""
+                 : " (vrr = off locks the frames to the refreshes, for a display without)");
+    } else if (fabs(frame_rate - BOARD_RATE) > 0.001) {
+        snprintf(text, sizeof text, "pacing: no VRR (%s): the timer at %.2f Hz, each frame shown at the refresh after "
+                 "it (locked to the refreshes only at the default rate)", how, frame_rate);
     } else if (!sync_clock(&last, &period) || fabs(period * sync_hz / freq - 1) > 0.005) {
         snprintf(text, sizeof text, "pacing: no VRR (%s), and no clock of the refreshes: the timer at %.2f Hz", how,
                  frame_rate);
@@ -382,9 +387,9 @@ static void sync_judge(void) {
     const SDL_DisplayMode* m = window != NULL ? SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window)) : NULL;
     int vrr = vrr_wanted();
     sync_hz = m != NULL ? m->refresh_rate : 0;
-    sync_mode = SYNC_TIMER, sync_step = 0, sync_keep = 0;
-    if (frame_rate <= 0 || fabs(frame_rate - BOARD_RATE) > 0.001 || vsync_on != 1 || renderer == NULL ||
-        fullscreen_kind() != FULL_EXCLUSIVE || sync_hz <= 0 || (sync_n = (int)(sync_hz / BOARD_RATE + 0.5)) < 1) {
+    sync_mode = SYNC_TIMER, sync_step = 0, sync_keep = 0, sync_frames = 0;
+    if (frame_rate <= 0 || vsync_on != 1 || renderer == NULL || fullscreen_kind() != FULL_EXCLUSIVE || sync_hz <= 0 ||
+        (sync_n = (int)(sync_hz / BOARD_RATE + 0.5)) < 1) {
         char text[100];
         snprintf(text, sizeof text, "pacing: the timer at %.2f Hz", frame_rate);
         sync_say(text);
@@ -398,19 +403,43 @@ static void sync_judge(void) {
     sync_frames = 0;
 }
 
-/* after each present: NVIDIA's driver asked, a second into exclusive full screen */
+/* after each present: NVIDIA's driver asked, a second into exclusive full screen, and if it didn't say yes, once more
+   ten seconds in (a mode just switched to may not have its variable refresh yet); the log has its bits. Its "on" is
+   for presents it sees as the program's own, Direct3D's: with Vulkan's or OpenGL's it said off on a display whose
+   own readout showed its refresh following the game. So there its "off" is not known (the timer, unlocked), unless
+   the display is in VRR mode, which in exclusive full screen only this program's presents can have made it */
 static void sync_presented(void) {
-    if (sync_mode != SYNC_ASKING || ++sync_frames < 60) {
+    if (sync_mode == SYNC_ASKING ? ++sync_frames < 60 : sync_frames <= 0 || ++sync_frames != 600) {
         return;
     }
 #ifdef _WIN32
     {
+        const char* api = gpu != NULL ? SDL_GetGPUDeviceDriver(gpu) : glr ? "opengl" : "";
+        int seen = api != NULL && strcmp(api, "direct3d12") == 0;
+        unsigned bits = 0;
         int vrr = display_vrr(SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER,
-                                                     NULL));
-        sync_set(vrr, vrr >= 0 ? "NVIDIA's driver" : "no NVIDIA driver to ask");
+                                                     NULL), &bits);
+        int asked = vrr >= 0;
+        char how[240];
+        snprintf(how, sizeof how, "NVIDIA's driver: on %s, possible %s, requested %s, indicator %s, display in VRR %s%s%s%s",
+                 bits & 1 ? "yes" : "no", bits & 2 ? "yes" : "no", bits & 4 ? "yes" : "no", bits & 8 ? "yes" : "no",
+                 bits & 16 ? "yes" : "no", vrr == 0 && !(bits & 16) && !seen ? "; it may not see " : "",
+                 vrr == 0 && !(bits & 16) && !seen ? api : "",
+                 vrr == 0 && !(bits & 16) && !seen ? "'s presents: the display's own refresh readout tells" : "");
+        if (vrr == 0 && (bits & 16)) {
+            vrr = 1;
+        } else if (vrr == 0 && !seen) {
+            vrr = -1;
+        }
+        if (vrr == 1 && sync_mode == SYNC_VRR) {
+            return;
+        }
+        sync_set(vrr, asked ? how : "no NVIDIA driver to ask");
+        sync_frames = asked && vrr != 1 && sync_frames < 600 ? sync_frames : 0;
     }
 #else
     sync_set(-1, "nothing to ask");
+    sync_frames = 0;
 #endif
 }
 
@@ -427,7 +456,8 @@ static void set_vsync(void) {
     const SDL_DisplayMode* m = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window));
     float hz = m != NULL ? m->refresh_rate : 0;
     int off = vsync_trial == VSYNC_TRIED_OFF || vsync_trial == VSYNC_KEPT_OFF;
-    int on = !off && !(frame_rate > 0 && hz > 0 && hz < frame_rate - 1);
+    int on = config_on("vsync") >= 0 ? config_on("vsync")
+                                      : !off && !(frame_rate > 0 && hz > 0 && hz < frame_rate - 0.05);
     if (on != vsync_on) {
         if (!SDL_SetRenderVSync(renderer, on)) {
             host_log("pacing: vsync not set (%s)", SDL_GetError());
@@ -453,7 +483,7 @@ static void watch_vsync(void) {
     Uint64 now = SDL_GetPerformanceCounter(), step, mid;
     sync_presented();
     if (frame_rate <= 0 || vsync_trial == VSYNC_KEPT_OFF || vsync_trial == VSYNC_NOT_THE_CAUSE ||
-        sync_mode == SYNC_LOCKED) {
+        sync_mode == SYNC_LOCKED || config_on("vsync") >= 0) {
         watch_frames = 0, watch_last = 0;
         return;
     }
@@ -1689,7 +1719,6 @@ int main(int argc, char** argv) {
         return 1;
     }
     host_divzero_install();
-    pace_init();
 #ifdef CVS2_SDL3
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | (test_run ? 0 : SDL_INIT_GAMEPAD))) {
 #else
@@ -1714,6 +1743,7 @@ int main(int argc, char** argv) {
         SDL_SetWindowTitle(window, game_title());
     }
     rd_quality(config_get("render"));   /* CVS2_RDQUALITY overrides it */
+    pace_init();
 #ifdef CVS2_SDL3
     view_settings();
 #endif
@@ -1740,6 +1770,7 @@ int main(int argc, char** argv) {
                 quit |= e.type == SDL_EVENT_QUIT;
                 continue;
             }
+            sdl_audio_event(&e);
             input_event(&e);
             if (window_key(&e)) {
                 continue;
@@ -1754,6 +1785,7 @@ int main(int argc, char** argv) {
                 switch_req = 1;
             }
         }
+        sdl_audio_turn(menu_active());
         if (menu_active()) {
             present_menu();
             continue;

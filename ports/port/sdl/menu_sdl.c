@@ -1,6 +1,6 @@
 /*
  * menu_sdl.c  The controls screen (F1): each player's keys and buttons, the picture's settings, full screen, the arcade's free play
- * or the Dreamcast's unlock, the sound's limiter, the Dreamcast's language, the arcade disc (in a build with the US disc's game), and exit, over the paused game
+ * or the Dreamcast's unlock, the sound's limiter, output and mode, the Dreamcast's language, the arcade disc (in a build with the US disc's game), and exit, over the paused game
  */
 
 #include <stdio.h>
@@ -15,20 +15,20 @@
 #include "menu_sdl.h"
 #include "menu_font.h"
 
-enum { SCALE = 2, CW = 6 * SCALE, CH = 16, LEFT = 32, TOP = 16 };     /* 29 lines */
+enum { SCALE = 2, CW = 6 * SCALE, CH = 16, LEFT = 32, TOP = 16 };     /* 29 lines, more a line closer */
 
 #define WHITE 0xFFFFFFFFu
 #define YELLOW 0xFFFFE040u
 #define GREY 0xFFA0A0A0u
 
 static uint32_t* dst;
-static int dst_w, dst_h;
+static int dst_w, dst_h, line_h = CH;
 
 static void draw_text(int col, int line, const char* s, uint32_t color) {
     int x = LEFT + col * CW;
     for (; *s != 0 && x + CW <= dst_w - LEFT / 2; s++, x += CW) {
         char c[2] = { *s, 0 };
-        menu_text(dst, dst_w, dst_h, x, TOP + line * CH, c, color, SCALE);
+        menu_text(dst, dst_w, dst_h, x, TOP + line * line_h, c, color, SCALE);
     }
 }
 
@@ -38,7 +38,8 @@ static const char* const labels[ACTIONS] = {
 };
 
 enum {
-    ROW_RENDERER = ACTIONS, ROW_PICTURE, ROW_SPRITES, ROW_HUD, ROW_SCALE, ROW_FULL, ROW_FREEPLAY, ROW_SOUND,
+    ROW_RENDERER = ACTIONS, ROW_PICTURE, ROW_SPRITES, ROW_HUD, ROW_SCALE, ROW_FULL, ROW_FREEPLAY, ROW_SOUND, ROW_OUTPUT,
+    ROW_MODE,
 #ifdef CVS2_DC
     ROW_LANGUAGE,
 #endif
@@ -77,13 +78,12 @@ static void change_scale(int way) {
     scale_set(scales[now].mode);
 }
 
-/* a row left out: the Dreamcast's language with no English patch there */
+/* a row left out: the sound's mode but on Windows; the Dreamcast's language with no English patch there */
 static int row_hidden(int a) {
 #ifdef CVS2_DC
-    return a == ROW_LANGUAGE && !host_english_found;
+    return (a == ROW_MODE && sdl_audio_mode() < 0) || (a == ROW_LANGUAGE && !host_english_found);
 #else
-    (void)a;
-    return 0;
+    return a == ROW_MODE && sdl_audio_mode() < 0;
 #endif
 }
 
@@ -207,6 +207,32 @@ static void change_sound(void) {
     config_set("sound_limit", aica_limit() ? "on" : "off");
 }
 
+/* the sound's output (sdl_audio.c), at once, kept in cvs2.cfg as audio_device: the default, then each output SDL
+   lists, by its name */
+static const char* output(void) {
+    const char* name = config_get("audio_device");
+    return name != NULL && name[0] != 0 ? name : "default";
+}
+
+static void change_output(int way) {
+    int n = sdl_audio_outputs(), i, now = -1;
+    for (i = 0; i < n; i++) {
+        if (strcmp(output(), sdl_audio_output(i)) == 0) {
+            now = i;
+        }
+    }
+    now = (now + 1 + way + n + 1) % (n + 1) - 1;    /* -1, the default */
+    config_set("audio_device", sdl_audio_output(now));
+    sdl_audio_use(output());
+}
+
+/* the sound's mode (sdl_audio.c), at once, kept in cvs2.cfg as audio_exclusive: exclusive (on, the default) or
+   shared */
+static void change_mode(void) {
+    config_set("audio_exclusive", sdl_audio_mode() == AUDIO_SHARED ? "on" : "off");
+    sdl_audio_mode_changed();
+}
+
 #ifdef CVS2_US
 /* the arcade disc, cvs2.cfg's version, from the arcade's next start: auto (the one found, GDL-0007A when both are),
    GDL-0007A or the US disc's GDL-0008 */
@@ -272,6 +298,16 @@ static const char* setting(int a, char* buf, size_t size) {
         snprintf(buf, size, "%s", arcade() ? (host_freeplay ? "ON" : "OFF") : host_unlock ? "ALL" : "EARNED");
     } else if (a == ROW_SOUND) {
         snprintf(buf, size, "%s", aica_limit() ? "ON" : "OFF");
+    } else if (a == ROW_OUTPUT) {
+        /* N/A: not there or didn't open, the default playing; cut to the screen's width */
+        size_t fit = (size_t)((dst_w - LEFT - LEFT / 2) / CW - 13 - 4);
+        snprintf(buf, size, "%s%s", sdl_audio_on_default() ? "N/A: " : "", output());
+        if (fit >= 3 && fit < size && strlen(buf) > fit) {
+            strcpy(buf + fit - 2, "..");
+        }
+    } else if (a == ROW_MODE) {
+        static const char* const modes[] = { "SHARED", "EXCLUSIVE", "SHARED (exclusive refused)" };
+        snprintf(buf, size, "%s", modes[sdl_audio_mode()]);
 #ifdef CVS2_DC
     } else if (a == ROW_LANGUAGE) {
         /* and the one playing, when the setting starts the other at the next start */
@@ -342,6 +378,8 @@ void menu_draw(uint32_t* frame, int w, int h) {
     SDL_Gamepad* pad = input_pad(player);
     int i, a, n;
     dst = frame, dst_w = w, dst_h = h;
+    n = row_line(ROWS) + 1;     /* the last line, the help's second */
+    line_h = TOP + n * CH + 7 * SCALE <= h ? CH : (h - TOP - 7 * SCALE) / n;
     for (i = 0; i < w * h; i++) {
         frame[i] = 0xFF000000u | ((frame[i] >> 2) & 0x3F3F3Fu);
     }
@@ -377,11 +415,11 @@ void menu_draw(uint32_t* frame, int w, int h) {
             continue;
         }
 #endif
-        if (a >= ROW_RENDERER && a <= ROW_SOUND) {
+        if (a >= ROW_RENDERER && a <= ROW_MODE) {
             draw_text(0, row_line(a),
                       a == ROW_RENDERER ? "RENDERER" : a == ROW_PICTURE ? "PICTURE" : a == ROW_SPRITES ? "SPRITES"
                       : a == ROW_HUD ? "HUD" : a == ROW_SCALE ? "SCALE" : a == ROW_FULL ? "FULL SCREEN"
-                      : a == ROW_SOUND ? "SOUND LIMIT"
+                      : a == ROW_SOUND ? "SOUND LIMIT" : a == ROW_OUTPUT ? "SOUND OUTPUT" : a == ROW_MODE ? "SOUND MODE"
                       : arcade() ? "FREE PLAY" : "UNLOCK", color);
             snprintf(line, sizeof line, "< %s >", setting(a, one, sizeof one));
             draw_text(13, row_line(a), line, color);
@@ -435,6 +473,10 @@ static void act(int up, int down, int left, int right, int enter, int reset, int
         change_freeplay();
     } else if ((left || right || enter) && row == ROW_SOUND) {
         change_sound();
+    } else if ((left || right || enter) && row == ROW_OUTPUT) {
+        change_output(left ? -1 : 1);
+    } else if ((left || right || enter) && row == ROW_MODE) {
+        change_mode();
 #ifdef CVS2_DC
     } else if ((left || right || enter) && row == ROW_LANGUAGE) {
         change_language();

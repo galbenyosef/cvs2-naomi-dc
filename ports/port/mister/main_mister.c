@@ -4,8 +4,10 @@
  */
 
 #define _GNU_SOURCE     /* RUSAGE_THREAD */
+#include <dirent.h>
 #include <errno.h>
 #include <execinfo.h>
+#include <fcntl.h>
 #include <malloc.h>
 #include <sched.h>
 #include <signal.h>
@@ -16,6 +18,7 @@
 #include <ucontext.h>
 #include <unistd.h>
 #include <sys/resource.h>
+#include <sys/syscall.h>
 
 #include "mister_front.h"
 #include "naomi_host.h"
@@ -217,22 +220,37 @@ static void screenshot(const uint32_t* px, const char* kind) {
     }
 }
 
-/* both boards: a 27 MHz pixel clock, 858 by 525 */
-static double frame_rate = 27000000.0 / (858.0 * 525.0);
+static double frame_rate;
 static uint64_t next_frame;
 
+/* after cvs2.cfg is read: its rate, for the timer, the scan (mister_pinedra.c) and the sound */
 static void pace_init(void) {
-    const char* fps = getenv("CVS2_FPS");
-    if (fps != NULL) {
-        frame_rate = atof(fps);
-    } else if (test_run) {
-        frame_rate = 0;
-    }
+    frame_rate = test_run && getenv("CVS2_FPS") == NULL ? 0 : config_rate();
 }
 
-/* by the clock, unless the swap waited for the core's vblank */
+double mister_rate(void) {
+    return frame_rate > 0 ? frame_rate : config_rate();
+}
+
+int mister_test_run(void) {
+    return test_run;
+}
+
+/* by the clock, unless the swap waited for the core's vblank: a sleep to the frame's time, so the game's thread
+   (SCHED_FIFO) leaves CPU0 to the others meanwhile */
 static void pace(void) {
+    static int said;
     uint64_t now, step;
+    if (!said) {
+        said = 1;
+        if (mister_gl_vsynced()) {
+            host_log("pacing: the swap at the output's vblank (vsync)");
+        } else if (frame_rate > 0) {
+            host_log("pacing: the game's timer at %.2f Hz, the swap not waiting for a vblank", frame_rate);
+        } else {
+            host_log("pacing: none (a test run without vsync or CVS2_FPS: as fast as it goes)");
+        }
+    }
     if (frame_rate <= 0 || mister_gl_vsynced()) {
         return;
     }
@@ -323,7 +341,197 @@ static unsigned rss_kb(int anon) {
     return (unsigned)((anon ? resident - shared : resident) * (unsigned long)sysconf(_SC_PAGESIZE) / 1024);
 }
 
-/* CVS2_FRAMELOG=file: each frame's parts in microseconds, the sound queue and the memory, to see where its time goes */
+/* the process's other threads (the GL driver's, the sound's, the writers'), each one's CPU time read a frame for the
+frame log; sound: the one named SDLAudio */
+#define TASKS 24
+static struct {
+    int tid, sound;
+    uint64_t last;
+} tasks[TASKS];
+static int ntasks;
+
+static uint64_t task_cpu_us(int tid) {
+    struct timespec t;
+    clockid_t c = (clockid_t)(~(unsigned)tid << 3 | 6);     /* the kernel's per-thread CPU clock (CPUCLOCK_SCHED) */
+    if (clock_gettime(c, &t) != 0) {
+        return 0;
+    }
+    return (uint64_t)t.tv_sec * 1000000u + (uint64_t)t.tv_nsec / 1000u;
+}
+
+static void tasks_find(void) {
+    DIR* d = opendir("/proc/self/task");
+    struct dirent* e;
+    int me = (int)syscall(SYS_gettid);
+    ntasks = 0;
+    while (d != NULL && (e = readdir(d)) != NULL && ntasks < TASKS) {
+        char path[64], name[32] = "";
+        FILE* f;
+        int tid = atoi(e->d_name);
+        if (tid <= 0 || tid == me) {
+            continue;
+        }
+        snprintf(path, sizeof path, "/proc/self/task/%d/comm", tid);
+        f = fopen(path, "r");
+        if (f != NULL) {
+            if (fgets(name, sizeof name, f) == NULL) {
+                name[0] = 0;
+            }
+            fclose(f);
+        }
+        tasks[ntasks].tid = tid;
+        tasks[ntasks].sound = strncmp(name, "SDLAudio", 8) == 0;
+        tasks[ntasks].last = task_cpu_us(tid);
+        ntasks++;
+    }
+    if (d != NULL) {
+        closedir(d);
+    }
+}
+
+/* the other threads' CPU time since the last call, and the sound thread's part of it */
+static void tasks_cpu(unsigned* others, unsigned* sound) {
+    int i;
+    *others = *sound = 0;
+    for (i = 0; i < ntasks; i++) {
+        uint64_t now = task_cpu_us(tasks[i].tid), d = now >= tasks[i].last ? now - tasks[i].last : 0;
+        tasks[i].last = now;
+        *others += (unsigned)d;
+        *sound += tasks[i].sound ? (unsigned)d : 0;
+    }
+}
+
+/* from the kernel's schedstat: the game thread's time waiting for a CPU it could have run on, and the wrapper's
+   (MiSTer_CVS2, which reads the pads into shared memory every 8 ms) turns on a CPU and its time waiting for one */
+static int sched_fd = -1, pad_fd = -1;
+
+static void schedstat(int fd, uint64_t* wait_us, uint64_t* turns) {
+    char b[96];
+    unsigned long long run, wait, n_turns;
+    ssize_t n = fd >= 0 ? pread(fd, b, sizeof b - 1, 0) : 0;
+    *wait_us = *turns = 0;
+    if (n > 0) {
+        b[n] = 0;
+        if (sscanf(b, "%llu %llu %llu", &run, &wait, &n_turns) == 3) {
+            *wait_us = wait / 1000, *turns = n_turns;
+        }
+    }
+}
+
+/* the wrapper's process, 0 when the game runs without it */
+static int wrapper_pid(void) {
+    DIR* d = opendir("/proc");
+    struct dirent* e;
+    int pid = 0;
+    while (d != NULL && pid == 0 && (e = readdir(d)) != NULL) {
+        char path[300], name[32] = "";
+        FILE* f;
+        if (atoi(e->d_name) <= 0) {
+            continue;
+        }
+        snprintf(path, sizeof path, "/proc/%s/comm", e->d_name);
+        if ((f = fopen(path, "r")) != NULL) {
+            if (fgets(name, sizeof name, f) != NULL && strncmp(name, "MiSTer_CVS2", 11) == 0) {
+                pid = atoi(e->d_name);
+            }
+            fclose(f);
+        }
+    }
+    if (d != NULL) {
+        closedir(d);
+    }
+    return pid;
+}
+
+static int wrapper_schedstat(void) {
+    char path[64];
+    int pid = wrapper_pid();
+    snprintf(path, sizeof path, "/proc/%d/schedstat", pid);
+    return pid > 0 ? open(path, O_RDONLY) : -1;
+}
+
+/* CVS2_TASKS=file: every task on the system with its CPU, its run time and its time waiting for a CPU (in
+   microseconds, from schedstat), at the frame log's 300th frame and at the end: who else ran in between */
+static void tasks_snapshot(const char* when) {
+    const char* path = getenv("CVS2_TASKS");
+    DIR *d, *t;
+    struct dirent *e, *k;
+    FILE* f = path != NULL ? fopen(path, "a") : NULL;
+    if (f == NULL) {
+        return;
+    }
+    fprintf(f, "snapshot %s %u\n", when, presented);
+    {
+        static const char* const whole[] = { "/proc/stat", "/proc/interrupts", "/proc/softirqs" };
+        size_t i;
+        for (i = 0; i < sizeof whole / sizeof *whole; i++) {
+            FILE* g = fopen(whole[i], "r");
+            char line[512];
+            while (g != NULL && fgets(line, sizeof line, g) != NULL) {
+                fprintf(f, "%s %s", whole[i], line);
+            }
+            if (g != NULL) {
+                fclose(g);
+            }
+        }
+    }
+    for (d = opendir("/proc"); d != NULL && (e = readdir(d)) != NULL;) {
+        char dir[288];
+        if (atoi(e->d_name) <= 0) {
+            continue;
+        }
+        snprintf(dir, sizeof dir, "/proc/%s/task", e->d_name);
+        for (t = opendir(dir); t != NULL && (k = readdir(t)) != NULL;) {
+            char file[576], line[512], comm[64] = "?";
+            unsigned long long run = 0, wait = 0;
+            int cpu = -1;
+            char* q2;
+            FILE* g;
+            if (atoi(k->d_name) <= 0) {
+                continue;
+            }
+            snprintf(file, sizeof file, "%s/%s/schedstat", dir, k->d_name);
+            if ((g = fopen(file, "r")) != NULL) {
+                if (fscanf(g, "%llu %llu", &run, &wait) != 2) {
+                    run = wait = 0;
+                }
+                fclose(g);
+            }
+            snprintf(file, sizeof file, "%s/%s/stat", dir, k->d_name);
+            if ((g = fopen(file, "r")) != NULL) {
+                if (fgets(line, sizeof line, g) != NULL) {
+                    char *open = strchr(line, '('), *close = strrchr(line, ')');
+                    if (open != NULL && close != NULL && close > open) {
+                        int i;
+                        char* q = close + 2;
+                        snprintf(comm, sizeof comm, "%.*s", (int)(close - open - 1), open + 1);
+                        for (i = 3; i < 39 && q != NULL; i++) {     /* field 39: the CPU it last ran on */
+                            q = strchr(q, ' ');
+                            q = q != NULL ? q + 1 : NULL;
+                        }
+                        cpu = q != NULL ? atoi(q) : -1;
+                    }
+                }
+                fclose(g);
+            }
+            for (q2 = comm; *q2 != 0; q2++) {
+                *q2 = *q2 == ' ' ? '_' : *q2;
+            }
+            fprintf(f, "%s %s %s %d %llu %llu\n", e->d_name, k->d_name, comm, cpu, run / 1000, wait / 1000);
+        }
+        if (t != NULL) {
+            closedir(t);
+        }
+    }
+    if (d != NULL) {
+        closedir(d);
+    }
+    fclose(f);
+}
+
+/* CVS2_FRAMELOG=file: each frame's parts in microseconds, the sound queue and the memory, to see where its time goes;
+   then the GL's part of draw (with CVS2_GL_TIMES=1 its state, textures and draw calls timed), what it sent, the times
+   the game's thread was put off its CPU, and the other threads' CPU time */
 static FILE* frame_file;
 
 static void frame_log(void) {
@@ -347,14 +555,24 @@ static void frame_log(void) {
             for (i = 0; i < T_SPANS; i++) {
                 fprintf(f, " %s", span_names[i]);
             }
-            fprintf(f, " queued dry dropped rss_kb anon_kb heap_kb\n");
+            fprintf(f, " queued dry dropped rss_kb anon_kb heap_kb build state tex calls uploads up_kb cluts remakes"
+                       " batches tris offcpu others sound_cpu present_cpu waited pad_turns pad_wait\n");
+            sched_fd = open("/proc/thread-self/schedstat", O_RDONLY);
+            pad_fd = wrapper_schedstat();
         }
     }
     f = frame_file;
     if (f == NULL) {
         return;
     }
-    if (presented % 60 == 0 || rss == 0) {
+    if (presented % 300 == 1) {
+        tasks_find();   /* threads come and go: the driver's, the writers' */
+    }
+    if (presented == 300) {
+        tasks_snapshot("start");
+    }
+    /* every 30 s: mallinfo walks malloc's free lists, and with /proc's reads took a turn 1 to 3 ms */
+    if (presented % 1800 == 0 || rss == 0) {
         struct mallinfo m = mallinfo();
         rss = rss_kb(0);
         anon = rss_kb(1);
@@ -364,7 +582,24 @@ static void frame_log(void) {
     for (i = 0; i < T_SPANS; i++) {
         fprintf(f, " %u", (unsigned)spans[i].last);
     }
-    fprintf(f, " %u %u %u %u %u %u\n", mister_audio_queued, mister_audio_dry, mister_audio_dropped, rss, anon, heap);
+    fprintf(f, " %u %u %u %u %u %u", mister_audio_queued, mister_audio_dry, mister_audio_dropped, rss, anon, heap);
+    {
+        static long last_off;
+        static uint64_t last_present, last_wait, last_pad_wait, last_pad_turns;
+        const RD_GL1_STATS* g = mister_gl_stats();
+        unsigned others, sound;
+        long off = switches();
+        uint64_t wait, turns, pad_wait, pad_turns;
+        tasks_cpu(&others, &sound);
+        schedstat(sched_fd, &wait, &turns);
+        schedstat(pad_fd, &pad_wait, &pad_turns);
+        fprintf(f, " %u %u %u %u %d %u %d %d %d %d %ld %u %u %u %u %u %u\n", g->us_build, g->us_state, g->us_tex,
+                g->us_calls, g->uploads, g->upload_bytes / 1024, g->cluts, g->remakes, g->batches, g->tris,
+                off - last_off, others, sound, (unsigned)(present_cpu - last_present), (unsigned)(wait - last_wait),
+                (unsigned)(pad_turns - last_pad_turns), (unsigned)(pad_wait - last_pad_wait));
+        last_off = off, last_present = present_cpu, last_wait = wait;
+        last_pad_turns = pad_turns, last_pad_wait = pad_wait;
+    }
 }
 
 static RD_GL1_STATS gl_sum;     /* the frames' since the last log */
@@ -473,7 +708,9 @@ static void stats_frame(void) {
              (double)gl_sum.uploads / stat_frames,
              (double)gl_sum.batches / stat_frames, (double)gl_sum.tris / stat_frames, (double)gl_sum.verts / stat_frames);
     memset(&gl_sum, 0, sizeof gl_sum);
-    memory_line();
+    if (presented % 1800 < stat_every) {
+        memory_line();  /* every 30 s, with the frame log's: see frame_log */
+    }
     memset(spans, 0, sizeof spans);
     stat_frames = 0;
     stat_start = now;
@@ -653,6 +890,50 @@ int mister_pin(int cpu) {
     return 1;
 }
 
+/* a thread started from the game's has its CPU, which Pinedra's driver pins to CPU0: the threads that write to the
+   card go to CPU1, where their bursts don't hold the game */
+void mister_on_cpu1(void) {
+    cpu_set_t set;
+    CPU_ZERO(&set);
+    CPU_SET(1, &set);
+    sched_setaffinity(0, sizeof set, &set);
+}
+
+#ifndef SCHED_RESET_ON_FORK
+#define SCHED_RESET_ON_FORK 0x40000000
+#endif
+
+/* The game thread runs SCHED_FIFO at priority 10 (CVS2_GAME_FIFO=P another, 0 none), so no ordinary task takes CPU0
+   from it while it runs: the driver's thread there and the kernel's workers run while it waits for the swap, as about
+   7 ms of each frame (the kernel's real-time limit still leaves them 5% of each second). It halved q6398-1's frames
+   over 18 ms. The threads it starts after are ordinary ones (SCHED_RESET_ON_FORK: the image's read ahead took it
+   298 ms as one of its own priority). Not while the wrapper's pad loop can run only on CPU0 (an older MiSTer_CVS2):
+   in a heavy stretch the game never waits, and the pads went unread for 13 frames. Without FIFO it runs at nice -10
+   (CVS2_GAME_NICE=N another). After the game's start, so a first start's unpacking runs as an ordinary task. */
+static void game_priority(void) {
+    const char* fifo = getenv("CVS2_GAME_FIFO");
+    const char* nice = getenv("CVS2_GAME_NICE");
+    int p = fifo != NULL ? atoi(fifo) : 10, w = wrapper_pid();
+    cpu_set_t on;
+    if (p > 0 && w > 0 && sched_getaffinity(w, sizeof on, &on) == 0 && CPU_ISSET(0, &on) && !CPU_ISSET(1, &on)) {
+        host_log("game thread: not SCHED_FIFO: the wrapper's pads are read on CPU0 only");
+        p = 0;
+    }
+    if (p > 0) {
+        struct sched_param sp;
+        sp.sched_priority = p;
+        if (sched_setscheduler(0, SCHED_FIFO | SCHED_RESET_ON_FORK, &sp) == 0) {
+            host_log("game thread: SCHED_FIFO %d", p);
+            return;
+        }
+        host_log("game thread: SCHED_FIFO %d: %s", p, strerror(errno));
+    }
+    p = nice != NULL ? atoi(nice) : -10;
+    if (setpriority(PRIO_PROCESS, (id_t)syscall(SYS_gettid), p) != 0) {
+        host_log("game thread: nice %d: %s", p, strerror(errno));
+    }
+}
+
 void* host_try_malloc(size_t bytes) {
     return malloc(bytes);
 }
@@ -749,7 +1030,7 @@ int main(int argc, char** argv) {
         stat_every = (unsigned)atoi(getenv("CVS2_STATS"));
     }
     mister_timed = stat_every != 0 || getenv("CVS2_FRAMELOG") != NULL;
-    rd_gl1_timed = mister_timed;
+    rd_gl1_timed = mister_timed ? (getenv("CVS2_GL_TIMES") != NULL ? 2 : 1) : 0;
     snd_drv_quiet(stat_every == 0);
     host_stubs_quiet = stat_every == 0;
     set_defaults();
@@ -763,11 +1044,11 @@ int main(int argc, char** argv) {
     }
     signal(SIGTERM, on_stop);
     signal(SIGINT, on_stop);
-    pace_init();
     /* 10 + PICK_ when the data is missing or unreadable: the wrapper says so on the OSD */
     if (!pick_game(argc, argv)) {
         return pick_why() != PICK_QUIT ? 10 + pick_why() : 1;
     }
+    pace_init();
     rd_quality(config_get("render"));
     fl_timing = getenv("CVS2_LOAD_TIMES") != NULL && atoi(getenv("CVS2_LOAD_TIMES")) != 0;
     if (getenv("CVS2_STALL_MS") != NULL) {
@@ -790,6 +1071,7 @@ int main(int argc, char** argv) {
     if (!start_game()) {
         return pick_why() != PICK_QUIT ? 10 + pick_why() : 1;
     }
+    game_priority();
     hunting = hunt_init(!test_run);
     for (;;) {
         uint64_t start, presenting, sounded, cpu, cpu_presenting;
@@ -835,6 +1117,7 @@ int main(int argc, char** argv) {
         faults(&major_end, &minor_end);
         gap_mark(&gap);
         slow_frame(span_us() - start, major_end - major, minor_end - minor);
+        mister_prof_turn(span_us() - start);
         frame_log();
         stats_frame();
         if ((frames_left > 0 && --frames_left == 0) || (hunt_done && test_run) || mister_input_quit() || stop_req) {
@@ -843,6 +1126,7 @@ int main(int argc, char** argv) {
     }
     if (frame_file != NULL) {
         fclose(frame_file);
+        tasks_snapshot("end");
     }
     mister_save_flush();
     mister_prof_stop();

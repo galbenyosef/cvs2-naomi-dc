@@ -363,8 +363,9 @@ float4 ps_main(VOut i) : SV_Target0 {
     int4 c = base;
     if (flags & F_TEX) {
         int k = 0;
-        /* cf.w: a flat triangle, a sprite (4: the front, as the game has it) */
-        bool sprite = i.cf.w != 0 && i.cf.w != 4;
+        /* cf.w: a flat triangle, a sprite (4: the front, as the game has it; 5: hud smooth's front read texel by
+           texel, only from its own texels) */
+        bool sprite = i.cf.w != 0 && i.cf.w != 4 && i.cf.w != 5;
         int smode = sprite ? sprite_mode : 0;
         float2 uv = float2(u, v), fw = 0;
         if (levels > 0) {
@@ -408,7 +409,7 @@ float4 ps_main(VOut i) : SV_Target0 {
                 t.yzw = a > 0 ? (int3)((c00.yzw * aw.x + c10.yzw * aw.y + c01.yzw * aw.z + c11.yzw * aw.w) / a) : (int3)c00.yzw;
             }
         } else {
-            t = sample_tex(k, u, v, smode, fw, i.uvb);
+            t = sample_tex(k, u, v, i.cf.w == 5 ? 3 : smode, fw, i.uvb);
         }
         if (!(flags & F_TEX_ALPHA)) {
             t.x = 255;

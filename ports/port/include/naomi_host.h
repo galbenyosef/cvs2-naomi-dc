@@ -146,6 +146,7 @@ void host_stub(const char* name);   /* a library routine the port lacks: says so
 void host_stub_report(void);
 extern int host_stubs_quiet;    /* the MiSTer: the stubs' first calls not logged */
 unsigned host_frame(void);
+uint64_t host_time_us(void);        /* the board's timer at this frame's start: the frames' lengths so far */
 extern uint32_t host_fills;         /* counts the port's writes into the game's memory: ROM and disc reads */
 void host_log(const char* fmt, ...);
 /* how far the start has got, for a front end that keeps it (the PSP's crumbs); NULL elsewhere */
@@ -292,6 +293,8 @@ const char* pick_message(void);         /* why none can run ("" when the player 
 enum { PICK_QUIT, PICK_NO_DATA, PICK_NO_ARCADE, PICK_NO_DC, PICK_BAD_DISC, PICK_NO_ROOM };
 int pick_why(void);                     /* why pick_game or start_game gave up: a PICK_ */
 const char* config_get(const char* key);             /* cvs2.cfg's, or NULL */
+double config_rate(void);                            /* the game's frames a second: rate, or CVS2_FPS; 0 unpaced */
+int config_on(const char* key);                      /* cvs2.cfg's key: 1 on, 0 off, -1 auto or not set */
 const char* host_save_path(const char* name);
 void config_set(const char* key, const char* value); /* and saves cvs2.cfg */
 int start_game(void);

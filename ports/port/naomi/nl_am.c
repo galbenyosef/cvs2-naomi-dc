@@ -298,7 +298,7 @@ void host_clock(struct tm* out) {
         start = fixed ? (time_t)strtoll(e, NULL, 10) : time(NULL);
         looked = 1;
     }
-    t = start + (time_t)((uint64_t)host_frame() * 16683u / 1000000u);
+    t = start + (time_t)(host_time_us() / 1000000u);
     if (t != last_t) {
         last = *(fixed ? gmtime(&t) : localtime(&t));
         last_t = t;

@@ -43,10 +43,14 @@ typedef struct {
     uint32_t upload_bytes;
     uint32_t us_build, us_draw;     /* the lists put in order, drawing as it goes, and the last draws: a clock read
                                        a frame, not a draw or an upload (on the MiSTer each is a system call) */
+    uint32_t us_state, us_tex, us_calls;    /* with rd_gl1_timed 2: the batches' state set (their textures' uploads
+                                               among it), the textures sent, and the draw calls */
+    int cluts, remakes;             /* palettes sent; textures made (not their texels sent again) */
 } RD_GL1_STATS;
 
 extern RD_GL1_STATS rd_gl1_stats;   /* the last frame's */
-extern int rd_gl1_timed;            /* us_build and us_draw kept (1); 0: no clock read */
+extern int rd_gl1_timed;            /* us_build and us_draw kept (1), and us_state, us_tex, us_calls (2: clock reads
+                                       at each draw and texture); 0: no clock read */
 
 typedef struct {
     int textures;                   /* the GL textures held for the lists' (not the pool's) */

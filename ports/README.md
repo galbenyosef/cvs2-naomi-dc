@@ -86,10 +86,14 @@ PLAYING.md` (from `port/dist`). The game makes `cvs2.cfg` at its first start, ev
 commented out with its default (`settings[]` in `port/sdl/start.c`), and adds to an older one each setting it
 doesn't name, leaving the player's lines as they are; no package ships one, so an upgrade never replaces it.
 
-Both versions run at their boards' own 59.94 frames a second, whatever the monitor's refresh rate: a timer paces
-every renderer, and vsync only times each present to a refresh. Where vsync would hold the game back (a display
-slower than 59.94 Hz, by its mode or measured: frames late with vsync on and in time without), it is turned off and
-the log says so. `CVS2_FPS=n` sets another rate, and `CVS2_FPS=0` runs as fast as it can.
+Both versions run at 59.94 frames a second by default, the Dreamcast's VGA (858 by 525 at 27 MHz), whatever the
+monitor's refresh rate: a timer paces every renderer, and vsync only times each present to a refresh. The arcade
+board runs a little slower: its Kamui library sets 852 by 530 at 31 kHz (59.79 Hz) and 852 by 537 interlaced at
+15 kHz, a frame each field (59.01 Hz). `rate` in `cvs2.cfg` (`dc`, `arcade`, `arcade15` or 57 to 61) sets the timer
+and each frame's sound together; the music keeps its own tempo, each cue on its frame. Where vsync would hold the game
+back (a display slower than the rate, by its mode or measured: frames late with vsync on and in time without), it is
+turned off and the log says so; `vsync = on` or `off` decides it instead. `CVS2_FPS=n` sets any rate for a test, and
+`CVS2_FPS=0` runs as fast as it can.
 
 The GPU draws the picture through SDL_GPU (Direct3D 12 or Vulkan), by the PowerVR2's rules, at a whole multiple of
 640 by 480: by default the largest the window holds, with CvS2's ground and diamonds in the borders
@@ -159,8 +163,9 @@ controllers SDL doesn't know.
 
 On the controls screen, Enter sets a control from the next key or button, Delete puts its default back, and
 Escape closes; it also sets the renderer, the picture, the sprites, the HUD, the scaling and its borders, full
-screen, the arcade disc, the sound limit, and the arcade's free play or the Dreamcast's unlock. `cvs2.cfg` keeps the
-controls, a line each (`p1 b1 = key:A, pad:x`), and the settings, the scaling and the window's size.
+screen, the arcade disc, the sound limit and output, and the arcade's free play or the Dreamcast's unlock.
+`cvs2.cfg` keeps the controls, a line each (`p1 b1 = key:A, pad:x`), and the settings, the scaling and the
+window's size.
 
 F2 runs the arcade's own test program (the game's settings, its book-keeping and the board's tests); its EXIT goes
 back to the game. Free play is the board's setting, not the test program's: F1's FREE PLAY or `freeplay = on` in

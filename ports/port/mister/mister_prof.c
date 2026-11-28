@@ -2,7 +2,8 @@
  * mister_prof.c  CVS2_PROF=file: where the CPUs spend their time, the program counter sampled every millisecond of
  * CPU time and written at the end as "address count" lines, for nm to name. Each sample
  * is kept by its phase and the CPU it ran on; samples in a library also count their caller (the link register), and
- * each thread's samples are counted by CPU. CVS2_PROF_FRAMES=FIRST,LAST: only in those game frames.
+ * each thread's samples are counted by CPU. CVS2_PROF_FRAMES=FIRST,LAST: only in those game frames. CVS2_PROF_SLOW=MS:
+ * only the samples of the main loop's turns that took MS or more, every thread's (each turn's held until its end).
  */
 
 #define _GNU_SOURCE
@@ -42,36 +43,80 @@ static uint32_t tid_n[THREADS][CPUS];
 #define OUTN 65536
 static uint32_t out_pc[OUTN], out_n[OUTN];
 
-static void count_thread(int cpu) {
+static void count_thread(int tid, int cpu) {
     uint32_t k;
-    if (my_tid == 0) {
-        my_tid = (int)syscall(SYS_gettid);
-    }
-    for (k = (uint32_t)my_tid % THREADS;; k = (k + 1) % THREADS) {
+    for (k = (uint32_t)tid % THREADS;; k = (k + 1) % THREADS) {
         int want = 0;
-        if (tids[k] == my_tid || __atomic_compare_exchange_n(&tids[k], &want, my_tid, 0, __ATOMIC_RELAXED,
-                                                             __ATOMIC_RELAXED) || tids[k] == my_tid) {
+        if (tids[k] == tid || __atomic_compare_exchange_n(&tids[k], &want, tid, 0, __ATOMIC_RELAXED,
+                                                          __ATOMIC_RELAXED) || tids[k] == tid) {
             __atomic_fetch_add(&tid_n[k][cpu], 1, __ATOMIC_RELAXED);
             return;
         }
-        if (k == ((uint32_t)my_tid + THREADS - 1) % THREADS) {
+        if (k == ((uint32_t)tid + THREADS - 1) % THREADS) {
             return;
         }
     }
 }
 
+static void count(uintptr_t pc, uintptr_t lr, int tid, int cpu, int slot);
+
+/* CVS2_PROF_SLOW's: a turn's samples, in one of two buffers (the turn's end counts the one filled while the next
+   fills the other) */
+#define HELD 4096
+typedef struct {
+    uint32_t pc, lr;
+    int tid;
+    uint8_t cpu, slot;
+} HELD_SAMPLE;
+static HELD_SAMPLE held[2][HELD];
+static uint32_t nheld[2];
+static int filling;
+static uint64_t slow_us;
+
 static void sample(int sig, siginfo_t* info, void* context) {
     uintptr_t pc = ((ucontext_t*)context)->uc_mcontext.arm_pc;
-    uintptr_t i = (pc - (uintptr_t)__executable_start) >> SHIFT;
     int phase = pthread_equal(pthread_self(), main_thread) ? mister_prof_phase : MISTER_PHASES - 1;
     int cpu, slot;
     (void)sig, (void)info;
     if (host_frame() < first || host_frame() > last) {
         return;
     }
+    if (my_tid == 0) {
+        my_tid = (int)syscall(SYS_gettid);
+    }
     cpu = sched_getcpu() & (CPUS - 1);
     slot = phase * CPUS + cpu;
-    count_thread(cpu);
+    if (slow_us != 0) {
+        int b = __atomic_load_n(&filling, __ATOMIC_RELAXED);
+        uint32_t k = __atomic_fetch_add(&nheld[b], 1, __ATOMIC_RELAXED);
+        if (k < HELD) {
+            HELD_SAMPLE* h = &held[b][k];
+            h->pc = (uint32_t)pc, h->lr = (uint32_t)((ucontext_t*)context)->uc_mcontext.arm_lr;
+            h->tid = my_tid, h->cpu = (uint8_t)cpu, h->slot = (uint8_t)slot;
+        }
+        return;
+    }
+    count(pc, ((ucontext_t*)context)->uc_mcontext.arm_lr, my_tid, cpu, slot);
+}
+
+/* the main loop's turn ended after took_us: its samples counted if it was slow, else dropped */
+void mister_prof_turn(uint64_t took_us) {
+    int b = filling;
+    uint32_t i, n;
+    if (slow_us == 0 || counts == NULL) {
+        return;
+    }
+    __atomic_store_n(&filling, !b, __ATOMIC_RELAXED);
+    n = __atomic_exchange_n(&nheld[b], 0, __ATOMIC_RELAXED);
+    n = n < HELD ? n : HELD;
+    for (i = 0; took_us >= slow_us && i < n; i++) {
+        count(held[b][i].pc, held[b][i].lr, held[b][i].tid, held[b][i].cpu, held[b][i].slot);
+    }
+}
+
+static void count(uintptr_t pc, uintptr_t lr, int tid, int cpu, int slot) {
+    uintptr_t i = (pc - (uintptr_t)__executable_start) >> SHIFT;
+    count_thread(tid, cpu);
     if (i < nbuckets) {
         __atomic_fetch_add(&counts[(uintptr_t)slot * nbuckets + i], 1, __ATOMIC_RELAXED);
     } else {
@@ -86,7 +131,7 @@ static void sample(int sig, siginfo_t* info, void* context) {
             }
         }
         __atomic_fetch_add(&outside, 1, __ATOMIC_RELAXED);
-        i = (((ucontext_t*)context)->uc_mcontext.arm_lr - (uintptr_t)__executable_start) >> SHIFT;
+        i = (lr - (uintptr_t)__executable_start) >> SHIFT;
         if (i < nbuckets) {
             __atomic_fetch_add(&callers[(uintptr_t)cpu * nbuckets + i], 1, __ATOMIC_RELAXED);
         }
@@ -97,7 +142,9 @@ void mister_prof_start(void) {
     struct sigaction sa;
     struct itimerval t = { { 0, 1000 }, { 0, 1000 } };
     const char* frames = getenv("CVS2_PROF_FRAMES");
+    const char* slow = getenv("CVS2_PROF_SLOW");
     path = getenv("CVS2_PROF");
+    slow_us = slow != NULL ? (uint64_t)(atof(slow) * 1000) : 0;
     if (path == NULL) {
         return;
     }

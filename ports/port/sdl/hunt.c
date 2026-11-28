@@ -4,7 +4,7 @@
  * (tools/hunt, tools/fcreplay)
  *
  *   CVS2_HUNT=script  CVS2_HUNT_SYMS=name=addr,...  CVS2_HUNT_DUMP=name:len,...  CVS2_HUNT_TRACE=file
- *   CVS2_HUNT_LOG=0: no line for each step of the script
+ *   CVS2_HUNT_LOG=0: no line where the script's trace lines turn tracing on or off, or where it ends
  *
  * The script's "sym NAME ADDR" lines name addresses as CVS2_HUNT_SYMS does, before the lines that use them.
  */
@@ -27,7 +27,7 @@ typedef struct {
 } OP;
 
 static OP* ops;                     /* as many as the script has: a whole match's frames, or a few hundred */
-static int nops, room, pc, left, logged = -1;
+static int nops, room, pc, left;
 static uint32_t held[2], late[2];   /* late: what the game reads, a frame behind, as an emulator's JVS read is */
 static int coin_now, late_coin;
 static struct {
@@ -42,6 +42,7 @@ static int ndumps;
 static FILE* trace;
 static int tracing;
 static int quiet;                   /* CVS2_HUNT_LOG=0 */
+static int ended;                   /* its end logged */
 static uint32_t timer_addr, last_timer = 0xFFFFFFFF;
 
 static uint32_t sym(const char* name) {
@@ -291,6 +292,9 @@ int hunt_frame(HOST_INPUT* in, unsigned frame) {
         } else if (o->op == OP_TRACE) {
             tracing = o->n;
             pc++;
+            if (!quiet) {
+                host_log("hunt: frame %u timer %u line %d", frame, (unsigned)timer, pc < nops ? ops[pc].line : -1);
+            }
         } else if (o->op == OP_QUIT) {
             pc = nops;
             break;
@@ -311,9 +315,10 @@ int hunt_frame(HOST_INPUT* in, unsigned frame) {
             break;
         }
     }
-    if (pc != logged && !quiet) {
-        logged = pc;
-        host_log("hunt: frame %u timer %u line %d", frame, (unsigned)timer, pc < nops ? ops[pc].line : -1);
+    /* a line a frame, even queued, held the MiSTer game's thread off its CPU: only the trace lines and the end */
+    if (pc >= nops && !ended && !quiet) {
+        ended = 1;
+        host_log("hunt: frame %u timer %u line -1", frame, (unsigned)timer);
     }
     in->player[0] = late[0], in->player[1] = late[1];
     in->coin = late_coin;

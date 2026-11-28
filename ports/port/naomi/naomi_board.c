@@ -37,6 +37,8 @@ static coro* game_coro;
 static INTR_FUNC intr[8];
 static int render_done;
 static unsigned frames;
+static uint64_t frames_us;          /* the timer at this frame's start: the frames' lengths so far */
+static uint32_t this_frame_us = SND_FRAME_US;
 static void (*stop_fn)(void);
 static void (*frame_fn)(void);
 static int arcade;              /* the cartridge's program, not the Dreamcast's */
@@ -313,6 +315,8 @@ int naomi_init(const HOST_PROGRAM* prog, const char* rom_path) {
 void naomi_run_frame(void) {
     PROF_START(t0);
     frames++;
+    this_frame_us = snd_base_us();
+    frames_us += this_frame_us;
     render_done = 0;
     nla_frame_input();
     if (frame_fn != NULL) {
@@ -368,20 +372,29 @@ void nlSetIntrFunction(int no, INTR_FUNC f) {
     }
 }
 
-/* Shinobi's timer, in microseconds: it follows the frames and moves on a little each read, so a run
-   is the same every time */
+/* Shinobi's timer, in microseconds: it follows the frames, each as long as its sound (snd_set_rate: 16683 at the
+   default rate), and moves on a little each read, so a run is the same every time. On the board it is real time, as
+   the sound is, so the opening's scenes and voices, timed by it, keep to the music at any refresh */
 static unsigned frame_polls, polls_frame;
 
-uint32_t syTmrGetCount(void) {
+static uint64_t timer_us(void) {
     host_poll();
     if (polls_frame != frames) {
         polls_frame = frames;
         frame_polls = 0;
     }
-    if (frame_polls < 16000) {
+    if (frame_polls + 683 < this_frame_us) {
         frame_polls++;
     }
-    return frames * 16683u + frame_polls;
+    return frames_us + frame_polls;
+}
+
+uint64_t host_time_us(void) {
+    return frames_us;
+}
+
+uint32_t syTmrGetCount(void) {
+    return (uint32_t)timer_us();
 }
 
 uint32_t syTmrDiffCount(uint32_t start, uint32_t end) {
@@ -392,13 +405,16 @@ uint32_t syTmrCountToMicro(uint32_t count) {
     return count;
 }
 
-/* the general timer the game times its frame by: the same count */
+/* the general timer the game counts its play time by: the same time, in the board's peripheral clock (50 MHz) over
+   4, 16, 64, 256 or 1024 (clock 0 to 4; the game sets 4, so a second is 48828 counts) */
+static int gen_clock = 4;
+
 uint32_t syTmrGenGetCount(void) {
-    return syTmrGetCount();
+    return (uint32_t)(timer_us() * 50u / (4u << 2 * gen_clock));
 }
 
 void syTmrGenSetClock(int32_t clock) {
-    (void)clock;
+    gen_clock = clock >= 0 && clock <= 4 ? (int)clock : 4;
 }
 
 void syTmrGenStart(void) {

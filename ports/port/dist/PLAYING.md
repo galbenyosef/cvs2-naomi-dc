@@ -39,8 +39,8 @@ settings, its book-keeping and the board's tests), with player 1's controls; its
 
 - F1: the controls screen (or Back with the right shoulder held). Enter sets a control from the next key
   or button, Delete puts it back, Escape closes. It also sets the renderer, the picture, the sprites, the HUD,
-  the scaling, full screen, the arcade disc, the sound limit, the arcade's free play or the Dreamcast's unlock, and the
-  Dreamcast's language.
+  the scaling, full screen, the arcade disc, the sound limit and output, the arcade's free play or the Dreamcast's
+  unlock, and the Dreamcast's language.
 - F3: frame times.
 - F9: switch between the arcade and the Dreamcast.
 - F10: scaling (integer, fit, stretch). F11 or Alt+Enter: full screen.
@@ -141,12 +141,17 @@ The timer, gauges, words and menus:
   - **exclusive**: the whole screen in a display mode of the game's own: the desktop's resolution, at the highest
     refresh rate that is a whole number of times the game's 60 frames a second (240 or 120 Hz, else 60), for the
     least delay; `refresh = 60` asks for 60 Hz. Alt+Tab gives the desktop back its own. Not on Wayland, where it is
-    desktop. With variable refresh (G-Sync, FreeSync) on, the display follows the game's own 59.94 frames a second;
+    desktop. With variable refresh (G-Sync, FreeSync) on, the display follows the game's own frames a second (`rate`);
     without, each frame is shown for the same number of refreshes, the game a hair faster (60.02 at 240 Hz) so none
     is shown longer. `vrr = auto` asks NVIDIA's driver; with another card, set `vrr = off` for a display without
     variable refresh (or with it turned off), `on` for one with.
 - F11 or Alt+Enter: full screen on and off, as the kind chosen last (kept as `fullscreen_kind`, so the next start
   too).
+- Speed: `rate` in `cvs2.cfg`. The Naomi board runs a little slower than the Dreamcast: `rate = arcade` is the
+  board at 31 kHz (59.79 frames a second), `arcade15` at 15 kHz (59.01), `dc` the Dreamcast's 59.94 (the default),
+  or give a number from 57 to 61. The sound is made at the same rate, never stretched. With `fullscreen = exclusive`
+  and `vrr = on` on a G-Sync or FreeSync display, every frame is shown once, at that rate; a fixed 60 Hz display
+  shows one frame twice now and then (`vsync = off` tears instead).
 
 Why integer: the arcade shows 640 by 480 on a 4:3 monitor, and draws every pixel of its art as a whole number
 of those pixels, from a corner on a whole pixel: a fighter's pixel is 2 by 2 (1 by 2 for Guile, Dhalsim, Sakura,
@@ -214,6 +219,58 @@ keep it in a file, `cvs2.exe > log.txt 2>&1` in cmd, or `.\cvs2.exe 2>&1 | Out-F
 The game's own sound driver plays it, as on the board. Where loud voices meet the music, the board's mix clips;
 F1's SOUND LIMIT, or `sound_limit = on`, keeps the sound within range instead, at once. It is off by default, so
 the PC plays the board's mix exactly. To turn the sound off, start the game with `CVS2_SOUND=0` set.
+
+The sound plays on the system's default output. F1's SOUND OUTPUT, or `audio_device =` with an output's name (or a
+part of it only that output's name has), plays it on another, at once. Where that output isn't there, won't open
+or is unplugged, the default plays (F1 shows N/A) and the log lists the outputs' names or says why (on Windows,
+"in use" where another program or the interface's own driver holds it).
+
+On Windows the game takes its output to itself (WASAPI's exclusive mode), for the least delay: about 30 ms from a
+frame to its sound, against about 90 ms shared, on one PC. Other programs on that output are silent
+while the game holds it, and come back while it is paused (F1) or its window isn't in front. Some interfaces mix
+their own driver's ASIO streams beside it (one Native Instruments card stayed exclusive with Voicemeeter playing
+through its ASIO), so an ASIO host on the same interface needn't stop it. Where exclusive mode is refused (another
+program holds the output exclusively, or the output can't take the game's 44.1 or 48 kHz beside what it already
+plays, such as an ASIO stream at another rate) or fails while playing, the output is shared instead and the log
+says `Warning: exclusive mode failed, audio may have additional latency`, and why. F1's SOUND MODE shows EXCLUSIVE, SHARED or SHARED (EXCLUSIVE REFUSED), and changes it at once;
+`audio_exclusive = off` always shares the output.
+
+## As the arcade
+
+The closest the PC comes to a cabinet, in `cvs2.cfg`:
+
+```
+rate = arcade
+fullscreen = exclusive
+vrr = on
+scale = integer
+pillars = off
+renderer = gpu
+resolution = 1
+aa = 1
+hud = arcade
+# your sound card's own output, as F1's SOUND OUTPUT or the log names it, e.g.
+audio_device = Output 1/2
+audio_exclusive = on
+```
+
+- **Speed.** The Naomi board runs a little slower than the Dreamcast. Its own display timings give `arcade`
+  (59.79 frames a second) for a cabinet's VGA monitor at 31 kHz and `arcade15` (59.01) for a 15 kHz monitor
+  (480i). `dc` (59.94) is the Dreamcast's, and the default.
+- **Every frame shown once.** Exclusive full screen with `vrr = on` on a G-Sync or FreeSync display shows each frame
+  as it comes, at that rate. A fixed 60 Hz display shows one frame twice now and then.
+- **The board's pixels.** `scale = integer` keeps every pixel the same whole size, black round it (`pillars = off`)
+  as a cabinet's bezel; `resolution = 1` and `aa = 1` draw
+  at the board's 640 by 480 with no smoothing added, the 3D scenes too; `hud = arcade` draws the fighters, effects
+  and text in the board's own pixels. `resolution = auto` keeps those and only draws the 3D sharper.
+- **The sound on time.** In exclusive mode (`audio_exclusive = on`, the default) a frame's sound plays about 30 ms
+  after it, measured by the output's clock; shared, Windows' mixer and buffers
+  make it about 90 ms. A virtual device puts another buffer on top: one of Voicemeeter's virtual inputs held 150 ms
+  more on one setup, enough to hear the music and voices behind the picture. Pick the card's own output in F1's
+  SOUND OUTPUT (or `audio_device`), and check F1's SOUND MODE says EXCLUSIVE. Exclusive mode silences other programs
+  on that output while the game holds it. If it is refused, or the log says the output is "in use", another program
+  or the card's own driver holds it; where that is an ASIO host (Voicemeeter, say) at another sample rate, set the
+  output's format (Windows' Sound settings, the output's Properties, Advanced) to the same rate, such as 44100 Hz.
 
 ## Saves
 

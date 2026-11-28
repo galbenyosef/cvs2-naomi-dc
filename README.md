@@ -57,6 +57,9 @@ To build a port, which plays the game on another machine:
 
 These need only the ports' own tools (ports/README.md says which). The releases have them ready to play.
 
+To play as the arcade did, at the board's own speed (59.79 frames a second at 31 kHz, 59.01 at 15 kHz), with its
+pixels and the sound on time, see "As the arcade" in the PC's PLAYING.md and in ports/MISTER.md.
+
 ## Building
 
 The arcade build uses the original toolchain (Hitachi's SHC 5.1 Release 08, asmsh 4.0, lnk 6.0A and elf2bin)
