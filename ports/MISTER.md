@@ -109,6 +109,12 @@ a CRT scans at the rate while the game runs at HDMI's, a frame dropped now and t
 on HDMI, shows each frame as it comes, the game paced by its own clock; `vsync = off` paces it so without variable
 refresh.
 
+Started from Pinedra Collection (release 20261128 or later), the rate is the game's Frame rate in its settings
+there: 59.79 Hz (Arcade 31kHz, the arcade's default there), 59.01 Hz (Arcade 15kHz) or 59.94 Hz (the Dreamcast's).
+Pinedra Collection writes it into `games/cvs2/cvs2.cfg` (and `PND_HZ` into `games/cvs2/env.txt`) at each start,
+over the `rate` line there; the cfg's own `rate` counts only for the menu entries under _Other. The other settings
+below stay the cfg's.
+
 As the arcade, in `games/cvs2/cvs2.cfg`:
 
 ```
@@ -122,6 +128,7 @@ sound_limit = off
   (240p is a common choice on a CRT, but not what the board drew). The game asks Pinedra for its rate on the analog
   output (release 20261124 or later, GPU core 1.4.0; before it the game keeps the rate and the CRT stays near 60).
   `games/cvs2/logs/last-run.log` then says `pinedra: the analog output at 59.0050 a second for 59.0133 asked`.
+  From Pinedra Collection, choose the same rate as its Frame rate: 59.79 Hz or 59.01 Hz.
 - **Pacing.** `vsync = off` paces the game by its own clock at the rate, as the CRT scans. Or keep vsync and lock
   the game to the scan itself: `vsync_adjust=1` under `[CVS2 Pinedra]` in MiSTer.ini, which also has HDMI follow
   the rate. On a FreeSync TV on HDMI, `vrr = on` instead.
