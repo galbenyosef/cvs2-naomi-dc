@@ -138,6 +138,10 @@ sound_limit = off
 A TV with only S-Video or composite: `vga_mode=svideo` or `vga_mode=cvbs` in MiSTer.ini (with `vga_scaler=0`), and
 15 kHz in Pinedra Collection's Display settings. Pinedra's core makes the colour.
 
+MiSTer.ini's `spd_quirk` (1 to 3, for a board whose HDMI chip makes the OSD or the core lag) holds in the game too,
+under `[MiSTer]` or `[CVS2 Pinedra]`; `games/cvs2/logs/wrapper.log` says `spd_quirk=N` when it's set. It's off
+unless you set it: 3 is safe without Direct Video and a scaler made for the MiSTer.
+
 ## The ARM's clock
 
 While the game runs, the Pinedra driver holds the DE10-Nano's ARM at 1000 MHz and puts back the clock it found when
