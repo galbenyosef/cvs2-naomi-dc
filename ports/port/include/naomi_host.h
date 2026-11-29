@@ -282,6 +282,9 @@ void host_keep_program(const HOST_PROGRAM* program);   /* before it first runs *
 void host_restart(void);            /* with the board stopped */
 extern void (*host_restart_hook)(int after);   /* the front end's settings in the layers taken before it (0), given back after (1) */
 void* host_keep_block(size_t size); /* memory kept through restarts (the sound's RAM), or NULL */
+/* the textures' serials, never put back: a renderer's cache that outlives a restart (OpenGL's) never takes a new
+   texture for one of an earlier start's with the same slot and serial (nl_tex.c) */
+extern uint32_t host_tex_serials;
 
 /* the front end (main_sdl.c, main_3ds.c) */
 void host_present(void);

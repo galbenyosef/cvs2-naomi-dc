@@ -22,7 +22,7 @@
 NL_TEX nl_tex[NL_MAX_TEX];
 int nl_tex_offset;
 int nl_tex_later;
-static uint32_t serials;    /* each change of a texture's texels takes the next */
+#define serials host_tex_serials    /* each change of a texture's texels takes the next, through restarts (restart.c) */
 static uint32_t drawn;      /* frames given to the renderer */
 
 /* Texels the game has freed, given back once RETIRE_FRAMES more frames have gone to the renderer: a frame in flight
