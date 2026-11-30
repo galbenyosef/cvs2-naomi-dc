@@ -10,6 +10,12 @@
 extern void naomi_main(void);       /* the program's main(), renamed */
 extern char span_data_begin[], span_data_end[], span_bss_begin[], span_bss_end[];
 
+/* the game's fight state as host-native objects (src/work.c), so a reader (port/sdl/osc.c) can find the
+   running program's copy without a fixed address; weak, as not every program defines them (the test program
+   has sys_work but no pl_work) -- an absent one resolves to NULL */
+extern char sys_work[] __attribute__((weak));
+extern char pl_work[] __attribute__((weak));
+
 #ifdef PROGRAM_OTHER
 extern const HOST_PROGRAM PROGRAM_OTHER;
 #define OTHER (&PROGRAM_OTHER)
@@ -26,4 +32,5 @@ extern int PROGRAM_TEAM(int side, int after);
 
 const HOST_PROGRAM PROGRAM = { naomi_main, host_reloc,
                                { span_data_begin, span_data_end, span_bss_begin, span_bss_end },
-                               PROGRAM_TABLE, PROGRAM_BSS, PROGRAM_BSS_END, OTHER, PROGRAM_TEST, TEAM, host_place };
+                               PROGRAM_TABLE, PROGRAM_BSS, PROGRAM_BSS_END, OTHER, PROGRAM_TEST, TEAM, host_place,
+                               sys_work, pl_work };

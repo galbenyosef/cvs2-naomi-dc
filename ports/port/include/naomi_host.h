@@ -64,6 +64,8 @@ typedef struct HOST_PROGRAM {
     int (*team)(int side, int after);   /* the Dreamcast's: side's team member after the one fighting (0 that one),
                                            its character, or -1 (port/dc/dc_team.c); NULL in the others */
     const HOST_PLACE* place;        /* ended by a 0 address */
+    char* sys_work;                 /* the host-native SYSTEM_WORK (src/work.c), or NULL in a program without it */
+    char* pl_work;                  /* the host-native PLAYER_WORK[2] (src/work.c), or NULL (e.g. the test program) */
 } HOST_PROGRAM;
 
 extern const HOST_PROGRAM arc_program;
