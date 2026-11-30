@@ -837,8 +837,8 @@ static int put_tri(int list, int si, const RD_TRI* t, const RD_TRI* next) {
 }
 
 
-static uint32_t argb_scaled(const float* argb, float k) {
-    return nl_float_argb(argb[0], argb[1] * k, argb[2] * k, argb[3] * k);
+static uint32_t argb_scaled(const float* argb, const float* k) {
+    return nl_float_argb(argb[0], argb[1] * k[0], argb[2] * k[1], argb[3] * k[2]);
 }
 
 /* group d of list `list`: its mesh with its put's matrix as the view, so that the GE's eye is x * w, y * w, w as the

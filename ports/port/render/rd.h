@@ -131,7 +131,8 @@ typedef struct {
     int mesh, kind;
     float face[4];          /* ARGB, 0 to 1 */
     uint32_t face_argb;
-    float l[3], ambient;    /* the light in the model's space */
+    float l[3];             /* the light in the model's space */
+    float ambient[3];       /* lit: the colour is the face's times this plus the light's side, by channel */
     float wlo, whi;         /* the group's w, from its bounds */
     float key;              /* translucent: the 1/w it sorts at among its list's strips; not > 0: the middle of its bounds */
     float key_far, key_near;    /* a deep one drawn in two passes: its back faces' 1/w, then its front faces' */

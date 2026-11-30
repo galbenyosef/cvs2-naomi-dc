@@ -6,7 +6,8 @@
 .fvec tl_unif[7]            ; 0, 1, 3: the model to the clip space's x, y and w; 2: its z from w, as x * w + y in the
                             ; depth slice (no float24 overflow, however narrow the slice); 4: the face's R, G, B, A, over 255
                             ; for vertex colours; 5: the light in the model's space, over the normals' scale, and the
-                            ; ambient; 6: u and v scaled to the texture, u * x and 1 + v * y
+                            ; red ambient; 6: u and v scaled to the texture, u * x and 1 + v * y, and the green and
+                            ; blue ambients (texcoord0 takes only u and v)
 
 .bool tl
 .bool tl_lit
@@ -44,8 +45,9 @@
             add r2.xyz, nconsts.yyy, r2.xyz
             dp3 r2.x, tl_unif[5], r2
             max r2.x, consts.y, r2.x
-            add r2.x, tl_unif[5].w, r2.x
-            mul r3.xyz, tl_unif[4].xyz, r2.xxx
+            add r5.x, tl_unif[5].w, r2.x
+            add r5.yz, tl_unif[6].xzwx, r2.xxxx
+            mul r3.xyz, tl_unif[4].xyz, r5.xyz
             mov r3.w, tl_unif[4].w
         .else
             ifu tl_vtxcol

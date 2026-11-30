@@ -1,6 +1,7 @@
 /*
  * nl_cvs2.c  What CvS2's NAOMI library has beyond the port's shared layers: the system set-up
- * the renderer has no use for, the lights, which the models take one of, and the multi-light model put
+ * the renderer has no use for, the lights (nllight), which the multi-light model put reads (nl_obj.c), and the
+ * modifier volumes' settings
  * From the first Capcom vs. SNK 2 port (port/nl/nl_cvs2.c).
  */
 
@@ -19,11 +20,7 @@ typedef struct {
     float a, r, g, b;
 } NLCOLOR;
 
-void nlObjPutSetLightDirectionV(const NLV3* v);
-void nlObjPutSetGlobalAmbience(float amb);
 void nlObjPutSetTrnslMode(int src, int dst);
-void nlObjPutUseViewMatrix(int* obj);
-void nlObjPutUseViewMatrixTrnsl(int* obj, float trnsl);
 
 /* the system: the vertex buffers, the latency, the metrics */
 int nlCreateVertexBuffer(int op, int opmod, int tr, int trmod) {
@@ -75,47 +72,81 @@ void nlSetTrnslMode(int32_t src, int32_t dst) {
     nl_strip_trnsl_mode(src, dst);
 }
 
-/* the lights: light 0's direction and the ambient light are the models' one light */
+/* the lights (nllight), which only the multi-light put reads (nl_obj.c): the plain put has its own direction and
+   ambience. Each light's direction is kept unit length, and in the view as nlLightViewTrans made it. */
+#define LIGHTS 16
+#define LIGHT_DIRECTIONAL 2
+
+void nlCalcVector(const NLV3* s, NLV3* d);
+float nlUnitVector(NLV3* v);
+
+static struct {
+    int on, type;
+    float diffuse[3];
+    NLV3 dir, view;
+} lights[LIGHTS];
+static float global_ambient[3];
+static int light_mode;
+
 void nlLightInit(void) {
-}
-
-void nlLightMode(int mode) {
-    (void)mode;
-}
-
-void nlLightSwitch(int no, int on) {
-    (void)no, (void)on;
-}
-
-void nlLightType(int no, int type) {
-    (void)no, (void)type;
-}
-
-void nlLightViewTrans(void) {
-}
-
-void nlLightDir(int no, float x, float y, float z) {
-    if (no == 0) {
-        NLV3 v = { x, y, z };
-        nlObjPutSetLightDirectionV(&v);
+    int i;
+    for (i = 0; i < LIGHTS; i++) {
+        lights[i].on = 0;
+        lights[i].type = 0;
+        lights[i].diffuse[0] = lights[i].diffuse[1] = lights[i].diffuse[2] = 1.0f;
+        lights[i].dir.x = lights[i].dir.y = lights[i].view.x = lights[i].view.y = 0.0f;
+        lights[i].dir.z = lights[i].view.z = 1.0f;
     }
 }
 
+void nlLightMode(int mode) {
+    light_mode = mode;
+}
+
+void nlLightSwitch(int no, int on) {
+    lights[no].on = on != 0;
+}
+
+void nlLightType(int no, int type) {
+    lights[no].type = type;
+}
+
+/* light 0's direction (in mode 0, the game's), or each light's that is on, turned by the current matrix */
+void nlLightViewTrans(void) {
+    int i;
+    for (i = 0; i < LIGHTS; i++) {
+        if (light_mode <= 0 ? i == 0 : lights[i].on) {
+            nlCalcVector(&lights[i].dir, &lights[i].view);
+        }
+    }
+}
+
+void nlLightDir(int no, float x, float y, float z) {
+    lights[no].dir.x = x;
+    lights[no].dir.y = y;
+    lights[no].dir.z = z;
+    nlUnitVector(&lights[no].dir);
+}
+
 void nlLightDiffuse(int no, const NLCOLOR* col) {
-    (void)no, (void)col;
+    lights[no].diffuse[0] = col->r;
+    lights[no].diffuse[1] = col->g;
+    lights[no].diffuse[2] = col->b;
 }
 
 void nlLightGlobalAmbient(const NLCOLOR* col) {
-    nlObjPutSetGlobalAmbience((col->r + col->g + col->b) / 3.0f);
+    global_ambient[0] = col->r;
+    global_ambient[1] = col->g;
+    global_ambient[2] = col->b;
 }
 
-/* the multi-light put, and its intensity */
-void nlObjPutMLUseViewMatrix(int* obj) {
-    nlObjPutUseViewMatrix(obj);
-}
-
-void nlObjPutMLUseViewMatrixTrnsl(int* obj, float trnsl) {
-    nlObjPutUseViewMatrixTrnsl(obj, trnsl);
+int nl_ml_light(float view_dir[3], float diffuse[3], float ambient[3]) {
+    memcpy(ambient, global_ambient, sizeof global_ambient);
+    memcpy(diffuse, lights[0].diffuse, sizeof lights[0].diffuse);
+    view_dir[0] = lights[0].view.x;
+    view_dir[1] = lights[0].view.y;
+    view_dir[2] = lights[0].view.z;
+    return lights[0].on && lights[0].type == LIGHT_DIRECTIONAL;
 }
 
 void nlObjPutMvInit(int intensity) {

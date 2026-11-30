@@ -96,6 +96,10 @@ static inline __attribute__((always_inline)) uint32_t nl_float_argb(float a, flo
 const float* nl_xmtrx(void);
 const float* nl_view_matrix(void);
 
+/* nl_cvs2.c: the multi-light put's light (nllight's light 0, the one the game uses): its direction in the view as
+   nlLightViewTrans left it, its colour and the global ambient colour (RGB); 0 if it gives no light */
+int nl_ml_light(float view_dir[3], float diffuse[3], float ambient[3]);
+
 /* nl_work.c: nlSetScaleFactor's scale, set back to 1 */
 float nl_take_scale_factor(void);
 

@@ -5231,9 +5231,13 @@ static inline __attribute__((always_inline)) void group_unifs(const BATCH* b, co
         u[4] = FVec4_New((float)(g->face_argb >> 16 & 255) / 255.0f, (float)(g->face_argb >> 8 & 255) / 255.0f,
                          (float)(g->face_argb & 255) / 255.0f, (float)(g->face_argb >> 24) / 255.0f);
     }
-    u[5] = m->kind == RD_GPU_LIT ? FVec4_New(g->l[0] * m->nscale, g->l[1] * m->nscale, g->l[2] * m->nscale, g->ambient)
-                                 : FVec4_New(0.0f, 0.0f, 0.0f, 0.0f);   /* not sent */
-    u[6] = FVec4_New(rf->st[b->state].su, -rf->st[b->state].sv, 0.0f, 0.0f);
+    if (m->kind == RD_GPU_LIT) {
+        u[5] = FVec4_New(g->l[0] * m->nscale, g->l[1] * m->nscale, g->l[2] * m->nscale, g->ambient[0]);
+        u[6] = FVec4_New(rf->st[b->state].su, -rf->st[b->state].sv, g->ambient[1], g->ambient[2]);
+    } else {
+        u[5] = FVec4_New(0.0f, 0.0f, 0.0f, 0.0f);   /* not sent */
+        u[6] = FVec4_New(rf->st[b->state].su, -rf->st[b->state].sv, 0.0f, 0.0f);
+    }
 }
 
 /* group_unifs with CVS2_PREP_PACK: the same, the face's bytes, the put and the state's scale from the record */
@@ -5244,15 +5248,17 @@ static void unifs_packed(const BATCH* b, const GMESH* m, const GPACK* q, C3D_FVe
         const RD_GPU_GROUP* g = &fr->groups[b->first].g;
         u[4] = FVec4_New(g->face[1] / 255.0f, g->face[2] / 255.0f, g->face[3] / 255.0f, g->face[0] / 255.0f);
         u[5] = FVec4_New(0.0f, 0.0f, 0.0f, 0.0f);
+        u[6] = FVec4_New(q->su, -q->sv, 0.0f, 0.0f);
     } else if (m->kind == RD_GPU_LIT) {
         const RD_GPU_GROUP* g = &fr->groups[b->first].g;
         u[4] = FVec4_New(g->face[1], g->face[2], g->face[3], by255[c >> 24]);
-        u[5] = FVec4_New(g->l[0] * m->nscale, g->l[1] * m->nscale, g->l[2] * m->nscale, g->ambient);
+        u[5] = FVec4_New(g->l[0] * m->nscale, g->l[1] * m->nscale, g->l[2] * m->nscale, g->ambient[0]);
+        u[6] = FVec4_New(q->su, -q->sv, g->ambient[1], g->ambient[2]);
     } else {
         u[4] = FVec4_New(by255[c >> 16 & 255], by255[c >> 8 & 255], by255[c & 255], by255[c >> 24]);
         u[5] = FVec4_New(0.0f, 0.0f, 0.0f, 0.0f);
+        u[6] = FVec4_New(q->su, -q->sv, 0.0f, 0.0f);
     }
-    u[6] = FVec4_New(q->su, -q->sv, 0.0f, 0.0f);
 }
 
 static int tl_frags;                /* a group's mesh drawn with the words made with it; not with CVS2_GPU_TL_FRAGS=0 */

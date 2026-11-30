@@ -196,10 +196,10 @@ typedef struct {
     NLV3 l;             /* the light, in the model's space */
     int lit;
     int vtxcol;         /* the vertices carry their colours */
-    float ambient;
-    float face[4];      /* ARGB, 0 to 1 */
+    float face[4];      /* ARGB, 0 to 1; lit by the multi-light put, the face times the light's colour */
     int face_one;       /* all of face 1: a vertex's colour is drawn as it is */
     uint32_t face_argb; /* the face as drawn */
+    float amb[3];       /* lit: each channel is the face's times this plus max(N.L, 0); 0 when unlit */
 } XFORM;
 
 typedef struct {
@@ -258,9 +258,9 @@ static inline __attribute__((always_inline)) void colour(const XFORM* g, const O
         c[3] = g->face[3] * (o->col & 255) / 255.0f;
     } else {
         c[0] = g->face[0];
-        c[1] = g->face[1] * o->i;
-        c[2] = g->face[2] * o->i;
-        c[3] = g->face[3] * o->i;
+        c[1] = g->face[1] * (g->amb[0] + o->i);
+        c[2] = g->face[2] * (g->amb[1] + o->i);
+        c[3] = g->face[3] * (g->amb[2] + o->i);
     }
 }
 
@@ -288,14 +288,34 @@ static inline __attribute__((always_inline)) void shade(const XFORM* g, const ui
         }
     } else if (g->lit) {
         float d = flt(r + 12) * g->l.x + flt(r + 16) * g->l.y + flt(r + 20) * g->l.z;
-        float i = g->ambient + (d > 0.0f ? d : 0.0f);
-        o->i = i;
-        o->argb = (g->face_argb & 0xFF000000u) | nl_float_byte(g->face[1] * i) << 16 |
-                  nl_float_byte(g->face[2] * i) << 8 | nl_float_byte(g->face[3] * i);
+        d = d > 0.0f ? d : 0.0f;
+        o->i = d;
+        o->argb = (g->face_argb & 0xFF000000u) | nl_float_byte(g->face[1] * (g->amb[0] + d)) << 16 |
+                  nl_float_byte(g->face[2] * (g->amb[1] + d)) << 8 | nl_float_byte(g->face[3] * (g->amb[2] + d));
     } else {
         o->i = 1.0f;
         o->argb = g->face_argb;
     }
+}
+
+/* the multi-light put's light in the model's space: the view direction turned back by the model matrix's turn alone
+   (nlFastInvertMatrix: each of its rows made unit length), so a scale doesn't change it; 0 for none, and for a row
+   that isn't finite, whose root would go to the library's (on the PSP, in software). Hot: GCC would otherwise make
+   it small, as only the multi-light put calls it, with the library's roots */
+static __attribute__((noinline, hot)) NLV3 ml_model_light(const float* m, int* lights, float dif[3], float amb[3]) {
+    float v[3];
+    NLV3 l = { 0.0f, 0.0f, 0.0f };
+    int k;
+    *lights = nl_ml_light(v, dif, amb);
+    if (*lights) {
+        float* out[3] = { &l.x, &l.y, &l.z };
+        for (k = 0; k < 3; k++) {
+            const float* row = m + 4 * k;
+            float n2 = row[0] * row[0] + row[1] * row[1] + row[2] * row[2];
+            *out[k] = n2 > 0.0f && n2 < 1e30f ? (v[0] * row[0] + v[1] * row[1] + v[2] * row[2]) / sqrtf(n2) : 0.0f;
+        }
+    }
+    return l;
 }
 
 static inline __attribute__((always_inline)) void transform(const XFORM* g, const uint8_t* r, OVTX* o) {
@@ -1212,7 +1232,7 @@ static int gpu_group(const uint8_t* p, const GROUP* g) {
     r.l[0] = g->xf.l.x;
     r.l[1] = g->xf.l.y;
     r.l[2] = g->xf.l.z;
-    r.ambient = g->xf.ambient;
+    memcpy(r.ambient, g->xf.amb, sizeof r.ambient);
     r.wlo = r.whi = r.key = m[12];
     for (k = 0; k < 3; k++) {
         float a = m[4 * k] * e->lo[k], b = m[4 * k] * e->hi[k];
@@ -1240,14 +1260,37 @@ static int gpu_group(const uint8_t* p, const GROUP* g) {
     return k;
 }
 
-static void draw(const int* obj, const float* model, const float* toscreen, float trnsl, float scale_factor) {
+/* the multi-light put's face colour: a group of colour type 0 or 2 takes its own, times the see-through and the
+   fade, and it is kept for the groups of types 1 and 3 after it (a culled group's only if it is of type 2) */
+static float ml_face[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+static void ml_face_take(const uint8_t* p, float trnsl) {
+    ml_face[0] = flt(p + 44) * trnsl;
+    ml_face[1] = flt(p + 48) * nl_fade_r;
+    ml_face[2] = flt(p + 52) * nl_fade_g;
+    ml_face[3] = flt(p + 56) * nl_fade_b;
+}
+
+static void draw(const int* obj, const float* model, const float* toscreen, float trnsl, float scale_factor, int ml) {
     float scale = fabsf(scale_factor);
     const uint8_t* p = (const uint8_t*)obj + 24;
     uint32_t limit = word(nl_objput_param + 0x0c);
     GROUP g;
     XFORM x;    /* g.xf, where the strips' stores can't reach it */
+    float ml_amb[3] = { 0.0f, 0.0f, 0.0f }, ml_dif[3] = { 1.0f, 1.0f, 1.0f };
+    int ml_lights = 0, k;
     mul(g.xf.m, model, toscreen);
-    g.xf.l = model_light(model, 1.0f / scale_factor);
+    if (ml) {
+        /* face * (amb + side * dif) as (face * dif) * (amb / dif + side), as the plain put's colour; a dark
+           channel's colour kept above 0 so that the sum stays finite */
+        g.xf.l = ml_model_light(model, &ml_lights, ml_dif, ml_amb);
+        for (k = 0; k < 3; k++) {
+            ml_dif[k] = !ml_lights ? 1.0f : ml_dif[k] > 1e-6f ? ml_dif[k] : 1e-6f;
+            ml_amb[k] /= ml_dif[k];
+        }
+    } else {
+        g.xf.l = model_light(model, 1.0f / scale_factor);
+    }
     gpu_put = -1;
 #ifdef CVS2_PROF
     if (prof_groups < 0) {
@@ -1269,6 +1312,9 @@ static void draw(const int* obj, const float* model, const float* toscreen, floa
         t0 = GROUP_NOW();
 #endif
         if (sphere(g.xf.m, p + 16, scale, &limit) == SPHERE_OUT) {
+            if (ml && (pcw >> 4 & 3) == 2 && mode != -3) {
+                ml_face_take(p, trnsl);
+            }
             p = end;
             continue;
         }
@@ -1283,11 +1329,23 @@ static void draw(const int* obj, const float* model, const float* toscreen, floa
         }
         g.xf.lit = mode >= 0 && !(obj[1] & 2);
         g.xf.vtxcol = mode == -3;
-        g.xf.ambient = flt(p + 40) * global_ambience;
+        g.xf.amb[0] = g.xf.amb[1] = g.xf.amb[2] = g.xf.lit ? flt(p + 40) * global_ambience : 0.0f;
         for (k = 0; k < 4; k++) {
             g.xf.face[k] = flt(p + 44 + k * 4);
         }
-        if ((pcw >> 4 & 3) == 3 && !g.xf.vtxcol) {
+        if (ml && !g.xf.vtxcol) {
+            /* its own face rule; lit, the face by the light's colour and the ambient colour by the group's */
+            if ((pcw >> 4 & 3) == 0 || (pcw >> 4 & 3) == 2) {
+                ml_face_take(p, trnsl);
+            }
+            memcpy(g.xf.face, ml_face, sizeof g.xf.face);
+            if (g.xf.lit) {
+                for (k = 0; k < 3; k++) {
+                    g.xf.face[k + 1] *= ml_dif[k];
+                    g.xf.amb[k] = ml_amb[k] * flt(p + 40);
+                }
+            }
+        } else if ((pcw >> 4 & 3) == 3 && !g.xf.vtxcol) {
             memcpy(g.xf.face, last_face[pcw >> 24 & 7], sizeof g.xf.face);
         } else {
             if ((pcw >> 4 & 3) != 2 || g.xf.vtxcol) {
@@ -1344,7 +1402,7 @@ static __attribute__((noinline, cold)) int obj_log_frame(int* logged) {
     return e != NULL && host_frame() == (unsigned)atoi(e) && (*logged)++ < 200;
 }
 
-static __attribute__((section(".text.nlhot"))) void put(const int* obj, float trnsl, int use_view) {
+static __attribute__((section(".text.nlhot"))) void put(const int* obj, float trnsl, int use_view, int ml) {
     float to_screen[16], zneg, scale_factor;
     static int logged;
 
@@ -1373,7 +1431,7 @@ static __attribute__((section(".text.nlhot"))) void put(const int* obj, float tr
         uint32_t q[3];
         prof_perf_models(0, q);
 #endif
-        draw(obj, nl_xmtrx(), to_screen, trnsl, scale_factor);
+        draw(obj, nl_xmtrx(), to_screen, trnsl, scale_factor, ml);
 #ifdef CVS2_PROF
         prof_perf_models(1, q);
 #endif
@@ -1383,19 +1441,36 @@ static __attribute__((section(".text.nlhot"))) void put(const int* obj, float tr
 }
 
 __attribute__((section(".text.nlhot"))) void nlObjPut(int* obj) {
-    put(obj, 1.0f, 0);
+    put(obj, 1.0f, 0, 0);
 }
 
 __attribute__((section(".text.nlhot"))) void nlObjPutUseViewMatrix(int* obj) {
-    put(obj, 1.0f, 1);
+    put(obj, 1.0f, 1, 0);
 }
 
 __attribute__((section(".text.nlhot"))) void nlObjPutTrnsl(int* obj, float trs) {
-    put(obj, trs, 0);
+    put(obj, trs, 0, 0);
 }
 
 __attribute__((section(".text.nlhot"))) void nlObjPutUseViewMatrixTrnsl(int* obj, float trs) {
-    put(obj, trs, 1);
+    put(obj, trs, 1, 0);
+}
+
+/* the multi-light put (nlobjputml, nlobjasmml): lit by nllight's lights (nl_cvs2.c) */
+void nlObjPutML(int* obj) {
+    put(obj, 1.0f, 0, 1);
+}
+
+void nlObjPutMLUseViewMatrix(int* obj) {
+    put(obj, 1.0f, 1, 1);
+}
+
+void nlObjPutMLTrnsl(int* obj, float trs) {
+    put(obj, trs, 0, 1);
+}
+
+void nlObjPutMLUseViewMatrixTrnsl(int* obj, float trs) {
+    put(obj, trs, 1, 1);
 }
 
 /* nlobjcem.src: a flagged group's (head bit 8) texture coordinates from its normals turned by the
