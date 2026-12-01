@@ -51,6 +51,20 @@ typedef struct {
     char* bss_end;
 } HOST_SPAN;
 
+/* a fight as the game holds it, copied by the running program (port/game/fight.c) for the OSC output */
+typedef struct {
+    int16_t vitality, vital_max, gauge;     /* vitality below 0 once beaten; the gauge by groove (osc.c) */
+    int16_t max_timer, orig_combo_timer;    /* MAX's frames left (S, N, K), the A groove's Original Combo's */
+    int8_t be_flag, pl_type, groove_no, groove_type, cpu_flag, round_win_cnt, guard_point;
+    uint8_t stun_point, stun_max, ko_flag;
+} HOST_FIGHTER;
+
+typedef struct {
+    HOST_FIGHTER pl[2];
+    int16_t round_time;
+    int8_t round_no, round_over, time_over, winner, round_result, battle_type;
+} HOST_FIGHT;
+
 /* port/game/program.c: the arcade's game (arc) and test program (test), the Dreamcast's program (dc) */
 typedef struct HOST_PROGRAM {
     void (*main)(void);
@@ -64,8 +78,7 @@ typedef struct HOST_PROGRAM {
     int (*team)(int side, int after);   /* the Dreamcast's: side's team member after the one fighting (0 that one),
                                            its character, or -1 (port/dc/dc_team.c); NULL in the others */
     const HOST_PLACE* place;        /* ended by a 0 address */
-    char* sys_work;                 /* the host-native SYSTEM_WORK (src/work.c), or NULL in a program without it */
-    char* pl_work;                  /* the host-native PLAYER_WORK[2] (src/work.c), or NULL (e.g. the test program) */
+    void (*fight)(HOST_FIGHT* f);   /* the fight's state (port/game/fight.c), or NULL: the test program, or no OSC */
 } HOST_PROGRAM;
 
 extern const HOST_PROGRAM arc_program;

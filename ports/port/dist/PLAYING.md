@@ -208,6 +208,12 @@ quotes, the story's lines and the endings are the patch's. The mode select keeps
 (the patch's Bonus Mode and its PAL setting are not taken). The patch is for the Japanese disc, 1.001, as
 Redump has it; any other disc, or an image already patched, plays as it is.
 
+### OSC output (`osc`)
+
+`osc = HOST:PORT` (or `osc = HOST`, port 9000) sends the fight's state over the network as OSC, for a scoreboard,
+stage lights or visuals on another program or machine: each side's character, vitality, gauges, groove and rounds,
+and the clock. It is off by default, and costs nothing while off. OSC.md, in the source, lists the messages.
+
 ### Console (Windows)
 
 `console = yes` opens a console beside the game with what it reports: the data it found, the controllers,

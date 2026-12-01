@@ -2,21 +2,13 @@
 """
 CVS2 OSC endpoint simulator.
 
-Sends the SAME 33 OSC messages per frame that ports/port/sdl/osc.c sends from
-the real game, so the receiving side (a visuals/lighting tool such as
-TouchDesigner or Chataigne, an LED display, ...) can be wired up and tested
-without the game, on any machine with Python 3 (the game itself is 32-bit only).
-
-It does NOT read the game; it drives a plausible, animated match (health
-draining, supers building, a round timer, KOs, round wins). Categorical fields
-(groove, ko, round/result, match/type) use the documented encodings from OSC.md;
-the continuous scales (vital_max, super gauge, guard, stun) are illustrative.
-
-One OSC message per UDP datagram, big-endian, exactly like the adapter.
+Sends the messages port/sdl/osc.c sends (OSC.md), one bundle a frame, from a made-up match
+(health draining, supers building, a round clock, KOs, round wins), so a receiver (TouchDesigner, Chataigne,
+an LED display) can be set up without the game, on any machine with Python 3.
 
 Usage:
     python3 osc-sim.py                       # -> 127.0.0.1:9000, us mode, ~60 fps
-    python3 osc-sim.py --host 192.168.1.50 --port 9000
+    python3 osc-sim.py --host scoreboard-pc --port 9000
     python3 osc-sim.py --p1 Ryu --p2 Sakura --fps 60 --mode us
     python3 osc-sim.py --p1 13 --p2 46       # by character id
 """
@@ -39,13 +31,15 @@ PL_NAME = [
 ]
 GROOVE_NAMES = ["C", "A", "P", "S", "N", "K"]   # /cvs2/pN/groove 0..5
 
-VITAL_MAX = 144          # illustrative; health is sent as vit/vital_max
-STUN_MAX = 64            # illustrative
-SUPER_MAX = 30000        # illustrative raw gauge units
+VITAL_MAX = 14400        # a fighter's full vitality
+GUARD_MAX = 48
+SUPER_MAX = 168          # the C groove's, 56 a level
+GAUGE_MAX = [168, 144, 192, 100, 216, 72]   # by groove: C A P S N K
+GAUGE_LEVEL = [56, 0, 0, 0, 72, 0]          # a level's or a stock's; 0, one bar
 START_TIME = 99          # round clock, seconds
 
 
-# ---- OSC encoding (one message per datagram, matching osc.c) ----
+# ---- OSC encoding ----
 def _pad(b):
     return b + b"\0" * (4 - (len(b) % 4))
 
@@ -63,19 +57,30 @@ def osc_msg(addr, tag, arg):
 
 
 class Sender:
+    """A frame's messages, sent as one bundle by send()."""
     def __init__(self, host, port):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.dst = (host, port)
         self.n = 0
+        self.msgs = []
+
+    def add(self, m):
+        self.msgs.append(struct.pack(">i", len(m)) + m)
 
     def i(self, addr, v):
-        self.sock.sendto(osc_msg(addr, "i", v), self.dst); self.n += 1
+        self.add(osc_msg(addr, "i", v))
 
     def f(self, addr, v):
-        self.sock.sendto(osc_msg(addr, "f", v), self.dst); self.n += 1
+        self.add(osc_msg(addr, "f", v))
 
     def s(self, addr, v):
-        self.sock.sendto(osc_msg(addr, "s", v), self.dst); self.n += 1
+        self.add(osc_msg(addr, "s", v))
+
+    def send(self):
+        # "#bundle", the time tag "immediately", then each message after its size
+        self.sock.sendto(b"#bundle\0" + struct.pack(">II", 0, 1) + b"".join(self.msgs), self.dst)
+        self.msgs = []
+        self.n += 1
 
 
 class Fighter:
@@ -90,7 +95,7 @@ class Fighter:
         self.hp = 1.0
         self.stun = 0.0
         self.super = 0
-        self.guard = 100
+        self.guard = GUARD_MAX
         self.ko = 0           # 0 none, 1 beaten, 2 KO, 3 slowdown, 4 voice
         self.active = 1
 
@@ -102,7 +107,11 @@ class Fighter:
         tx.i(pre + "/char", self.char)
         tx.s(pre + "/name", PL_NAME[self.char] if 0 <= self.char < 48 else "?")
         tx.i(pre + "/groove", self.groove)
-        tx.i(pre + "/super", int(self.super))
+        gmax, glv = GAUGE_MAX[self.groove], GAUGE_LEVEL[self.groove]
+        gauge = int(self.super / SUPER_MAX * gmax)
+        tx.i(pre + "/super", gauge)
+        tx.i(pre + "/super/max", gmax)
+        tx.i(pre + "/super/level", gauge // glv if glv else int(gauge >= gmax))
         tx.f(pre + "/stun", max(0.0, min(1.0, self.stun)))
         tx.i(pre + "/guard", int(self.guard))
         tx.i(pre + "/rounds", self.rounds)
@@ -222,7 +231,8 @@ def main():
                     round_winner = -1
                     round_result = 0
 
-            # ---- send exactly what osc.c sends, in the same order ----
+            # ---- what osc.c sends, in its order ----
+            tx.i("/cvs2/frame", frame)
             tx.s("/cvs2/mode", args.mode)
             if args.mode == "test":
                 tx.i("/cvs2/active", 0)
@@ -237,14 +247,15 @@ def main():
                 tx.i("/cvs2/round/winner", round_winner)
                 tx.i("/cvs2/round/result", round_result)
                 tx.i("/cvs2/match/type", args.match_type)
+            tx.send()
 
             if frame % int(max(1, args.fps)) == 0:
                 print(f"\rframe {frame:6d}  t={int(time_left):2d}  "
                       f"{PL_NAME[p1.char]} {p1.hp:4.0%} ({p1.rounds}) vs "
                       f"{PL_NAME[p2.char]} {p2.hp:4.0%} ({p2.rounds})   "
-                      f"dgrams={tx.n}", end="", flush=True)
+                      f"bundles={tx.n}", end="", flush=True)
     except KeyboardInterrupt:
-        print(f"\nstopped after {frame} frames, {tx.n} datagrams.")
+        print(f"\nstopped after {frame} frames, {tx.n} bundles.")
 
 
 if __name__ == "__main__":

@@ -18,12 +18,17 @@ if(NOT EXISTS ${CVS2_DECOMP}/cvs2.sub)
 endif()
 set(GAME ${CVS2_DECOMP})
 option(CVS2_SDL3 "the PC front end on SDL3, with the GPU renderer (OFF: SDL2)" ON)
-# live fight state streamed over UDP OSC from the SDL front end (port/sdl/osc.c); off by default
-option(CVS2_OSC "stream the live fight state over UDP OSC (SDL front end)" OFF)
+# the fight's state sent over UDP as OSC (port/sdl/osc.c), on the PC, Linux and the MiSTer
+option(CVS2_OSC "the fight's state sent over UDP as OSC (PC, Linux and MiSTer)" ON)
+if(NINTENDO_3DS OR PSP)
+    set(CVS2_OSC OFF)
+endif()
 if(CVS2_OSC)
     add_compile_definitions(CVS2_OSC)
     if(WIN32)
         link_libraries(ws2_32)
+    else()
+        link_libraries(pthread)
     endif()
 endif()
 # the MiSTer (DE10-Nano, 32-bit ARM Linux): no SDL, its own front end (port/mister), drawn on the Pinedra GPU core by
@@ -340,6 +345,9 @@ else()
             ${PORT}/mister/mister_save.c ${PORT}/mister/mister_prof.c ${PORT}/mister/mister_input.c ${PORT}/sdl/start.c
             ${PORT}/render/rd_gl1.c ${PORT}/render/rd_gl1_tex.c ${PORT}/mister/mister_reader.c ${PORT}/mister/mister_log.c
             ${PORT}/sdl/menu_font.c ${PORT}/sdl/hunt.c)
+        if(CVS2_OSC)
+            list(APPEND FRONT_SOURCES ${PORT}/sdl/osc.c)
+        endif()
         # -O3 vectorizes the translucent sort's box tests
         set_source_files_properties(${PORT}/render/rd_gl1.c PROPERTIES COMPILE_OPTIONS -O3)
         set_source_files_properties(${PORT}/nl/nl_obj.c ${PORT}/render/rd.c ${PORT}/nl/nl_matha.c PROPERTIES COMPILE_OPTIONS -O3)
@@ -470,7 +478,7 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 4)
     set(SYM_PREFIX _)
 endif()
 function(cvs2_program NAME)
-    cmake_parse_arguments(P "TEST" "PROGRAM;SUB;SYMBOLS;POINTERS;TABLE;OTHER;TEAM"
+    cmake_parse_arguments(P "TEST" "PROGRAM;SUB;SYMBOLS;POINTERS;TABLE;OTHER;TEAM;FIGHT"
                           "SOURCES;DEFINITIONS;OPTIONS;INCLUDES;HOST;LOCAL;BSS"
                           ${ARGN})
     set(OUT ${GEN}/${NAME})
@@ -569,7 +577,8 @@ function(cvs2_program NAME)
     # LOCAL: host routines of this program alone, linked into its relocatable with the game
     if(P_LOCAL)
         add_library(${NAME}_local OBJECT ${P_LOCAL})
-        target_include_directories(${NAME}_local PRIVATE ${PORT}/include ${GAME}/include)
+        target_include_directories(${NAME}_local PRIVATE ${PORT}/include ${GAME}/include ${P_INCLUDES})
+        target_compile_definitions(${NAME}_local PRIVATE ${P_DEFINITIONS})
         target_compile_options(${NAME}_local PRIVATE -O2 -std=gnu17 -fwrapv -fno-strict-aliasing -fsigned-char -Wall
                                ${HOST_ABI} ${HOST_FLOAT})
         list(APPEND P_HOST ${NAME}_local)
@@ -621,6 +630,9 @@ function(cvs2_program NAME)
     if(P_TEAM)
         list(APPEND OTHER PROGRAM_TEAM=${P_TEAM})
     endif()
+    if(P_FIGHT)
+        list(APPEND OTHER PROGRAM_FIGHT=${P_FIGHT})
+    endif()
     if(P_TEST)
         set(TEST 1)
     else()
@@ -661,16 +673,24 @@ endfunction()
 # cache_inv; the Dreamcast controllers and memory cards the game's VMS setting asks for are none (maple.c). With
 # CVS2_US the US disc's game too, the same modules with TARGET_US (and so CVS2_REV2, not TARGET_DC): both discs' test
 # program is the same, and goes back to the game that started it (naomi_game). The PSP has the Dreamcast's alone.
+# the fight's state for the OSC output, from each game program
+set(FIGHT_LOCAL)
+set(FIGHT)
+if(CVS2_OSC)
+    set(FIGHT_LOCAL ${PORT}/game/fight.c)
+    set(FIGHT FIGHT host_fight)
+endif()
 if(NOT PSP)
     cvs2_program(arc PROGRAM arcade SUB cvs2.sub SYMBOLS symbols.txt POINTERS pointers.tsv TABLE 0x360
-                 BSS 0x0C1AC5AC 0x0C2B49C8 OTHER test SOURCES ${ARC_SOURCES} HOST cvs2_port cvs2_lib LOCAL ${PORT}/naomi/maple.c)
+                 BSS 0x0C1AC5AC 0x0C2B49C8 OTHER test SOURCES ${ARC_SOURCES} HOST cvs2_port cvs2_lib
+                 LOCAL ${PORT}/naomi/maple.c ${FIGHT_LOCAL} ${FIGHT})
     cvs2_program(test PROGRAM test SUB cvs2test.sub SYMBOLS symbols_test.txt POINTERS pointers_test.tsv TABLE 0x3C0
                  BSS 0x0C056550 0x0C138874 TEST SOURCES ${TEST_SOURCES} INCLUDES ${GAME}/src/test HOST cvs2_port cvs2_lib
                  LOCAL ${PORT}/naomi/maple.c)
     if(US)
         cvs2_program(us PROGRAM us SUB cvs2us.sub SYMBOLS symbols_us.txt POINTERS pointers_us.tsv TABLE 0x360
                      BSS 0x0C1AD2CC 0x0C2B6108 OTHER test SOURCES ${ARC_SOURCES} DEFINITIONS TARGET_US HOST cvs2_port
-                     cvs2_lib LOCAL ${PORT}/naomi/maple.c)
+                     cvs2_lib LOCAL ${PORT}/naomi/maple.c ${FIGHT_LOCAL} ${FIGHT})
     endif()
 endif()
 
@@ -704,7 +724,8 @@ if(CVS2_DC OR PSP)
     target_compile_options(cvs2_dc PRIVATE -O2 -std=gnu17 -fwrapv -fno-strict-aliasing -fsigned-char -Wall ${HOST_ABI} ${HOST_FLOAT})
     cvs2_program(dc PROGRAM dc SUB cvs2dc.sub SYMBOLS symbols_dc.txt POINTERS pointers_dc.tsv SOURCES ${DC_SOURCES}
                  DEFINITIONS TARGET_DC INCLUDES ${GAME}/include ${GAME}/src/dc HOST cvs2_port cvs2_lib cvs2_dc
-                 LOCAL ${PORT}/dc/dc_net.c ${PORT}/dc/dc_sio.c ${PORT}/dc/dc_team.c TEAM dc_team_member
+                 LOCAL ${PORT}/dc/dc_net.c ${PORT}/dc/dc_sio.c ${PORT}/dc/dc_team.c ${FIGHT_LOCAL}
+                 TEAM dc_team_member ${FIGHT}
                  # src/dc's Japanese text, in Shift JIS (a second byte may be a backslash)
                  OPTIONS -finput-charset=CP932 -fexec-charset=CP932)
     target_sources(cvs2_dc PRIVATE ${PORT}/dc/dc_image.c)

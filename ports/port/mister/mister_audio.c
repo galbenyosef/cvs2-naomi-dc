@@ -275,11 +275,10 @@ static void* make_thread(void* arg) {
     long c, n = sysconf(_SC_NPROCESSORS_ONLN);
     (void)arg;
     pthread_setname_np(pthread_self(), "SDLAudio");    /* the name Pinedra's PND_AUDIO_CORE places */
-    /* ahead of MiSTer's main program on CPU1, as Pinedra's driver thread is (nice -10, or CVS2_SNDNICE): behind it,
-       a frame's sound can take a frame or more while the driver is busy, and the game waits for it */
+    /* ahead of MiSTer's main program on CPU1 (CVS2_SNDNICE) */
     setpriority(PRIO_PROCESS, (id_t)syscall(SYS_gettid), nice != NULL ? atoi(nice) : -10);
-    /* SCHED_FIFO 5 (CVS2_SNDFIFO=P, 0 for the nice alone): ahead of the driver's thread on CPU1 for the make's
-       millisecond, so the game's sound calls wait for the make alone (their wait's p99 3.2 ms, now 1.2) */
+    /* real-time, ahead of Pinedra's driver thread, so the game never waits behind it for its sound
+       (CVS2_SNDFIFO=P sets the priority, 0 leaves the nice level alone) */
     if (fifo == NULL || atoi(fifo) > 0) {
         struct sched_param sp;
         sp.sched_priority = fifo != NULL ? atoi(fifo) : 5;

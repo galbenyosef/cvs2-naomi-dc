@@ -100,6 +100,9 @@ keeps the sound within range.
 `unlock = all` there opens every hidden fighter in each game, from the next start: on the arcade Evil Ryu, Orochi
 Iori, Shin Akuma and God Rugal; on the Dreamcast Shin Akuma, God Rugal, the hidden stages and the options'
 secrets. The memory card keeps only what was really won.
+`osc = HOST:PORT` there sends the fight's state over the network as OSC, for a scoreboard or stage lights on another
+machine (OSC.md, in the source, lists the messages); it is off by default. The sending is done on a thread of its own,
+so the game's frame doesn't wait for it.
 
 The game runs at 59.94 frames a second, the TV's refresh set to match. `rate` in `games/cvs2/cvs2.cfg` sets
 another: `arcade` (59.79, the arcade board at 31 kHz), `arcade15` (59.01, at 15 kHz) or 57 to 61. The analog

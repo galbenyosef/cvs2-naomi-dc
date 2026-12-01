@@ -29,6 +29,9 @@
 #include "frame_log.h"
 #include "snd_drv.h"
 #include "../sdl/hunt.h"
+#ifdef CVS2_OSC
+#include "../sdl/osc.h"
+#endif
 
 int fl_timing;
 
@@ -274,10 +277,11 @@ typedef struct {
     uint64_t sum, most, last;
 } SPAN;
 
-enum { T_GAME, T_CPU, T_DRAW, T_OUT, T_SOUND, T_MAKE, T_WAIT, T_FRAME, T_SPANS };
+enum { T_GAME, T_CPU, T_DRAW, T_OUT, T_SOUND, T_MAKE, T_WAIT, T_FRAME, T_OSC, T_SPANS };
 /* cpu: the game's time on its CPU (the rest of game it waited for one); sound: the game's thread's part; make: the
    sound's own thread's; wait: the game's for it */
-static const char* const span_names[T_SPANS] = { "game", "cpu", "draw", "out", "sound", "make", "wait", "frame" };
+static const char* const span_names[T_SPANS] = { "game", "cpu", "draw", "out", "sound", "make", "wait", "frame",
+                                                         "osc" };
 static SPAN spans[T_SPANS];
 static unsigned stat_frames, stat_every;
 static uint64_t present_us, present_cpu, stat_start;
@@ -1078,6 +1082,9 @@ int main(int argc, char** argv) {
     }
     game_priority();
     hunting = hunt_init(!test_run);
+#ifdef CVS2_OSC
+    osc_init();
+#endif
     for (;;) {
         uint64_t start, presenting, sounded, cpu, cpu_presenting;
         uint32_t waited;
@@ -1098,6 +1105,13 @@ int main(int argc, char** argv) {
         span_add(T_SOUND, span_us() - sounded);
         span_add(T_MAKE, mister_audio_make_us);
         span_add(T_WAIT, mister_audio_wait_us - waited);
+#ifdef CVS2_OSC
+        if (osc_on()) {
+            uint64_t sent = span_us();
+            osc_update();
+            span_add(T_OSC, span_us() - sent);
+        }
+#endif
         /* the arcade's test program, or the game again after it: the host's layers and the programs as they
            started */
         if (naomi_jump() != NULL) {
@@ -1135,6 +1149,9 @@ int main(int argc, char** argv) {
     }
     mister_save_flush();
     mister_prof_stop();
+#ifdef CVS2_OSC
+    osc_close();
+#endif
     snd_close();
     mister_audio_close();
     mister_gl_exit();

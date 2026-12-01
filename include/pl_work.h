@@ -336,7 +336,7 @@ typedef struct PLAYER_WORK {
 	Uint8	chained_flag ;	/* 1e3: set as an attack of its own chains (with chain_flag), kept till it lands, jumps again or is hit; never read */
 	Uint8	kabe_flag ;	/* 1e4 */
 	Uint8	pl_sex ;	/* 1e5: 1 for a woman (pl_sex_tbl) */
-	Sint16	gauge ;	/* 1e6: the super combo gauge, 48 a level */
+	Sint16	gauge ;	/* 1e6: the groove's power gauge (gauge.c): the C groove's 56 a level, the N groove's 72 a stock, full at 144 in A, 192 in P, 100 in S and 72 in K */
 	Sint8	sp_gauge_lv ;	/* 1e8: the gauge's charge level, 0 to 15, which picks sp_gauge_timer */
 	Sint8	dash_type ;	/* 1e9: its dash: -1 a run, else a step; 0 none */
 	Sint8	down_escape_ok ;	/* 1ea: 1 in a groove that falls safely */

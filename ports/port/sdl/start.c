@@ -282,6 +282,11 @@ static const struct {
     { "clock", "222", ON_PSP, NEEDS_ANY,
       "The CPU's MHz: 222 (the PSP's own), 266 or 333, from the next start (SELECT + TRIANGLE's options set it too)" },
     { "scale", "normal", ON_PSP, NEEDS_ANY, "The screen: normal keeps 4:3, stretch fills it" },
+#ifdef CVS2_OSC
+    { "osc", "off", ON_PC | ON_MISTER, NEEDS_ANY,
+      "The fight's state sent over UDP as OSC (OSC.md), to a scoreboard or lights: off, or where to send it as\n"
+      "HOST or HOST:PORT (port 9000 if none)" },
+#endif
 };
 #define SETTINGS ((int)(sizeof settings / sizeof settings[0]))
 
@@ -947,7 +952,7 @@ static int unpack_disc(const char* dir) {
         SDL_SetWindowTitle(SDL_GetKeyboardFocus(), "Capcom vs. SNK 2");
     }
     if (err != NULL && image != NULL) {
-        /* a CHD that can't be unpacked (its folder read-only or full) read in place, as before */
+        /* the folder can't be written: read the CHD in place */
         dc_gd_chd_in_place();
         if (dc_gd_mount(dir)) {
             host_log("disc: %s not unpacked (%s): read in place", image, err);
@@ -1096,13 +1101,10 @@ static void english(const char* dir) {
 #endif
 
 #if defined(CVS2_ARCADE) && !defined(__3DS__) && !defined(__PSP__)
-/* The CHD decrypted once into SNKGD_SL.BIN, so the game's reads are a file's, with no decompression or DES in the
-   frame that asks (the PC's stage load from the CHD took 75 ms, from the image 9): beside the CHD, else in the game's
-   own folder (the CHD's drive read-only or full); on the MiSTer with a bar on the OSD, on the PC in the window's
-   title. CVS2_ARC_CHD=1 reads the CHD in place instead, even with the image beside it; so does the PC when the image
-   can be made nowhere. */
+/* The CHD decrypted once into SNKGD_SL.BIN, beside it or in roms/cvs2, so a load never decompresses or decrypts in
+   the frame. CVS2_ARC_CHD=1 reads the CHD in place. */
 #define SD_IMAGE_DIR "roms/cvs2"
-static char arc_image[1100], sd_image[1100 + sizeof arc_image];   /* a folder (the PC's own, beside it), then a name */
+static char arc_image[1100], sd_image[1100 + sizeof arc_image];
 #ifndef CVS2_MISTER
 static char own_dir[1100];
 #endif
@@ -1172,13 +1174,13 @@ static const char* warm(const char* name) {
     return name;
 }
 #else
-/* the PC's own cache keeps what was read */
+/* the PC's file cache does this */
 static const char* warm(const char* name) {
     return name;
 }
 #endif
 
-/* 0 when the image could be made nowhere (the MiSTer; the PC reads the CHD in place then) */
+/* 0 when the image can't be made (the PC reads the CHD in place instead) */
 static int unpack_arcade(void) {
     const char* name;
     if (getenv("CVS2_ARC_CHD") != NULL && atoi(getenv("CVS2_ARC_CHD")) != 0) {
