@@ -18,6 +18,14 @@ if(NOT EXISTS ${CVS2_DECOMP}/cvs2.sub)
 endif()
 set(GAME ${CVS2_DECOMP})
 option(CVS2_SDL3 "the PC front end on SDL3, with the GPU renderer (OFF: SDL2)" ON)
+# live fight state streamed over UDP OSC from the SDL front end (port/sdl/osc.c); off by default
+option(CVS2_OSC "stream the live fight state over UDP OSC (SDL front end)" OFF)
+if(CVS2_OSC)
+    add_compile_definitions(CVS2_OSC)
+    if(WIN32)
+        link_libraries(ws2_32)
+    endif()
+endif()
 # the MiSTer (DE10-Nano, 32-bit ARM Linux): no SDL, its own front end (port/mister), drawn on the Pinedra GPU core by
 # its OpenGL (rd_gl1), its libGL.so.1 loaded at run time, so linked dynamically
 option(CVS2_MISTER "the MiSTer front end" OFF)
@@ -358,6 +366,9 @@ else()
     set(FRONT_SOURCES ${PORT}/sdl/main_sdl.c ${PORT}/sdl/hunt.c ${PORT}/sdl/start.c ${PORT}/sdl/input_sdl.c ${PORT}/sdl/menu_sdl.c
         ${PORT}/sdl/sdl_audio.c ${PORT}/sdl/sdl_save.c ${PORT}/sdl/menu_font.c ${PORT}/sdl/front_art.c
         ${PORT}/sdl/front_ground.c)
+    if(CVS2_OSC)
+        list(APPEND FRONT_SOURCES ${PORT}/sdl/osc.c)
+    endif()
     if(WIN32)
         list(APPEND FRONT_SOURCES ${PORT}/sdl/console_win32.c ${PORT}/sdl/display_win32.c)
     endif()

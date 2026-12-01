@@ -28,6 +28,9 @@
 #include "front_art.h"
 #include "menu_font.h"
 #include "hunt.h"
+#ifdef CVS2_OSC
+#include "osc.h"
+#endif
 #ifdef _WIN32
 #include "console_win32.h"
 #include "display_win32.h"
@@ -1763,6 +1766,9 @@ int main(int argc, char** argv) {
         not_started();
         return 1;
     }
+#ifdef CVS2_OSC
+    osc_init();
+#endif
     while (!quit) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
@@ -1808,6 +1814,9 @@ int main(int argc, char** argv) {
         {
             Uint64 start = SDL_GetPerformanceCounter(), presenting = present_ticks;
             naomi_run_frame();
+#ifdef CVS2_OSC
+            osc_update();
+#endif
             sdl_audio_frame();
             /* the arcade's test program, or the game again after it: the host's layers and the programs as they
                started */
@@ -1850,6 +1859,9 @@ int main(int argc, char** argv) {
             quit = 1;
         }
     }
+#ifdef CVS2_OSC
+    osc_close();
+#endif
     save_window();
     sdl_save_flush();
     snd_close();
