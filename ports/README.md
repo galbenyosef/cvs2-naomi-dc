@@ -27,8 +27,10 @@ for the PSP, which plays the Dreamcast version only, [PSP.md](PSP.md); for the M
 | track 3 alone, raw or as an ISO        | `Capcom vs. SNK 2 (Japan) (Track 3).bin`, `cvs2.iso`    |
 | the files already extracted            | `1ST_READ.BIN` and the rest                             |
 
-The PC, the MiSTer and the PSP read an image where it is (the PSP unpacks a CHD once); the 3DS unpacks it into
-`disc` at the first start.
+The PC, the MiSTer and the PSP read an image where it is; the PC and the PSP unpack a CHD once, the PC into `disc`
+(read in place if it can't), and the 3DS unpacks any image into `disc` at the first start. A CHD's arcade disc is
+decrypted once into `SNKGD_SL.BIN` beside it, or in the game's own `roms/cvs2` (on the PC, read in place if neither
+can be written). Read in place, a CHD's loads unpack its hunks in the frame that needs them, and the game stutters.
 
 Sound: the AICA's own driver runs on an emulated ARM7 with its DSP, and the port decodes the Dreamcast's ADX music.
 
@@ -240,7 +242,9 @@ toolchain (Debian bullseye's armhf gcc, for the MiSTer's glibc 2.31), MiSTer_CVS
   pixel at a time, so two things differ: the desert jeep's mesh over itself (0.1-0.4% of a fight's pixels) and the
   arcade title's two flame layers, a shade of 8-16 along the flame's top.
 - The sound: resampled to 48 kHz and written to `/dev/MrAudio`, the ring the core plays, stretched by up to 0.5% to
-  keep three frames there.
+  keep three frames there. It is made on a thread of its own on CPU1 at real-time priority (`SCHED_FIFO` 5;
+  `CVS2_SNDFIFO=0` for the nice level alone), so the game's sound calls wait for the last frame's sound alone, not
+  for the Pinedra driver's thread too: the busiest frames' game time 1.3-2.7 ms less.
 - The controls: the wrapper's pads from its shared page (`CVS2_JOY_SHM`), else `/dev/input/event*`: a keyboard as
   the PC's keys, and pads by place, as on the PC. SIGTERM ends the run.
 - The log, `games/cvs2/logs/last-run.log`, has the start's lines and any error, written on a thread of its own

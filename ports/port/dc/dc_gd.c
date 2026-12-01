@@ -802,11 +802,19 @@ void dc_gd_frame(void) {
 #endif
 }
 
+/* the PC's CHD read in place all the same (its files could not be unpacked) */
+static int chd_in_place;
+
+void dc_gd_chd_in_place(void) {
+    chd_in_place = 1;
+}
+
 /* the disc read in place from its pack (dc_image.c) or its image, when there is one that can be. The 3DS reads the
    folder's files, unpacked from an image at the first start, unless CVS2_DISC_IN_PLACE=1 (an image but a CHD) or
    CVS2_DISC_CHD=1 (a CHD too); the PSP reads an image but a CHD in place unless CVS2_DISC_IN_PLACE=0, as its memory
-   stick takes about 23 ms to open each of a folder's files. CVS2_DISC_CHD=0 refuses a CHD elsewhere, and
-   CVS2_DISC_FILES=1 takes the folder's files */
+   stick takes about 23 ms to open each of a folder's files. The PC reads an image but a CHD in place, unless
+   CVS2_DISC_CHD=1 or its files could not be unpacked; the MiSTer a CHD too, unless CVS2_DISC_CHD=0. CVS2_DISC_FILES=1
+   takes the folder's files */
 int dc_gd_mount(const char* disc_path) {
     const char* files = getenv("CVS2_DISC_FILES");
     const char* chd = getenv("CVS2_DISC_CHD");
@@ -821,8 +829,12 @@ int dc_gd_mount(const char* disc_path) {
     if (!chd_ok && !place && !dc_pack_there(disc_path)) {
         files = "1";
     }
+#elif defined(CVS2_MISTER)
+    int chd_ok = chd == NULL || atoi(chd) != 0;     /* read on the reader's thread */
 #else
-    int chd_ok = chd == NULL || atoi(chd) != 0;
+    /* a CHD's files unpacked once, not read in place: its hunks unpacked in the frame that reads them made the
+       game's loads stutter (CVS2_DISC_CHD=1 reads it in place) */
+    int chd_ok = chd != NULL ? atoi(chd) != 0 : chd_in_place;
 #endif
     if (files != NULL && atoi(files) != 0) {
         dc_image_unmount();

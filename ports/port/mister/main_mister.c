@@ -988,10 +988,15 @@ static void on_fatal(int sig, siginfo_t* info, void* context) {
     const uintptr_t* sp = (const uintptr_t*)((const ucontext_t*)context)->uc_mcontext.arm_sp;
     void* at[64];
     char text[64];
+    const unsigned long* r = &((const ucontext_t*)context)->uc_mcontext.arm_r0;
     int n = backtrace(at, 64), i;
-    (void)info;
     mister_log_rescue();
-    say(text, snprintf(text, sizeof text, "fatal signal %d, its stack:\n", sig));
+    say(text, snprintf(text, sizeof text, "fatal signal %d at %08lx, its registers:\n", sig,
+                       (unsigned long)(uintptr_t)info->si_addr));
+    for (i = 0; i < 16; i += 4) {     /* r0-r10, fp, ip, sp, lr, pc */
+        say(text, snprintf(text, sizeof text, "  %08lx %08lx %08lx %08lx\n", r[i], r[i + 1], r[i + 2], r[i + 3]));
+    }
+    say(text, snprintf(text, sizeof text, "its stack:\n"));
     backtrace_symbols_fd(at, n, 2);
     /* the unwinder stops at abort(): the words on the stack that point into the program, the callers among them */
     say(text, snprintf(text, sizeof text, "words on its stack that point into the program:\n"));

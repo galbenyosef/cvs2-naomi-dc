@@ -7,10 +7,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(CVS2_ARCADE) && !defined(__3DS__) && !defined(__PSP__)
+#include <sys/stat.h>
+#endif
 #ifdef CVS2_MISTER
 #include <fcntl.h>
 #include <pthread.h>
-#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 #endif
@@ -940,10 +942,17 @@ static int unpack_disc(const char* dir) {
     unpacking = image != NULL ? image : "";
     err = dc_image_unpack(dir, unpack_progress);
 #else
-    (void)image;
     err = dc_image_unpack(dir, unpack_progress);
     if (SDL_GetKeyboardFocus() != NULL) {
         SDL_SetWindowTitle(SDL_GetKeyboardFocus(), "Capcom vs. SNK 2");
+    }
+    if (err != NULL && image != NULL) {
+        /* a CHD that can't be unpacked (its folder read-only or full) read in place, as before */
+        dc_gd_chd_in_place();
+        if (dc_gd_mount(dir)) {
+            host_log("disc: %s not unpacked (%s): read in place", image, err);
+            return 1;
+        }
     }
 #endif
     missing = err == NULL ? dc_disc_missing(dir) : NULL;
@@ -1086,21 +1095,49 @@ static void english(const char* dir) {
 }
 #endif
 
-#if defined(CVS2_ARCADE) && defined(CVS2_MISTER)
-/* The CHD decrypted once into SNKGD_SL.BIN, so the game's reads are a file's, with no decompression or DES: beside
-   the CHD, else on the SD card in the game's own folder (the CHD's drive read-only or full), with a bar on the OSD. CVS2_ARC_CHD=1 reads the CHD in place instead, even with the
-   image beside it. */
+#if defined(CVS2_ARCADE) && !defined(__3DS__) && !defined(__PSP__)
+/* The CHD decrypted once into SNKGD_SL.BIN, so the game's reads are a file's, with no decompression or DES in the
+   frame that asks (the PC's stage load from the CHD took 75 ms, from the image 9): beside the CHD, else in the game's
+   own folder (the CHD's drive read-only or full); on the MiSTer with a bar on the OSD, on the PC in the window's
+   title. CVS2_ARC_CHD=1 reads the CHD in place instead, even with the image beside it; so does the PC when the image
+   can be made nowhere. */
 #define SD_IMAGE_DIR "roms/cvs2"
-static char arc_image[1100], sd_image[sizeof SD_IMAGE_DIR "/" + sizeof arc_image];
+static char arc_image[1100], sd_image[1100 + sizeof arc_image];   /* a folder (the PC's own, beside it), then a name */
+#ifndef CVS2_MISTER
+static char own_dir[1100];
+#endif
 
 static int is_file(const char* name) {
     struct stat st;
     return stat(name, &st) == 0 && S_ISREG(st.st_mode);
 }
 
+#ifdef _WIN32
+#define make_dir(p) mkdir(p)
+#else
+#define make_dir(p) mkdir((p), 0755)
+#endif
+
+#ifdef CVS2_MISTER
 static void image_progress(uint32_t done, uint32_t total) {
     mister_unpacking("SNKGD_SL.BIN", done * 64, total * 64);     /* 64 KB blocks */
 }
+#else
+static void image_progress(uint32_t done, uint32_t total) {
+    static uint32_t shown = ~0u;
+    uint32_t pct = total > 0 ? (uint32_t)((uint64_t)done * 100 / total) : 0;
+    SDL_Window* w = SDL_GetKeyboardFocus();
+    char title[100];
+    SDL_PumpEvents();
+    if (pct != shown && w != NULL) {
+        shown = pct;
+        snprintf(title, sizeof title, "Capcom vs. SNK 2: unpacking the arcade disc, %u%%", (unsigned)pct);
+        SDL_SetWindowTitle(w, title);
+    }
+}
+#endif
+
+#ifdef CVS2_MISTER
 
 /* the image read into the kernel's cache on a thread of its own while the game starts, so a load later reads memory,
    not the card (the stage's load in a fight: 458 ms from a cold cache, 54 ms from a warm one, at 1000 MHz; the
@@ -1134,8 +1171,14 @@ static const char* warm(const char* name) {
     }
     return name;
 }
+#else
+/* the PC's own cache keeps what was read */
+static const char* warm(const char* name) {
+    return name;
+}
+#endif
 
-/* 0 when the image could be made nowhere */
+/* 0 when the image could be made nowhere (the MiSTer; the PC reads the CHD in place then) */
 static int unpack_arcade(void) {
     const char* name;
     if (getenv("CVS2_ARC_CHD") != NULL && atoi(getenv("CVS2_ARC_CHD")) != 0) {
@@ -1154,9 +1197,14 @@ static int unpack_arcade(void) {
         warm(arc_image);
         return 1;
     }
-    /* else on the SD card, by the disc's name */
+    /* else in the game's own folder, by the disc's name */
     name = strrchr(arc_image, '/') != NULL ? strrchr(arc_image, '/') + 1 : arc_image;
+#ifdef CVS2_MISTER
     snprintf(sd_image, sizeof sd_image, "%s/%s", SD_IMAGE_DIR, name);
+#else
+    beside_exe(SD_IMAGE_DIR, own_dir, sizeof own_dir);
+    snprintf(sd_image, sizeof sd_image, "%s/%s", own_dir, name);
+#endif
     if (!is_file(sd_image)) {
         host_log("unpacking the CHD into %s", arc_image);
         if (naomi_rom_make_image(path[ARCADE], arc_image, image_progress)) {
@@ -1164,11 +1212,24 @@ static int unpack_arcade(void) {
             return 1;
         }
         host_log("unpacking the CHD into %s", sd_image);
-        mkdir("roms", 0755);
-        mkdir(SD_IMAGE_DIR, 0755);
+#ifdef CVS2_MISTER
+        make_dir("roms");
+        make_dir(SD_IMAGE_DIR);
+#else
+        {
+            char roms[sizeof own_dir];
+            make_dir(beside_exe("roms", roms, sizeof roms));
+            make_dir(own_dir);
+        }
+#endif
         if (!naomi_rom_make_image(path[ARCADE], sd_image, image_progress)) {
+#ifdef CVS2_MISTER
             why = PICK_NO_ROOM;
             return 0;
+#else
+            host_log("the CHD read in place: its image could be made nowhere");
+            return 1;
+#endif
         }
     }
     host_log("the image from %s", sd_image);
@@ -1232,7 +1293,7 @@ int start_game(void) {
         host_log("country: %s", host_arcade.country == HOST_COUNTRY_USA     ? "usa"
                                 : host_arcade.country == HOST_COUNTRY_JAPAN ? "japan"
                                                                             : "auto, the disc's");
-#ifdef CVS2_MISTER
+#if !defined(__3DS__) && !defined(__PSP__)
         if (!unpack_arcade()) {
             return 0;
         }
