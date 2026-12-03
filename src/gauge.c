@@ -5,23 +5,23 @@
 #include "work.h"
 #include "player.h"
 
-/* a part of a groove's power gauge: its routine, its kind, and its obj_flag */
+/* a part of a groove's power gauge: its routine, its kind, and its draw_type */
 typedef struct {
 	Uint8	func_no ;
 	Sint8	kind ;
 	Uint16	flag ;
 } GROOVE_PART ;
 
-static void gauge_main( PLAYER_WORK *ew ) ;
-static void vital_bar_main( PLAYER_WORK *ew, PLAYER_WORK *pl_w ) ;
+static void pit01_mv00( PLAYER_WORK *ew ) ;
+static void pit01_00( PLAYER_WORK *ew, PLAYER_WORK *pl_w ) ;
 static void pit01_04( PLAYER_WORK *ew, PLAYER_WORK *pl_w ) ;
-static void vital_red_main( PLAYER_WORK *ew, PLAYER_WORK *pl_w ) ;
-static void guard_bar_main( PLAYER_WORK *ew, PLAYER_WORK *pl_w ) ;
+static void pit01_01( PLAYER_WORK *ew, PLAYER_WORK *pl_w ) ;
+static void pit01_02( PLAYER_WORK *ew, PLAYER_WORK *pl_w ) ;
 static void pit01_03( PLAYER_WORK *ew, PLAYER_WORK *pl_w ) ;
-static void team_mark_main( PLAYER_WORK *ew ) ;
+static void pit01_mv01( PLAYER_WORK *ew ) ;
 static void gauge_pull( PLAYER_WORK *gw, int groove ) ;
 static void pit01_mv02( PLAYER_WORK *ew ) ;
-static void groove_obj_main( PLAYER_WORK *ew ) ;
+static void pit01_mv02_00( PLAYER_WORK *ew ) ;
 static void pit01_mv02_c0( PLAYER_WORK *ew ) ;
 static void pit01_mv02_c1( PLAYER_WORK *ew ) ;
 static void pit01_mv02_a0( PLAYER_WORK *ew ) ;
@@ -61,67 +61,67 @@ void Pit01_set( PLAYER_WORK *pl_w )
 	int i, j, k, n ;
 
 	for( i = 0 ; i < 4 ; i ++ ){
-		if( ( ew = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		ew->work_func = gauge_main ;
+		if( ( ew = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = pit01_mv00 ;
 		ew->ef_w = pl_w ;
-		ew->obj_flag |= OBJ_POS | OBJ_FADE ;
-		/* a gauge part's bytes: sub_no its part and routine (gauge_main), type its side, sub_type its number among the side's */
-		ew->sub_no = i ;
-		ew->type = pl_w->pl_index ;
-		ew->master_w = pl_w ;
+		ew->draw_type |= OBJ_POS | OBJ_FADE ;
+		/* a gauge part's bytes: id its part and routine (pit01_mv00), type its side, type0 its number among the side's */
+		ew->id = i ;
+		ew->type = pl_w->pl_id ;
+		ew->master_add = pl_w ;
 		ew->scale = gauge_one ;
 	}
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( ew = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		ew->work_func = gauge_main ;
+		if( ( ew = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = pit01_mv00 ;
 		ew->ef_w = pl_w ;
-		ew->obj_flag |= OBJ_POS | OBJ_FADE ;
-		ew->sub_no = 4 ;
-		ew->type = pl_w->pl_index ;
-		ew->sub_type = i ;
-		ew->master_w = pl_w ;
+		ew->draw_type |= OBJ_POS | OBJ_FADE ;
+		ew->id = 4 ;
+		ew->type = pl_w->pl_id ;
+		ew->type0 = i ;
+		ew->master_add = pl_w ;
 		ew->scale = gauge_one ;
 	}
 	if( Sys->battle_type == BATTLE_SINGLE ) n = 1 ;
 	else n = pl_w->team_cnt - pl_w->team_no ;
 	for( j = 0, k = i = 0 ; j < n ; j ++, i += 2, k += 2 ){
-		if( ( ew = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		ew->work_func = team_mark_main ;
-		ew->obj_flag |= OBJ_POS ;
-		ew->type = pl_w->pl_index ;
-		ew->sub_no = 0 ;
-		ew->disp_flag = 1 ;
-		ew->obj_no = pl_w->pl_index * 6 + k + 50 ;
-		ew->obj = scene_head->obj[( Sint16 )( pl_w->pl_index * 6 + k + 50 )] ;
-		if( ( ew = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		ew->work_func = team_mark_main ;
-		ew->obj_flag |= OBJ_POS ;
-		ew->type = pl_w->pl_index ;
-		ew->sub_no = 1 ;
-		ew->disp_flag = 1 ;
-		ew->obj_no = pl_w->pl_index * 6 + i + 51 ;
-		ew->obj = scene_head->obj[( Sint16 )( pl_w->pl_index * 6 + i + 51 )] ;
+		if( ( ew = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = pit01_mv01 ;
+		ew->draw_type |= OBJ_POS ;
+		ew->type = pl_w->pl_id ;
+		ew->id = 0 ;
+		ew->in_screen = 1 ;
+		ew->obj_no = pl_w->pl_id * 6 + k + 50 ;
+		ew->obj = scene_head->obj[( Sint16 )( pl_w->pl_id * 6 + k + 50 )] ;
+		if( ( ew = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = pit01_mv01 ;
+		ew->draw_type |= OBJ_POS ;
+		ew->type = pl_w->pl_id ;
+		ew->id = 1 ;
+		ew->in_screen = 1 ;
+		ew->obj_no = pl_w->pl_id * 6 + i + 51 ;
+		ew->obj = scene_head->obj[( Sint16 )( pl_w->pl_id * 6 + i + 51 )] ;
 	}
-	if( ( ew = Pull_work( 0, 6, 1 ) ) == 0 ) return ;
-	ew->work_func = pit01_mv02 ;
+	if( ( ew = Pull_work( NULL, 6, 1 ) ) == NULL ) return ;
+	ew->jmp_addr = pit01_mv02 ;
 	ew->ef_w = pl_w ;
-	ew->obj_flag |= OBJ_POS ;
-	ew->sub_no = 0 ;
-	ew->sub_type = ew->type = pl_w->pl_index ;
+	ew->draw_type |= OBJ_POS ;
+	ew->id = 0 ;
+	ew->type0 = ew->type = pl_w->pl_id ;
 	ew->pl_type = pl_w->pl_type ;
-	ew->routine_3 = pl_w->groove_type ;
+	ew->routine_3 = pl_w->gauge_type ;
 }
 
 /*--------------------------------------------------------------*/
-/*			A gauge's model, by its kind (sub_no)				*/
+/*			A gauge's model, by its kind (id)				*/
 /*--------------------------------------------------------------*/
-static void gauge_main( PLAYER_WORK *ew )
+static void pit01_mv00( PLAYER_WORK *ew )
 {
-	if( ew->sub_no == 0 ) vital_bar_main( ew, ew->master_w ) ;
-	else if( ew->sub_no == 1 ) vital_red_main( ew, ew->master_w ) ;
-	else if( ew->sub_no == 2 ) guard_bar_main( ew, ew->master_w ) ;
-	else if( ew->sub_no == 3 ) pit01_03( ew, ew->master_w ) ;
-	else pit01_04( ew, ew->master_w ) ;
+	if( ew->id == 0 ) pit01_00( ew, ew->master_add ) ;
+	else if( ew->id == 1 ) pit01_01( ew, ew->master_add ) ;
+	else if( ew->id == 2 ) pit01_02( ew, ew->master_add ) ;
+	else if( ew->id == 3 ) pit01_03( ew, ew->master_add ) ;
+	else pit01_04( ew, ew->master_add ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -129,34 +129,34 @@ static void gauge_main( PLAYER_WORK *ew )
 /*			vitality and shaken as it falls; in the groove		*/
 /*			that charges, flashing while the side is weak		*/
 /*--------------------------------------------------------------*/
-static void vital_bar_main( PLAYER_WORK *ew, PLAYER_WORK *pl_w )
+static void pit01_00( PLAYER_WORK *ew, PLAYER_WORK *pl_w )
 {
 	Float rate ;
 
-	rate = ( Float )pl_w->vitality / pl_w->vital_max ;
+	rate = ( Float )pl_w->damage_new / pl_w->damage_max ;
 	ew->scroll_v = 0.0f ;
 	ew->scroll_u = ( 1.0f - rate ) * 0.5f ;
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->obj_no = ew->type * 4 ;
 		ew->obj = scene_head->obj[ew->type * 4] ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
-		ew->obj_flag = OBJ_UV_SCROLL ;
+		ew->draw_type = OBJ_UV_SCROLL ;
 		ew->scroll_v = 0.0f ;
 		ew->timer0 = 0 ;
 		ew->timer1 = 0 ;
-		ew->timer2 = 0 ;
+		ew->utimer = 0 ;
 		break ;
 	case 1 :
 		if( rate <= 0.75f ) ew->scroll_v = -0.005f ;
 		if( rate <= 0.5f ) ew->scroll_v = -0.01f ;
 		if( rate <= 0.25f ) ew->scroll_v = -0.015f ;
-		if( pl_w->groove_type != 3 ) break ;
-		if( pl_w->vitality > pl_w->pinch_vital ) break ;
+		if( pl_w->gauge_type != 3 ) break ;
+		if( pl_w->damage_new > pl_w->pinch_vital ) break ;
 		ew->routine_0 ++ ;
 	case 2 :
-		if( pl_w->vitality > pl_w->pinch_vital ){
+		if( pl_w->damage_new > pl_w->pinch_vital ){
 			if( rate <= 0.75f ) ew->scroll_v = -0.005f ;
 			if( rate <= 0.5f ) ew->scroll_v = -0.01f ;
 			if( rate <= 0.25f ) ew->scroll_v = -0.015f ;
@@ -180,17 +180,17 @@ static void vital_bar_main( PLAYER_WORK *ew, PLAYER_WORK *pl_w )
 }
 
 /*--------------------------------------------------------------*/
-/*			One of the frame's two lights (sub_type), flashing	*/
+/*			One of the frame's two lights (type0), flashing	*/
 /*			from routine_0 2 on									*/
 /*--------------------------------------------------------------*/
 static void pit01_04( PLAYER_WORK *ew, PLAYER_WORK *pl_w )
 {
 	switch( ew->routine_0 ){
 	case 0 :
-		ew->obj_no = gauge_icon_no[ew->type * 2 + ew->sub_type] ;
-		if( 1 ) ew->obj = scene_head->obj[gauge_icon_no[ew->type * 2 + ew->sub_type]] ;
-		else ew->obj = scene_head->obj[gauge_icon_no[ew->type * 2 + ew->sub_type]] ;	/* never run */
-		ew->disp_flag = 1 ;
+		ew->obj_no = gauge_icon_no[ew->type * 2 + ew->type0] ;
+		if( 1 ) ew->obj = scene_head->obj[gauge_icon_no[ew->type * 2 + ew->type0]] ;
+		else ew->obj = scene_head->obj[gauge_icon_no[ew->type * 2 + ew->type0]] ;	/* never run */
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
 		ew->scroll_u = 0.0f ;
 		ew->scroll_v = 0.0f ;
@@ -227,37 +227,37 @@ static void pit01_04( PLAYER_WORK *ew, PLAYER_WORK *pl_w )
 /*			The vitality's red part, the damage it falls		*/
 /*			behind by												*/
 /*--------------------------------------------------------------*/
-static void vital_red_main( PLAYER_WORK *ew, PLAYER_WORK *pl_w )
+static void pit01_01( PLAYER_WORK *ew, PLAYER_WORK *pl_w )
 {
 	if( !ew->routine_0 ){
 		ew->obj_no = ew->type * 4 + 1 ;
 		ew->obj = scene_head->obj[ew->type * 4 + 1] ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
-		ew->obj_flag = OBJ_UV_SCROLL ;
+		ew->draw_type = OBJ_UV_SCROLL ;
 		ew->scroll_v = 0.0f ;
 	}
-	ew->scroll_u = ( 1.0f - ( Float )pl_w->vital_old / pl_w->vital_max ) * 0.5f ;
-	if( pl_w->vital_old <= pl_w->vitality ){
-		pl_w->vital_old = pl_w->vitality ;
+	ew->scroll_u = ( 1.0f - ( Float )pl_w->damage_old / pl_w->damage_max ) * 0.5f ;
+	if( pl_w->damage_old <= pl_w->damage_new ){
+		pl_w->damage_old = pl_w->damage_new ;
 		return ;
 	}
-	pl_w->vital_old -= 50 ;
+	pl_w->damage_old -= 50 ;
 }
 
 /*--------------------------------------------------------------*/
 /*			The guard bar									*/
 /*--------------------------------------------------------------*/
-static void guard_bar_main( PLAYER_WORK *ew, PLAYER_WORK *pl_w )
+static void pit01_02( PLAYER_WORK *ew, PLAYER_WORK *pl_w )
 {
 	Sint8 guard ;
 
 	if( !ew->routine_0 ){
 		ew->obj_no = ew->type * 4 + 10 ;
 		ew->obj = scene_head->obj[ew->type * 4 + 10] ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
-		ew->obj_flag = OBJ_UV_SCROLL ;
+		ew->draw_type = OBJ_UV_SCROLL ;
 		ew->scroll_v = 0.0f ;
 	}
 	guard = pl_w->guard_point ;
@@ -276,28 +276,28 @@ static void pit01_03( PLAYER_WORK *ew, PLAYER_WORK *pl_w )
 	if( !ew->routine_0 ){
 		ew->obj_no = ew->type * 4 + 11 ;
 		ew->obj = scene_head->obj[ew->type * 4U + 11] ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->routine_0 ++ ;
 		ew->col.r = 1.0f ;
 		ew->col.g = 1.0f ;
 		ew->col.b = 1.0f ;
 	}
 	if( pl_w->guard_point <= 16 ){
-		ew->disp_flag = 1 ;
-		if( !( Sys->vblank_cnt & 4 ) ) col = &gauge_one ;
+		ew->in_screen = 1 ;
+		if( !( Sys->system_timer & 4 ) ) col = &gauge_one ;
 		else col = &gauge_zero ;
 		ew->col.r = col->x ;
 		ew->col.b = col->y ;
 		ew->col.g = col->z ;
 	} else {
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 	}
 }
 
 /*--------------------------------------------------------------*/
 /*			A mark of a team member left, as it is				*/
 /*--------------------------------------------------------------*/
-static void team_mark_main( PLAYER_WORK *ew )
+static void pit01_mv01( PLAYER_WORK *ew )
 {
 }
 
@@ -330,14 +330,14 @@ static void gauge_pull( PLAYER_WORK *gw, int groove )
 	n = parts_num[groove] ;
 	p = parts_tbl[groove] ;
 	for( i = 0 ; i < n ; i ++, p ++ ){
-		if( ( ew = Pull_work( 0, 6, 1 ) ) == 0 ) return ;
-		ew->work_func = parts_jmp[p->func_no] ;
+		if( ( ew = Pull_work( NULL, 6, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = parts_jmp[p->func_no] ;
 		ew->type = p->kind ;
-		ew->sub_type = gw->sub_type ;
+		ew->type0 = gw->type0 ;
 		ew->pl_type = gw->pl_type ;
 		ew->routine_3 = gw->routine_3 ;
 		ew->ef_w = gw->ef_w ;
-		ew->obj_flag = p->flag ;
+		ew->draw_type = p->flag ;
 		ew->scale = gauge_one ;
 	}
 }
@@ -355,20 +355,20 @@ static void pit01_mv02( PLAYER_WORK *ew )
 	pl_w = ew->ef_w ;
 	switch( ew->routine_0 ){
 	case 0 :
-		if( pl_w->groove_type == -1 ) break ;
+		if( pl_w->gauge_type == -1 ) break ;
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
-		if( ( w = Pull_work( 0, 6, 1 ) ) == 0 ) break ;
+		ew->in_screen = 0 ;
+		if( ( w = Pull_work( NULL, 6, 1 ) ) == NULL ) break ;
 		else {
-			w->work_func = pit01_mv03 ;
+			w->jmp_addr = pit01_mv03 ;
 			w->ef_w = pl_w ;
-			no = &groove_obj_no[pl_w->pl_index * 4 + pl_w->groove_type * 8] ;
+			no = &groove_obj_no[pl_w->pl_id * 4 + pl_w->gauge_type * 8] ;
 			for( i = 0 ; i < 4 ; i ++ ){
 				if( *no != 0 ){
-					if( ( w = Pull_work( 0, 6, 1 ) ) == 0 ) return ;
-					w->work_func = groove_obj_main ;
-					w->disp_flag = 1 ;
-					w->sub_type = ew->sub_type ;
+					if( ( w = Pull_work( NULL, 6, 1 ) ) == NULL ) return ;
+					w->jmp_addr = pit01_mv02_00 ;
+					w->in_screen = 1 ;
+					w->type0 = ew->type0 ;
 					w->pl_type = ew->pl_type ;
 					w->routine_3 = ew->routine_3 ;
 					w->ef_w = ew->ef_w ;
@@ -377,7 +377,7 @@ static void pit01_mv02( PLAYER_WORK *ew )
 				}
 				no ++ ;
 			}
-			gauge_pull( ew, pl_w->groove_type ) ;
+			gauge_pull( ew, pl_w->gauge_type ) ;
 			break ;
 		}
 	}
@@ -386,7 +386,7 @@ static void pit01_mv02( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			A model of the power gauge's frame, as it is		*/
 /*--------------------------------------------------------------*/
-static void groove_obj_main( PLAYER_WORK *ew )
+static void pit01_mv02_00( PLAYER_WORK *ew )
 {
 }
 
@@ -401,21 +401,21 @@ static void pit01_mv02_c0( PLAYER_WORK *ew )
 
 	pl_w = ew->ef_w ;
 	if( !ew->type ){
-		if( pl_w->gauge >= 56 ){
-			ew->disp_flag = 1 ;
-			lv = ew->sub_type ? 10 : 0 ;
+		if( pl_w->sp_gauge >= 56 ){
+			ew->in_screen = 1 ;
+			lv = ew->type0 ? 10 : 0 ;
 			ew->obj_no = lv + 80 ;
 			ew->obj = scene_head->obj[( Sint16 )( lv + 80 )] ;
 		} else {
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		}
 	} else {
-		lv = pl_w->gauge / 56 ;
+		lv = pl_w->sp_gauge / 56 ;
 		if( lv == 0 ){
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		} else {
-			ew->disp_flag = 1 ;
-			lv += ew->sub_type ? 10 : 0 ;
+			ew->in_screen = 1 ;
+			lv += ew->type0 ? 10 : 0 ;
 			ew->obj_no = lv + 80 ;
 			ew->obj = scene_head->obj[( Sint16 )( lv + 80 )] ;
 		}
@@ -435,22 +435,22 @@ static void pit01_mv02_c1( PLAYER_WORK *ew )
 
 	pl_w = ew->ef_w ;
 	if( ew->routine_0 == 0 ){
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 = 1 ;
 		ew->routine_1 = 0 ;
-		ew->obj_flag |= OBJ_UV_SCROLL ;
+		ew->draw_type |= OBJ_UV_SCROLL ;
 	}
-	no = ew->sub_type ? ew->type + 86 : ew->type + 76 ;
-	ew->scale.x = ( pl_w->gauge - bar_min[ew->type] ) / 56.0f ;
+	no = ew->type0 ? ew->type + 86 : ew->type + 76 ;
+	ew->scale.x = ( pl_w->sp_gauge - bar_min[ew->type] ) / 56.0f ;
 	if( ew->scale.x >= 1.0f ) ew->scale.x = 1.0f ;
 	else if( ew->scale.x < 0.0f ) ew->scale.x = 0.0f ;
 	ew->obj_no = no ;
 	ew->obj = scene_head->obj[no] ;
 	ew->pos.x = pos_x[ew->type] ;
-	if( ew->sub_type ) ew->pos.x = -ew->pos.x ;
+	if( ew->type0 ) ew->pos.x = -ew->pos.x ;
 	switch( ew->routine_1 ){
 	case 0 :
-		if( pl_w->gauge - bar_min[ew->type] - 56 >= 0 ){
+		if( pl_w->sp_gauge - bar_min[ew->type] - 56 >= 0 ){
 			ew->routine_1 ++ ;
 			ew->timer0 = 0 ;
 			ew->scroll_u = 0.0f ;
@@ -458,7 +458,7 @@ static void pit01_mv02_c1( PLAYER_WORK *ew )
 		}
 		break ;
 	case 1 :
-		if( pl_w->gauge - bar_min[ew->type] - 56 < 0 ){
+		if( pl_w->sp_gauge - bar_min[ew->type] - 56 < 0 ){
 			ew->routine_1 = 0 ;
 			ew->scroll_u = 0.0f ;
 			break ;
@@ -479,13 +479,13 @@ static void pit01_mv02_a0( PLAYER_WORK *ew )
 
 	pl_w = ew->ef_w ;
 	if( ew->type ) return ;
-	if( pl_w->gauge >= 144 ){
-		ew->disp_flag = 1 ;
-		no = ew->sub_type ? 7 : 0 ;
+	if( pl_w->sp_gauge >= 144 ){
+		ew->in_screen = 1 ;
+		no = ew->type0 ? 7 : 0 ;
 		ew->obj_no = no + 100 ;
 		ew->obj = scene_head->obj[( Sint16 )( no + 100 )] ;
 	} else {
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 	}
 }
 
@@ -498,28 +498,28 @@ static void pit01_mv02_a1( PLAYER_WORK *ew )
 	int no ;
 
 	pl_w = ew->ef_w ;
-	no = ew->sub_type ? 7 : 0 ;
+	no = ew->type0 ? 7 : 0 ;
 	switch( ew->routine_0 ){
 	case 0 :
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
-		ew->obj_flag |= OBJ_UV_SCROLL ;
+		ew->draw_type |= OBJ_UV_SCROLL ;
 		ew->scroll_u = 0.5f ;
 		ew->scroll_v = 0.0f ;
 		ew->obj_no = no + 96 ;
 		ew->obj = scene_head->obj[( Sint16 )( no + 96 )] ;
 		break ;
 	case 1 :
-		if( pl_w->gauge >= 144 ){
+		if( pl_w->sp_gauge >= 144 ){
 			ew->routine_0 ++ ;
 			ew->scroll_u = 0.0f ;
 			ew->timer0 = 0 ;
 		} else {
-			ew->scroll_u = ( 1.0f - pl_w->gauge / 144.0f ) * 0.5f ;
+			ew->scroll_u = ( 1.0f - pl_w->sp_gauge / 144.0f ) * 0.5f ;
 		}
 		break ;
 	case 2 :
-		if( pl_w->gauge < 144 ){
+		if( pl_w->sp_gauge < 144 ){
 			ew->obj_no = no + 96 ;
 			ew->obj = scene_head->obj[( Sint16 )( no + 96 )] ;
 			ew->routine_0 = 1 ;
@@ -542,13 +542,13 @@ static void pit01_mv02_p0( PLAYER_WORK *ew )
 	int no ;
 
 	pl_w = ew->ef_w ;
-	if( pl_w->gauge >= 192 ){
-		ew->disp_flag = 1 ;
-		no = ew->sub_type ? 6 : 0 ;
+	if( pl_w->sp_gauge >= 192 ){
+		ew->in_screen = 1 ;
+		no = ew->type0 ? 6 : 0 ;
 		ew->obj_no = no + 113 ;
 		ew->obj = scene_head->obj[( Sint16 )( no + 113 )] ;
 	} else {
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 	}
 }
 
@@ -566,29 +566,29 @@ static void pit01_mv02_p1( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
-		ew->obj_flag |= OBJ_UV_SCROLL ;
+		ew->in_screen = 1 ;
+		ew->draw_type |= OBJ_UV_SCROLL ;
 		ew->scroll_u = 0.5f ;
 		ew->scroll_v = 0.0f ;
-		no = ew->sub_type ? 116 : 110 ;
+		no = ew->type0 ? 116 : 110 ;
 		ew->obj_no = no ;
 		ew->obj = scene_head->obj[( Sint16 )no] ;
 		break ;
 	case 1 :
-		if( pl_w->gauge >= 192 ){
+		if( pl_w->sp_gauge >= 192 ){
 			ew->routine_0 ++ ;
 			ew->scroll_u = 0.0f ;
 			ew->scroll_u = -0.005f ;
 			ew->timer0 = 0 ;
-			no = ew->sub_type ? 116 : 110 ;
+			no = ew->type0 ? 116 : 110 ;
 			ew->obj_no = no2 = no + 1 ;
 			ew->obj = scene_head->obj[no2] ;
 		} else {
-			ew->scroll_u = ( 1.0f - pl_w->gauge / 192.0f ) * 0.5f ;
+			ew->scroll_u = ( 1.0f - pl_w->sp_gauge / 192.0f ) * 0.5f ;
 		}
 		break ;
 	case 2 :
-		if( pl_w->gauge < 192 ){
+		if( pl_w->sp_gauge < 192 ){
 			ew->routine_0 = 0 ;
 			ew->scroll_u = 0.5f ;
 			ew->scroll_v = 0.0f ;
@@ -610,12 +610,12 @@ static void pit01_mv02_s0( PLAYER_WORK *ew )
 	int n ;
 
 	pl_w = ew->ef_w ;
-	n = ew->sub_type ? 6 : 0 ;
+	n = ew->type0 ? 6 : 0 ;
 	switch( ew->routine_0 ){
 	case 0 :
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
-		if( pl_w->max_timer ){
+		if( pl_w->power_up_flag ){
 			ew->obj_no = n + 125 ;
 			ew->obj = scene_head->obj[( Sint16 )( n + 125 )] ;
 			ew->routine_0 ++ ;
@@ -625,7 +625,7 @@ static void pit01_mv02_s0( PLAYER_WORK *ew )
 		}
 		break ;
 	case 2 :
-		if( !pl_w->max_timer ) ew->routine_0 = 1 ;
+		if( !pl_w->power_up_flag ) ew->routine_0 = 1 ;
 		break ;
 	}
 }
@@ -639,16 +639,16 @@ static void pit01_mv02_s1( PLAYER_WORK *ew )
 	int no ;
 
 	pl_w = ew->ef_w ;
-	ew->disp_flag = 1 ;
-	if( ew->sub_type ) no = 128 ;
+	ew->in_screen = 1 ;
+	if( ew->type0 ) no = 128 ;
 	else no = 122 ;
-	ew->scale.x = pl_w->gauge / 100.0f ;
+	ew->scale.x = pl_w->sp_gauge / 100.0f ;
 	if( ew->scale.x >= 1.0f ) ew->scale.x = 1.0f ;
 	else if( ew->scale.x < 0.0f ) ew->scale.x = 0.0f ;
 	ew->obj_no = no ;
 	ew->obj = scene_head->obj[no] ;
 	ew->pos.x = -1.405f ;
-	if( ew->sub_type ) ew->pos.x = -ew->pos.x ;
+	if( ew->type0 ) ew->pos.x = -ew->pos.x ;
 }
 
 /*--------------------------------------------------------------*/
@@ -665,9 +665,9 @@ static void pit01_mv02_n0( PLAYER_WORK *ew )
 
 	pl_w = ew->ef_w ;
 	if( ew->type == 0 ){
-		ew->disp_flag = 1 ;
-		ofs = ew->sub_type ? 10 : 0 ;
-		if( pl_w->gauge >= 216 ){
+		ew->in_screen = 1 ;
+		ofs = ew->type0 ? 10 : 0 ;
+		if( pl_w->sp_gauge >= 216 ){
 			ew->obj_no = ofs + 137 ;
 			ew->obj = scene_head->obj[( Sint16 )( ofs + 137 )] ;
 		} else {
@@ -677,19 +677,19 @@ static void pit01_mv02_n0( PLAYER_WORK *ew )
 		return ;
 	}
 	if( ew->routine_0 == 0 ){
-		if( pl_w->gauge / 72 < ( ew->type - 1 ) % 3 + 1 ){
-			ew->disp_flag = 0 ;
+		if( pl_w->sp_gauge / 72 < ( ew->type - 1 ) % 3 + 1 ){
+			ew->in_screen = 0 ;
 			return ;
 		}
 		ew->routine_0 ++ ;
 		ew->routine_1 = 0 ;
-		ew->obj_flag |= OBJ_POS ;
-		ew->disp_flag = 1 ;
+		ew->draw_type |= OBJ_POS ;
+		ew->in_screen = 1 ;
 		if( ( ew->type - 1 ) / 3 == 0 ){
-			ew->obj_flag |= OBJ_FADE ;
+			ew->draw_type |= OBJ_FADE ;
 			ew->obj_no = 139 ;
 			ew->obj = scene_head->obj[139] ;
-			ew->pos.x = lamp_x[ew->sub_type * 3 + ( ew->type - 1 ) % 3] ;
+			ew->pos.x = lamp_x[ew->type0 * 3 + ( ew->type - 1 ) % 3] ;
 			ew->col.r = 0.1875f ;
 			ew->col.g = 0.0f ;
 			ew->col.b = 0.0f ;
@@ -699,16 +699,16 @@ static void pit01_mv02_n0( PLAYER_WORK *ew )
 		} else {
 			ew->obj_no = 235 ;
 			ew->obj = scene_head->obj[235] ;
-			ew->pos.x = lamp2_x[ew->sub_type * 3 + ( ew->type - 1 ) % 3] ;
+			ew->pos.x = lamp2_x[ew->type0 * 3 + ( ew->type - 1 ) % 3] ;
 #ifdef TARGET_DC
-			ew->pos.y = Sys->cable_type ? -6.2323f : -6.7323f ;	/* higher on a television */
+			ew->pos.y = Sys->monitor_type ? -6.2323f : -6.7323f ;	/* higher on a television */
 #else
 			ew->pos.y = -6.7323f ;
 #endif
 			ew->scale.x = 0.0f ;
 			ew->scale.y = 0.0f ;
 			ew->scale.z = 1.0f ;
-			ew->obj_flag |= OBJ_SCALE | OBJ_FADE ;
+			ew->draw_type |= OBJ_SCALE | OBJ_FADE ;
 			ew->col.r = 1.0f ;
 			ew->col.g = 1.0f ;
 			ew->col.b = 1.0f ;
@@ -765,9 +765,9 @@ static void pit01_mv02_n0( PLAYER_WORK *ew )
 			break ;
 		}
 	}
-	if( pl_w->gauge / 72 < ( ew->type - 1 ) % 3 + 1 ){
+	if( pl_w->sp_gauge / 72 < ( ew->type - 1 ) % 3 + 1 ){
 		ew->routine_0 = 0 ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 	}
 }
 
@@ -785,42 +785,42 @@ static void pit01_mv02_n1( PLAYER_WORK *ew )
 
 	pl_w = ew->ef_w ;
 	if( ew->type == 0 ){
-		ew->disp_flag = 1 ;
-		no = ew->sub_type ? 144 : 134 ;
-		if( pl_w->gauge == 216 ){
+		ew->in_screen = 1 ;
+		no = ew->type0 ? 144 : 134 ;
+		if( pl_w->sp_gauge == 216 ){
 			ew->scale.x = 1.0f ;
 		} else {
-			ew->scale.x = pl_w->gauge % 72 / 72.0f ;
+			ew->scale.x = pl_w->sp_gauge % 72 / 72.0f ;
 			if( ew->scale.x >= 1.0f ) ew->scale.x = 1.0f ;
 			else if( ew->scale.x < 0.0f ) ew->scale.x = 0.0f ;
 		}
 		ew->obj_no = no ;
 		ew->obj = scene_head->obj[no] ;
 		ew->pos.x = -2.8491f ;
-		if( ew->sub_type ) ew->pos.x = -ew->pos.x ;
+		if( ew->type0 ) ew->pos.x = -ew->pos.x ;
 	} else if( ew->type == 1 ){
-		ew->disp_flag = 0 ;
-		if( pl_w->max_timer ){
-			ew->disp_flag = 1 ;
-			no = ew->sub_type ? 150 : 140 ;
+		ew->in_screen = 0 ;
+		if( pl_w->power_up_flag ){
+			ew->in_screen = 1 ;
+			no = ew->type0 ? 150 : 140 ;
 			ew->obj_no = no ;
 			ew->obj = scene_head->obj[no] ;
 		}
 	} else if( ew->routine_0 == 0 ){
-		ew->disp_flag = 0 ;
-		if( pl_w->max_timer == 0 ) return ;
+		ew->in_screen = 0 ;
+		if( pl_w->power_up_flag == 0 ) return ;
 		ew->routine_0 ++ ;
-		ew->timer0 = pl_w->max_timer ;
-		no2 = ew->sub_type ? 150 : 140 ;
+		ew->timer0 = pl_w->power_up_flag ;
+		no2 = ew->type0 ? 150 : 140 ;
 		ew->obj_no = k = no2 + 1 ;
 		ew->obj = scene_head->obj[k] ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->pos.x = -1.135f ;
-		if( ew->sub_type ) ew->pos.x = -ew->pos.x ;
+		if( ew->type0 ) ew->pos.x = -ew->pos.x ;
 	} else {
-		if( pl_w->max_timer ){
-			ew->disp_flag = 1 ;
-			ew->scale.x = ( Float )pl_w->max_timer / ew->timer0 ;
+		if( pl_w->power_up_flag ){
+			ew->in_screen = 1 ;
+			ew->scale.x = ( Float )pl_w->power_up_flag / ew->timer0 ;
 		} else {
 			ew->routine_0 = 0 ;
 		}
@@ -839,33 +839,33 @@ static void pit01_mv02_k0( PLAYER_WORK *ew )
 
 	pl_w = ew->ef_w ;
 	if( !ew->type ){
-		ofs = ew->sub_type ? 12 : 0 ;
+		ofs = ew->type0 ? 12 : 0 ;
 		switch( ew->routine_0 ){
 		case 0 :
-			ew->disp_flag = 1 ;
-			ew->obj_flag |= OBJ_POS | OBJ_SCALE ;
+			ew->in_screen = 1 ;
+			ew->draw_type |= OBJ_POS | OBJ_SCALE ;
 			ew->pos.x = 0.0f ;
 			ew->pos.y = 0.0f ;
 			ew->obj_no = ofs + 156 ;
 			ew->obj = scene_head->obj[( Sint16 )( ofs + 156 )] ;	/* the number as obj_no holds it */
 		case 1 :
-			if( pl_w->max_timer == 0 ) break ;
+			if( pl_w->power_up_flag == 0 ) break ;
 			ew->routine_0 ++ ;
 			ew->obj_no = k = ofs + 157 ;
 			ew->obj = scene_head->obj[k] ;
 			ew->pos.x = -7.98f ;
 #ifdef TARGET_DC
-			ew->pos.y = Sys->cable_type ? -6.63f : -7.13f ;	/* higher on a television */
+			ew->pos.y = Sys->monitor_type ? -6.63f : -7.13f ;	/* higher on a television */
 #else
 			ew->pos.y = -7.13f ;
 #endif
-			if( ew->sub_type ) ew->pos.x = -ew->pos.x ;
+			if( ew->type0 ) ew->pos.x = -ew->pos.x ;
 			ew->timer0 = 8 ;
 			ew->spd.x = 0.14999998f / ew->timer0 ;
 			ew->scale.x = 0.85f ;
 			ew->scale.y = 0.85f ;
 		case 2 :
-			if( pl_w->max_timer ){
+			if( pl_w->power_up_flag ){
 				if( ew->timer0 ){
 					ew->timer0 -- ;
 					ew->scale.x += ew->spd.x ;
@@ -886,7 +886,7 @@ static void pit01_mv02_k0( PLAYER_WORK *ew )
 			}
 			break ;
 		case 3 :
-			if( pl_w->max_timer ){
+			if( pl_w->power_up_flag ){
 				ew->scale.x += ew->spd.x ;
 				ew->scale.y += ew->spd.x ;
 				if( -- ew->timer0 <= 0 ){
@@ -904,30 +904,30 @@ static void pit01_mv02_k0( PLAYER_WORK *ew )
 			break ;
 		}
 	} else if( ew->routine_0 == 0 ){
-		ew->disp_flag = 0 ;
-		if( pl_w->max_timer == 0 ) return ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
+		if( pl_w->power_up_flag == 0 ) return ;
+		ew->in_screen = 0 ;
 		ew->routine_0 ++ ;
 		ew->timer0 = 0 ;
 		ew->timer1 = 0 ;
-		ew->timer2 = 8 ;
-		k = ew->sub_type ? 12 : 0 ;
+		ew->utimer = 8 ;
+		k = ew->type0 ? 12 : 0 ;
 		ew->obj_no = k + 158 ;
 		ew->obj = scene_head->obj[( Sint16 )( k + 158 )] ;
-		pl_gauge_se3_set( pl_w ) ;
+		pl_k_stock_sd( pl_w ) ;
 	} else {
-		if( pl_w->max_timer == 0 ){
+		if( pl_w->power_up_flag == 0 ){
 			ew->routine_0 = 0 ;
 			return ;
 		}
-		else if( !ew->timer2 ) ew->disp_flag = 1 ;
-		else ew->timer2 -- ;
+		else if( !ew->utimer ) ew->in_screen = 1 ;
+		else ew->utimer -- ;
 		ew->timer0 ++ ;
 		ew->timer0 &= 3 ;
 		if( ew->timer0 == 0 ){
 			ew->timer1 = ew->timer1 + 1 ;
 			ew->timer1 = ew->timer1 % 6 ;
-			ofs = ew->sub_type ? 12 : 0 ;
+			ofs = ew->type0 ? 12 : 0 ;
 			ew->obj_no = ew->timer1 + ofs + 158 ;
 			ew->obj = scene_head->obj[ofs + 158 + ew->timer1] ;
 		}
@@ -944,22 +944,22 @@ static void pit01_mv02_k1( PLAYER_WORK *ew )
 	int no ;
 
 	pl_w = ew->ef_w ;
-	ew->disp_flag = 1 ;
-	if( ew->sub_type ) no = 166 ;
+	ew->in_screen = 1 ;
+	if( ew->type0 ) no = 166 ;
 	else no = 154 ;
-	if( !pl_w->max_timer ) ew->scale.x = pl_w->gauge / 72.0f ;
-	else ew->scale.x = pl_w->max_timer / 1080.0f ;
+	if( !pl_w->power_up_flag ) ew->scale.x = pl_w->sp_gauge / 72.0f ;
+	else ew->scale.x = pl_w->power_up_flag / 1080.0f ;
 	if( ew->scale.x >= 1.0f ) ew->scale.x = 1.0f ;
 	else if( ew->scale.x < 0.0f ) ew->scale.x = 0.0f ;
 	ew->obj_no = no ;
 	ew->obj = scene_head->obj[( Sint16 )no] ;
 	ew->pos.x = -1.1955f ;
-	if( ew->sub_type ) ew->pos.x = -ew->pos.x ;
+	if( ew->type0 ) ew->pos.x = -ew->pos.x ;
 }
 
 /*--------------------------------------------------------------*/
 /*			The groove's name, by the groove and the side; a	*/
-/*			name of its own for groove_no's 6 and 7				*/
+/*			name of its own for pl_ism_flag 6 and 7				*/
 /*--------------------------------------------------------------*/
 static void pit01_mv03( PLAYER_WORK *ew )
 {
@@ -972,18 +972,18 @@ static void pit01_mv03( PLAYER_WORK *ew )
 	pl_w = ew->ef_w ;
 	if( ew->routine_0 != 0 ) return ;
 	ew->routine_0 ++ ;
-	ew->disp_flag = 1 ;
-	ew->obj_flag |= OBJ_POS ;
-	if( pl_w->groove_type == -1 ){
+	ew->in_screen = 1 ;
+	ew->draw_type |= OBJ_POS ;
+	if( pl_w->gauge_type == -1 ){
 		Push_work( ew ) ;
 		return ;
 	}
-	if( pl_w->groove_no == 6 || pl_w->groove_no == 7 ){
-		ew->pos.x = name_x[( pl_w->groove_no - 6 ) * 2 + pl_w->pl_index] ;
-		ew->obj_no = pl_w->groove_no + 91 ;
-		ew->obj = scene_head->obj[pl_w->groove_no - 6 + 97] ;
+	if( pl_w->pl_ism_flag == 6 || pl_w->pl_ism_flag == 7 ){
+		ew->pos.x = name_x[( pl_w->pl_ism_flag - 6 ) * 2 + pl_w->pl_id] ;
+		ew->obj_no = pl_w->pl_ism_flag + 91 ;
+		ew->obj = scene_head->obj[pl_w->pl_ism_flag - 6 + 97] ;
 	} else {
-		ew->obj_no = name_no[pl_w->groove_type * 2 + pl_w->pl_index] ;
-		ew->obj = scene_head->obj[name_no[pl_w->groove_type * 2 + pl_w->pl_index]] ;
+		ew->obj_no = name_no[pl_w->gauge_type * 2 + pl_w->pl_id] ;
+		ew->obj = scene_head->obj[name_no[pl_w->gauge_type * 2 + pl_w->pl_id]] ;
 	}
 }

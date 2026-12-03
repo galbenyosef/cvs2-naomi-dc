@@ -18,6 +18,7 @@
 #include "frame_log.h"
 #include "naomi_host.h"
 #include "naomi_input.h"
+#include "naomi_state.h"
 #include "rd.h"
 #include "ctr_front.h"
 #include "ctr_render.h"
@@ -1341,6 +1342,7 @@ int main(int argc, char** argv) {
     }
     ctr_options_show();
     hunting = frames_left >= 0 && hunt_init(0);
+    state_test_on();    /* CVS2_STATE_TEST and the rest: what rollback's saves and loads cost here */
 #ifdef CVS2_PROF
     /* inside PZ_GAME, which runs from one present's end to the next's start */
     uint32_t t_loop = prof_now();
@@ -1382,7 +1384,9 @@ int main(int argc, char** argv) {
             rd_begin_frame();
             ctr_options_show();
         }
+        state_test_before(&input, 0);
         naomi_run_frame();
+        state_test_after(&input);
         /* the arcade's test program, or the game again after it: the host's layers and the programs as they
            started */
         if (naomi_jump() != NULL) {
@@ -1444,6 +1448,7 @@ int main(int argc, char** argv) {
     if (frames_left == 0 && !quit_req && getenv("CVS2_ENV_NEXT") != NULL) {
         host_log("test: the next start's env.txt from %s (CVS2_ENV_NEXT)", getenv("CVS2_ENV_NEXT"));
     }
+    state_test_report();
     host_log("exit after %u frames", presented);
     exit_step("the reports");
     fl_write();

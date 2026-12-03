@@ -1,6 +1,6 @@
 /* Haohmaru (fighter 43): the computer's play, its chances (kakuritu_sub): for each level of play,
    32 bits, of which one is taken at random. A part of EM2B_DAT.BIN on the Dreamcast; PL_ADRS's
-   cpu_chance_adrs points here. */
+   bin_emr points here. */
 #include "player.h"
 
 extern const Sint32 em43_chance[];

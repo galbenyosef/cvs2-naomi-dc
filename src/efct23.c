@@ -3,10 +3,10 @@
 #include "player.h"
 
 static void efct23_move( PLAYER_WORK *ew ) ;
-static void shl35_init( PLAYER_WORK *ew ) ;
-static void shl35_move( PLAYER_WORK *ew ) ;
-static void shl35_die( PLAYER_WORK *ew ) ;
-static void shl35_free( PLAYER_WORK *ew ) ;
+static void efct23_int( PLAYER_WORK *ew ) ;
+static void efct23_mov( PLAYER_WORK *ew ) ;
+static void efct23_die( PLAYER_WORK *ew ) ;
+static void efct23_ers( PLAYER_WORK *ew ) ;
 static void efct23_char_set( PLAYER_WORK *ew ) ;
 static void smoke23_move( PLAYER_WORK *ew ) ;
 static void smoke23_int( PLAYER_WORK *ew ) ;
@@ -19,13 +19,13 @@ PLAYER_WORK *efct23_set( PLAYER_WORK *w )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
 		ew->be_flag = 1 ;
-		ew->work_func = efct23_move ;
-		ew->master_w = w ;
+		ew->jmp_addr = efct23_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 0 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 0 ;
 	}
 	return ew ;
 }
@@ -38,71 +38,71 @@ PLAYER_WORK *efct23_set( PLAYER_WORK *w )
 static void efct23_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		shl35_init,
-		shl35_move,
-		shl35_die,
-		shl35_free
+		efct23_int,
+		efct23_mov,
+		efct23_die,
+		efct23_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->prio = w->prio ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	ew->obj_flag = w->obj_flag ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = w->prio_level - 1 ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	if( pl_sa_freeze_ck() == 0 ) tbl[ew->routine_0]( ew ) ;
-	if( ew->dir >= 7 ) ew->prio = 2 ;
+	if( special_req_ck() == 0 ) tbl[ew->routine_0]( ew ) ;
+	if( ew->dir >= 7 ) ew->obj_prio = 2 ;
 }
 
 /*==============================================================*/
 /*			The first step: his data, picture, place, way and	*/
 /*			colours taken										*/
 /*==============================================================*/
-static void shl35_init( PLAYER_WORK *ew )
+static void efct23_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->table_bin = w->table_bin ;
 	ew->dir = 0 ;
 	efct23_char_set( ew ) ;
 	ew->xyz = w->xyz ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = ( ew->dir >= 7 ) ? 5 : 1 ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = ( ew->dir >= 7 ) ? 5 : 1 ;
 }
 
 /*==============================================================*/
 /*			Following him; gone once his work is another		*/
 /*			fighter's											*/
 /*==============================================================*/
-static void shl35_move( PLAYER_WORK *ew )
+static void efct23_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
 		return ;
 	}
 	efct23_char_set( ew ) ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
 }
 
 /*==============================================================*/
 /*			The end												*/
 /*==============================================================*/
-static void shl35_die( PLAYER_WORK *ew )
+static void efct23_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
-	shl35_free( ew ) ;
+	efct23_ers( ew ) ;
 }
 
-static void shl35_free( PLAYER_WORK *ew )
+static void efct23_ers( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }
@@ -115,25 +115,25 @@ static void shl35_free( PLAYER_WORK *ew )
 /*==============================================================*/
 static void efct23_char_set( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
-	if( w->cg_adrs->back_char ){
-		ew->disp_flag = 1 ;
-		if( ew->dir == w->cg_adrs->back_char ){
-			if( w->hit_stop2 == 0 ) ef_char_move( ew ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
+	if( w->code_ptr->free_no ){
+		ew->in_screen = 1 ;
+		if( ew->dir == w->code_ptr->free_no ){
+			if( w->hs_timer2 == 0 ) ef_char_move( ew ) ;
 		}
 		else {
-			ew->dir = w->cg_adrs->back_char ;
-			ef_char_set( ew, tbl, w->cg_adrs->back_char ) ;
-			ew->trnsl_dst = ( ew->dir >= 7 ) ? 5 : 1 ;
+			ew->dir = w->code_ptr->free_no ;
+			ef_char_set( ew, tbl, w->code_ptr->free_no ) ;
+			ew->dst_mode = ( ew->dir >= 7 ) ? 5 : 1 ;
 		}
 	}
 	else {
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->dir = 0 ;
 	}
 }
@@ -146,13 +146,13 @@ PLAYER_WORK *efct23_smoke_set( PLAYER_WORK *w )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
 		ew->be_flag = 1 ;
-		ew->work_func = smoke23_move ;
-		ew->master_w = w ;
+		ew->jmp_addr = smoke23_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 0 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 0 ;
 	}
 	return ew ;
 }
@@ -166,17 +166,17 @@ static void smoke23_move( PLAYER_WORK *ew )
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		smoke23_int,
 		smoke23_mov,
-		shl35_die,
-		shl35_free
+		efct23_die,
+		efct23_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->prio = w->prio ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	ew->obj_flag = w->obj_flag ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = w->prio_level - 1 ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	if( pl_sa_freeze_ck() == 0 ) tbl[ew->routine_0]( ew ) ;
+	if( special_req_ck() == 0 ) tbl[ew->routine_0]( ew ) ;
 }
 
 /*==============================================================*/
@@ -185,26 +185,26 @@ static void smoke23_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void smoke23_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	ew->routine_0 ++ ;
 	ew->routine_1 = 0 ;
-	ew->disp_flag = 1 ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->in_screen = 1 ;
+	ew->table_bin = w->table_bin ;
 	ew->dir = 0 ;
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	ef_char_set( ew, tbl, 5 ) ;
 	ew->xyz = w->xyz ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
 }
 
 /*==============================================================*/
@@ -215,7 +215,7 @@ static void smoke23_int( PLAYER_WORK *ew )
 /*==============================================================*/
 static void smoke23_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
@@ -223,14 +223,14 @@ static void smoke23_mov( PLAYER_WORK *ew )
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
 	ef_char_move( ew ) ;
 	if( ew->routine_1 == 0 ){
-		if( w->cg_adrs->back_char != 4 && ew->cg_end_flag < 0 ){
+		if( w->code_ptr->free_no != 4 && ew->cg_end_flag < 0 ){
 			ew->routine_1 ++ ;
-			hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-			tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+			hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+			tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 			ef_char_set( ew, tbl, 6 ) ;
 		}
 	}

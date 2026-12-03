@@ -14,6 +14,7 @@
 #include "frame_log.h"
 #include "adx.h"
 #include "naomi_host.h"
+#include "naomi_state.h"
 #include "dc_sdk.h"
 #include "snd.h"
 #include "aica.h"
@@ -46,6 +47,7 @@
 #endif
 
 Sint32 gdFsSeek(GDFS gd, Sint32 offset, Sint32 origin);    /* dc_gd.c */
+GDFS dc_gd_open_host(const char* fname);
 
 struct _adx_talk {
     Sint32 vol;                 /* 0.1 dB steps, 0 the file's own level */
@@ -83,6 +85,18 @@ struct _adx_talk {
 };
 
 static struct _adx_talk player;
+
+/* what the game asked of the music, in its state (ask), and what the player has done (done): a frame run again after
+   a load (board_resim) only asks, and before the next frame that isn't, dc_adx_settle makes the player do what was
+   asked where it differs. A start already heard (the same count and file) isn't made again */
+typedef struct {
+    uint32_t start;         /* the starts so far */
+    Sint32 vol;
+    Sint32 pause;
+    int32_t on;             /* started and not stopped */
+    char name[32];
+} ADX_ASK;
+static ADX_ASK adx_ask, adx_done;
 
 static uint32_t be16(const uint8_t* p) {
     return (uint32_t)p[0] << 8 | p[1];
@@ -929,6 +943,8 @@ static int head_ready(ADXT p) {
 
 void ADXT_Init(void) {
     int c;
+    memset(&adx_ask, 0, sizeof adx_ask);
+    adx_done = adx_ask;
     for (c = 0; c < 2; c++) {
         aica_held(stream_regs[c][0], stream_regs[c][1], stream_regs[c][2], stream_regs[c][3], stream_regs[c][4],
                   &held[c]);
@@ -996,11 +1012,25 @@ Sint32 ADXT_IsIbufSafety(ADXT adxt) {
     return 1;
 }
 
+static void adx_pause(ADXT adxt, Sint32 sw) {
+    FILL_LOCK();
+    adxt->pause = sw;
+    FILL_UNLOCK();
+}
+
+static void adx_vol(ADXT adxt, Sint32 vol) {
+    FILL_LOCK();
+    adxt->vol = vol;
+    FILL_UNLOCK();
+}
+
 void ADXT_Pause(ADXT adxt, Sint32 sw) {
     if (adxt != NULL) {
-        FILL_LOCK();
-        adxt->pause = sw;
-        FILL_UNLOCK();
+        adx_ask.pause = sw;
+        if (!board_resim) {
+            adx_pause(adxt, sw);
+            adx_done = adx_ask;
+        }
     }
 }
 
@@ -1008,7 +1038,17 @@ void ADXT_Pause(ADXT adxt, Sint32 sw) {
 static void ADXT_StartFname_body(ADXT adxt, char* fname);
 void ADXT_StartFname(ADXT adxt, char* fname) {
     uint64_t t = fl_now();
+    if (adxt != NULL) {
+        adx_ask.start++;
+        adx_ask.on = 1;
+        adx_ask.pause = 0;
+        snprintf(adx_ask.name, sizeof adx_ask.name, "%s", fname);
+    }
+    if (board_resim) {
+        return;
+    }
     ADXT_StartFname_body(adxt, fname);
+    adx_done = adx_ask;
     fl.adx_ns += fl_now() - t;
 }
 
@@ -1047,7 +1087,7 @@ static void ADXT_StartFname_body(ADXT adxt, char* fname) {
     ctr_stream_close();
     adxt->head = 0;
 #endif
-    if ((adxt->gd = gdFsOpen(fname, NULL)) == NULL) {
+    if ((adxt->gd = dc_gd_open_host(fname)) == NULL) {
         return;
     }
 #ifdef __PSP__
@@ -1083,9 +1123,21 @@ static void ADXT_StartFname_body(ADXT adxt, char* fname) {
     start_log(adxt);
 }
 
+static void adx_stop(ADXT adxt);
 void ADXT_Stop(ADXT adxt) {
     uint64_t t = fl_now();
     if (adxt != NULL) {
+        adx_ask.on = 0;
+        if (!board_resim) {
+            adx_stop(adxt);
+            adx_done = adx_ask;
+        }
+    }
+    fl.adx_ns += fl_now() - t;
+}
+
+static void adx_stop(ADXT adxt) {
+    {
         FILL_LOCK();
         if (adxt->stat == ADXT_STAT_PLAYING && getenv("CVS2_SNDLOG")) {
             host_log("adx: stopped at sample %u (frame %u), the volume %d, its last samples %d %d", adxt->sample,
@@ -1098,15 +1150,37 @@ void ADXT_Stop(ADXT adxt) {
         FILL_UNLOCK();
         halt(adxt);
     }
-    fl.adx_ns += fl_now() - t;
 }
 
 void ADXT_SetOutVol(ADXT adxt, Sint32 vol) {
     if (adxt != NULL) {
-        FILL_LOCK();
-        adxt->vol = vol;
-        FILL_UNLOCK();
+        adx_ask.vol = vol;
+        if (!board_resim) {
+            adx_vol(adxt, vol);
+            adx_done = adx_ask;
+        }
     }
+}
+
+/* the player made to do what the game asked, where it hasn't: started again or stopped, then paused and its volume */
+void dc_adx_settle(void) {
+    ADXT p = &player;
+    if (memcmp(&adx_ask, &adx_done, sizeof adx_ask) == 0) {
+        return;
+    }
+    if (adx_ask.on && (!adx_done.on || adx_ask.start != adx_done.start || strcmp(adx_ask.name, adx_done.name) != 0)) {
+        ADXT_StartFname_body(p, adx_ask.name);
+        adx_done.pause = 0;
+    } else if (!adx_ask.on && adx_done.on) {
+        adx_stop(p);
+    }
+    if (adx_ask.pause != adx_done.pause) {
+        adx_pause(p, adx_ask.pause);
+    }
+    if (adx_ask.vol != adx_done.vol) {
+        adx_vol(p, adx_ask.vol);
+    }
+    adx_done = adx_ask;
 }
 
 Sint32 ADXT_GetOutVol(ADXT adxt) {
@@ -1201,4 +1275,10 @@ void ADXF_Finish(void) {
     for (i = 0; i < ADXF_MAX; i++) {
         ADXF_Close(&adxfs[i]);
     }
+}
+
+/* the file reader's part of the game's state: its handles, which the game's loads go through */
+void dc_adx_state(STATE_ADD add) {
+    add(adxfs, sizeof adxfs, "adxf");
+    add(&adx_ask, sizeof adx_ask, "sound music");
 }

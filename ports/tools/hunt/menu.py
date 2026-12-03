@@ -13,7 +13,7 @@ character open, and each side's cursor started on its character.
 import os
 import sys
 
-# a place on the arcade's select panel (sel_cur_pos, in pixels) inside each character's cell, as sel_init
+# a place on the arcade's select panel (cursor_point, in pixels) inside each character's cell, as sel_init
 # builds the panel (a place off the cells stops the game in point2id)
 PLACE = {0: (88, 200), 1: (120, 168), 2: (216, 264), 3: (152, 264), 4: (408, 264), 5: (376, 232), 6: (248, 168),
          7: (344, 200), 8: (280, 200), 9: (120, 232), 10: (248, 104), 11: (344, 264), 12: (312, 232),
@@ -26,53 +26,53 @@ PLACE = {0: (88, 200), 1: (120, 168), 2: (216, 264), 3: (152, 264), 4: (408, 264
 
 
 def select_dc(chars=None):
-    s = ["# power on to the title", "wait sys_work+0 1 1", "frames 120",
+    s = ["# power on to the title", "wait SystemWork+0 1 1", "frames 120",
          "# the random numbers the same in both each frame from here: the menus draw them each frame, and the",
          "# disc's loads take frames the port's don't",
-         "keep rnd_hi 2 0xc301",
+         "keep Krnd1 2 0xc301",
          "# start through the title to the mode menu (task 3, its step 3)",
-         "until sys_work+0 2 0x0303 start -",
+         "until SystemWork+0 2 0x0303 start -",
          "# every character open, and each side's cursor started on its character",
-         "keep sys_work+0x164 4 0xffffffff", "keep sys_work+0x168 4 0xffff"]
+         "keep SystemWork+0x164 4 0xffffffff", "keep SystemWork+0x168 4 0xffff"]
     if chars:
-        s += ["keep sys_work+0x56 2 0x%04x" % (chars[0] | chars[1] << 8)]
+        s += ["keep SystemWork+0x56 2 0x%04x" % (chars[0] | chars[1] << 8)]
     s += ["# versus (the mode menu's third), its ratio teams, and the mode started (task 2)",
-          "until sys_work+0x46 1 2 left -",
-          "until sys_work+1 1 4 start -",
-          "until sys_work+0 1 2 start -",
+          "until SystemWork+0x46 1 2 left -",
+          "until SystemWork+1 1 4 start -",
+          "until SystemWork+0 1 2 start -",
           "# the grooves, the characters, their ratios and order: tap until the game scene's entrances",
-          "until sys_work+0 4 0x02020102 lp lp",
+          "until SystemWork+0 4 0x02020102 lp lp",
           "# the entrances: the random numbers free, the counters the same in both",
-          "unkeep", "poke rnd_hi 2 0xc301",
-          "poke sys_work+0x18 4 0x10000", "poke sys_work+0x1c 4 0", "poke sys_work+0x120 4 0",
+          "unkeep", "poke Krnd1 2 0xc301",
+          "poke SystemWork+0x18 4 0x10000", "poke SystemWork+0x1c 4 0", "poke SystemWork+0x120 4 0",
           "# the fight: from its first frame a game frame is a new game_timer, and the work dumped each",
-          "waitne sys_work+0x1c 4 0", "timer sys_work+0x1c", "trace on"]
+          "waitne SystemWork+0x1c 4 0", "timer SystemWork+0x1c", "trace on"]
     return "\n".join(s) + "\n"
 
 
 def select(chars=None):
     if os.environ.get("HUNT_DC"):
         return select_dc(chars)
-    s = ["# power on to the attract", "wait sys_work+0 1 1", "frames 120",
+    s = ["# power on to the attract", "wait SystemWork+0 1 1", "frames 120",
          "coin", "frames 20", "coin", "frames 20",
          "# the random numbers the same in both each frame from here: the board's loads take frames the port's",
          "# don't, and the game picks the routes, the computer's teams and the stage on the way",
-         "keep rnd_hi 2 0xc301",
+         "keep Krnd1 2 0xc301",
          "hold 4 start -", "frames 30", "hold 4 - start"]
     if chars:
         (x0, y0), (x1, y1) = PLACE[chars[0]], PLACE[chars[1]]
         s += ["# each side's cursor kept on its character till its first member is chosen",
-              "wait sel_cur_pos+0 4 96",
-              "keep sel_cur_pos+0 4 %d" % x0, "keep sel_cur_pos+4 4 %d" % y0,
-              "keep sel_cur_pos+8 4 %d" % x1, "keep sel_cur_pos+12 4 %d" % y1,
-              "until sel_w+6 2 0x0101 lp lp", "unkeep", "keep rnd_hi 2 0xc301"]
+              "wait cursor_point+0 4 96",
+              "keep cursor_point+0 4 %d" % x0, "keep cursor_point+4 4 %d" % y0,
+              "keep cursor_point+8 4 %d" % x1, "keep cursor_point+12 4 %d" % y1,
+              "until SelectWork+6 2 0x0101 lp lp", "unkeep", "keep Krnd1 2 0xc301"]
     s += ["# the grooves, the characters and their order: tap until the game scene's entrances",
-          "until sys_work+0 4 0x02020102 lp lp",
+          "until SystemWork+0 4 0x02020102 lp lp",
           "# the entrances: the random numbers free, the counters the same in both",
-          "unkeep", "poke rnd_hi 2 0xc301",
-          "poke sys_work+0x18 4 0x10000", "poke sys_work+0x1c 4 0", "poke sys_work+0x120 4 0",
+          "unkeep", "poke Krnd1 2 0xc301",
+          "poke SystemWork+0x18 4 0x10000", "poke SystemWork+0x1c 4 0", "poke SystemWork+0x120 4 0",
           "# the fight: from its first frame a game frame is a new game_timer, and the work dumped each",
-          "waitne sys_work+0x1c 4 0", "timer sys_work+0x1c", "trace on"]
+          "waitne SystemWork+0x1c 4 0", "timer SystemWork+0x1c", "trace on"]
     return "\n".join(s) + "\n"
 
 

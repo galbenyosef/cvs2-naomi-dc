@@ -23,21 +23,21 @@ DC = bool(os.environ.get("HUNT_DC"))
 DC_DISC = os.environ.get("HUNT_DC_DISC", os.path.join(DECOMP, "disc"))
 FC_DISC = os.environ.get("HUNT_FC_DISC", DC_DISC)
 NM = "C:/msys64/mingw32/bin/nm.exe"
-NAMES = ["pl_work", "sys_work", "sw_work", "sel_w", "sel_cur_pos", "work_buff", "free_top", "rnd_hi"]
+NAMES = ["player_work", "SystemWork", "Psw", "SelectWork", "cursor_point", "work_buff", "free_top", "Krnd1"]
 PLW = 0x5D4 if DC else 0x5CC     # a PLAYER_WORK (the Dreamcast's RANK_DATA 8 bytes longer)
 RANK = 0x56C                # and its rank, which the Dreamcast's moves the fields after
-FIGHTERS = 2                # pl_work[2]: a side's team plays in its one work
+FIGHTERS = 2                # player_work[2]: a side's team plays in its one work
 WORKS, WORK = 300, 0x144    # the effects' pool, work_buff[WORK_MAX] of WORK_SIZE
-DUMP = [("pl_work", PLW * FIGHTERS), ("sys_work", 0x200), ("sw_work", 0x50), ("rnd_hi", 4)]
+DUMP = [("player_work", PLW * FIGHTERS), ("SystemWork", 0x200), ("Psw", 0x50), ("Krnd1", 4)]
 if os.environ.get("HUNT_WORKS"):
     DUMP += [("work_buff", WORK * WORKS), ("free_top", 0x70)]     # the pool, and its lists: free_top to free_cnt
-KINDS = 10                  # work_top[10], after free_top and free_end
-SYS = {"vblank_cnt": 0x18, "game_timer": 0x1C, "play_timer": 0x120}
+KINDS = 10                  # Work_chain_top[10], after free_top and free_end
+SYS = {"system_timer": 0x18, "game_timer": 0x1C, "stage_timer": 0x120}
 
 
 def naomi_syms():
     """The board's addresses: the arcade's program, or the Dreamcast's."""
-    syms = {"rnd_hi": 0x8C283808 if DC else 0x0C1D41FC}    # o_sub1.c's static, rnd_lo after it (random's pool)
+    syms = {"Krnd1": 0x8C283808 if DC else 0x0C1D41FC}    # o_sub1.c's static, Krnd0 after it (Rnd's pool)
     for line in open(os.path.join(DECOMP, "symbols_dc.txt" if DC else "symbols.txt")):
         p = line.split("#")[0].split()
         if len(p) >= 2 and p[1] in NAMES and p[1] not in syms:
@@ -47,7 +47,7 @@ def naomi_syms():
 
 def port_syms(exe=None, nm=NM):
     """The game program's copies: the executable has the test program's too (and the other version's), told
-    apart by their distances from sys_work in the program's object, arc.o or dc.o."""
+    apart by their distances from SystemWork in the program's object, arc.o or dc.o."""
     def table(path):
         t = {}
         for line in subprocess.run([nm, path], capture_output=True, text=True).stdout.splitlines():
@@ -58,10 +58,10 @@ def port_syms(exe=None, nm=NM):
     exe = exe or EXE
     arc_o = os.path.join(os.path.dirname(os.path.abspath(exe)), "dc.o" if DC else "arc.o")  # the exe's own build
     arc, exe = table(arc_o), table(exe)
-    for base in exe["sys_work"]:
+    for base in exe["SystemWork"]:
         syms = {}
         for n in NAMES:
-            want = base + arc[n][0] - arc["sys_work"][0]
+            want = base + arc[n][0] - arc["SystemWork"][0]
             if want in exe.get(n, []):
                 syms[n] = want
         if len(syms) == len(NAMES):
@@ -238,23 +238,24 @@ def compare(out, limit=60, sub="port", quiet=False, other="fc"):
     global BASES
     if BASES is None:
         ps, ns = port_syms(), naomi_syms()
-        BASES = [(ps["pl_work"], ns["pl_work"], PLW * FIGHTERS), (ps["work_buff"], ns["work_buff"], WORK * WORKS)]
+        BASES = [(ps["player_work"], ns["player_work"], PLW * FIGHTERS),
+                 (ps["work_buff"], ns["work_buff"], WORK * WORKS)]
     fl = [f for f in fields() if f[2] not in IGNORE]
     wfl = [f for f in fl if f[0] + f[1] <= WORK]
-    behind = [f[0] for f in fields() if f[2] == "behind_w"][0]
+    behind = [f[0] for f in fields() if f[2] == "work_next"][0]
     seen, report, start = set(), [], []
     for i in range(min(len(a), len(b))):
-        ga = struct.unpack_from("<i", a[i]["sys_work"], SYS["game_timer"])[0]
-        gb = struct.unpack_from("<i", b[i]["sys_work"], SYS["game_timer"])[0]
+        ga = struct.unpack_from("<i", a[i]["SystemWork"], SYS["game_timer"])[0]
+        gb = struct.unpack_from("<i", b[i]["SystemWork"], SYS["game_timer"])[0]
         if ga != gb and "game_timer" not in seen:
             seen.add("game_timer")
             report.append("t%d game_timer %s %d %s %d" % (i, sub, ga, other, gb))
-        if a[i]["rnd_hi"][:2] != b[i]["rnd_hi"][:2] and "rnd" not in seen:
+        if a[i]["Krnd1"][:2] != b[i]["Krnd1"][:2] and "rnd" not in seen:
             seen.add("rnd")
-            report.append("t%d gt %d random state: %s %s %s %s" % (i, ga, sub, a[i]["rnd_hi"][:2].hex(), other,
-                                                                   b[i]["rnd_hi"][:2].hex()))
+            report.append("t%d gt %d random state: %s %s %s %s" % (i, ga, sub, a[i]["Krnd1"][:2].hex(), other,
+                                                                   b[i]["Krnd1"][:2].hex()))
         for p in range(FIGHTERS):
-            pa, pb = a[i]["pl_work"][p * PLW:(p + 1) * PLW], b[i]["pl_work"][p * PLW:(p + 1) * PLW]
+            pa, pb = a[i]["player_work"][p * PLW:(p + 1) * PLW], b[i]["player_work"][p * PLW:(p + 1) * PLW]
             for f in fl:
                 x, y = pa[f[0]:f[0] + f[1]], pb[f[0]:f[0] + f[1]]
                 if (p, f[2]) not in seen and not same(f, x, y, pa, pb):

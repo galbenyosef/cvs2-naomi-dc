@@ -1,5 +1,5 @@
 /* The versus screen: its models, each a work of list 5 set from a table, and the key frames of place,
-   turn, size and fade they move along by the frames the screen has run (Sys->timer3). */
+   turn, size and fade they move along by the frames the screen has run (Sys->cnt_3). */
 #include "work.h"
 #include "select.h"
 #include "vs.h"
@@ -301,8 +301,8 @@ Sint16 *vs_key_tbl[] = {
 	vs_key0, vs_key1, vs_key2, vs_key3, vs_key4, vs_key5, vs_key6, vs_key7, vs_key8, vs_key9,
 	vs_key10, vs_key11, vs_key12, vs_key13, vs_key14, vs_key15, vs_key16, vs_key17,
 } ;
-/* the stage's name plate, by stage_no */
-VEC3 vs_stage_pos[] = {
+/* the stage's name plate, by stage_type */
+VEC3 id0e_pos[] = {
 	{ 2.55f, -3.1f, 0.0f },
 	{ -1.9f, -6.0f, 0.0f },
 	{ -1.9f, -6.0f, 0.0f },
@@ -331,19 +331,19 @@ void Dm03_set( void )
 	sel_item00_set() ;
 	ot = vs_obj_tbl ;
 	for( i = 0 ; i < 54 ; i ++ , ot ++ ){
-		if( ( w = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		w->work_func = vs_obj_move ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		w->jmp_addr = vs_obj_move ;
+		w->in_screen = 0 ;
 		w->routine_3 = ot->obj ;
 		w->obj_no = ot->obj ;
 		w->obj = scene_head->obj[ot->obj] ;
-		/* a model's bytes: type its row of places, sub_type of turns, sub_no its kind (vs_obj's routine), dir the key reached; the faces' sub_type their side */
+		/* a model's bytes: type its row of places, type0 of turns, id its kind (vs_obj's routine), dir the key reached; the faces' type0 their side */
 		w->type = ot->pos ;
-		w->sub_type = ot->rot ;
+		w->type0 = ot->rot ;
 		VS_WK( w )->start = w->timer0 = ot->time ;
-		w->sub_no = ot->kind ;
+		w->id = ot->kind ;
 		w->dir = 0 ;
-		w->obj_flag |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ;
+		w->draw_type |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ;
 		VS_WK( w )->key = vs_key_tbl[ot->key] ;
 	}
 }
@@ -351,22 +351,22 @@ void Dm03_set( void )
 /*==============================================================*/
 /*			A side's mark on its panel, and its flash			*/
 /*==============================================================*/
-void vs_mark_set( PLAYER_WORK *pl )
+void Dm03_set10( PLAYER_WORK *pl )
 {
 	PLAYER_WORK *w ;
 	Sint32 i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		w->work_func = vs_obj_move ;
-		w->disp_flag = 0 ;
-		w->routine_3 = i * 2 + pl->pl_index + 99 ;
+		if( ( w = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		w->jmp_addr = vs_obj_move ;
+		w->in_screen = 0 ;
+		w->routine_3 = i * 2 + pl->pl_id + 99 ;
 		w->obj_no = w->routine_3 ;
 		w->obj = scene_head->obj[w->routine_3] ;
-		w->sub_no = 16 ;
+		w->id = 16 ;
 		w->type = i ;
-		w->sub_type = pl->pl_index ;
-		w->obj_flag |= OBJ_POS | OBJ_FADE ;
+		w->type0 = pl->pl_id ;
+		w->draw_type |= OBJ_POS | OBJ_FADE ;
 		w->col.r = w->col.g = w->col.b = 1.0f ;
 	}
 }

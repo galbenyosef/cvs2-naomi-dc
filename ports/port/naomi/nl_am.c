@@ -11,6 +11,7 @@
 #include "naomi.h"
 #include "naomi_host.h"
 #include "naomi_input.h"
+#include "naomi_state.h"
 
 static NLA_SYSTEM_FLAG system_flag = {
     NLA_COUNTRY_USA, NLA_ADVSND_ON, NLA_MONITOR_HORIZONTAL, NLA_DISPLAY_31K, { 'B', 'D', 'V', '0' },
@@ -35,9 +36,13 @@ void nlaInitSystem(void) {
 }
 
 NLA_SYSTEM_FLAG* nlaGetSystemFlag(void) {
+    static const unsigned char flag[] = { 0, NLA_COUNTRY_USA, NLA_COUNTRY_JAPAN, NLA_COUNTRY_EXPORT,
+                                          NLA_COUNTRY_KOREA, NLA_COUNTRY_AUSTRALIA };
     int c = host_arcade.country;
-    int japan = c == HOST_COUNTRY_AUTO ? naomi_rom_version() != NAOMI_0008 : c == HOST_COUNTRY_JAPAN;
-    system_flag.Country = japan ? NLA_COUNTRY_JAPAN : NLA_COUNTRY_USA;
+    if (c == HOST_COUNTRY_AUTO) {
+        c = naomi_rom_version() == NAOMI_0008 ? HOST_COUNTRY_USA : HOST_COUNTRY_JAPAN;
+    }
+    system_flag.Country = flag[c];
     return &system_flag;
 }
 
@@ -170,9 +175,16 @@ static int user_backup_size;
 static char* user_eeprom;
 static int user_eeprom_size;
 
+long long host_shared_clock;
+int host_saves_off;
+
 static int load_file(const char* name, char* p, int size) {
-    FILE* f = fopen(name, "rb");
+    FILE* f;
     int ok;
+    if (host_saves_off) {
+        return 0;
+    }
+    f = fopen(name, "rb");
     if (f == NULL) {
         return 0;
     }
@@ -201,6 +213,9 @@ void host_save_file(const char* name, const void* p, int size) {
 }
 
 static void save_file(const char* name, const char* p, int size) {
+    if (host_saves_off) {
+        return;
+    }
 #ifdef __3DS__
     if (ctr_save_later(name, p, size)) {
         return;
@@ -285,8 +300,8 @@ void nlaGetBackupData(NLA_BACKUP_BANK* bank) {
 }
 
 /* the clock as the board's, moving with the frames (the timer does too, naomi_board.c), so that the game's
-   times from the two agree at any speed; it starts at the host's time, or CVS2_CLOCK (seconds from 1970, UTC).
-   The date is made again only when the second changes */
+   times from the two agree at any speed; it starts at the host's time, or CVS2_CLOCK (seconds from 1970, UTC), or in
+   netplay the host's time, which both sides read as UTC. The date is made again only when the second changes */
 void host_clock(struct tm* out) {
     static int looked, fixed;
     static time_t start, last_t = -1;
@@ -294,8 +309,8 @@ void host_clock(struct tm* out) {
     time_t t;
     if (!looked) {
         const char* e = getenv("CVS2_CLOCK");
-        fixed = e != NULL;
-        start = fixed ? (time_t)strtoll(e, NULL, 10) : time(NULL);
+        fixed = e != NULL || host_shared_clock != 0;
+        start = e != NULL ? (time_t)strtoll(e, NULL, 10) : fixed ? (time_t)host_shared_clock : time(NULL);
         looked = 1;
     }
     t = start + (time_t)(host_time_us() / 1000000u);
@@ -356,4 +371,13 @@ void nlaGetSerialID(char* id1, char* id2) {
 
 int nlaCheckReleaseBootROM(void) {
     return 1;
+}
+
+/* the I/O board's part of the game's state: the credits, the settings the game reads back and the report it reads */
+void nla_state(STATE_ADD add) {
+    add(&board, sizeof board, "credits");
+    add(&credit_conf_data, sizeof credit_conf_data, "credit_conf");
+    add(&system_flag, sizeof system_flag, "system_flag");
+    add(nlaJAMMAInput[1], sizeof nlaJAMMAInput[1], "nlaJAMMAInput");
+    add(nlaInput6149, sizeof nlaInput6149, "nlaInput6149");
 }

@@ -26,8 +26,8 @@ void spr_tbl_disp( PLAYER_WORK *w )
 	p = tbl->part ;
 	cnt = tbl->cnt ;
 #ifdef TARGET_DC
-	x0 = tbl->x + w->pos.x + adjust_x ;
-	y0 = tbl->y + w->pos.y + adjust_y ;
+	x0 = tbl->x + w->pos.x + CS_Adjust_X ;
+	y0 = tbl->y + w->pos.y + CS_Adjust_Y ;
 #else
 	x0 = tbl->x + w->pos.x ;
 	y0 = tbl->y + w->pos.y ;
@@ -39,7 +39,7 @@ void spr_tbl_disp( PLAYER_WORK *w )
 		spr.v0 = p->v / size ;
 		spr.u1 = ( ( Float )p->u + p->w ) / size ;
 		spr.v1 = ( ( Float )p->v + p->h ) / size ;
-		if( w->obj_flag & OBJ_SCALE ){
+		if( w->draw_type & OBJ_SCALE ){
 			spr.zm_x = w->scale.x * ( ( Float )p->dw / p->w ) * ( p->w / size ) ;
 			spr.zm_y = w->scale.y * ( ( Float )p->dh / p->h ) * ( p->h / size ) ;
 			ox = p->x * w->scale.x ;
@@ -54,8 +54,8 @@ void spr_tbl_disp( PLAYER_WORK *w )
 		spr.x = x0 + ox ;
 		spr.y = y0 + oy ;
 		spr.z = w->pos.z + ( p->attr & 0x7fff ) ;
-		spr.ang = ( w->obj_flag & OBJ_ROT_Z ) ? DEG_ANG( w->rot.z ) : 0 ;
-		spr.trnsl = ( w->obj_flag & OBJ_TRNSL ) ? w->col.a : 1.0f ;
+		spr.ang = ( w->draw_type & OBJ_ROT_Z ) ? DEG_ANG( w->rot.z ) : 0 ;
+		spr.trnsl = ( w->draw_type & OBJ_TRNSL ) ? w->col.a : 1.0f ;
 		spr.listType = -1 ;
 		spr.attr = 5 ;
 		spr.base_color = 0 ;
@@ -76,8 +76,8 @@ void scr_box_disp( PLAYER_WORK *w )
 	nlDispStripCoordMode( 0 ) ;
 	nlSetTrnslMode( 4, 5 ) ;
 	col = 0xff000000 ;
-	if( w->obj_flag & OBJ_TRNSL ) col = ( Uint8 )( w->col.a * 256.0f ) << 24 ;
-	if( w->obj_flag & OBJ_FADE ){
+	if( w->draw_type & OBJ_TRNSL ) col = ( Uint8 )( w->col.a * 256.0f ) << 24 ;
+	if( w->draw_type & OBJ_FADE ){
 		col |= ( Uint8 )( w->col.r * 255.0f ) << 16 ;
 		col |= ( Uint8 )( w->col.g * 255.0f ) << 8 ;
 		col |= ( Uint8 )( w->col.b * 255.0f ) ;
@@ -100,8 +100,8 @@ void scr_box_disp_r( PLAYER_WORK *w )
 	nlDispStripCoordMode( 0 ) ;
 	nlSetTrnslMode( 4, 5 ) ;
 	col = 0xff000000 ;
-	if( w->obj_flag & OBJ_TRNSL ) col = ( Uint8 )( w->col.a * 256.0f ) << 24 ;
-	if( w->obj_flag & OBJ_FADE ){
+	if( w->draw_type & OBJ_TRNSL ) col = ( Uint8 )( w->col.a * 256.0f ) << 24 ;
+	if( w->draw_type & OBJ_FADE ){
 		col |= ( Uint8 )( w->col.r * 255.0f ) << 16 ;
 		col |= ( Uint8 )( w->col.g * 255.0f ) << 8 ;
 		col |= ( Uint8 )( w->col.b * 255.0f ) ;
@@ -129,8 +129,8 @@ void win_spr_put( Sint32 no, NLVERTEX01 *vt )
 	spr.base_color = vt[0].col ;
 	spr.offset_color = 0 ;
 #ifdef TARGET_DC
-	spr.x = vt[0].x + adjust_x ;
-	spr.y = vt[0].y + adjust_y ;
+	spr.x = vt[0].x + CS_Adjust_X ;
+	spr.y = vt[0].y + CS_Adjust_Y ;
 #else
 	spr.x = vt[0].x ;
 	spr.y = vt[0].y ;
@@ -162,8 +162,8 @@ void win_box_disp( NLVERTEX01 *vt )
 	nlSetCommonTextureOffset( 0 ) ;
 	for( i = 0 ; i < 4 ; i ++ ){
 #ifdef TARGET_DC
-		v[i].x = vt[i >> 1].x + adjust_x ;
-		v[i].y = vt[i & 1].y + adjust_y ;
+		v[i].x = vt[i >> 1].x + CS_Adjust_X ;
+		v[i].y = vt[i & 1].y + CS_Adjust_Y ;
 #else
 		v[i].x = vt[i >> 1].x ;
 		v[i].y = vt[i & 1].y ;
@@ -188,8 +188,8 @@ void win_frame_disp( NLVERTEX01 *vt )
 	nlSetCommonTextureOffset( 0 ) ;
 	for( i = 0 ; i < 4 ; i ++ ){
 #ifdef TARGET_DC
-		v[i].x = vt[i >> 1].x + adjust_x ;
-		v[i].y = vt[i & 1].y + adjust_y ;
+		v[i].x = vt[i >> 1].x + CS_Adjust_X ;
+		v[i].y = vt[i & 1].y + CS_Adjust_Y ;
 #else
 		v[i].x = vt[i >> 1].x ;
 		v[i].y = vt[i & 1].y ;
@@ -205,10 +205,10 @@ void win_frame_disp( NLVERTEX01 *vt )
 	}
 	for( i = 0 ; i < 8 ; i ++ ){
 #ifdef TARGET_DC
-		t[0].x = t[2].x = vt[wp->x0].x + wp->dx0 + adjust_x ;
-		t[1].x = t[3].x = vt[wp->x1].x + wp->dx1 + adjust_x ;
-		t[0].y = t[1].y = vt[wp->y0].y + wp->dy0 + adjust_y ;
-		t[2].y = t[3].y = vt[wp->y1].y + wp->dy1 + adjust_y ;
+		t[0].x = t[2].x = vt[wp->x0].x + wp->dx0 + CS_Adjust_X ;
+		t[1].x = t[3].x = vt[wp->x1].x + wp->dx1 + CS_Adjust_X ;
+		t[0].y = t[1].y = vt[wp->y0].y + wp->dy0 + CS_Adjust_Y ;
+		t[2].y = t[3].y = vt[wp->y1].y + wp->dy1 + CS_Adjust_Y ;
 #else
 		t[0].x = t[2].x = vt[wp->x0].x + wp->dx0 ;
 		t[1].x = t[3].x = vt[wp->x1].x + wp->dx1 ;

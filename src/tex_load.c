@@ -116,9 +116,9 @@ void obj_file_reloc( void *data, Uint8 *adrs )
 /****************************************************************/
 void pl_data_set( PLAYER_WORK *pl )
 {
-	Sint32 *dat = pl->pl_data_adrs ;
+	Sint32 *dat = pl->ram_adrs ;
 	int no = pl->load_pl_type ;
-	PL_ADRS *pa = pl->pl_adrs ;
+	PL_ADRS *pa = pl->table_bin ;
 #ifdef TARGET_DC
 	Uint8 *chr ;
 #else
@@ -130,59 +130,59 @@ void pl_data_set( PLAYER_WORK *pl )
 	int i, n ;
 
 #ifdef CVS2_REV2
-	pl_data_patch( dat, no ) ;
+	net_patch_overlay_tbl( dat, no ) ;
 #ifdef TARGET_DC
-	pl_data_patch( dat, no ) ;
+	net_patch_overlay_tbl( dat, no ) ;
 #endif
 #endif
-	pa->part_adrs = DATA_ADRS( dat, 0 ) ;
-	pa->spr_adrs = DATA_ADRS( dat, 1 ) ;
-	pa->col_adrs = DATA_ADRS( dat, 2 ) ;
-	pa->unk_10 = 0 ;
+	pa->bin_bin = DATA_ADRS( dat, 0 ) ;
+	pa->bin_trs = DATA_ADRS( dat, 1 ) ;
+	pa->bin_plt = DATA_ADRS( dat, 2 ) ;
+	pa->unk_10 = NULL ;
 	pa->unk_0c = DATA_ADRS( dat, 3 ) ;
 	if( pl->pl_color > 7 ){
-		cpsprpltset( pa->col_adrs, pl->col_no, 6 ) ;
-		cpsprpltset( Sys->edit_pal, pl->col_no, 1 ) ;
+		cpsprpltset( pa->bin_plt, pl->obj_color, 6 ) ;
+		cpsprpltset( Sys->edit_pal, pl->obj_color, 1 ) ;
 	} else {
-		cpsprpltset( pa->col_adrs + pl->pl_color * 192, pl->col_no, 6 ) ;
+		cpsprpltset( pa->bin_plt + pl->pl_color * 192, pl->obj_color, 6 ) ;
 	}
 #ifdef TARGET_DC
 	/* the character data is read whole, 0x180000 bytes for each side */
-	chr = ( Uint8 * )RAM_ADRS( 0x0c700000 ) + pl->pl_index * 0x180000 ;
-	pa->char_adrs = chr + 0x150000 ;
-	pa->data_adrs = chr + 0x15a000 ;
+	chr = ( Uint8 * )RAM_ADRS( 0x0c700000 ) + pl->pl_id * 0x180000 ;
+	pa->bin_tbl = chr + 0x150000 ;
+	pa->bin_hit = chr + 0x15a000 ;
 	tbl = ( Sint32 * )( chr + 0x167000 ) ;
 #else
 	/* the character data is unpacked 0x150000 bytes on */
 	src = ( Sint16 * )DATA_ADRS( ( Sint32 * )CHAR_LZ_ADRS, no ) ;
 	lz_unpack16( src, ( Uint16 * )( chr = dat + 0x150000 / 4 ) ) ;
-	pa->char_adrs = DATA_ADRS( chr, 0 ) ;
-	pa->data_adrs = DATA_ADRS( chr, 1 ) ;
+	pa->bin_tbl = DATA_ADRS( chr, 0 ) ;
+	pa->bin_hit = DATA_ADRS( chr, 1 ) ;
 	tbl = ( Sint32 * )DATA_ADRS( chr, 2 ) ;
 #endif
-	pa->cpu_data_adrs = ( Uint8 * )tbl ;
-	pa->cpu_taiki_adrs = DATA_ADRS( tbl, 0 ) ;
-	pa->cpu_atck_adrs = DATA_ADRS( tbl, 1 ) ;
-	pa->cpu_yoke_adrs = DATA_ADRS( tbl, 2 ) ;
-	pa->cpu_answer_adrs = DATA_ADRS( tbl, 3 ) ;
-	pa->cpu_chance_adrs = DATA_ADRS( tbl, 4 ) ;
-	pa->cpu_sub_adrs = DATA_ADRS( tbl, 5 ) ;
-	pa->cpu_atck2_adrs = DATA_ADRS( tbl, 6 ) ;
+	pa->bin_tem = ( Uint8 * )tbl ;
+	pa->bin_emt = DATA_ADRS( tbl, 0 ) ;
+	pa->bin_ema = DATA_ADRS( tbl, 1 ) ;
+	pa->bin_emy = DATA_ADRS( tbl, 2 ) ;
+	pa->bin_eme = DATA_ADRS( tbl, 3 ) ;
+	pa->bin_emr = DATA_ADRS( tbl, 4 ) ;
+	pa->bin_eml = DATA_ADRS( tbl, 5 ) ;
+	pa->bin_em0 = DATA_ADRS( tbl, 6 ) ;
 	pa->unk_3c = DATA_ADRS( tbl, 7 ) ;
 #ifdef TARGET_DC
-	if( Sys->home_mode == HOME_SURVIVAL && ( Sys->pause_side & pl->side_bit ) && pl_work[pl->pl_index].surv_win_cnt ) return ;
+	if( Sys->cs_mode_flag == HOME_SURVIVAL && ( Sys->cs_player_flag & pl->pl_flag ) && player_work[pl->pl_id].surv_win_cnt ) return ;
 #endif
-	a = ( Uint32 * )pa->part_adrs ;
-	b = ( Uint32 * )pa->spr_adrs ;
+	a = ( Uint32 * )pa->bin_bin ;
+	b = ( Uint32 * )pa->bin_trs ;
 	n = a[0] >> 2 ;
 	for( i = 0 ; i < n ; i ++ ) a[i] += ( Uint32 )a ;
 	n = b[0] >> 2 ;
 	for( i = 0 ; i < n ; i ++ ) b[i] += ( Uint32 )b ;
-	char_data[pl->pl_index].data = pl->pl_data_adrs ;
-	char_data[pl->pl_index].part = ( Uint8 ** )pl->pl_adrs->part_adrs ;
-	char_data[pl->pl_index].spr = ( Sint16 ** )pl->pl_adrs->spr_adrs ;
-	char_data[pl->pl_index].cache = char_cache + pl->pl_index * 0x300 ;
-	char_data_set( &char_data[pl->pl_index], ( Uint8 ** )a, ( Sint16 ** )b ) ;
+	char_data[pl->pl_id].data = pl->ram_adrs ;
+	char_data[pl->pl_id].part = ( Uint8 ** )pl->table_bin->bin_bin ;
+	char_data[pl->pl_id].spr = ( Sint16 ** )pl->table_bin->bin_trs ;
+	char_data[pl->pl_id].cache = char_cache + pl->pl_id * 0x300 ;
+	char_data_set( &char_data[pl->pl_id], ( Uint8 ** )a, ( Sint16 ** )b ) ;
 }
 
 /****************************************************************/
@@ -196,23 +196,23 @@ void scene_file_load( int no )
 #ifdef TARGET_DC
 	file = &scene_file_tbl[no * 2] ;
 #else
-	if( !Sys->country ) file = &scene_file_jpn[no * 2] ;
+	if( !Sys->country_flag ) file = &scene_file_jpn[no * 2] ;
 	else file = &scene_file_etc[no * 2] ;
 #endif
 	ofs = &scene_ofs_tbl[no * 2] ;
 	switch( no ){
 	case 0 :
 #ifdef TARGET_DC
-		file_load( scene0_file_tbl[stage_no * 2], ( void * )RAM_ADRS( 0x0ca00000 ), 1 ) ;
-		file_load( scene0_file_tbl[( int )( stage_no * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ), 1 ) ;
+		file_load( scene0_file_tbl[stage_type * 2], ( void * )RAM_ADRS( 0x0ca00000 ), 1 ) ;
+		file_load( scene0_file_tbl[( int )( stage_type * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ), 1 ) ;
 #else
-		if( !Sys->country ){
-			file_load( scene0_file_jpn[stage_no * 2], ( void * )RAM_ADRS( 0x0ca00000 ), 1 ) ;
-			file_load( scene0_file_jpn[( int )( stage_no * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ), 1 ) ;
+		if( !Sys->country_flag ){
+			file_load( scene0_file_jpn[stage_type * 2], ( void * )RAM_ADRS( 0x0ca00000 ), 1 ) ;
+			file_load( scene0_file_jpn[( int )( stage_type * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ), 1 ) ;
 		}
 		else {
-			file_load( scene0_file_etc[stage_no * 2], ( void * )RAM_ADRS( 0x0ca00000 ), 1 ) ;
-			file_load( scene0_file_etc[( int )( stage_no * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ), 1 ) ;
+			file_load( scene0_file_etc[stage_type * 2], ( void * )RAM_ADRS( 0x0ca00000 ), 1 ) ;
+			file_load( scene0_file_etc[( int )( stage_type * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ), 1 ) ;
 		}
 #endif
 		break ;
@@ -246,7 +246,7 @@ void scene_file_load( int no )
 		break ;
 #ifdef TARGET_DC
 	case 1 :
-		if( Sys->cable_type != 0 ){	/* on a television, not a VGA box */
+		if( Sys->monitor_type != 0 ){	/* on a television, not a VGA box */
 			file_load( FILE_DM40POL, ( void * )( SCENE_BUFF + ofs[0] ), 1 ) ;
 			file_load( FILE_DM04TEX, ( void * )( SCENE_BUFF + ofs[1] ), 1 ) ;
 		}
@@ -268,7 +268,7 @@ void scene_file_load( int no )
 #else
 	case 1 :
 	case 8 :
-		if( Sys->low_mem ){
+		if( Sys->back_load_flag ){
 			file_load( file[0], ( void * )RAM_ADRS( 0x0c57a000 ), 1 ) ;
 			file_load( file[1], ( void * )SCENE_BUFF, 1 ) ;
 		}
@@ -279,7 +279,7 @@ void scene_file_load( int no )
 		break ;
 #endif
 	case 22 :
-		if( Sys->low_mem ){
+		if( Sys->back_load_flag ){
 			file_load( file[0], ( void * )SCENE22_ADRS0, 1 ) ;
 			file_load( file[1], ( void * )SCENE22_ADRS1, 1 ) ;
 		}
@@ -375,101 +375,101 @@ void scene_file_req( int no )
 #ifdef TARGET_DC
 	file = &scene_file_tbl[no * 2] ;
 #else
-	if( !Sys->country ) file = &scene_file_jpn[no * 2] ;
+	if( !Sys->country_flag ) file = &scene_file_jpn[no * 2] ;
 	else file = &scene_file_etc[no * 2] ;
 #endif
 	ofs = &scene_ofs_tbl[no * 2] ;
 	switch( no ){
 	case 0 :
 #ifdef TARGET_DC
-		load_req( scene0_file_tbl[stage_no * 2], ( void * )RAM_ADRS( 0x0ca00000 ) ) ;
-		load_req( scene0_file_tbl[( int )( stage_no * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ) ) ;
+		LoadBinReq( scene0_file_tbl[stage_type * 2], ( void * )RAM_ADRS( 0x0ca00000 ) ) ;
+		LoadBinReq( scene0_file_tbl[( int )( stage_type * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ) ) ;
 #else
-		if( !Sys->country ){
-			load_req( scene0_file_jpn[stage_no * 2], ( void * )RAM_ADRS( 0x0ca00000 ) ) ;
-			load_req( scene0_file_jpn[( int )( stage_no * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ) ) ;
+		if( !Sys->country_flag ){
+			LoadBinReq( scene0_file_jpn[stage_type * 2], ( void * )RAM_ADRS( 0x0ca00000 ) ) ;
+			LoadBinReq( scene0_file_jpn[( int )( stage_type * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ) ) ;
 		}
 		else {
-			load_req( scene0_file_etc[stage_no * 2], ( void * )RAM_ADRS( 0x0ca00000 ) ) ;
-			load_req( scene0_file_etc[( int )( stage_no * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ) ) ;
+			LoadBinReq( scene0_file_etc[stage_type * 2], ( void * )RAM_ADRS( 0x0ca00000 ) ) ;
+			LoadBinReq( scene0_file_etc[( int )( stage_type * 2 + 1 )], ( void * )RAM_ADRS( 0x0cae0000 ) ) ;
 		}
 #endif
 		break ;
 	case 3 :
-		load_req( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
-		load_req( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
-		load_req( FILE_DM00FAC, ( void * )FACE_L_ADRS ) ;
+		LoadBinReq( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
+		LoadBinReq( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
+		LoadBinReq( FILE_DM00FAC, ( void * )FACE_L_ADRS ) ;
 		break ;
 	case 4 :
-		load_req( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
-		load_req( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
-		load_req( FILE_DM01FAC, ( void * )FACE_S_ADRS ) ;
+		LoadBinReq( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
+		LoadBinReq( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
+		LoadBinReq( FILE_DM01FAC, ( void * )FACE_S_ADRS ) ;
 		break ;
 	case 7 :
 	case 9 :
 	case 21 :
 		break ;
 	case 34 :
-		load_req( FILE_SCENE34 + 0, ( void * )RAM_ADRS( 0x0c71f000 ) ) ;
-		load_req( FILE_SCENE34 + 1, ( void * )RAM_ADRS( 0x0c700000 ) ) ;
-		load_req( FILE_SCENE34 + 2, ( void * )RAM_ADRS( 0x0c797000 ) ) ;
-		load_req( FILE_SCENE34 + 3, ( void * )RAM_ADRS( 0x0c735000 ) ) ;
-		load_req( FILE_SCENE34 + 4, ( void * )RAM_ADRS( 0x0c7f2000 ) ) ;
-		load_req( FILE_SCENE34 + 5, ( void * )RAM_ADRS( 0x0c7ae000 ) ) ;
-		load_req( FILE_SCENE34 + 6, ( void * )RAM_ADRS( 0x0c87d000 ) ) ;
-		load_req( FILE_SCENE34 + 7, ( void * )RAM_ADRS( 0x0c80d000 ) ) ;
-		load_req( FILE_SCENE34 + 8, ( void * )RAM_ADRS( 0x0c8e2000 ) ) ;
-		load_req( FILE_SCENE34 + 9, ( void * )RAM_ADRS( 0x0c896000 ) ) ;
+		LoadBinReq( FILE_SCENE34 + 0, ( void * )RAM_ADRS( 0x0c71f000 ) ) ;
+		LoadBinReq( FILE_SCENE34 + 1, ( void * )RAM_ADRS( 0x0c700000 ) ) ;
+		LoadBinReq( FILE_SCENE34 + 2, ( void * )RAM_ADRS( 0x0c797000 ) ) ;
+		LoadBinReq( FILE_SCENE34 + 3, ( void * )RAM_ADRS( 0x0c735000 ) ) ;
+		LoadBinReq( FILE_SCENE34 + 4, ( void * )RAM_ADRS( 0x0c7f2000 ) ) ;
+		LoadBinReq( FILE_SCENE34 + 5, ( void * )RAM_ADRS( 0x0c7ae000 ) ) ;
+		LoadBinReq( FILE_SCENE34 + 6, ( void * )RAM_ADRS( 0x0c87d000 ) ) ;
+		LoadBinReq( FILE_SCENE34 + 7, ( void * )RAM_ADRS( 0x0c80d000 ) ) ;
+		LoadBinReq( FILE_SCENE34 + 8, ( void * )RAM_ADRS( 0x0c8e2000 ) ) ;
+		LoadBinReq( FILE_SCENE34 + 9, ( void * )RAM_ADRS( 0x0c896000 ) ) ;
 		break ;
 #ifdef TARGET_DC
 	case 1 :
-		if( Sys->cable_type != 0 ){	/* on a television, not a VGA box */
-			load_req( FILE_DM40POL, ( void * )( SCENE_BUFF + ofs[0] ) ) ;
-			load_req( FILE_DM04TEX, ( void * )( SCENE_BUFF + ofs[1] ) ) ;
+		if( Sys->monitor_type != 0 ){	/* on a television, not a VGA box */
+			LoadBinReq( FILE_DM40POL, ( void * )( SCENE_BUFF + ofs[0] ) ) ;
+			LoadBinReq( FILE_DM04TEX, ( void * )( SCENE_BUFF + ofs[1] ) ) ;
 		}
 		else {
-			load_req( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
-			load_req( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
+			LoadBinReq( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
+			LoadBinReq( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
 		}
 		break ;
 	case 8 :
-		load_req( file[0], ( void * )RAM_ADRS( 0x0c5da000 ) ) ;
-		load_req( file[1], ( void * )RAM_ADRS( 0x0c560000 ) ) ;
+		LoadBinReq( file[0], ( void * )RAM_ADRS( 0x0c5da000 ) ) ;
+		LoadBinReq( file[1], ( void * )RAM_ADRS( 0x0c560000 ) ) ;
 		break ;
 	case 22 :
-		load_req( file[0], ( void * )SCENE22_ADRS0 ) ;
-		load_req( file[1], ( void * )SCENE22_ADRS1 ) ;
+		LoadBinReq( file[0], ( void * )SCENE22_ADRS0 ) ;
+		LoadBinReq( file[1], ( void * )SCENE22_ADRS1 ) ;
 		break ;
 #elif defined( TARGET_US )
 	case 1 :
 	case 8 :
-		load_req( file[0], ( void * )RAM_ADRS( 0x0c5da000 ) ) ;
-		load_req( file[1], ( void * )RAM_ADRS( 0x0c560000 ) ) ;
+		LoadBinReq( file[0], ( void * )RAM_ADRS( 0x0c5da000 ) ) ;
+		LoadBinReq( file[1], ( void * )RAM_ADRS( 0x0c560000 ) ) ;
 		break ;
 	case 22 :
-		load_req( file[0], ( void * )SCENE22_ADRS0 ) ;
-		load_req( file[1], ( void * )SCENE22_ADRS1 ) ;
+		LoadBinReq( file[0], ( void * )SCENE22_ADRS0 ) ;
+		LoadBinReq( file[1], ( void * )SCENE22_ADRS1 ) ;
 		break ;
 #else
 	case 1 :
 	case 8 :
-		if( Sys->low_mem ){
-			load_req( file[0], ( void * )RAM_ADRS( 0x0c57a000 ) ) ;
-			load_req( file[1], ( void * )SCENE_BUFF ) ;
+		if( Sys->back_load_flag ){
+			LoadBinReq( file[0], ( void * )RAM_ADRS( 0x0c57a000 ) ) ;
+			LoadBinReq( file[1], ( void * )SCENE_BUFF ) ;
 		}
 		else {
-			load_req( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
-			load_req( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
+			LoadBinReq( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
+			LoadBinReq( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
 		}
 		break ;
 	case 22 :
-		if( Sys->low_mem ){
-			load_req( file[0], ( void * )SCENE22_ADRS0 ) ;
-			load_req( file[1], ( void * )SCENE22_ADRS1 ) ;
+		if( Sys->back_load_flag ){
+			LoadBinReq( file[0], ( void * )SCENE22_ADRS0 ) ;
+			LoadBinReq( file[1], ( void * )SCENE22_ADRS1 ) ;
 		}
 		else {
-			load_req( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
-			load_req( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
+			LoadBinReq( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
+			LoadBinReq( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
 		}
 		break ;
 #endif
@@ -498,11 +498,11 @@ void scene_file_req( int no )
 	case 31 :
 	case 32 :
 	case 33 :
-		load_req( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
-		load_req( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
+		LoadBinReq( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
+		LoadBinReq( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
 		break ;
 	case 35 :
-		load_req( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
+		LoadBinReq( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
 		break ;
 #ifdef TARGET_DC
 	case 36 :
@@ -528,8 +528,8 @@ void scene_file_req( int no )
 	case 60 :
 	case 61 :
 	case 62 :
-		load_req( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
-		load_req( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
+		LoadBinReq( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
+		LoadBinReq( file[1], ( void * )( SCENE_BUFF + ofs[1] ) ) ;
 		break ;
 	case 45 :	/* read at once, with the stage's file */
 		file_load( file[0], ( void * )( SCENE_BUFF + ofs[0] ), 1 ) ;
@@ -541,7 +541,7 @@ void scene_file_req( int no )
 	case 65 :
 	case 66 :
 	case 67 :
-		load_req( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
+		LoadBinReq( file[0], ( void * )( SCENE_BUFF + ofs[0] ) ) ;
 		break ;
 #endif
 	default :
@@ -581,7 +581,7 @@ void scene_load( int no )
 		break ;
 	case 8 :
 #ifndef CVS2_REV2
-		if( Sys->low_mem ) memcpy( ( void * )RAM_ADRS( 0x0c780000 ), ( void * )RAM_ADRS( 0x0c500000 ), 0xa0000 ) ;
+		if( Sys->back_load_flag ) memcpy( ( void * )RAM_ADRS( 0x0c780000 ), ( void * )RAM_ADRS( 0x0c500000 ), 0xa0000 ) ;
 #endif
 		scene8_load( ofs ) ;
 		break ;
@@ -596,7 +596,7 @@ void scene_load( int no )
 		break ;
 	case 22 :
 #ifndef CVS2_REV2
-		if( Sys->low_mem ) memcpy( ( void * )RAM_ADRS( 0x0c820000 ), ( void * )RAM_ADRS( 0x0c5a0000 ), 0x90000 ) ;
+		if( Sys->back_load_flag ) memcpy( ( void * )RAM_ADRS( 0x0c820000 ), ( void * )RAM_ADRS( 0x0c5a0000 ), 0x90000 ) ;
 #endif
 		scene_obj_load( 0x8f0, ofs, &cont_head ) ;
 		break ;
@@ -656,13 +656,13 @@ static void scene4_load( const Sint32 *ofs )
 	lz_unpack16( ( Sint16 * )( SCENE_BUFF + ofs[1] ), ( Uint16 * )SCENE_BUFF ) ;
 	cache_purge( ( void * )SCENE_BUFF, 0x200000 ) ;
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c588000 ) ;
-	pl = &pl_work[0] ;
+	pl = &player_work[0] ;
 	for( i = 0 ; i < pl->team_cnt ; i ++ ){
 		face_s_unpack( adrs, pl->team_pl_type[i] + pl->snk_groove * 48 ) ;
 		adrs += 0x8000 ;
 	}
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c5a0000 ) ;
-	pl = &pl_work[1] ;
+	pl = &player_work[1] ;
 	for( i = 0 ; i < pl->team_cnt ; i ++ ){
 		face_s_unpack( adrs, pl->team_pl_type[i] + pl->snk_groove * 48 ) ;
 		adrs += 0x8000 ;
@@ -683,13 +683,13 @@ static void scene5_load( const Sint32 *ofs )
 	lz_unpack16( ( Sint16 * )( SCENE_BUFF + ofs[1] ), ( Uint16 * )SCENE_BUFF ) ;
 	cache_purge( ( void * )SCENE_BUFF, 0x200000 ) ;
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c560000 ) ;
-	pl = &pl_work[0] ;
+	pl = &player_work[0] ;
 	for( i = 0 ; i < pl->team_cnt ; i ++ ){
 		pic_unpack( adrs, pl->team_order[i], 0, 0x8000 ) ;
 		adrs += 0x8000 ;
 	}
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c578000 ) ;
-	pl = &pl_work[1] ;
+	pl = &player_work[1] ;
 	for( i = 0 ; i < pl->team_cnt ; i ++ ){
 		pic_unpack( adrs, pl->team_order[i] + 3, 0, 0x8000 ) ;
 		adrs += 0x8000 ;
@@ -712,7 +712,7 @@ static void scene6_load( const Sint32 *ofs )
 	cache_purge( ( void * )SCENE_BUFF, 0x200000 ) ;
 	top = ( Uint8 * )RAM_ADRS( 0x0c660000 ) ;
 	for( side = 0 ; side < 2 ; side ++ ){
-		pl = &pl_work[side] ;
+		pl = &player_work[side] ;
 		switch( pl->team_cnt ){
 		case 1 :
 			pic_unpack( ( top + ( side * 3 + 1 ) * 0x8000 ), pl->team_order[0] + side * 3, 0, 0x8000 ) ;
@@ -744,13 +744,13 @@ static void scene1_load( const Sint32 *ofs )
 	lz_unpack16( ( Sint16 * )( SCENE_BUFF + ofs[1] ), ( Uint16 * )SCENE_BUFF ) ;
 	cache_purge( ( void * )SCENE_BUFF, 0x200000 ) ;
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c540000 ) ;
-	pl = &pl_work[0] ;
+	pl = &player_work[0] ;
 	for( i = 0 ; i < pl->team_cnt ; i ++ ){
 		pic_unpack( adrs, pl->team_order[i], 2, 0x2000 ) ;
 		adrs += 0x2000 ;
 	}
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c546000 ) ;
-	pl = &pl_work[1] ;
+	pl = &player_work[1] ;
 	for( i = 0 ; i < pl->team_cnt ; i ++ ){
 		pic_unpack( adrs, pl->team_order[i] + 3, 2, 0x2000 ) ;
 		adrs += 0x2000 ;
@@ -791,8 +791,8 @@ static void scene8_load( const Sint32 *ofs )
 	lz_unpack16( ( Sint16 * )( SCENE_BUFF + ofs[1] ), ( Uint16 * )SCENE_BUFF ) ;
 	cache_purge( ( void * )SCENE_BUFF, 0x200000 ) ;
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c5b0000 ) ;
-	side = Sys->winner & 1 ;
-	pl = &pl_work[side] ;
+	side = Sys->win_player & 1 ;
+	pl = &player_work[side] ;
 	j = pl->team_no ;
 	for( i = 0 ; i < pl->team_cnt ; i ++ ){
 		pic_unpack( adrs, pl->team_order[j] + side * 3, 1, 0x20000 ) ;
@@ -844,8 +844,8 @@ static void scene23_load( const Sint32 *ofs )
 	cache_inv( ( void * )SCENE_BUFF, 0x200000 ) ;
 	lz_unpack16( ( Sint16 * )( SCENE_BUFF + ofs[1] ), ( Uint16 * )SCENE_BUFF ) ;
 	cache_purge( ( void * )SCENE_BUFF, 0x200000 ) ;
-	side = Sys->winner & 1 ;
-	pl = &pl_work[side] ;
+	side = Sys->win_player & 1 ;
+	pl = &player_work[side] ;
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c58a000 ) ;
 	for( i = 0 ; i < pl->team_cnt ; i ++ ){
 		pic_unpack( adrs, side * 3 + i, 3, 0x20000 ) ;
@@ -870,8 +870,8 @@ static void scene32_load( const Sint32 *ofs )
 	lz_unpack16( ( Sint16 * )( SCENE_BUFF + ofs[1] ), ( Uint16 * )SCENE_BUFF ) ;
 	cache_purge( ( void * )SCENE_BUFF, 0x200000 ) ;
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c63e000 ) ;
-	side = Sys->winner & 1 ;
-	pl = &pl_work[side] ;
+	side = Sys->win_player & 1 ;
+	pl = &player_work[side] ;
 	for( i = 0 ; i < pl->team_cnt ; i ++ ){
 		pic_unpack( adrs, pl->team_order[i] + side * 3, 0, 0x8000 ) ;
 		adrs += 0x8000 ;
@@ -891,9 +891,9 @@ static void scene33_load( const Sint32 *ofs )
 	lz_unpack16( ( Sint16 * )( SCENE_BUFF + ofs[1] ), ( Uint16 * )SCENE_BUFF ) ;
 	cache_purge( ( void * )SCENE_BUFF, 0x200000 ) ;
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c508000 ) ;
-	side = Sys->play_side == 1 ? 0 : 1 ;
+	side = Sys->entry_flag == 1 ? 0 : 1 ;
 	pic_unpack( adrs, side * 3, 2, 0x2000 ) ;
-	side = Sys->play_side == 1 ? 1 : 0 ;
+	side = Sys->entry_flag == 1 ? 1 : 0 ;
 	pic_unpack( ( void * )RAM_ADRS( 0x0c50a000 ), side * 3, 2, 0x2000 ) ;
 	scene_obj_set( 0x890, ofs, &scene_head ) ;
 }
@@ -905,7 +905,7 @@ static void scene33_load( const Sint32 *ofs )
 /****************************************************************/
 static void scene45_load( const Sint32 *ofs )
 {
-	NLthd thd[2] = { { 256, 256, 0x500, 0, 0 }, { -1, -1, -1, ( void * )-1, -1 } } ;
+	NLthd thd[2] = { { 256, 256, 0x500, NULL, 0 }, { -1, -1, -1, ( void * )-1, -1 } } ;
 	Sint32 pal ;
 	Sint32 *top ;
 	Sint32 n ;
@@ -937,8 +937,8 @@ static void scene49_load( const Sint32 *ofs )
 	lz_unpack16( ( Sint16 * )( SCENE_BUFF + ofs[1] ), ( Uint16 * )SCENE_BUFF ) ;
 	cache_purge( ( void * )SCENE_BUFF, 0x100000 ) ;
 	adrs = ( Uint8 * )RAM_ADRS( 0x0c5a0000 ) ;
-	side = Sys->pause_side & 1 ? 1 : 0 ;
-	if( Sys->ending_flag || !Sys->play_side ) side ^= 1 ;
+	side = Sys->cs_player_flag & 1 ? 1 : 0 ;
+	if( Sys->next_ending || !Sys->entry_flag ) side ^= 1 ;
 	pic_unpack( adrs, side * 3, 1, 0x20000 ) ;
 	scene_obj_set( 0x890, ofs, &scene_head ) ;
 }
@@ -995,7 +995,7 @@ static void scene_spr_set( Sint32 tex, NLthd *thd )
 		p->address = ( Uint8 * )p->address + ( Sint32 )thd ;
 	}
 	nlSetCommonTextureOffset( tex ) ;
-	nlSpriteLoadTexture( thd, 0 ) ;
+	nlSpriteLoadTexture( thd, NULL ) ;
 }
 
 /****************************************************************/
@@ -1038,12 +1038,12 @@ static void face_s_unpack( void *adrs, int no )
 }
 
 /****************************************************************/
-/*			Send the textures asked for in tex_req_no			*/
+/*			Send the textures asked for in reload_flag			*/
 /****************************************************************/
 void tex_req_send( void )
 {
 	nlSetCommonTextureOffset( 0 ) ;
-	switch( tex_req_no ){
+	switch( reload_flag ){
 	case 1 :
 		face_s_send( 0 ) ;
 		break ;
@@ -1052,7 +1052,7 @@ void tex_req_send( void )
 		break ;
 	case 3 :
 		face_s_send( 0 ) ;
-		tex_req_no = 2 ;
+		reload_flag = 2 ;
 		return ;
 	case 5 :
 		face_l_send( 0 ) ;
@@ -1062,7 +1062,7 @@ void tex_req_send( void )
 		break ;
 	case 7 :
 		face_l_send( 0 ) ;
-		tex_req_no = 6 ;
+		reload_flag = 6 ;
 		return ;
 	case 8 :
 		team_tex_send() ;
@@ -1074,7 +1074,7 @@ void tex_req_send( void )
 	case 4 :
 		break ;
 	}
-	tex_req_no = 0 ;
+	reload_flag = 0 ;
 }
 
 /****************************************************************/
@@ -1082,12 +1082,12 @@ void tex_req_send( void )
 /****************************************************************/
 static void face_s_send( int side )
 {
-	PLAYER_WORK *pl = &pl_work[side] ;
+	PLAYER_WORK *pl = &player_work[side] ;
 	int no ;
 
 	no = pl->pl_type + pl->snk_groove * 48 ;
 	if( no >= 96 ) return ;
-	if( pl->pl_index == 1 ){
+	if( pl->pl_id == 1 ){
 		if( pl->pl_type == PL_VEGA ) no = pl->snk_groove + 96 ;
 		if( pl->pl_type == PL_SAGAT ) no = pl->snk_groove + 98 ;
 		if( pl->pl_type == PL_TERRY ) no = pl->snk_groove + 100 ;
@@ -1095,9 +1095,9 @@ static void face_s_send( int side )
 		if( pl->pl_type == PL_EAGLE ) no = pl->snk_groove + 104 ;
 		if( pl->pl_type == PL_ROLENTO ) no = pl->snk_groove + 106 ;
 	}
-	if( sel_w.char_no[side] >= 3 ) return ;
+	if( SelectWork.now_sel_no[side] >= 3 ) return ;
 	face_s_unpack( ( void * )SCENE_BUFF, no ) ;
-	no = side * 3 + sel_w.char_no[side] + 5 ;
+	no = side * 3 + SelectWork.now_sel_no[side] + 5 ;
 	nlCommonTextureReloadA( 0x890 + no, ( Uint32 * )SCENE_BUFF ) ;
 }
 
@@ -1106,10 +1106,10 @@ static void face_s_send( int side )
 /****************************************************************/
 static void face_l_send( int side )
 {
-	PLAYER_WORK *pl = &pl_work[side] ;
+	PLAYER_WORK *pl = &player_work[side] ;
 	int no = 6 ;
 
-	if( ( Sys->new_side | Sys->play_side ) & pl->side_bit ){
+	if( ( Sys->sanka_flag | Sys->entry_flag ) & pl->pl_flag ){
 		if( pl->groove <= 5 ) no = pl->groove ;
 	}
 	face_l_unpack( ( void * )SCENE_BUFF, no ) ;
@@ -1127,8 +1127,8 @@ static void team_tex_send( void )
 	int i, n ;
 
 	n = 2 ;
-	if( Sys->winner ){
-		pl = &pl_work[0] ;
+	if( Sys->win_player ){
+		pl = &player_work[0] ;
 		for( i = pl->team_no ; i < pl->team_cnt ; i ++ ){
 			pic_unpack( adrs, pl->team_order[i], 2, 0x2000 ) ;
 			nlCommonTextureReloadA( 0x890 + n, adrs ) ;
@@ -1136,8 +1136,8 @@ static void team_tex_send( void )
 		}
 	}
 	n = 5 ;
-	if( Sys->winner != 1 ){
-		pl = &pl_work[1] ;
+	if( Sys->win_player != 1 ){
+		pl = &player_work[1] ;
 		for( i = pl->team_no ; i < pl->team_cnt ; i ++ ){
 			pic_unpack( adrs, pl->team_order[i] + 3, 2, 0x2000 ) ;
 			nlCommonTextureReloadA( 0x890 + n, adrs ) ;

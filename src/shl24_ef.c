@@ -28,14 +28,14 @@ static void ef24_set( PLAYER_WORK *w, Uint8 no )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = ef24_main ;
-		ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = ef24_main ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
+		ew->pl_no = w->pl_id ;
 		ew->type = no ;
 		ew->be_flag = 1 ;
-		ew->spr_x1_flag = 0 ;
+		ew->square_flag = 0 ;
 	}
 }
 
@@ -49,59 +49,59 @@ static void ef24_main( PLAYER_WORK *ew )
 		ef24_die,
 		ef24_free
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->obj_flag = w->obj_flag ;
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
+	ew->draw_type = w->draw_type ;
 	ew->scale.x = w->scale.x ;
 	ew->scale.y = w->scale.y ;
 	ew->scale.z = w->scale.z ;
-	ew->prio = w->prio ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	if( em->sa_stop_flag == 0 ) tbl[ew->routine_0]( ew ) ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = w->prio_level - 1 ;
+	if( em->pl_special_req == 0 ) tbl[ew->routine_0]( ew ) ;
 }
 
 /* picture type at his place, hidden for its first frame */
 static void ef24_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->table_bin = w->table_bin ;
 	ew->dir = 0 ;
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	ef_char_set( ew, tbl, ew->type ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
 	ew->xyz = w->xyz ;
 	ew->xyz.z.w.h -= 4 ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
-	ew->disp_flag = 0 ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
+	ew->in_screen = 0 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
 }
 
 /* on him until his frame's cg_type is 2 */
 static void ef24_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 	if( w->cg_type == 2 ){
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 	}
 	else {
 		ew->xyz = w->xyz ;

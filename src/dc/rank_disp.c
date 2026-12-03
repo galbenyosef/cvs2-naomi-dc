@@ -11,9 +11,9 @@ extern char *strcat( char *s1, const char *s2 ) ;
 extern Sint8 pl_name_code[][8] ;	/* each character's name, coded */
 extern char *letter_tbl[] ;	/* the name entry's letters, by letter number */
 
-void opt_rank_disp_set( void ) ;
-void opt_rank_disp( void ) ;
-static void opt_rank_disp_scroll( void ) ;
+void his_rank_init( void ) ;
+void his_rank_move( void ) ;
+static void hr_scr( void ) ;
 static void hr_put00( void ) ;
 static void hr_put01( void ) ;
 static void hr_put02( void ) ;
@@ -29,7 +29,7 @@ static void hr_put_plname02( int x, int y, int line ) ;
 static void hr_work_set( void ) ;
 static void hr_work_move( PLAYER_WORK *w ) ;
 static void hr_work_mov00( PLAYER_WORK *w ) ;
-static void opt_rank_mark_1( PLAYER_WORK *w ) ;
+static void hr_work_mov01( PLAYER_WORK *w ) ;
 static void hr_work_mov02( PLAYER_WORK *w ) ;
 static void hr_work_mov03( PLAYER_WORK *w ) ;
 static void hr_boss_check( PLAYER_WORK *w ) ;
@@ -38,19 +38,19 @@ static void hr_boss_check( PLAYER_WORK *w ) ;
 static char *groove_str[8] = { "  C", "  A", "  P", "  S", "  N", "  K", "EX1", "EX2" } ;
 
 /* the ranking of the groove chosen on its page, from its top */
-void opt_rank_disp_set( void )
+void his_rank_init( void )
 {
 	int kind ;
 
-	if( Sys->timer2 == 0 ) kind = Sys->timer1 ;
-	else if( Sys->timer2 == 1 ) kind = opt_rank_w + 3 ;
-	else if( Sys->timer2 == 2 ) kind = Sys->timer4 + 6 ;
-	Sys->timer6 = 0 ;
-	Sys->timer7 = kind ;
-	Sys->timer5 = 0 ;
+	if( Sys->cnt_2 == 0 ) kind = Sys->cnt_1 ;
+	else if( Sys->cnt_2 == 1 ) kind = opt_rank_w + 3 ;
+	else if( Sys->cnt_2 == 2 ) kind = Sys->cnt_4 + 6 ;
+	Sys->cnt_6 = 0 ;
+	Sys->cnt_7 = kind ;
+	Sys->cnt_5 = 0 ;
 }
 
-void opt_rank_disp( void )
+void his_rank_move( void )
 {
 	static void ( *disp_tbl[8] )( void ) = {
 		hr_put00, hr_put00, hr_put00,
@@ -58,26 +58,26 @@ void opt_rank_disp( void )
 		hr_put02, hr_put02,
 	} ;
 
-	if( !Sys->timer5 && !Sys->timer2 ){
-		Sys->timer5 = 1 ;
+	if( !Sys->cnt_5 && !Sys->cnt_2 ){
+		Sys->cnt_5 = 1 ;
 		hr_work_set() ;
 	}
-	opt_rank_disp_scroll() ;
-	disp_tbl[Sys->timer7]() ;
+	hr_scr() ;
+	disp_tbl[Sys->cnt_7]() ;
 }
 
 /* up and down move the five places shown */
-static void opt_rank_disp_scroll( void )
+static void hr_scr( void )
 {
 	Uint16 sw ;
 
-	sw = menu_sw() ;
-	if( sw & KEY_UP && Sys->timer6 > 0 ){
-		menu_se_cursor( 0 ) ;
-		Sys->timer6 -- ;
-	}else if( sw & KEY_DOWN && Sys->timer6 < 5 ){
-		menu_se_cursor( 0 ) ;
-		Sys->timer6 ++ ;
+	sw = op_swdata() ;
+	if( sw & KEY_UP && Sys->cnt_6 > 0 ){
+		cs_snd_cur( 0 ) ;
+		Sys->cnt_6 -- ;
+	}else if( sw & KEY_DOWN && Sys->cnt_6 < 5 ){
+		cs_snd_cur( 0 ) ;
+		Sys->cnt_6 ++ ;
 	}
 }
 
@@ -87,8 +87,8 @@ static void hr_put00( void )
 	Sint16 kind ;
 	int i, y, line, top, first ;
 
-	kind = Sys->timer7 ;
-	top = Sys->timer6 ;
+	kind = Sys->cnt_7 ;
+	top = Sys->cnt_6 ;
 	first = top ;	/* set, and not used */
 	for( i = 0, y = 112, line = top ; i < 5 ; i ++, y += 65, line ++ ){
 		hr_put_groove( 248, y + 36, line ) ;
@@ -106,8 +106,8 @@ static void hr_put01( void )
 	int i, y, line, top, x, num ;
 
 	x = 476 ;	/* the teams' column */
-	kind = Sys->timer7 ;
-	top = Sys->timer6 ;
+	kind = Sys->cnt_7 ;
+	top = Sys->cnt_6 ;
 	num = 5 ;	/* the rows on a page */
 	i = 0 ;
 	line = top ;
@@ -128,15 +128,15 @@ static void hr_put02( void )
 	Sint16 kind ;
 	int i, y, top ;
 
-	kind = Sys->timer7 ;
-	top = Sys->timer6 ;
+	kind = Sys->cnt_7 ;
+	top = Sys->cnt_6 ;
 	y = 112 ;
 	for( i = 0 ; i < 5 ; i ++ ){
 		hr_put_groove( 252, y + 38, top + i ) ;
 		hr_put_rank( 28, y + 20, top + i ) ;
 		hr_put_name( 104, y + 3, top + i ) ;
 		hr_put_gp01( 416, y + 9, top + i ) ;
-		if( Sys->timer7 == 7 ) hr_put_wins( 228, y + 11, top + i ) ;
+		if( Sys->cnt_7 == 7 ) hr_put_wins( 228, y + 11, top + i ) ;
 		else hr_put_wins( 252, y + 11, top + i ) ;
 		hr_put_time( 416, y + 33, top + i ) ;
 		hr_put_plname02( 104, y + 38, top + i ) ;
@@ -165,7 +165,7 @@ static void hr_put_name( int x, int y, int line )
 	RANK_DATA *rd ;
 	int i ;
 
-	rd = rank_data[Sys->timer7] ;
+	rd = RankingWork[Sys->cnt_7] ;
 	rd = rd + line ;
 	for( i = 0 ; i < 3 ; i ++ ){
 		GTrPrint( x + i * 32, y, 14, "%s", letter_tbl[rd->name[i]] ) ;
@@ -179,7 +179,7 @@ static void hr_put_groove( int x, int y, register int line )
 	RANK_DATA *rd ;
 	char buf[16] ;
 
-	rd = &rank_data[Sys->timer7][line] ;
+	rd = &RankingWork[Sys->cnt_7][line] ;
 	strcpy( buf, groove_str[rd->groove] ) ;
 	GTrPrint( x, y, col_tbl[rd->groove], buf ) ;
 	strcpy( buf, "-GROOVE" ) ;
@@ -194,7 +194,7 @@ static void hr_put_gp00( int x, int y, int line )
 	char buf[16], str[16] ;
 	int i ;
 
-	rd = rank_data[Sys->timer7] ;
+	rd = RankingWork[Sys->cnt_7] ;
 	whole = rd[line].score / 1000 ;
 	frac = rd[line].score % 1000 ;
 	sprintf( buf, "%4d", whole ) ;
@@ -215,7 +215,7 @@ static void hr_put_gp01( int x, int y, int line )
 	Sint16 whole, frac ;
 	char str[16], buf[16] ;
 
-	rd = rank_data[Sys->timer7] ;
+	rd = RankingWork[Sys->cnt_7] ;
 	v = rd[line].score ;
 	if( v < 0 ) v = -v ;
 	whole = v / 1000 ;
@@ -239,22 +239,22 @@ static void hr_put_wins( int x, int y, int line )
 	int v, i, wx ;
 	char buf[16] ;
 
-	rd = rank_data[Sys->timer7] ;
-	if( Sys->timer7 == 6 || Sys->timer7 == 7 ){
-		v = rd[line].surv_win_cnt ;
+	rd = RankingWork[Sys->cnt_7] ;
+	if( Sys->cnt_7 == 6 || Sys->cnt_7 == 7 ){
+		v = rd[line].sv_wins ;
 		if( v >= 999 ) v = 999 ;
 	}else{
-		v = rd[line].win_cnt ;
+		v = rd[line].wins ;
 		if( v >= 99 ) v = 99 ;
 	}
-	if( Sys->timer7 == 6 && v >= 48 ){
+	if( Sys->cnt_7 == 6 && v >= 48 ){
 		strcpy( buf, "ALL CLEAR" ) ;
 		for( i = 0 ; i < 16 ; i ++ ){
 			if( buf[i] == 0 ) break ;
 			GTrPrint( x + i * 22 - 40, y, 13, "%c", buf[i] ) ;
 		}
 	}else{
-		if( Sys->timer7 == 7 ){
+		if( Sys->cnt_7 == 7 ){
 			sprintf( buf, "%3d", v ) ;
 			wx = x + 24 ;
 		}else{
@@ -277,8 +277,8 @@ static void hr_put_time( int x, int y, int line )
 	Sint32 t, min, sec, cs ;
 	char buf[16], str[16] ;
 
-	rd = rank_data[Sys->timer7] ;
-	t = rd[line].surv_time ;
+	rd = RankingWork[Sys->cnt_7] ;
+	t = rd[line].play_time ;
 	min = t / 3600 ;
 	sec = ( t - min * 3600 ) / 60 ;
 	t = t - min * 3600 - sec * 60 ;
@@ -305,28 +305,28 @@ static void hr_put_plname00( int x, int y, int line )
 	Sint16 n ;
 	char buf[24] ;
 
-	rd = rank_data[Sys->timer7] ;
+	rd = RankingWork[Sys->cnt_7] ;
 	rd = rd + line ;
 	for( n = 0 ; n < 4 ; n ++ ){
-		if( rd->member[n] == 48 ) break ;
+		if( rd->pl_type[n] == 48 ) break ;
 	}
 	switch( n ){
 	case 1:
-		no2code( pl_name_code[rd->member[0]], buf ) ;
+		no2code( pl_name_code[rd->pl_type[0]], buf ) ;
 		GTrPrint( x, y + 21, 8, buf ) ;
 		break ;
 	case 2:
-		no2code( pl_name_code[rd->member[0]], buf ) ;
+		no2code( pl_name_code[rd->pl_type[0]], buf ) ;
 		GTrPrint( x, y + 8, 8, buf ) ;
-		no2code( pl_name_code[rd->member[1]], buf ) ;
+		no2code( pl_name_code[rd->pl_type[1]], buf ) ;
 		GTrPrint( x, y + 32, 8, buf ) ;
 		break ;
 	case 3:
-		no2code( pl_name_code[rd->member[0]], buf ) ;
+		no2code( pl_name_code[rd->pl_type[0]], buf ) ;
 		GTrPrint( x, y + 1, 8, buf ) ;
-		no2code( pl_name_code[rd->member[1]], buf ) ;
+		no2code( pl_name_code[rd->pl_type[1]], buf ) ;
 		GTrPrint( x, y + 21, 8, buf ) ;
-		no2code( pl_name_code[rd->member[2]], buf ) ;
+		no2code( pl_name_code[rd->pl_type[2]], buf ) ;
 		GTrPrint( x, y + 41, 8, buf ) ;
 		break ;
 	}
@@ -338,9 +338,9 @@ static void hr_put_plname02( int x, int y, int line )
 	register RANK_DATA *rd ;
 	char buf[24] ;
 
-	rd = rank_data[Sys->timer7] ;
+	rd = RankingWork[Sys->cnt_7] ;
 	rd += line ;
-	no2code( pl_name_code[rd->member[0]], buf ) ;
+	no2code( pl_name_code[rd->pl_type[0]], buf ) ;
 	GTrPrint( x, y, 8, buf ) ;
 }
 
@@ -355,21 +355,21 @@ static void hr_work_set( void )
 
 	for( i = 0 ; i < 4 ; i ++ ){
 		for( j = 0 ; j < 5 ; j ++ ){
-			if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-			w->work_func = hr_work_move ;
-			w->sub_no = i ;
+			if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+			w->jmp_addr = hr_work_move ;
+			w->id = i ;
 			w->rate_gx = j ;
-			w->obj_flag = OBJ_POS ;
+			w->draw_type = OBJ_POS ;
 			w->pos.x = pos_x[i] ;
 			w->pos.y = pos_y[j] ;
 			if( i / 2 == 0 ) w->pos.z = -929.0f ;
 			else w->pos.z = -928.99f ;
-			w->sub_type = obj_tbl[i] ;
-			w->obj_no = w->sub_type ;
-			w->obj = scene_head->obj[w->sub_type] ;
+			w->type0 = obj_tbl[i] ;
+			w->obj_no = w->type0 ;
+			w->obj = scene_head->obj[w->type0] ;
 			w->timer0 = 0 ;
 			w->rate_gy = 0 ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		}
 	}
 }
@@ -377,38 +377,38 @@ static void hr_work_set( void )
 static void hr_work_move( PLAYER_WORK *w )
 {
 	static void ( *mark_tbl[4] )( PLAYER_WORK *w ) = {
-		hr_work_mov00, opt_rank_mark_1, hr_work_mov02, hr_work_mov03,
+		hr_work_mov00, hr_work_mov01, hr_work_mov02, hr_work_mov03,
 	} ;
 
-	if( Sys->routine_3 < 6 ){
+	if( Sys->r_no_6 < 6 ){
 		Push_work( w ) ;
 		return ;
 	}
-	/* a mark's bytes: sub_no its routine (mark_tbl), sub_type its first model */
-	mark_tbl[w->sub_no]( w ) ;
+	/* a mark's bytes: id its routine (mark_tbl), type0 its first model */
+	mark_tbl[w->id]( w ) ;
 }
 
 /* the place's mark, of the kind it was won with */
 static void hr_work_mov00( PLAYER_WORK *w )
 {
 	hr_boss_check( w ) ;
-	w->obj_no = w->sub_type + w->rate_gy ;
-	w->obj = scene_head->obj[( Sint16 )( w->sub_type + w->rate_gy )] ;
+	w->obj_no = w->type0 + w->rate_gy ;
+	w->obj = scene_head->obj[( Sint16 )( w->type0 + w->rate_gy )] ;
 }
 
 /* shown while the place is marked */
-static void opt_rank_mark_1( PLAYER_WORK *w )
+static void hr_work_mov01( PLAYER_WORK *w )
 {
 	RANK_DATA *rd ;
 	int i ;
 	int n ;
 
-	rd = rank_data[Sys->timer7] ;
-	i = Sys->timer6 ;
+	rd = RankingWork[Sys->cnt_7] ;
+	i = Sys->cnt_6 ;
 	rd += i + w->rate_gx ;
-	n = rd->ending_flag & 0x80 ;
-	if( n ) w->disp_flag = 1 ;
-	else w->disp_flag = 0 ;
+	n = rd->ending & 0x80 ;
+	if( n ) w->in_screen = 1 ;
+	else w->in_screen = 0 ;
 }
 
 /* a glow behind the place's mark, its colour of the mark's kind */
@@ -422,7 +422,7 @@ static void hr_work_mov02( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_SCALE | OBJ_FADE ;
+		w->draw_type |= OBJ_SCALE | OBJ_FADE ;
 		w->timer0 = 0 ;
 		w->scale.z = 1.0f ;
 		break ;
@@ -457,13 +457,13 @@ static void hr_work_mov03( PLAYER_WORK *w )
 		if( -- w->timer1 <= 0 ){
 			w->routine_0 -- ;
 			w->timer0 = 64 ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		}
 		if( w->timer1 % 2 ){
-			w->disp_flag = 1 ;
-			opt_rank_mark_1( w ) ;
+			w->in_screen = 1 ;
+			hr_work_mov01( w ) ;
 		}else{
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		}
 		break ;
 	}
@@ -476,25 +476,25 @@ static void hr_boss_check( PLAYER_WORK *w )
 	int i ;
 	Sint16 n ;
 
-	rd = rank_data[Sys->timer7] ;
-	i = Sys->timer6 ;
+	rd = RankingWork[Sys->cnt_7] ;
+	i = Sys->cnt_6 ;
 	rd += i + w->rate_gx ;
-	n = rd->ending_flag & 0x7f ;
+	n = rd->ending & 0x7f ;
 	if( n ){
 		w->rate_gy = n - 1 ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	}else{
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 	}
 }
 
 /* 1 if the ranking can scroll up (dir 0) or down */
-Sint8 opt_rank_scroll_ck( Sint8 dir )
+Sint8 hr_scr_ok_check( Sint8 dir )
 {
 	if( dir ){
-		if( Sys->timer6 != 5 ) goto ok ;
+		if( Sys->cnt_6 != 5 ) goto ok ;
 	}else{
-		if( Sys->timer6 != 0 ) goto ok ;
+		if( Sys->cnt_6 != 0 ) goto ok ;
 	}
 	return 0 ;
 ok:

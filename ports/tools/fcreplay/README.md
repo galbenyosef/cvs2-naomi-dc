@@ -19,7 +19,7 @@ frame of every round.
    for made-up replays) in free play, since a side may join mid-fight with coins the replay doesn't show. The
    port runs from power on through a select. Flycast's
    teams, grooves and stage are kept there until the fights start. Each round starts from Flycast's work as
-   the round's works are made (`routine_1` 2):
+   the round's works are made (`r_no_4` 2):
    - both fighters, the system's work and the switches;
    - the camera, the fog, the effects' and shots' pools and their lists;
    - the statics that point into them (`holders`);
@@ -28,7 +28,7 @@ frame of every round.
    Pointers are turned into the port's by symbol (`syms.py`: the decomp's `build/cvs2us.map` and
    `symbols_us.txt`, or `cvs2.map` and `symbols.txt` for 0007A, and the port's `us.o` or `arc.o` and
    executable). From that start, each game frame gets both
-   players' switches as Flycast's game read them (`sw_work.now`). A round stops at its first frame where a
+   players' switches as Flycast's game read them (`Psw.new`). A round stops at its first frame where a
    fighter field, the timers, the random numbers or the switches differ.
 
    Not compared:

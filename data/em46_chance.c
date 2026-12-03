@@ -1,6 +1,6 @@
 /* God Rugal (a boss) (fighter 46): the computer's play, its chances (kakuritu_sub): for each level
    of play, 32 bits, of which one is taken at random. A part of EM2E_DAT.BIN on the Dreamcast;
-   PL_ADRS's cpu_chance_adrs points here. */
+   PL_ADRS's bin_emr points here. */
 #include "player.h"
 
 extern const Sint32 em46_chance[];

@@ -3,11 +3,11 @@
 #include "dc.h"
 #include "scr.h"
 
-extern Sint8 net_my_side ;	/* in a network game, the side that is this console's */
+extern Sint8 USER_PL_ID ;	/* in a network game, the side that is this console's */
 extern void *memset( void *s, int c, unsigned long n ) ;
 extern char *strcpy( char *s1, const char *s2 ) ;
 extern unsigned long strlen( const char *s ) ;
-extern void adx_pause( int on ) ;
+extern void CS_Music_Pause( int on ) ;
 
 /* the network library's (AvePPP, its name server and sockets) */
 typedef struct AvepppSerialParam {
@@ -97,21 +97,21 @@ extern void AT_disp( int a ) ;
 
 /* the network game's other modules */
 extern void tk_bg_set( void ) ;
-extern Sint16 net_on_ck( int key ) ;
-extern void net_wk_kill( void ) ;
+extern Sint16 tk_sw_new_ck( int key ) ;
+extern void Dcon_Work_Init( void ) ;
 
 extern Sint8 net_outside_flag ;	/* an outside line is dialled first */
 extern char net_outside_no[] ;	/* its number */
 extern Sint8 net_dial_type ;	/* the dial type: 0 tone, 1 pulse */
 extern Uint8 net_line_up ;	/* the line is open */
-extern Uint8 net_routine_0 ;	/* the connection's step */
-extern Uint8 net_routine_1 ;	/* the step within it */
-extern Uint8 net_routine_2 ;
-extern Uint8 net_routine_3 ;
+extern Uint8 COM_R_No_0 ;	/* the connection's step */
+extern Uint8 COM_R_No_1 ;	/* the step within it */
+extern Uint8 COM_R_No_2 ;
+extern Uint8 COM_R_No_3 ;
 extern Uint8 net_line_close_step ;	/* the line's closing step */
-extern Sint8 net_conn_stat ;
+extern Sint8 COM_RET ;
 extern Uint8 net_login_kind ;
-extern Sint16 net_timer ;	/* the connection's timer */
+extern Sint16 Vs_Cnt_0 ;	/* the connection's timer */
 extern Sint16 net_dial_left ;	/* the dials left */
 extern Sint16 net_ppp_retry ;
 extern Sint8 net_dial_mode ;
@@ -128,12 +128,12 @@ extern Sint16 net_srv_end ;
 #define SWAP32( x )	( ( ( x ) & 0xff00 ) << 8 | ( ( x ) & 0xff0000 ) >> 8 | ( ( x ) & 0xff000000 ) >> 24 \
 	| ( ( x ) & 0xff ) << 24 )
 
-Sint32 ppp_vsync( void ) ;
+Sint32 vSyncCallbackProc( void ) ;
 Sint32 ppp_lib_on( void ) ;
-void ppp_lib_off( void ) ;
+void avetcp_terminate( void ) ;
 void dialing_00( void ) ;
 void dialing_10_00( void ) ;
-void ppp_0_1( void ) ;
+void dialing_10_01( void ) ;
 void dialing_10_02( void ) ;
 void dialing_10( void ) ;
 void dialing_20( void ) ;
@@ -142,10 +142,10 @@ void dialing_40( void ) ;
 void dialing_50( void ) ;
 void dialing_60( void ) ;
 void dialing_70( void ) ;
-void ppp_main( void ) ;
+void dialing_proc( void ) ;
 Sint32 ppp_close( void ) ;
 Sint32 tcp_init( Sint8 port ) ;
-void net_line_open( void ) ;
+void internet_connect_00( void ) ;
 void internet_connect_10( void ) ;
 void internet_to_modem( void ) ;
 void internet_disconnect( void ) ;
@@ -164,7 +164,7 @@ static char ppp_outside[8] ;
 static const char ppp_tel_no[] = "186005363121201" ;	/* the provider's access number */
 
 /* the routine the network library runs while it waits: the screen still drawn */
-Sint32 ppp_vsync( void )
+Sint32 vSyncCallbackProc( void )
 {
 	Work_move( 5 ) ;
 	Work_move( 3 ) ;
@@ -181,7 +181,7 @@ Sint32 ppp_lib_on( void )
 	return ret ;
 }
 
-void ppp_lib_off( void )
+void avetcp_terminate( void )
 {
 	AT_disp( 0 ) ;
 }
@@ -189,9 +189,9 @@ void ppp_lib_off( void )
 /* the line opened */
 void dialing_00( void )
 {
-	vsInitVSyncProc( ppp_vsync ) ;
-	net_routine_1 ++ ;
-	net_routine_2 = net_routine_3 = 0 ;
+	vsInitVSyncProc( vSyncCallbackProc ) ;
+	COM_R_No_1 ++ ;
+	COM_R_No_2 = COM_R_No_3 = 0 ;
 	dialing_10() ;
 }
 
@@ -239,30 +239,30 @@ void dialing_10_00( void )
 		strcpy( ppp_outside, net_outside_no ) ;
 		ppp_outside[strlen( ppp_outside )] = ',' ;
 	}
-	net_routine_2 ++ ;
+	COM_R_No_2 ++ ;
 }
 
-void ppp_0_1( void )
+void dialing_10_01( void )
 {
-	net_routine_2 ++ ;
+	COM_R_No_2 ++ ;
 	net_dial_left = 3 ;
 	net_ppp_retry = 2 ;
-	net_wk_kill() ;
+	Dcon_Work_Init() ;
 	tk_bg_set() ;
-	net_timer = 32 ;
+	Vs_Cnt_0 = 32 ;
 	tk_disp_dialog( 24 ) ;
-	fade_set( 0xff000000, 20, 0 ) ;
+	screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 	sdStreamStopN() ;
 }
 
 void dialing_10_02( void )
 {
-	net_timer -- ;
-	if( net_timer > 0 ) return ;
-	net_routine_1 ++ ;
-	net_routine_2 = 0 ;
-	net_routine_3 = 0 ;
-	net_timer = 100 ;
+	Vs_Cnt_0 -- ;
+	if( Vs_Cnt_0 > 0 ) return ;
+	COM_R_No_1 ++ ;
+	COM_R_No_2 = 0 ;
+	COM_R_No_3 = 0 ;
+	Vs_Cnt_0 = 100 ;
 	net_exit_flag = 1 ;
 	net_line_up = 1 ;
 	net_cancel_hold = 0 ;
@@ -275,20 +275,20 @@ void dialing_10_02( void )
 void dialing_10( void )
 {
 	static void ( *ppp_0_tbl[] )( void ) = {
-		dialing_10_00, ppp_0_1, dialing_10_02,
+		dialing_10_00, dialing_10_01, dialing_10_02,
 	} ;
 
-	ppp_0_tbl[net_routine_2]() ;
+	ppp_0_tbl[COM_R_No_2]() ;
 }
 
 /* waited on: the cancel button held a second gives up */
 void dialing_20( void )
 {
 	net_exit_flag = 1 ;
-	if( net_on_ck( 0x8000 ) ) net_cancel_hold ++ ;
+	if( tk_sw_new_ck( 0x8000 ) ) net_cancel_hold ++ ;
 	else net_cancel_hold = 0 ;
-	if( net_cancel_hold > 60 ) net_timer = 0 ;
-	if( -- net_timer < 0 ) net_routine_1 ++ ;
+	if( net_cancel_hold > 60 ) Vs_Cnt_0 = 0 ;
+	if( -- Vs_Cnt_0 < 0 ) COM_R_No_1 ++ ;
 	else AvepppGetStatus( &ppp_st ) ;
 }
 
@@ -298,14 +298,14 @@ void dialing_30( void )
 	net_exit_flag = 1 ;
 	ppp_err = -8 ;
 	if( ppp_st.phase == AvepppConnectEstablished ){
-		net_routine_1 ++ ;
+		COM_R_No_1 ++ ;
 	}
 	else {
-		if( net_on_ck( 0x8000 ) ) net_cancel_hold ++ ;
+		if( tk_sw_new_ck( 0x8000 ) ) net_cancel_hold ++ ;
 		else net_cancel_hold = 0 ;
 		if( net_cancel_hold > 60 ){
-			net_routine_0 = 5 ;
-			net_routine_1 = 0 ;
+			COM_R_No_0 = 5 ;
+			COM_R_No_1 = 0 ;
 			sdStreamStopN() ;
 			ppp_err = -19 ;
 			return ;
@@ -322,8 +322,8 @@ void dialing_30( void )
 					break ;
 				}
 				if( -- net_ppp_retry, net_ppp_retry ){
-					net_routine_1 = 7 ;
-					net_routine_2 = 0 ;
+					COM_R_No_1 = 7 ;
+					COM_R_No_2 = 0 ;
 					net_cancel_hold = 0 ;
 					return ;
 				}
@@ -337,8 +337,8 @@ void dialing_30( void )
 				break ;
 			case AvepppErrorModem :
 				if( -- net_dial_left, net_dial_left ){
-					net_routine_1 = 7 ;
-					net_routine_2 = 0 ;
+					COM_R_No_1 = 7 ;
+					COM_R_No_2 = 0 ;
 					net_cancel_hold = 0 ;
 					return ;
 				}
@@ -352,13 +352,13 @@ void dialing_30( void )
 				ppp_err = -8 ;
 				break ;
 			}
-			net_routine_0 = 5 ;
-			net_routine_1 = 0 ;
+			COM_R_No_0 = 5 ;
+			COM_R_No_1 = 0 ;
 			sdStreamStopN() ;
 		}
 		else {
-			net_routine_1 = 2 ;
-			net_timer = 100 ;
+			COM_R_No_1 = 2 ;
+			Vs_Cnt_0 = 100 ;
 		}
 	}
 }
@@ -372,55 +372,55 @@ void dialing_40( void )
 	ppp_dns1 = SWAP32( ppp_mydns1 ) ;
 	ppp_dns2 = SWAP32( ppp_mydns2 ) ;
 	ADNS_Initialize( ppp_domain, ppp_dns1 ) ;
-	net_routine_1 ++ ;
+	COM_R_No_1 ++ ;
 }
 
 void dialing_50( void )
 {
-	if( -- net_w.timer[0] > 0 ) return ;
+	if( -- dcon_tk_w.timer[0] > 0 ) return ;
 	sdStreamStopN() ;
-	net_routine_1 ++ ;
+	COM_R_No_1 ++ ;
 }
 
 void dialing_60( void )
 {
-	if( -- net_w.timer[0] > 0 ) return ;
-	net_routine_0 ++ ;
-	net_routine_1 = 0 ;
-	net_routine_2 = 0 ;
-	net_routine_3 = 0 ;
+	if( -- dcon_tk_w.timer[0] > 0 ) return ;
+	COM_R_No_0 ++ ;
+	COM_R_No_1 = 0 ;
+	COM_R_No_2 = 0 ;
+	COM_R_No_3 = 0 ;
 }
 
 /* the line closed to dial again */
 void dialing_70( void )
 {
-	switch( net_routine_2 ){
+	switch( COM_R_No_2 ){
 	case 0 :
-		net_routine_2 ++ ;
+		COM_R_No_2 ++ ;
 		net_line_close_step = 0 ;
 		break ;
 	case 1 :
 		if( ppp_close() ){
-			net_routine_2 ++ ;
-			net_timer = 300 ;
+			COM_R_No_2 ++ ;
+			Vs_Cnt_0 = 300 ;
 		}
 		break ;
 	case 2 :
-		if( net_on_ck( 0x8000 ) ) net_cancel_hold ++ ;
+		if( tk_sw_new_ck( 0x8000 ) ) net_cancel_hold ++ ;
 		else net_cancel_hold = 0 ;
 		if( net_cancel_hold > 60 ){
-			net_routine_0 = 5 ;
-			net_routine_1 = 0 ;
-			net_timer = 0 ;
+			COM_R_No_0 = 5 ;
+			COM_R_No_1 = 0 ;
+			Vs_Cnt_0 = 0 ;
 			sdStreamStopN() ;
 			ppp_err = -19 ;
 		}
 		else {
-			net_timer -- ;
-			if( net_timer < 0 ){
-				net_routine_1 = 1 ;
-				net_routine_2 = 2 ;
-				net_timer = 0 ;
+			Vs_Cnt_0 -- ;
+			if( Vs_Cnt_0 < 0 ){
+				COM_R_No_1 = 1 ;
+				COM_R_No_2 = 2 ;
+				Vs_Cnt_0 = 0 ;
 			}
 		}
 		break ;
@@ -428,13 +428,13 @@ void dialing_70( void )
 }
 
 /* the line's connection run a step */
-void ppp_main( void )
+void dialing_proc( void )
 {
 	static void ( *ppp_tbl[] )( void ) = {
 		dialing_00, dialing_10, dialing_20, dialing_30, dialing_40, dialing_50, dialing_60, dialing_70,
 	} ;
 
-	ppp_tbl[net_routine_1]() ;
+	ppp_tbl[COM_R_No_1]() ;
 }
 
 /* the line closed and the library finished: 1 when done */
@@ -446,24 +446,24 @@ Sint32 ppp_close( void )
 	switch( net_line_close_step ){
 	case 0 :
 		net_line_close_step ++ ;
-		net_timer = 100 ;
+		Vs_Cnt_0 = 100 ;
 		AvepppClose( ppp_hn ) ;
 		if( 0 ) ret = 0 ;	/* left out of the build */
 		break ;
 	case 1 :
-		if( -- net_timer < 0 ) net_line_close_step ++ ;
+		if( -- Vs_Cnt_0 < 0 ) net_line_close_step ++ ;
 		break ;
 	case 2 :
 		AvepppGetStatus( &ppp_st ) ;
 		if( ppp_st.phase == AvepppConnectUnused || ppp_st.phase == AvepppConnectFail ) net_line_close_step ++ ;
 		else {
 			net_line_close_step = 1 ;
-			net_timer = 100 ;
+			Vs_Cnt_0 = 100 ;
 		}
 		break ;
 	case 3 :
 		ADNS_Finalize() ;
-		ppp_lib_off() ;
+		avetcp_terminate() ;
 		AvepppTerminate() ;
 		vsFinishVSyncProc() ;
 		net_line_up = 0 ;
@@ -487,7 +487,7 @@ Sint32 tcp_init( Sint8 port )
 	adr.sin_family = 2 ;
 	if( port == 0 ) adr.sin_port = htons( 9700 ) ;
 	else adr.sin_port = htons( 9876 ) ;
-	if( ( hp = gethostbyname( "ca1201.mmcp6" ) ) == 0 ){
+	if( ( hp = gethostbyname( "ca1201.mmcp6" ) ) == NULL ){
 		sock_close( net_sock ) ;
 		return -1 ;
 	}
@@ -501,21 +501,21 @@ Sint32 tcp_init( Sint8 port )
 	return 0 ;
 }
 
-void net_line_open( void )
+void internet_connect_00( void )
 {
-	ppp_main() ;
+	dialing_proc() ;
 }
 
 /* the game's server reached */
 void internet_connect_10( void )
 {
 	if( tcp_init( 1 ) == -1 ){
-		net_routine_0 = 5 ;
+		COM_R_No_0 = 5 ;
 		ppp_err = -17 ;
 	} else {
-		net_routine_0 ++ ;
-		net_routine_1 = 0 ;
-		net_routine_2 = 0 ;
+		COM_R_No_0 ++ ;
+		COM_R_No_1 = 0 ;
+		COM_R_No_2 = 0 ;
 		net_idle_timer = 54000 ;
 		net_alive_timer = 7200 ;
 		net_cmd_seen = 1 ;
@@ -527,43 +527,43 @@ void internet_connect_10( void )
 void internet_to_modem( void )
 {
 	net_exit_flag = 1 ;
-	switch( net_routine_1 ){
+	switch( COM_R_No_1 ){
 	case 0 :
-		net_routine_1 ++ ;
+		COM_R_No_1 ++ ;
 		sdStreamStopN() ;
 		break ;
 	case 1 :
-		net_routine_1 ++ ;
-		net_line_close_step = net_routine_3 = 0 ;
-		net_timer = 60 ;
+		COM_R_No_1 ++ ;
+		net_line_close_step = COM_R_No_3 = 0 ;
+		Vs_Cnt_0 = 60 ;
 		sock_close( net_sock ) ;
 		break ;
 	case 2 :
-		if( -- net_timer < 0 ) net_routine_1 ++ ;
+		if( -- Vs_Cnt_0 < 0 ) COM_R_No_1 ++ ;
 		break ;
 	case 3 :
 		if( ppp_close() ){
-			adx_pause( 0 ) ;
-			net_routine_1 ++ ;
-			net_routine_3 = net_routine_2 = 0 ;
+			CS_Music_Pause( 0 ) ;
+			COM_R_No_1 ++ ;
+			COM_R_No_3 = COM_R_No_2 = 0 ;
 		}
 		break ;
 	case 4 :
 		net_exit_flag = 0 ;
-		net_routine_1 ++ ;
-		net_w.timer[0] = 32 ;
-		net_mes16_set() ;
+		COM_R_No_1 ++ ;
+		dcon_tk_w.timer[0] = 32 ;
+		tk_disp_dialog_matching() ;
 		break ;
 	case 5 :
 		net_exit_flag = 0 ;
-		if( -- net_w.timer[0] > 0 ) break ;
-		net_routine_1 ++ ;
+		if( -- dcon_tk_w.timer[0] > 0 ) break ;
+		COM_R_No_1 ++ ;
 		sdStreamStopN() ;
 		break ;
 	case 6 :
-		net_routine_0 = 8 ;
-		net_routine_1 = net_routine_2 = net_routine_3 = 0 ;
-		if( net_my_side ) net_dial_mode = 2 ;
+		COM_R_No_0 = 8 ;
+		COM_R_No_1 = COM_R_No_2 = COM_R_No_3 = 0 ;
+		if( USER_PL_ID ) net_dial_mode = 2 ;
 		else net_dial_mode = 1 ;
 		break ;
 	}
@@ -572,26 +572,26 @@ void internet_to_modem( void )
 /* the socket and the line closed after an error */
 void internet_disconnect( void )
 {
-	switch( net_routine_1 ){
+	switch( COM_R_No_1 ){
 	case 0 :
-		net_routine_1 ++ ;
+		COM_R_No_1 ++ ;
 		sdStreamStopN() ;
 		break ;
 	case 1 :
-		net_routine_1 ++ ;
+		COM_R_No_1 ++ ;
 		sock_close( net_sock ) ;
-		net_timer = 60 ;
-		net_routine_3 = 0 ;
+		Vs_Cnt_0 = 60 ;
+		COM_R_No_3 = 0 ;
 		net_line_close_step = 0 ;
 		break ;
 	case 2 :
-		if( -- net_timer < 0 ) net_routine_1 ++ ;
+		if( -- Vs_Cnt_0 < 0 ) COM_R_No_1 ++ ;
 		break ;
 	case 3 :
 		if( ppp_close() ){
 			sdStreamStopN() ;
-			net_routine_0 = 16 ;
-			net_conn_stat = ppp_err ;
+			COM_R_No_0 = 16 ;
+			COM_RET = ppp_err ;
 		}
 		break ;
 	}

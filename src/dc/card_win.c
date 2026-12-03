@@ -2,9 +2,9 @@
    no, and the window that slides down with them. */
 #include "dc.h"
 
-extern void net_blink_init( PLAYER_WORK *w ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
+extern void netInit_Cursor( PLAYER_WORK *w ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
 
 /* the cursor on the entries */
 void net_card_cursor( PLAYER_WORK *w )
@@ -17,22 +17,22 @@ void net_card_cursor( PLAYER_WORK *w )
 	case 0 :
 		w->routine_1 ++ ;
 		w->pos.x = 0.0f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
 	case 2 :
 		w->pos.y = y_tbl[file->sel_no] ;
 		if( file->mes_no == 1 ){
 			w->routine_1 = 3 ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
-		else net_blink( w ) ;
+		else tk_bright_sub( w ) ;
 		break ;
 	case 3 :
-		if( file->mes_no == 1 ) net_flash( w ) ;
+		if( file->mes_no == 1 ) tk_kettei_sub( w ) ;
 		else w->routine_1 ++ ;
 		break ;
 	case 4 :
-		if( file->mes_no ) net_blink( w ) ;
+		if( file->mes_no ) tk_bright_sub( w ) ;
 		else w->routine_1 = 0 ;
 		break ;
 	}
@@ -49,13 +49,13 @@ void net_card_yn_cursor( PLAYER_WORK *w )
 	case 0 :
 		w->routine_1 ++ ;
 		w->pos.x = 0.0f ;
-		w->disp_flag = 0 ;
-		net_blink_init( w ) ;
+		w->in_screen = 0 ;
+		netInit_Cursor( w ) ;
 	case 1 :
 		if( file->mes_no != 3 ) break ;
 		w->routine_1 = 2 ;
-		net_blink_init( w ) ;
-		w->disp_flag = 1 ;
+		netInit_Cursor( w ) ;
+		w->in_screen = 1 ;
 		w->pos.x = pos_tbl[file->ans_no * 2] ;
 		w->pos.y = pos_tbl[file->ans_no * 2 + 1] ;
 		break ;
@@ -64,13 +64,13 @@ void net_card_yn_cursor( PLAYER_WORK *w )
 		w->pos.y = pos_tbl[file->ans_no * 2 + 1] ;
 		if( file->mes_no == 4 ){
 			w->routine_1 = 3 ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
 		else if( file->mes_no == 0 ) w->routine_1 = 0 ;
-		else net_blink( w ) ;
+		else tk_bright_sub( w ) ;
 		break ;
 	case 3 :
-		net_flash( w ) ;
+		tk_kettei_sub( w ) ;
 		break ;
 	}
 }
@@ -84,13 +84,13 @@ void net_card_win( PLAYER_WORK *w )
 	switch( w->routine_1 ){
 	case 0 :
 		w->routine_1 ++ ;
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 		w->pos.x = 0.0f ;
 		w->pos.y = -80.0f ;
 	case 1 :
 		if( file->mes_no == 2 ){
 			w->routine_1 ++ ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 		}
 		break ;
 	case 2 :

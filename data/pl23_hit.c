@@ -1,5 +1,5 @@
 /* Eagle (fighter 35): the boxes and attacks, PL23_HIT.BIN on the Dreamcast. PL_ADRS's
-   data_adrs points here, at its head (PL_DATA_HEAD).
+   bin_hit points here, at its head (PL_DATA_HEAD).
 
    pl23_frame_act_tbl  four bytes a frame picks by its act (FRAME_ACT)
    pl23_frame_box_tbl  the frames' boxes (FRAME_BOX), a row for each frame's hit: the numbers of

@@ -13,8 +13,8 @@ static Uint32 back_color_tbl[24] = {
 /****************************************************************/
 /*			Colour no, behind everything						*/
 /****************************************************************/
-void back_color_set( int no )
+void bg_set( int no )
 {
-	back_color_no = no ;
+	bg_type = no ;
 	nlSetBackColorZ( back_color_tbl[no], back_color_tbl[no], back_color_tbl[no], 10000000.0f ) ;
 }

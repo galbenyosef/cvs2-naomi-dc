@@ -1,5 +1,5 @@
 /* Orochi Iori (fighter 31): the animations, PL1F_TBL.BIN on the Dreamcast. PL_ADRS's
-   char_adrs points here, at its head (PL_CHAR_HEAD).
+   bin_tbl points here, at its head (PL_CHAR_HEAD).
 
    pl1f_char_head     the head: the groups; a list of animations, mostly its throws' and
                          counters', that the program is not seen to read (unk_04); the shots'
@@ -29,7 +29,7 @@
      jphos     the height of its feet over its place
      own       a number for the fighter's own code
      guard     how it guards, -1 for no body
-     unk       the work's unk_b8
+     fm        its fm_no, copied to the work's
      catch_se  the sound of the one it holds
      catch     where a throw holds the one it throws (CATCH_POS)
      ef_pos    its places for the effects round it (ef_pos_tbl)
@@ -146,9 +146,9 @@ const Sint32 *const pl1f_dm_tbl[] = {
 	pl1f_dm_48, 0,
 };
 
-	/*        timer        flag   prm  type     no      se  hit  atck  act  jphos  own  guard  unk  catch_se  catch  ef_pos  back  front */
+	/*        timer        flag   prm  type     no      se  hit  atck  act  jphos  own  guard   fm  catch_se  catch  ef_pos  back  front */
 
-/* nml 0: pl1f_win0, pl1f_appear_2, pl_init, pl_mv000, plxx_lost0, pl_finish_set, pl_time_over,
+/* nml 0: pl1f_win0, pl1f_appear2, pl_init, pl_mv000, plxx_lost0, pl_win_set, pl_time_over,
    pl_to_normal; nml 60: pl_delta_set; nml 63: blocking_set (63 + no) */
 const Sint32 pl1f_nml_00[] = {
 	CG_FRAME(     9,          0,    0,    0,   219,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -206,7 +206,7 @@ const Sint32 pl1f_nml_03[] = {
 	CG_NEXT( pl1f_nml_03 ),
 };
 
-/* nml 4: pl_mv013, pl_stand_set */
+/* nml 4: pl_mv012, pl_stand_set */
 const Sint32 pl1f_nml_04[] = {
 	CG_FRAME(     2,          0,    0,    2,   226,     -1,   2,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
@@ -224,7 +224,7 @@ const Sint32 pl1f_nml_06_loop[] = {
 	CG_NEXT( pl1f_nml_06_loop ),
 };
 
-/* nml 7: pl_mv011, pl_sit_set */
+/* nml 7: pl_mv010, pl_sit_set */
 const Sint32 pl1f_nml_07[] = {
 	CG_FRAME(     2,          0,    0,    2,   269,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
@@ -288,7 +288,7 @@ const Sint32 pl1f_nml_16_loop[] = {
 	CG_NEXT( pl1f_nml_16_loop ),
 };
 
-/* nml 17: pl_mv031, pl_mv033, pl_mv034, pl_mv036, dm_air_guard_2, pl_land_set */
+/* nml 17: pl_mv031, pl_mv033, pl_mv034, pl_mv036, pl_dm22, pl_land_set */
 const Sint32 pl1f_nml_17[] = {
 	CG_FRAME(     2,          0,    0,    0,   268,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
@@ -389,7 +389,7 @@ const Sint32 pl1f_nml_35[] = {
 	CG_NEXT( pl1f_nml_00 ),
 };
 
-/* nml 21: cpu_guard_set, pl_mv064, pl_guard_set */
+/* nml 21: em_guard_set, pl_mv064, pl_guard_set */
 const Sint32 pl1f_nml_21[] = {
 	CG_FRAME(     8,          0,    0,    0,   279,     -1,   1,    0,   3,     0,   0,     1,   0,        0,     0,      0,    0,     0 ),
 };
@@ -412,7 +412,7 @@ const Sint32 pl1f_nml_23_loop[] = {
 	CG_NEXT( pl1f_nml_23_loop ),
 };
 
-/* nml 24: cpu_guard_set, pl_mv064, pl_guard_set */
+/* nml 24: em_guard_set, pl_mv064, pl_guard_set */
 const Sint32 pl1f_nml_24[] = {
 	CG_FRAME(     8,          0,    0,    0,   281,     -1,   2,    0,   3,     0,   0,     2,   0,        0,     0,      0,    0,     0 ),
 };
@@ -595,7 +595,7 @@ const Sint32 pl1f_nml_44_loop[] = {
 	CG_NEXT( pl1f_nml_44_loop ),
 };
 
-/* own 9: pl1f_chouhatsu0 */
+/* own 9: pl1f_sp20 */
 const Sint32 pl1f_own_09[] = {
 	CG_FRAME(     7,          0,    0,    0,   275, 0x3010,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     7,          0,    0,    0,   339,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -790,7 +790,7 @@ const Sint32 pl1f_dm_19_loop[] = {
 	CG_NEXT( pl1f_dm_19_loop ),
 };
 
-/* dm 20: dm_down_1 */
+/* dm 20: pl_dm41 */
 const Sint32 pl1f_dm_20[] = {
 	CG_FRAME(    -1, FRAME_LOOP,    0,    0,   707,     -1,   6,    0,   3,     0,   0,     0,   0,        0,     0,      8,    0,     0 ),
 	CG_NEXT( pl1f_dm_20 ),
@@ -857,7 +857,7 @@ const Sint32 pl1f_dm_44[] = {
 	CG_FRAME(    12,          0,    0,    0,   338,     -1,   2,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* dm 35: dm_air_guard_4 */
+/* dm 35: pl_dm24 */
 const Sint32 pl1f_dm_35[] = {
 	CG_FRAME(    18,          0,    0,    0,   334,     -1,   2,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(    12,          0,    0,    0,   335,     -1,   2,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -978,7 +978,7 @@ const Sint32 pl1f_dm_47_loop[] = {
 	CG_NEXT( pl1f_dm_47_loop ),
 };
 
-/* dm 48: dm_stand_1 */
+/* dm 48: pl_dm01 */
 const Sint32 pl1f_dm_48[] = {
 	CG_FRAME(     2,          0,    0,    0,   685,     -1,   6,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     8,          0,    0,    0,   724,     -1,   6,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1390,7 +1390,7 @@ const Sint32 pl1f_own_02_loop[] = {
 	CG_NEXT( pl1f_own_02_loop ),
 };
 
-/* own 3: pl1f_oniyaki3 (3 + atck_level); own 65: pl1f_sa7_5 (65 + atck_level) */
+/* own 3: pl1f_sp03 (3 + atck_level); own 65: pl1f_sp75 (65 + atck_level) */
 const Sint32 pl1f_own_03[] = {
 	CG_FRAME(     4,          0,    0,    0,   546, 0x1440,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     4,          0,    0,    0,   226,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1398,7 +1398,7 @@ const Sint32 pl1f_own_03[] = {
 	CG_FRAME(     4,  FRAME_END,    0,    0,   272,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 68: pl1f_ex0 */
+/* own 68: pl1f_sp80 */
 const Sint32 pl1f_own_68[] = {
 	CG_FRAME(     3,          0,    0,    0,   396, 0x1322,   9,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     3,          0,    0,    0,   397,     -1,  29,   77,   4,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1410,7 +1410,7 @@ const Sint32 pl1f_own_68[] = {
 	CG_FRAME(     2,  FRAME_END,    0,    0,   275,     -1,  29,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 62: pl1f_sa7_0 (62 + atck_level) */
+/* own 62: pl1f_sp70 (62 + atck_level) */
 const Sint32 pl1f_own_62[] = {
 	CG_FRAME(     3,          0,    0,    0,   534, 0x300f,   9,    0,   2,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(    50,          0,    0,    1,   535,     -1,   9,    0,   2,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1511,7 +1511,7 @@ const Sint32 pl1f_own_64_loop[] = {
 	CG_NEXT( pl1f_own_64_loop ),
 };
 
-/* own 6: pl1f_yamibarai0 (6 + atck_level) */
+/* own 6: pl1f_sp10 (6 + atck_level) */
 const Sint32 pl1f_own_06[] = {
 	CG_FRAME(     3,          0,    0,    0,   547, 0x3018,  57,    0,   1,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     4,          0,    0,    0,   548,     -1,  57,    0,   1,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1568,14 +1568,14 @@ const Sint32 pl1f_own_57_loop[] = {
 	CG_NEXT( pl1f_own_57_loop ),
 };
 
-/* own 10: pl1f_kuzukaze0 */
+/* own 10: pl1f_sp30 */
 const Sint32 pl1f_own_10[] = {
 	CG_FRAME(     4,          0,    0,    0,   592,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     3,          0,    0,    0,   593,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     3,          0,    0,    1,   609,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 47: pl1f_yaotome4 (47 + atck_level) */
+/* own 47: pl1f_sp64 (47 + atck_level) */
 const Sint32 pl1f_own_47[] = {
 	CG_FRAME(    10,          0,    0,    0,   610,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     7,          0,    0,    0,   611,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1584,7 +1584,7 @@ const Sint32 pl1f_own_47[] = {
 	CG_FRAME(     5,  FRAME_END,    0,    0,   275,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 11: pl1f_kuzukaze1 */
+/* own 11: pl1f_sp31 */
 const Sint32 pl1f_own_11[] = {
 	CG_FRAME(     5,          0,    0,    0,   594,     -1,  39,    0,   3,     0,   0,     0,   0,        0,     7,      0,    0,     0 ),
 	CG_FRAME(     5,          0,    0,    0,   595,     -1,  39,    0,   3,     0,   0,     0,   0,        0,     8,      0,    0,     0 ),
@@ -1604,7 +1604,7 @@ const Sint32 pl1f_own_11[] = {
 	CG_FRAME(     2,  FRAME_END,    0,    0,   608,     -1,  39,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 39: pl1f_yaotome0 */
+/* own 39: pl1f_sp60 */
 const Sint32 pl1f_own_39[] = {
 	CG_FRAME(     4,          0,    0,    0,   612, 0x3022,   9,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(    50,          0,    1,    0,   613,     -1,   9,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1616,7 +1616,7 @@ const Sint32 pl1f_own_39_loop[] = {
 	CG_NEXT( pl1f_own_39_loop ),
 };
 
-/* own 40: pl1f_yaotome2 (40 + atck_level) */
+/* own 40: pl1f_sp62 (40 + atck_level) */
 const Sint32 pl1f_own_40[] = {
 	CG_FRAME(     4,          0,    0,    0,   313, 0x1054,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     4,          0,    0,    0,   314,     -1,  56,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1624,7 +1624,7 @@ const Sint32 pl1f_own_40[] = {
 	CG_FRAME(     4,          0,    0,    1,   316,     -1,  56,   41,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 43: pl1f_yaotome3 */
+/* own 43: pl1f_sp63 */
 const Sint32 pl1f_own_43[] = {
 	CG_FRAME(     8,          0,    0,    0,   317,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     8,          0,    0,    0,   318,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1633,7 +1633,7 @@ const Sint32 pl1f_own_43[] = {
 	CG_FRAME(     4,  FRAME_END,    0,    1,   272,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 44: pl1f_yaotome3 (44 + atck_level) */
+/* own 44: pl1f_sp63 (44 + atck_level) */
 const Sint32 pl1f_own_44[] = {
 	CG_FRAME(     2,          0,    0,    0,   392, 0x3023,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     8,          0,    0,    1,   393, 0x1020,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1733,7 +1733,7 @@ const Sint32 pl1f_own_45[] = {
 	CG_FRAME(     4,  FRAME_END,    0,    0,   579,     -1,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 50: pl1f_yaotome4 (50 + atck_level) */
+/* own 50: pl1f_sp64 (50 + atck_level) */
 const Sint32 pl1f_own_50[] = {
 	CG_FRAME(     6,          0,    0,    0,   614, 0x3024,   0,    0,   0,     0,   0,     0,   0,        0,    24,      0,    0,     0 ),
 	CG_FRAME(    16,          0,    0,    0,   615,     -1,   0,    0,   0,     0,   0,     0,   0,        0,    25,      0,    0,     0 ),
@@ -1817,7 +1817,7 @@ const Sint32 pl1f_own_52[] = {
 	CG_FRAME(     2,  FRAME_END,    0,    0,   650,     -1,   0,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 12: pl1f_aoibana0 (12 + atck_level) */
+/* own 12: pl1f_sp40 (12 + atck_level) */
 const Sint32 pl1f_own_12[] = {
 	CG_FRAME(     4,          0,    0,    0,   556, 0x3008,  59,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     4,          0,    0,    1,   557, 0x143e,  59,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1857,7 +1857,7 @@ const Sint32 pl1f_own_14[] = {
 	CG_FRAME(     5,  FRAME_END,    0,    0,   275,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 15: pl1f_aoibana1_2 (15 + atck_level) */
+/* own 15: pl1f_sp412 (15 + atck_level) */
 const Sint32 pl1f_own_15[] = {
 	CG_FRAME(     4,          0,    0,    0,   556, 0x3009,  59,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     4,          0,    0,    1,   557, 0x143e,  59,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1918,7 +1918,7 @@ const Sint32 pl1f_own_17[] = {
 	CG_FRAME(     4,  FRAME_END,    0,    0,   275,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 18: pl1f_aoibana2_2 (18 + atck_level) */
+/* own 18: pl1f_sp422 (18 + atck_level) */
 const Sint32 pl1f_own_18[] = {
 	CG_FRAME(     4,          0,    0,    0,   570, 0x300a,  62,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     1,          0,    0,    1,   571, 0x143a,  62,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1940,7 +1940,7 @@ const Sint32 pl1f_own_20[] = {
 	CG_FRAME(     4,  FRAME_END,    0,    1,   573,     -1,  64,   38,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 21: pl1f_aoibana3_2 (21 + atck_level) */
+/* own 21: pl1f_sp432 (21 + atck_level) */
 const Sint32 pl1f_own_21[] = {
 	CG_FRAME(     6,          0,    0,    0,   574, 0x1440,   2,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     4,          0,    0,    0,   575,     -1,   2,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1951,7 +1951,7 @@ const Sint32 pl1f_own_21[] = {
 	CG_FRAME(     4,  FRAME_END,    0,    0,   272,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 24: pl1f_kototsuki0 (24 + atck_level) */
+/* own 24: pl1f_sp50 (24 + atck_level) */
 const Sint32 pl1f_own_24[] = {
 	CG_FRAME(     3,          0,    0,    1,   556, 0x301a,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
@@ -1966,13 +1966,13 @@ const Sint32 pl1f_own_24_loop[] = {
 	CG_NEXT( pl1f_own_24_loop ),
 };
 
-/* own 27: pl1f_kototsuki2 (27 + atck_level) */
+/* own 27: pl1f_sp52 (27 + atck_level) */
 const Sint32 pl1f_own_27[] = {
 	CG_FRAME(    10,          0,    0,    0,   272,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     4,  FRAME_END,    0,    0,   272,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 30: pl1f_kototsuki2 (30 + atck_level) */
+/* own 30: pl1f_sp52 (30 + atck_level) */
 const Sint32 pl1f_own_30[] = {
 	CG_FRAME(     2,          0,    0,    0,   577,     -1,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     2,          0,    0,    0,   578, 0x1022,  14,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1985,7 +1985,7 @@ const Sint32 pl1f_own_30[] = {
 	CG_FRAME(     5,  FRAME_END,    0,    0,   275,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 33: pl1f_kototsuki4 (33 + atck_level) */
+/* own 33: pl1f_sp54 (33 + atck_level) */
 const Sint32 pl1f_own_33[] = {
 	CG_FRAME(     5,          0,    0,    0,   580,     -1,  14,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     5,          0,    0,    0,   581, 0x1022,  14,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -2001,7 +2001,7 @@ const Sint32 pl1f_own_33[] = {
 	CG_FRAME(     5,  FRAME_END,    0,    0,   275,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 36: pl1f_kototsuki4 (36 + atck_level) */
+/* own 36: pl1f_sp54 (36 + atck_level) */
 const Sint32 pl1f_own_36[] = {
 	CG_FRAME(     5,          0,    0,    0,   580,     -1,  14,    0,   0,     0,   0,     0,   0,        0,    17,      0,    0,     0 ),
 	CG_FRAME(     5,          0,    0,    0,   581, 0x1022,  14,    0,   0,     0,   0,     0,   0,        0,    18,      0,    0,     0 ),
@@ -2019,7 +2019,7 @@ const Sint32 pl1f_own_36[] = {
 	CG_FRAME(     5,  FRAME_END,    0,    0,   275,     -1,  14,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 60: pl1f_catch0 */
+/* own 60: pl1f_nage0 */
 const Sint32 pl1f_own_60[] = {
 	CG_FRAME(     5,          0,    0,    0,   655,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     1,      0,    0,     0 ),
 	CG_FRAME(     5,          0,    0,    0,   656,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     2,      0,    0,     0 ),

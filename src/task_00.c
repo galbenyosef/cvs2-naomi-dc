@@ -15,21 +15,21 @@ void task_init( void )
 		task_init_end,
 	} ;
 
-	task_00_jmp[Sys->task_step]() ;
+	task_00_jmp[Sys->r_no_1]() ;
 }
 
 /*==============================================================*/
 static void task_init_rnd( void )
 {
-	Sys->task_step ++ ;
-	rnd_init() ;
+	Sys->r_no_1 ++ ;
+	RndInit() ;
 }
 
 /*==============================================================*/
 static void task_init_end( void )
 {
-	Sys->play_mode = PLAY_DEMO ;
-	Sys->task_no = 1 ;
-	Sys->task_step = 0 ;
-	Sys->scene_no = 0 ;
+	Sys->game_status = PLAY_DEMO ;
+	Sys->r_no_0 = 1 ;
+	Sys->r_no_1 = 0 ;
+	Sys->r_no_2 = 0 ;
 }

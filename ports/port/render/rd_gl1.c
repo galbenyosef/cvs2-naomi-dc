@@ -136,6 +136,7 @@ RD_GL1_STATS rd_gl1_stats;
    (GL_PND_ordered_translucency, GL_PND_window_vertices); clut: a paletted texture sent as its indices and its colours,
    the driver making the texels on its own thread (GL_EXT_paletted_texture). Each where the driver has it */
 static int order_want, clut_want, ord_on, ord_frame, ord_live, clut_on;
+static unsigned long ord_frames, ord_far;     /* frames with the driver's order on; of them, ordered here for a far corner */
 static void(GLCALL* glWindowOriginPND)(GLenum);
 static void(GLCALL* glColorTableEXT)(GLenum, GLenum, GLsizei, GLenum, GLenum, const void*);
 
@@ -2910,6 +2911,8 @@ void rd_gl1_draw_frame(RD_FRAME* f, const uint32_t* palette, const RD_FOG* fog_o
     }
     solid = nbatches;
     ord_frame = ord_on && order_fits();
+    ord_frames += ord_on;
+    ord_far += ord_on && !ord_frame;
     put_trans();
     if (rd_gl1_timed) {
         rd_gl1_stats.us_build = us_since(t0);
@@ -3287,6 +3290,9 @@ int rd_gl1_init(RD_GL_PROC proc) {
 
 void rd_gl1_quit(void) {
     int i;
+    if (ord_frames > 0) {
+        fprintf(stderr, "rd_gl1: %lu of %lu frames ordered here, for a corner past 4096\n", ord_far, ord_frames);
+    }
     for (i = 0; i < ngtex; i++) {
         glDeleteTextures(1, &gtex[i].name);
     }

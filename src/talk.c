@@ -47,30 +47,30 @@ typedef struct {
 
 extern const Uint8 pl_sex_tbl[] ;	/* by character: 1 a woman; picks the line's size */
 #ifdef TARGET_DC
-extern void mes_req_clear( void ) ;	/* no line to draw */
-extern void mes_req_set( Sint32 no, Sint32 pos, Sint32 col ) ;	/* a character's line, drawn later */
-extern void mes_req_put( void ) ;	/* draws it */
+extern void dm_mes_ini( void ) ;	/* no line to draw */
+extern void dm_mes_put01( Sint32 no, Sint32 pos, Sint32 col ) ;	/* a character's line, drawn later */
+extern void draw_dm_mes( void ) ;	/* draws it */
 #else
 extern void dm_mes_put00( Sint32 no, Sint32 pos, Sint32 col ) ;	/* a character's line */
 #endif
-extern void sdStreamFadeOutN( Uint16 time ) ;
+extern void sdStreamFadeOutN( Uint16 timer ) ;
 
 static void dm20_init( void ) ;
 static void dm20_wait( void ) ;
 static void dm20_move( void ) ;
 static void dm20_fwait( void ) ;
-static void talk_end( void ) ;
+static void dm20_exit( void ) ;
 static void dm20_cam_init( void ) ;
 static void dm20_cam_move( void ) ;
 static void dm20_mes_init( void ) ;
-static void talk_msg_move( void ) ;
+static void dm20_mes_move( void ) ;
 static void dm20_work_set( void ) ;
 static void dm20_work_ini( PLAYER_WORK *ew ) ;
-static void talk_obj_move( PLAYER_WORK *ew ) ;
+static void dm20_work_move( PLAYER_WORK *ew ) ;
 static void dm20_work_mov00( PLAYER_WORK *ew ) ;
-static void talk_obj1( PLAYER_WORK *ew ) ;
+static void dm20_work_mov01( PLAYER_WORK *ew ) ;
 static void dm20_work_mov( PLAYER_WORK *ew ) ;
-static VEC3 talk_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
+static VEC3 dm20_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
 Sint32 CheckDemoCut( Sint32 mode ) ;
 
 static VEC3 talk_cam_pos[] = {
@@ -237,31 +237,31 @@ static TALK_MSG *talk_msg_tbl[] = { talk_msg0, talk_msg1, } ;
 /****************************************************************/
 Sint32 Dm20_set( void )
 {
-	static void ( *talk_jmp[] )( void ) = {
-		dm20_init, dm20_wait, dm20_move, dm20_fwait, talk_end,
+	static void ( *dm20_main_jmp[] )( void ) = {
+		dm20_init, dm20_wait, dm20_move, dm20_fwait, dm20_exit,
 	} ;
 
-	if( !Sys->join_flag || !Sys->exit_flag ){
-		talk_jmp[Sys->exit_flag]() ;
+	if( !Sys->here_busy_flag || !Sys->r_no_7 ){
+		dm20_main_jmp[Sys->r_no_7]() ;
 #ifdef TARGET_DC
-		if( Sys->exit_flag == -1 ){	/* on the Dreamcast, the end comes back as -1 */
-			Sys->exit_flag = 0 ;
+		if( Sys->r_no_7 == -1 ){	/* on the Dreamcast, the end comes back as -1 */
+			Sys->r_no_7 = 0 ;
 			return 1 ;
 		}
 #else
-		if( Sys->exit_flag == 0 ) return 1 ;
+		if( Sys->r_no_7 == 0 ) return 1 ;
 #endif
 		if( CheckDemoCut( 0 ) ){
-			fade_set( -1, 40, 6 ) ;
-			Sys->exit_flag = 3 ;
+			screen_fade_set( -1, 40, SCREEN_WIPE_OUT_A ) ;
+			Sys->r_no_7 = 3 ;
 		}
-		if( !Sys->talk_skip ){
+		if( !Sys->demo_cut_flag ){
 			Work_move( 5 ) ;
 			Work_move( 7 ) ;
 			Work_move( 6 ) ;
 		}
 	}
-	SysTransSet( scene_disp_d ) ;
+	GameTransSet( scene_disp_d ) ;
 	return 0 ;
 }
 
@@ -269,18 +269,18 @@ Sint32 Dm20_set( void )
 static void dm20_init( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->exit_flag ++ ;
-	Sys->talk_skip = 0 ;
-	Sys->timer4 = Sys->timer5 = Sys->timer6 = 0 ;
+	Sys->r_no_7 ++ ;
+	Sys->demo_cut_flag = 0 ;
+	Sys->cnt_4 = Sys->cnt_5 = Sys->cnt_6 = 0 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
 	load_init() ;
-	stage_no = 7 ;
-	cam_init( 1 ) ;
-	back_color_set( 0 ) ;
-	stg_fog_set() ;
-	stg_light_set() ;
+	stage_type = 7 ;
+	camera_init( 1 ) ;
+	bg_set( 0 ) ;
+	fog_set_stage() ;
+	light_set_stage() ;
 	dm20_cam_init() ;
 	scene_file_set( SCENE_TALK ) ;
 	scene_file_set( SCENE_STAGE ) ;
@@ -291,12 +291,12 @@ static void dm20_init( void )
 /* its models and lines, the fade in and its song */
 static void dm20_wait( void )
 {
-	Sys->exit_flag ++ ;
+	Sys->r_no_7 ++ ;
 	screen_init() ;
 	stage_set_init() ;
 	dm20_mes_init() ;
 	dm20_work_set() ;
-	fade_set( -1, 40, 5 ) ;
+	screen_fade_set( -1, 40, SCREEN_WIPE_IN_A ) ;
 	sdStreamStopN() ;
 #ifdef TARGET_DC
 	bgm_load( BGM_FNAL ) ;
@@ -308,34 +308,34 @@ static void dm20_wait( void )
 /* the camera's keys, to the last */
 static void dm20_move( void )
 {
-	if( -- Sys->timer4 <= 0 ){
-		Sys->timer5 ++ ;
-		Sys->timer4 = talk_cam_key[Sys->timer5].time ;
-		if( talk_cam_key[Sys->timer5].fade == 1 ) fade_set( -1, 40, 6 ) ;
-		if( Sys->timer4 == -1 ){
-			Sys->exit_flag ++ ;
+	if( -- Sys->cnt_4 <= 0 ){
+		Sys->cnt_5 ++ ;
+		Sys->cnt_4 = talk_cam_key[Sys->cnt_5].time ;
+		if( talk_cam_key[Sys->cnt_5].fade == 1 ) screen_fade_set( -1, 40, SCREEN_WIPE_OUT_A ) ;
+		if( Sys->cnt_4 == -1 ){
+			Sys->r_no_7 ++ ;
 			return ;
 		}
 	}
 	dm20_cam_move() ;
-	talk_msg_move() ;
+	dm20_mes_move() ;
 }
 
 /* the fade out */
 static void dm20_fwait( void )
 {
-	if( !fade_cnt() ) Sys->exit_flag ++ ;
+	if( !screen_fade_ck() ) Sys->r_no_7 ++ ;
 }
 
-static void talk_end( void )
+static void dm20_exit( void )
 {
 #ifdef TARGET_DC
-	Sys->exit_flag = -1 ;
+	Sys->r_no_7 = -1 ;
 #else
-	Sys->exit_flag = 0 ;
+	Sys->r_no_7 = 0 ;
 #endif
-	Sys->timer3 = Sys->timer2 = Sys->timer4 = Sys->timer5 = Sys->timer6 = 0 ;
-	Sys->talk_skip = 0 ;
+	Sys->cnt_3 = Sys->cnt_2 = Sys->cnt_4 = Sys->cnt_5 = Sys->cnt_6 = 0 ;
+	Sys->demo_cut_flag = 0 ;
 	sdStreamStopN() ;
 }
 
@@ -346,16 +346,16 @@ static void dm20_cam_init( void )
 {
 	int pos, tgt, fov, time ;
 
-	Sys->timer5 = 0 ;
-	pos = talk_cam_key[Sys->timer5].pos ;
-	tgt = talk_cam_key[Sys->timer5].tgt ;
-	time = talk_cam_key[Sys->timer5].time ;
-	fov = talk_cam_key[Sys->timer5].fov ;
-	cam_work[0].eye = talk_cam_pos[pos] ;
-	cam_work[0].target = talk_cam_tgt[tgt] ;
-	cam_work[0].fov = talk_cam_fov[fov] ;
-	cam_work[0].shift_y = 0.0f ;
-	Sys->timer4 = time ;
+	Sys->cnt_5 = 0 ;
+	pos = talk_cam_key[Sys->cnt_5].pos ;
+	tgt = talk_cam_key[Sys->cnt_5].tgt ;
+	time = talk_cam_key[Sys->cnt_5].time ;
+	fov = talk_cam_key[Sys->cnt_5].fov ;
+	cam_w[0].pos = talk_cam_pos[pos] ;
+	cam_w[0].tar = talk_cam_tgt[tgt] ;
+	cam_w[0].ang = talk_cam_fov[fov] ;
+	cam_w[0].shift_y = 0.0f ;
+	Sys->cnt_4 = time ;
 }
 
 static void dm20_cam_move( void )
@@ -365,69 +365,69 @@ static void dm20_cam_move( void )
 	int j, i ;
 	VEC3 *tbl ;
 
-	key = &talk_cam_key[Sys->timer5] ;
+	key = &talk_cam_key[Sys->cnt_5] ;
 	if( key->jump ){
-		cam_work[0].eye = talk_cam_pos[key->pos] ;
-		cam_work[0].target = talk_cam_tgt[key->tgt] ;
+		cam_w[0].pos = talk_cam_pos[key->pos] ;
+		cam_w[0].tar = talk_cam_tgt[key->tgt] ;
 		return ;
 	}
-	old = &talk_cam_key[Sys->timer5 - 1] ;
-	key = &talk_cam_key[Sys->timer5] ;
+	old = &talk_cam_key[Sys->cnt_5 - 1] ;
+	key = &talk_cam_key[Sys->cnt_5] ;
 	n = key->time ;
-	t = key->time - Sys->timer4 ;
+	t = key->time - Sys->cnt_4 ;
 	if( old->pos != key->pos ){
 		i = old->pos ;
 		j = key->pos ;
 		tbl = talk_cam_pos ;
-		cam_work[0].eye = talk_vec_move( &tbl[i], &tbl[j], n, t ) ;
+		cam_w[0].pos = dm20_calc_point3( &tbl[i], &tbl[j], n, t ) ;
 	}
 	if( old->tgt != key->tgt ){
 		i = old->tgt ;
 		j = key->tgt ;
 		tbl = talk_cam_tgt ;
-		cam_work[0].target = talk_vec_move( &tbl[i], &tbl[j], n, t ) ;
+		cam_w[0].tar = dm20_calc_point3( &tbl[i], &tbl[j], n, t ) ;
 	}
 }
 
 /****************************************************************/
-/*			The lines: the sides' turns swapped by unk_103		*/
+/*			The lines: the sides' turns swapped by entry_flag	*/
 /****************************************************************/
 static void dm20_mes_init( void )
 {
 	int no ;
 
-	if( Sys->play_side == 1 ) no = 0 ;
+	if( Sys->entry_flag == 1 ) no = 0 ;
 	else no = 1 ;
-	Sys->timer3 = 0 ;
-	Sys->timer2 = talk_msg_tbl[no][Sys->timer3].time ;
+	Sys->cnt_3 = 0 ;
+	Sys->cnt_2 = talk_msg_tbl[no][Sys->cnt_3].time ;
 	nfInit( 0 ) ;
 #ifdef TARGET_DC
-	mes_req_clear() ;
+	dm_mes_ini() ;
 #endif
 }
 
-static void talk_msg_move( void )
+static void dm20_mes_move( void )
 {
 	Sint16 size[2] = { 6, 8 } ;
 	Sint8 no ;
 	Sint8 chr, line, side ;
 	Sint16 name ;
 
-	if( Sys->timer2 < 0 ) return ;
-	if( Sys->play_side == 1 ) no = 0 ;
+	if( Sys->cnt_2 < 0 ) return ;
+	if( Sys->entry_flag == 1 ) no = 0 ;
 	else no = 1 ;
-	if( -- Sys->timer2 == 0 ){
-		Sys->timer3 ++ ;
-		Sys->timer2 = talk_msg_tbl[no][Sys->timer3].time ;
+	if( -- Sys->cnt_2 == 0 ){
+		Sys->cnt_3 ++ ;
+		Sys->cnt_2 = talk_msg_tbl[no][Sys->cnt_3].time ;
 	}
-	if( talk_msg_tbl[no][Sys->timer3].side < 0 ) return ;
-	side = talk_msg_tbl[no][Sys->timer3].side ;
-	line = talk_msg_tbl[no][Sys->timer3].no ;
-	chr = pl_work[side].team_pl_type[0] ;
+	if( talk_msg_tbl[no][Sys->cnt_3].side < 0 ) return ;
+	side = talk_msg_tbl[no][Sys->cnt_3].side ;
+	line = talk_msg_tbl[no][Sys->cnt_3].no ;
+	chr = player_work[side].team_pl_type[0] ;
 	name = chr + 192 ;
 #ifdef TARGET_DC
-	mes_req_set( name, line, size[pl_sex_tbl[chr]] ) ;
-	SysTransSet( mes_req_put ) ;
+	dm_mes_put01( name, line, size[pl_sex_tbl[chr]] ) ;
+	GameTransSet( draw_dm_mes ) ;
 #else
 	dm_mes_put00( name, line, size[pl_sex_tbl[chr]] ) ;
 #endif
@@ -446,11 +446,11 @@ static void dm20_work_set( void )
 	for( i = 0 ; ; i ++ ){
 		obj = &talk_obj[i] ;
 		if( obj->obj < 0 ) return ;
-		if( ( ew = Pull_work( 0, list[obj->list], 0 ) ) == 0 ) return ;
-		ew->work_func = talk_obj_move ;
-		/* sub_no: its row of talk_obj */
-		ew->sub_no = i ;
-		ew->disp_flag = 0 ;
+		if( ( ew = Pull_work( NULL, list[obj->list], 0 ) ) == NULL ) return ;
+		ew->jmp_addr = dm20_work_move ;
+		/* id: its row of talk_obj */
+		ew->id = i ;
+		ew->in_screen = 0 ;
 		dm20_work_ini( ew ) ;
 	}
 }
@@ -462,21 +462,21 @@ static void dm20_work_ini( PLAYER_WORK *ew )
 	TALK_KEY *key ;
 
 	ew->rate_x = 0 ;
-	obj = &talk_obj[ew->sub_no] ;
+	obj = &talk_obj[ew->id] ;
 	key = &talk_key_tbl[obj->key][ew->rate_x] ;
 	ew->pos = talk_pos[key->pos] ;
 	ew->scale = talk_scale[key->scale] ;
 	ew->rot = talk_rot[key->rot] ;
-	ew->obj_flag = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z | OBJ_SCALE ;
+	ew->draw_type = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z | OBJ_SCALE ;
 	ew->obj_no = obj->obj ;
 	ew->obj = scene_head->obj[obj->obj] ;
 	ew->timer0 = key->time ;
-	ew->disp_flag = key->disp ;
+	ew->in_screen = key->disp ;
 }
 
-static void talk_obj_move( PLAYER_WORK *ew )
+static void dm20_work_move( PLAYER_WORK *ew )
 {
-	static void ( *talk_obj_jmp[] )( PLAYER_WORK *ew ) = { dm20_work_mov00, talk_obj1, } ;
+	static void ( *talk_obj_jmp[] )( PLAYER_WORK *ew ) = { dm20_work_mov00, dm20_work_mov01, } ;
 
 	talk_obj_jmp[ew->routine_0]( ew ) ;
 }
@@ -487,28 +487,28 @@ static void dm20_work_mov00( PLAYER_WORK *ew )
 	TALK_OBJ *obj ;
 	TALK_KEY *key ;
 
-	if( Sys->exit_flag != 2 ){
-		ew->disp_flag = 0 ;
+	if( Sys->r_no_7 != 2 ){
+		ew->in_screen = 0 ;
 		ew->routine_0 ++ ;
 		return ;
 	}
-	obj = &talk_obj[ew->sub_no] ;
+	obj = &talk_obj[ew->id] ;
 	if( -- ew->timer0 <= 0 ){
 		ew->rate_x ++ ;
 		key = &talk_key_tbl[obj->key][ew->rate_x] ;
 		ew->timer0 = key->time ;
 		if( ew->timer0 < 0 ){
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			ew->routine_0 ++ ;
 			return ;
 		}
 	}
 	dm20_work_mov( ew ) ;
 	key = &talk_key_tbl[obj->key][ew->rate_x] ;
-	ew->disp_flag = key->disp ;
+	ew->in_screen = key->disp ;
 }
 
-static void talk_obj1( PLAYER_WORK *ew )
+static void dm20_work_mov01( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }
@@ -521,7 +521,7 @@ static void dm20_work_mov( PLAYER_WORK *ew )
 	Sint32 n, t ;
 	VEC3 *tbl ;
 
-	obj = &talk_obj[ew->sub_no] ;
+	obj = &talk_obj[ew->id] ;
 	key = &talk_key_tbl[obj->key][ew->rate_x] ;
 	if( key->jump ){
 		ew->pos = talk_pos[key->pos] ;
@@ -535,20 +535,20 @@ static void dm20_work_mov( PLAYER_WORK *ew )
 	t = key->time - ew->timer0 ;
 	if( old->pos != key->pos ){
 		tbl = talk_pos ;
-		ew->pos = talk_vec_move( &tbl[old->pos], &tbl[key->pos], n, t ) ;
+		ew->pos = dm20_calc_point3( &tbl[old->pos], &tbl[key->pos], n, t ) ;
 	}
 	if( old->scale != key->scale ){
 		tbl = talk_scale ;
-		ew->scale = talk_vec_move( &tbl[old->scale], &tbl[key->scale], n, t ) ;
+		ew->scale = dm20_calc_point3( &tbl[old->scale], &tbl[key->scale], n, t ) ;
 	}
 	if( old->rot != key->rot ){
 		tbl = talk_rot ;
-		ew->rot = talk_vec_move( &tbl[old->rot], &tbl[key->rot], n, t ) ;
+		ew->rot = dm20_calc_point3( &tbl[old->rot], &tbl[key->rot], n, t ) ;
 	}
 }
 
 /* the place t frames of n from one place to another */
-static VEC3 talk_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
+static VEC3 dm20_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
 {
 	VEC3 v ;
 	float fn, ft ;
@@ -567,17 +567,17 @@ static VEC3 talk_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
 /****************************************************************/
 Sint32 CheckDemoCut( Sint32 mode )
 {
-	if( Sys->talk_skip ) return 0 ;
-	if( fade_cnt() ) return 0 ;
-	if( start_sw_ck() ){
-		Sys->talk_skip = 1 ;
+	if( Sys->demo_cut_flag ) return 0 ;
+	if( screen_fade_ck() ) return 0 ;
+	if( Start_demo_cut() ){
+		Sys->demo_cut_flag = 1 ;
 		if( mode ){
-			if( Sys->ending_flag ) fade_set( -1, 20, 1 ) ;
-			else if( Sys->talk_no < 2 ) fade_set( 0xffff0000, 20, 1 ) ;
-			else fade_set( 0xff101010, 20, 1 ) ;
+			if( Sys->next_ending ) screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
+			else if( Sys->boss_talk_no < 2 ) screen_fade_set( 0xffff0000, 20, SCREEN_FADE_OUT ) ;
+			else screen_fade_set( 0xff101010, 20, SCREEN_FADE_OUT ) ;
 			if( mode & 2 ){
 				sdStreamFadeOutN( 40 ) ;
-				Sys->talk_bgm_flag = 0 ;
+				Sys->bgm_noreq_flag = 0 ;
 			}
 			sound_all_off() ;
 		}

@@ -1,5 +1,5 @@
 /* Akuma (fighter 13): the computer's play, the scripts CMD_SUB runs and SUB_RETURN leaves. A part
-   of EM0D_DAT.BIN on the Dreamcast; PL_ADRS's cpu_sub_adrs points here.
+   of EM0D_DAT.BIN on the Dreamcast; PL_ADRS's bin_eml points here.
 
    em13_sub_tbl  a script for each number CMD_SUB takes (em_readc)
    em13_sub_NN   a script, in cpu_cmd.h's commands: first what it does when the fighter gets up

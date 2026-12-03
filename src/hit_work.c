@@ -11,14 +11,14 @@ extern void *memset( void *s, int c, unsigned long n ) ;
 
 static void pl_local_work_init( PLAYER_WORK *w ) ;
 static void Work_init( void ) ;
-static void Pull_work_top( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list ) ;
-static void Pull_work_end( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list ) ;
-static void Pull_work_prev( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list ) ;
-static void Pull_work_next( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list ) ;
-static void shot_set_top( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list ) ;
-static void Pull_hitck_end( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list ) ;
-static void Pull_hitck_prev( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list ) ;
-static void Pull_hitck_next( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list ) ;
+static void Pull_work_top( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 chain_no ) ;
+static void Pull_work_end( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 chain_no ) ;
+static void Pull_work_prev( PLAYER_WORK *m_work, PLAYER_WORK *w, Uint8 chain_no ) ;
+static void Pull_work_next( PLAYER_WORK *m_work, PLAYER_WORK *w, Uint8 chain_no ) ;
+static void Pull_hitck_top( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 chain_no ) ;
+static void Pull_hitck_end( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 chain_no ) ;
+static void Pull_hitck_prev( PLAYER_WORK *m_work, PLAYER_WORK *w, Uint8 chain_no ) ;
+static void Pull_hitck_next( PLAYER_WORK *m_work, PLAYER_WORK *w, Uint8 chain_no ) ;
 
 
 /****************************************************************/
@@ -36,10 +36,10 @@ void Work_init_all( void )
 	Work_chain_init( 6 ) ;
 	Work_chain_init( 7 ) ;
 	Work_chain_init( 8 ) ;
-	shot_work_init() ;
+	Hitck_init() ;
 	Player_work_init( 0 ) ;
 	Player_work_init( 1 ) ;
-	disp_prio_init() ;
+	WorkStackClear() ;
 }
 
 /****************************************************************/
@@ -49,21 +49,21 @@ void Work_init_all( void )
 void Work_init_all_all( void )
 {
 	Work_init() ;
-	shot_work_init() ;
+	Hitck_init() ;
 	Player_work_init( 0 ) ;
 	Player_work_init( 1 ) ;
-	disp_prio_init() ;
+	WorkStackClear() ;
 }
 
 /****************************************************************/
 /*			Fighter no cleared									*/
 /****************************************************************/
-void Player_work_init_sys( int no )
+void Player_work_init_sys( int id )
 {
-	PLAYER_WORK *w = &pl_work[no] ;
+	PLAYER_WORK *w = &player_work[id] ;
 
 	memset( w, 0, sizeof( PLAYER_WORK ) ) ;
-	w->pl_index = no ;
+	w->pl_id = id ;
 	pl_local_work_init( w ) ;
 }
 
@@ -71,11 +71,11 @@ void Player_work_init_sys( int no )
 /*			Fighter no cleared but for its side's entry and		*/
 /*			what follows it										*/
 /****************************************************************/
-void Player_work_init( int no )
+void Player_work_init( int id )
 {
-	PLAYER_WORK *w = &pl_work[no] ;
+	PLAYER_WORK *w = &player_work[id] ;
 
-	memset( w, 0, ( Uint32 )&( ( PLAYER_WORK * )0 )->entry_routine_1 ) ;
+	memset( w, 0, ( Uint32 )&( ( PLAYER_WORK * )0 )->pl_r_no_0 ) ;
 	pl_local_work_init( w ) ;
 }
 
@@ -87,10 +87,10 @@ static void pl_local_work_init( PLAYER_WORK *w )
 {
 	w->pl_type = w->load_pl_type ;
 	w->pl_color = w->load_color ;
-	w->work_kind = W_PL ;
-	w->pl_adrs = &pl_adrs_w[w->pl_index] ;
-	w->col_no = w->pl_index == 0 ? 0 : 8 ;
-	w->em_w = &pl_work[1 - w->pl_index] ;
+	w->chain_no = W_PL ;
+	w->table_bin = &pl_table_bin[w->pl_id] ;
+	w->obj_color = w->pl_id == 0 ? 0 : 8 ;
+	w->vs_player = &player_work[1 - w->pl_id] ;
 }
 
 /*==============================================================*/
@@ -105,12 +105,12 @@ static void Work_init( void )
 	free_end = WORK_W( WORK_MAX - 1 ) ;
 	for( i = 0 ; i < WORK_MAX ; i ++ ){
 		memset( WORK_W( i ), 0, WORK_SIZE ) ;
-		if( i + 1 != WORK_MAX ) WORK_W( i )->before_w = WORK_W( i + 1 ) ;
+		if( i + 1 != WORK_MAX ) WORK_W( i )->work_prev = WORK_W( i + 1 ) ;
 	}
 	for( i = 0 ; i < LIST_MAX ; i ++ ){
-		work_top[i] = 0 ;
-		work_end[i] = 0 ;
-		work_cnt[i] = 0 ;
+		Work_chain_top[i] = NULL ;
+		Work_chain_end[i] = NULL ;
+		Work_chain_ctr[i] = 0 ;
 	}
 	free_cnt = WORK_MAX ;
 }
@@ -118,28 +118,28 @@ static void Work_init( void )
 /****************************************************************/
 /*			Every work of a list given back						*/
 /****************************************************************/
-void Work_chain_init( Uint8 list )
+void Work_chain_init( Uint8 chain_no )
 {
 	PLAYER_WORK *w ;
 
-	for( w = work_top[list] ; w ; w = w->behind_w ) Push_work( w ) ;
-	work_top[list] = 0 ;
-	work_end[list] = 0 ;
-	work_cnt[list] = 0 ;
+	for( w = Work_chain_top[chain_no] ; w ; w = w->work_next ) Push_work( w ) ;
+	Work_chain_top[chain_no] = NULL ;
+	Work_chain_end[chain_no] = NULL ;
+	Work_chain_ctr[chain_no] = 0 ;
 }
 
 /****************************************************************/
 /*			Each work of a list moved							*/
 /****************************************************************/
-void Work_move( Uint8 list )
+void Work_move( Uint8 chain_no )
 {
 	PLAYER_WORK *w ;
 
-	w = work_top[list] ;
+	w = Work_chain_top[chain_no] ;
 	if( !w ) return ;
 	do {
-		w->work_func( w ) ;
-		w = w->behind_w ;
+		w->jmp_addr( w ) ;
+		w = w->work_next ;
 	} while( w ) ;
 }
 
@@ -148,79 +148,79 @@ void Work_move( Uint8 list )
 /*			its end, or before or behind base; 0 if none is		*/
 /*			free												*/
 /****************************************************************/
-PLAYER_WORK *Pull_work( PLAYER_WORK *base, Uint8 list, Uint8 mode )
+PLAYER_WORK *Pull_work( PLAYER_WORK *m_work, Uint8 chain_no, Uint8 flag )
 {
-	static void ( *work_set_tbl[] )( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list ) = {
+	static void ( *Pull_work_jmp[] )( PLAYER_WORK *m_work, PLAYER_WORK *w, Uint8 chain_no ) = {
 		Pull_work_top, Pull_work_end, Pull_work_next, Pull_work_prev
 	} ;
 	PLAYER_WORK *w ;
 
-	if( !free_cnt ) return 0 ;
+	if( !free_cnt ) return NULL ;
 	w = free_top ;
-	free_top = w->before_w ;
-	if( !--free_cnt ) free_end = 0 ;
-	work_cnt[list] ++ ;
+	free_top = w->work_prev ;
+	if( !--free_cnt ) free_end = NULL ;
+	Work_chain_ctr[chain_no] ++ ;
 	memset( w, 0, WORK_SIZE ) ;
-	w->work_kind = list ;
-	work_set_tbl[mode]( base, w, list ) ;
+	w->chain_no = chain_no ;
+	Pull_work_jmp[flag]( m_work, w, chain_no ) ;
 	return w ;
 }
 
 /*==============================================================*/
-static void Pull_work_top( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list )
+static void Pull_work_top( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 chain_no )
 {
-	if( !work_top[list] && !work_end[list] ){
-		work_top[list] = work_end[list] = w ;
+	if( !Work_chain_top[chain_no] && !Work_chain_end[chain_no] ){
+		Work_chain_top[chain_no] = Work_chain_end[chain_no] = w ;
 	} else {
-		w->before_w = 0 ;
-		w->behind_w = work_top[list] ;
-		work_top[list]->before_w = w ;
-		work_top[list] = w ;
+		w->work_prev = NULL ;
+		w->work_next = Work_chain_top[chain_no] ;
+		Work_chain_top[chain_no]->work_prev = w ;
+		Work_chain_top[chain_no] = w ;
 	}
 }
 
 /*==============================================================*/
-static void Pull_work_end( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list )
+static void Pull_work_end( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 chain_no )
 {
-	if( !work_top[list] && !work_end[list] ){
-		work_top[list] = work_end[list] = w ;
+	if( !Work_chain_top[chain_no] && !Work_chain_end[chain_no] ){
+		Work_chain_top[chain_no] = Work_chain_end[chain_no] = w ;
 	} else {
-		w->behind_w = 0 ;
-		w->before_w = work_end[list] ;
-		work_end[list]->behind_w = w ;
-		work_end[list] = w ;
+		w->work_next = NULL ;
+		w->work_prev = Work_chain_end[chain_no] ;
+		Work_chain_end[chain_no]->work_next = w ;
+		Work_chain_end[chain_no] = w ;
 	}
 }
 
 /*==============================================================*/
-static void Pull_work_prev( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list )
+static void Pull_work_prev( PLAYER_WORK *m_work, PLAYER_WORK *w, Uint8 chain_no )
 {
-	if( !base->before_w ){
-		w->before_w = 0 ;
-		w->behind_w = base ;
-		base->before_w = w ;
-		work_top[list] = w ;
+	if( !m_work->work_prev ){
+		w->work_prev = NULL ;
+		w->work_next = m_work ;
+		m_work->work_prev = w ;
+		Work_chain_top[chain_no] = w ;
 	} else {
-		w->before_w = base->before_w ;
-		w->behind_w = base ;
-		base->before_w->behind_w = w ;
-		base->before_w = w ;
+		w->work_prev = m_work->work_prev ;
+		w->work_next = m_work ;
+		m_work->work_prev->work_next = w ;
+		m_work->work_prev = w ;
 	}
 }
 
 /*==============================================================*/
-static void Pull_work_next( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list )
+static void Pull_work_next( PLAYER_WORK *m_work, PLAYER_WORK *w, Uint8 chain_no )
 {
-	if( !base->behind_w ){
-		w->behind_w = 0 ;
-		w->before_w = base ;
-		base->behind_w = w ;
-		work_end[list] = w ;
+	if( !m_work->work_next ){
+		w->work_next = NULL ;
+		w->work_prev = m_work ;
+		m_work->work_next = w ;
+		Work_chain_end[chain_no] = w ;
 	} else {
-		w->before_w = base ;
-		w->behind_w = base->behind_w ;
-		base->behind_w->before_w = w ;
-		base->behind_w = w ;
+		w->work_prev = m_work ;
+		w->work_next = m_work->work_next ;
+		m_work->work_next->work_prev = w ;
+		m_work->work_next = w ;
 	}
 }
 
@@ -231,23 +231,23 @@ void Push_work( PLAYER_WORK *w )
 {
 	PLAYER_WORK *ew ;
 
-	if( !w->before_w ){
-		ew = w->behind_w ;
-		work_top[w->work_kind] = ew ;
-		if( !ew ) work_end[w->work_kind] = 0 ;
-		else ew->before_w = 0 ;
-	} else if( !w->behind_w ){
-		ew = w->before_w ;
-		work_end[w->work_kind] = ew ;
-		ew->behind_w = 0 ;
+	if( !w->work_prev ){
+		ew = w->work_next ;
+		Work_chain_top[w->chain_no] = ew ;
+		if( !ew ) Work_chain_end[w->chain_no] = NULL ;
+		else ew->work_prev = NULL ;
+	} else if( !w->work_next ){
+		ew = w->work_prev ;
+		Work_chain_end[w->chain_no] = ew ;
+		ew->work_next = NULL ;
 	} else {
-		w->before_w->behind_w = w->behind_w ;
-		w->behind_w->before_w = w->before_w ;
+		w->work_prev->work_next = w->work_next ;
+		w->work_next->work_prev = w->work_prev ;
 	}
-	work_cnt[w->work_kind] -- ;
-	if( ( ew = free_end ) ) ew->before_w = w ;
+	Work_chain_ctr[w->chain_no] -- ;
+	if( ( ew = free_end ) ) ew->work_prev = w ;
 	else free_top = w ;
-	w->before_w = 0 ;
+	w->work_prev = NULL ;
 	free_end = w ;
 	free_cnt ++ ;
 }
@@ -255,7 +255,7 @@ void Push_work( PLAYER_WORK *w )
 /****************************************************************/
 /*			The shots' pool made again and its list emptied		*/
 /****************************************************************/
-void shot_work_init( void )
+void Hitck_init( void )
 {
 	Sint32 i ;
 
@@ -263,11 +263,11 @@ void shot_work_init( void )
 	shot_free_end = SHOT_W( SHOT_MAX - 1 ) ;
 	for( i = 0 ; i < SHOT_MAX ; i ++ ){
 		memset( SHOT_W( i ), 0, SHOT_SIZE ) ;
-		if( i + 1 != SHOT_MAX ) SHOT_W( i )->before_w = SHOT_W( i + 1 ) ;
+		if( i + 1 != SHOT_MAX ) SHOT_W( i )->work_prev = SHOT_W( i + 1 ) ;
 	}
 	for( i = 0 ; i < SHOT_LIST_MAX ; i ++ ){
-		shot_top[i] = 0 ;
-		shot_end[i] = 0 ;
+		Hitck_chain_top[i] = NULL ;
+		Hitck_chain_end[i] = NULL ;
 		shot_cnt[i] = 0 ;
 	}
 	shot_free_cnt = SHOT_MAX ;
@@ -281,104 +281,104 @@ void shot_list_kill( Uint8 list )
 	PLAYER_WORK *w ;
 
 	list &= 0x7f ;
-	for( w = shot_top[list] ; w ; w = w->behind_w ) Push_hitck( w ) ;
-	shot_top[list] = 0 ;
-	shot_end[list] = 0 ;
+	for( w = Hitck_chain_top[list] ; w ; w = w->work_next ) Push_hitck( w ) ;
+	Hitck_chain_top[list] = NULL ;
+	Hitck_chain_end[list] = NULL ;
 	shot_cnt[list] = 0 ;
 }
 
 /****************************************************************/
 /*			Each shot of a list moved							*/
 /****************************************************************/
-void shot_list_move( Uint8 list )
+void Hitck_move( Uint8 chain_no )
 {
 	PLAYER_WORK *w ;
 
-	list &= 0x7f ;
-	w = shot_top[list] ;
+	chain_no &= 0x7f ;
+	w = Hitck_chain_top[chain_no] ;
 	if( !w ) return ;
 	do {
-		w->work_func( w ) ;
-		w = w->behind_w ;
+		w->jmp_addr( w ) ;
+		w = w->work_next ;
 	} while( w ) ;
 }
 
 /****************************************************************/
 /*			A free shot's work put in a list, as Pull_work		*/
 /****************************************************************/
-PLAYER_WORK *Pull_hitck( PLAYER_WORK *base, Uint8 list, Uint8 mode )
+PLAYER_WORK *Pull_hitck( PLAYER_WORK *m_work, Uint8 chain_no, Uint8 flag )
 {
-	static void ( *shot_set_tbl[] )( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list ) = {
-		shot_set_top, Pull_hitck_end, Pull_hitck_next, Pull_hitck_prev
+	static void ( *Pull_hitck_jmp[] )( PLAYER_WORK *m_work, PLAYER_WORK *w, Uint8 chain_no ) = {
+		Pull_hitck_top, Pull_hitck_end, Pull_hitck_next, Pull_hitck_prev
 	} ;
 	PLAYER_WORK *w ;
 
-	if( !shot_free_cnt ) return 0 ;
+	if( !shot_free_cnt ) return NULL ;
 	w = shot_free_top ;
-	shot_free_top = w->before_w ;
-	if( !--shot_free_cnt ) shot_free_end = 0 ;
-	shot_cnt[list & 0x7f] ++ ;
+	shot_free_top = w->work_prev ;
+	if( !--shot_free_cnt ) shot_free_end = NULL ;
+	shot_cnt[chain_no & 0x7f] ++ ;
 	memset( w, 0, SHOT_SIZE ) ;
-	w->work_kind = list ;
-	shot_set_tbl[mode]( base, w, list & 0x7f ) ;
+	w->chain_no = chain_no ;
+	Pull_hitck_jmp[flag]( m_work, w, chain_no & 0x7f ) ;
 	return w ;
 }
 
 /*==============================================================*/
-static void shot_set_top( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list )
+static void Pull_hitck_top( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 chain_no )
 {
-	if( !shot_top[list] && !shot_end[list] ){
-		shot_top[list] = shot_end[list] = w ;
+	if( !Hitck_chain_top[chain_no] && !Hitck_chain_end[chain_no] ){
+		Hitck_chain_top[chain_no] = Hitck_chain_end[chain_no] = w ;
 	} else {
-		w->before_w = 0 ;
-		w->behind_w = shot_top[list] ;
-		shot_top[list]->before_w = w ;
-		shot_top[list] = w ;
+		w->work_prev = NULL ;
+		w->work_next = Hitck_chain_top[chain_no] ;
+		Hitck_chain_top[chain_no]->work_prev = w ;
+		Hitck_chain_top[chain_no] = w ;
 	}
 }
 
 /*==============================================================*/
-static void Pull_hitck_end( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list )
+static void Pull_hitck_end( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 chain_no )
 {
-	if( !shot_top[list] && !shot_end[list] ){
-		shot_top[list] = shot_end[list] = w ;
+	if( !Hitck_chain_top[chain_no] && !Hitck_chain_end[chain_no] ){
+		Hitck_chain_top[chain_no] = Hitck_chain_end[chain_no] = w ;
 	} else {
-		w->behind_w = 0 ;
-		w->before_w = shot_end[list] ;
-		shot_end[list]->behind_w = w ;
-		shot_end[list] = w ;
+		w->work_next = NULL ;
+		w->work_prev = Hitck_chain_end[chain_no] ;
+		Hitck_chain_end[chain_no]->work_next = w ;
+		Hitck_chain_end[chain_no] = w ;
 	}
 }
 
 /*==============================================================*/
-static void Pull_hitck_prev( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list )
+static void Pull_hitck_prev( PLAYER_WORK *m_work, PLAYER_WORK *w, Uint8 chain_no )
 {
-	if( !base->before_w ){
-		w->before_w = 0 ;
-		w->behind_w = base ;
-		base->before_w = w ;
-		shot_top[list] = w ;
+	if( !m_work->work_prev ){
+		w->work_prev = NULL ;
+		w->work_next = m_work ;
+		m_work->work_prev = w ;
+		Hitck_chain_top[chain_no] = w ;
 	} else {
-		w->before_w = base->before_w ;
-		w->behind_w = base ;
-		base->before_w->behind_w = w ;
-		base->before_w = w ;
+		w->work_prev = m_work->work_prev ;
+		w->work_next = m_work ;
+		m_work->work_prev->work_next = w ;
+		m_work->work_prev = w ;
 	}
 }
 
 /*==============================================================*/
-static void Pull_hitck_next( PLAYER_WORK *base, PLAYER_WORK *w, Uint8 list )
+static void Pull_hitck_next( PLAYER_WORK *m_work, PLAYER_WORK *w, Uint8 chain_no )
 {
-	if( !base->behind_w ){
-		w->behind_w = 0 ;
-		w->before_w = base ;
-		base->behind_w = w ;
-		shot_end[list] = w ;
+	if( !m_work->work_next ){
+		w->work_next = NULL ;
+		w->work_prev = m_work ;
+		m_work->work_next = w ;
+		Hitck_chain_end[chain_no] = w ;
 	} else {
-		w->before_w = base ;
-		w->behind_w = base->behind_w ;
-		base->behind_w->before_w = w ;
-		base->behind_w = w ;
+		w->work_prev = m_work ;
+		w->work_next = m_work->work_next ;
+		m_work->work_next->work_prev = w ;
+		m_work->work_next = w ;
 	}
 }
 
@@ -389,23 +389,23 @@ void Push_hitck( PLAYER_WORK *w )
 {
 	PLAYER_WORK *ew ;
 
-	if( !w->before_w ){
-		ew = w->behind_w ;
-		shot_top[w->work_kind & 0x7f] = ew ;
-		if( !ew ) shot_end[w->work_kind & 0x7f] = 0 ;
-		else ew->before_w = 0 ;
-	} else if( !w->behind_w ){
-		ew = w->before_w ;
-		shot_end[w->work_kind & 0x7f] = ew ;
-		ew->behind_w = 0 ;
+	if( !w->work_prev ){
+		ew = w->work_next ;
+		Hitck_chain_top[w->chain_no & 0x7f] = ew ;
+		if( !ew ) Hitck_chain_end[w->chain_no & 0x7f] = NULL ;
+		else ew->work_prev = NULL ;
+	} else if( !w->work_next ){
+		ew = w->work_prev ;
+		Hitck_chain_end[w->chain_no & 0x7f] = ew ;
+		ew->work_next = NULL ;
 	} else {
-		w->before_w->behind_w = w->behind_w ;
-		w->behind_w->before_w = w->before_w ;
+		w->work_prev->work_next = w->work_next ;
+		w->work_next->work_prev = w->work_prev ;
 	}
-	shot_cnt[w->work_kind & 0x7f] -- ;
-	if( ( ew = shot_free_end ) ) ew->before_w = w ;
+	shot_cnt[w->chain_no & 0x7f] -- ;
+	if( ( ew = shot_free_end ) ) ew->work_prev = w ;
 	else shot_free_top = w ;
-	w->before_w = 0 ;
+	w->work_prev = NULL ;
 	shot_free_end = w ;
 	shot_free_cnt ++ ;
 }
@@ -413,40 +413,40 @@ void Push_hitck( PLAYER_WORK *w )
 /****************************************************************/
 /*			A work put in its priority's draw list				*/
 /****************************************************************/
-void disp_prio_set( PLAYER_WORK *w )
+void push_stack( PLAYER_WORK *w )
 {
-	Sint8 prio = w->prio ;
+	Sint8 prio = w->obj_prio ;
 
-	if( disp_prio_cnt[prio] < PRIO_W_MAX ) disp_prio_w[prio][disp_prio_cnt[prio] ++] = w ;
+	if( Trans_stk_ctr[prio] < PRIO_W_MAX ) Trans_stk_ptr[prio][Trans_stk_ctr[prio] ++] = w ;
 }
 
 /****************************************************************/
 /*			Every draw list emptied								*/
 /****************************************************************/
-void disp_prio_init( void )
+void WorkStackClear( void )
 {
 	int i ;
 
-	for( i = 0 ; i < PRIO_MAX ; i ++ ) disp_prio_cnt[i] = 0 ;
+	for( i = 0 ; i < PRIO_MAX ; i ++ ) Trans_stk_ctr[i] = 0 ;
 }
 
 /****************************************************************/
-/*			Each draw list sorted, its highest sub_prio first	*/
+/*			Each draw list sorted, its highest prio_level first	*/
 /****************************************************************/
-void disp_prio_sort( void )
+void WorkStackSort( void )
 {
 	PLAYER_WORK *w0, *w1 ;
-	int i, j, k ;
+	int lp0, lp1, lp2 ;
 
-	for( i = 0 ; i < PRIO_MAX ; i ++ ){
-		if( disp_prio_cnt[i] >= 2 ){
-			for( j = 0 ; j < disp_prio_cnt[i] - 1 ; j ++ ){
-				for( k = j + 1 ; k < disp_prio_cnt[i] ; k ++ ){
-					w0 = disp_prio_w[i][j] ;
-					w1 = disp_prio_w[i][k] ;
-					if( w0->sub_prio < w1->sub_prio ){
-						disp_prio_w[i][j] = w1 ;
-						disp_prio_w[i][k] = w0 ;
+	for( lp0 = 0 ; lp0 < PRIO_MAX ; lp0 ++ ){
+		if( Trans_stk_ctr[lp0] >= 2 ){
+			for( lp1 = 0 ; lp1 < Trans_stk_ctr[lp0] - 1 ; lp1 ++ ){
+				for( lp2 = lp1 + 1 ; lp2 < Trans_stk_ctr[lp0] ; lp2 ++ ){
+					w0 = Trans_stk_ptr[lp0][lp1] ;
+					w1 = Trans_stk_ptr[lp0][lp2] ;
+					if( w0->prio_level < w1->prio_level ){
+						Trans_stk_ptr[lp0][lp1] = w1 ;
+						Trans_stk_ptr[lp0][lp2] = w0 ;
 					}
 				}
 			}
@@ -457,44 +457,44 @@ void disp_prio_sort( void )
 /****************************************************************/
 /*			The fighters shown put in their draw lists			*/
 /****************************************************************/
-void pl_disp_prio_set( void )
+void Player_trans( void )
 {
 	PLAYER_WORK *w ;
 	int i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		w = &pl_work[i] ;
-		if( w->disp_flag ) disp_prio_set( w ) ;
+		w = &player_work[i] ;
+		if( w->in_screen ) push_stack( w ) ;
 	}
 }
 
 /****************************************************************/
 /*			A list's works shown put in their draw lists		*/
 /****************************************************************/
-void work_list_disp( Uint8 list )
+void Work_trans( Uint8 chain_no )
 {
 	PLAYER_WORK *w ;
 
-	w = work_top[list] ;
+	w = Work_chain_top[chain_no] ;
 	if( !w ) return ;
 	do {
-		if( w->disp_flag ) disp_prio_set( w ) ;
-		w = w->behind_w ;
+		if( w->in_screen ) push_stack( w ) ;
+		w = w->work_next ;
 	} while( w ) ;
 }
 
 /****************************************************************/
 /*			The shots shown put in their draw lists				*/
 /****************************************************************/
-void shot_list_disp( Uint8 list )
+void Hitck_trans( Uint8 chain_no )
 {
 	PLAYER_WORK *w ;
 
-	list &= 0x7f ;
-	w = shot_top[list] ;
+	chain_no &= 0x7f ;
+	w = Hitck_chain_top[chain_no] ;
 	if( !w ) return ;
 	do {
-		if( w->disp_flag ) disp_prio_set( w ) ;
-		w = w->behind_w ;
+		if( w->in_screen ) push_stack( w ) ;
+		w = w->work_next ;
 	} while( w ) ;
 }

@@ -20,20 +20,20 @@ typedef struct TRAINING_WORK {
 	Sint8	dummy[8];	/* 000: the dummy's settings */
 	Sint8	player[8];	/* 008: the player's */
 	Sint8	option[8];	/* 010: the training's options */
-	Sint8	rec_step;	/* 018: the recording's step: 0 waiting, 1 recording, 2 ending, 3 done */
-	Sint8	rec_open;	/* 019: set while the recording has no end mark */
-	Sint8	rec_wait;	/* 01a: frames before the recording is done */
-	Sint8	pad_swap;		/* 01b: each side plays with the other's pad; cleared by the character select */
-	Sint16	rec_timer;	/* 01c: frames left to record, or to wait before playing again */
-	Sint16	rec_pos;	/* 01e: the frame recorded or played */
-	Uint16	damage[2];	/* 020: each side's last hit's damage */
-	Uint16	combo_damage[2];	/* 024: each side's combo's damage */
-	Sint16	max_damage[2];	/* 028: each side's best combo's damage */
-	Sint16	max_combo[2];	/* 02c: each side's longest combo */
-	Sint8	rec_ready;		/* 030: set once a recording is ready to play */
-	Uint8	stun[2];	/* 031: each side's stun */
-	Uint8	stun_max[2];	/* 033: and the stun that dizzies it */
-	Uint8	unk_35[0x40 - 0x35];
+	Sint8	rep_r_no;	/* 018: the recording's step: 0 waiting, 1 recording, 2 ending, 3 done */
+	Sint8	rep_flag;	/* 019: set while the recording has no end mark */
+	Sint8	rep_timer;	/* 01a: frames before the recording is done */
+	Sint8	key_cng_flag;		/* 01b: each side plays with the other's pad; cleared by the character select */
+	Sint16	rep_ctr0;	/* 01c: frames left to record, or to wait before playing again */
+	Sint16	rep_ctr1;	/* 01e: the frame recorded or played */
+	Uint16	dm_new[2];	/* 020: each side's last hit's damage */
+	Uint16	dm_total[2];	/* 024: each side's combo's damage */
+	Sint16	dm_max[2];	/* 028: each side's best combo's damage */
+	Sint16	cmb_max[2];	/* 02c: each side's longest combo */
+	Sint8	record_flag;		/* 030: set once a recording is ready to play */
+	Uint8	piyo_pnt[2];	/* 031: each side's stun */
+	Uint8	piyo_max[2];	/* 033: and the stun that dizzies it */
+	Uint8	train_free[0x40 - 0x35];	/* 035: spare, never used */
 } TRAINING_WORK;
 
 /* a rival met over the network, as the memory card keeps them */
@@ -47,29 +47,29 @@ typedef struct NET_REC {
    work, the options, the pause and the training, and the network's settings */
 extern Uint8 peri_recv_buff[0xc020] ;
 extern Uint8 peri_send_buff[0xc020] ;
-extern Sint32 unk_8C29B8E0 ;	/* cleared as the attract and a game start */
-extern Sint32 exit_req ;	/* the way out is asked for: 1 the reset keys or the door, 2 a disc error */
+extern Sint32 CS_ResetStop ;	/* cleared as the attract and a game start */
+extern Sint32 CS_ResetReq ;	/* the way out is asked for: 1 the reset keys or the door, 2 a disc error */
 extern PDS_PERIPHERAL *port_peri[4] ;	/* the peripherals of ports A to D */
 extern Uint8 unk_8C29B8F8[8] ;
 extern Uint8 adxt_work[0x458c4] ;	/* the music stream player's work */
 extern ADXT adxt ;	/* the music stream's player, or -1 */
 extern ADXF adxf ;	/* the file being read, or -1 */
-extern PORT_STATE port_state[4] ;
-extern OPTION_WORK option_w ;
-extern TRAINING_WORK training_work ;
-extern PAUSE_WORK pause_work ;
-extern Uint8 unk_8C2E12C0[0x3c] ;
-extern Float adjust_x, adjust_y ;	/* the screen's place, set in the options */
-extern EDIT_GROOVE edit_groove[2] ;	/* the edited grooves */
-extern NET_REC card_rival_rec[50] ;	/* the rivals met over the network, as the memory card keeps them */
-extern Uint8 unk_8C2E196C[0x3c0] ;
-extern Uint8 unk_8C2E1D2C[0x3c0] ;
-extern Sint8 card_dial_type ;	/* the settings kept on the memory card */
-extern Sint8 card_outside_flag ;
-extern char card_outside_no[16] ;
-extern NET_RULE *net_rule_adrs ;	/* the rules played */
+extern PORT_STATE CS_PadInfo[4] ;
+extern OPTION_WORK CS_Option_Work ;
+extern TRAINING_WORK CS_Train_Work ;
+extern PAUSE_WORK CS_Pause_Work ;
+extern Uint8 CS_Gmkey_Work[2][16] ;	/* unused */
+extern Float CS_Adjust_X, CS_Adjust_Y ;	/* the screen's place, set in the options */
+extern EDIT_GROOVE CS_Groove_Work[2] ;	/* the edited grooves */
+extern NET_REC CS_net_Tomodachi[50] ;	/* the rivals met over the network, as the memory card keeps them */
+extern Uint8 CS_net_BlackList[0x3c0] ;	/* the network file's two black lists, kept with the rivals */
+extern Uint8 CS_net_BlackList2[0x3c0] ;
+extern Sint8 CS_tone_pulse ;	/* the settings kept on the memory card */
+extern Sint8 CS_outside_flag ;
+extern char CS_outside_number[16] ;
+extern NET_RULE *CS_net_rule ;	/* the rules played */
 extern NET_RULE net_rule_w ;	/* and the copy of them it points to */
-extern NET_DATA *net_data_p ;
+extern NET_DATA *CS_net_vsconf ;
 extern Uint16 member_col[6][16] ;	/* the other side's members' colours */
 #else
 /* the board's settings, the I/O boards and the book-keeping */
@@ -119,35 +119,34 @@ extern Uint32 unk_8C3328F8 ;
 extern SCENE_HEAD *stage_head, *effect_head ;
 extern SCENE_HEAD *scene_head ;	/* the scene scene_load loaded */
 extern SCENE_HEAD *common_head, *join_head, *cont_head, *fade_head ;
-extern void *unk_0C224AA0, *unk_0C224AA4, *unk_0C224AA8 ;
+extern SCENE_HEAD *unk_0C224AA0, *unk_0C224AA4, *unk_0C224AA8 ;	/* three more, only cleared */
 
 extern VIB_WORK vib_w[2] ;	/* each side's vibration */
-extern Sint32 task_wait ;	/* frames the tasks wait: counted down each vertical blank */
+extern Sint32 SystemSleep ;	/* frames the tasks wait: counted down each vertical blank */
 extern Sint32 vsync_count ;	/* vertical blanks since the frame's tasks last ran */
 extern Sint32 sys_trans_flag ;	/* cleared as the frame's tasks start, set before SysTrans2 */
 extern Sint32 vsync_flag ;	/* set by the vertical blank, cleared as the frame's tasks start */
 extern Sint32 rom_dma_flag ;	/* set while the program reads the ROM: no pad is read then */
-extern SW_WORK sw_work[4] ;	/* each side's keys */
-extern SW_WORK sw_copy[4] ;	/* and a copy of them for the frame, which the fighters read */
-extern SYSTEM_WORK *Sys ;	/* &sys_work */
-extern SYSTEM_WORK sys_work ;
+extern SW_WORK Psw[4] ;	/* each side's keys */
+extern SW_WORK Csw[4] ;	/* and a copy of them for the frame, which the fighters read */
+extern SYSTEM_WORK *Sys ;	/* &SystemWork */
+extern SYSTEM_WORK SystemWork ;
 
 /* the screen's */
 extern FOG_WORK fog_work ;
-extern CAM_WORK cam_work[4] ;
-extern SCR_WORK scr_work ;
-extern Uint8 unk_0C2250F4[0x50] ;
-extern Sint8 unk_0C225144, unk_0C225145 ;	/* cleared by sys_work_init */
-extern Uint8 unk_0C225146[2] ;
-extern Sint8 stage_no ;	/* the stage: 11 is a random one on the select; it also picks scene 0's files */
-extern Sint8 dbg_mode ;	/* cleared with stage_no, used no more */
-extern Sint8 tex_req_no ;	/* the textures tex_req_send sends next */
-extern Sint8 sprite_keep_flag ;	/* while set, the sprites are left as they are */
-extern Sint32 back_color_no ;	/* the background colour last set */
+extern CAM_WORK cam_w[4] ;
+extern SCR_WORK scroll_work ;
+extern Sint8 Debug_type, Debug_in ;	/* cleared by System_Init */
+extern Sint8 Debug_dum0, Debug_dum1 ;	/* unused */
+extern Sint8 stage_type ;	/* the stage: 11 is a random one on the select; it also picks scene 0's files */
+extern Sint8 fog_type ;	/* cleared with stage_type, used no more */
+extern Sint8 reload_flag ;	/* the textures tex_req_send sends next */
+extern Sint8 FontON ;	/* the font: 1 once set up, 2 in its mode 2; its texture is sent each frame while set */
+extern Sint32 bg_type ;	/* the background colour last set */
 extern Sint32 uv_keep_num ;	/* the coordinates kept in uv_keep */
 extern Float uv_keep[512] ;	/* a scrolled model's texture coordinates, kept for after the draw */
-extern COL_WORK col_work[16] ;
-extern Uint16 col_send_buff[16 * 16] ;	/* the palette lines as they are sent */
+extern COL_WORK ColorRam[16] ;
+extern Uint16 ColorRam1[16 * 16] ;	/* the palette lines as they are sent */
 #ifdef TARGET_DC
 extern Uint8 unk_0C225E54[0x10] ;
 #elif defined( TARGET_US )
@@ -160,25 +159,25 @@ extern Uint8 unk_0C225E54[0xc] ;
 extern WORK_BUFF work_buff[WORK_MAX] ;
 extern PLAYER_WORK *free_top ;	/* the free works, taken from the top */
 extern PLAYER_WORK *free_end ;
-extern PLAYER_WORK *work_top[LIST_MAX] ;	/* each list, from its first work */
-extern PLAYER_WORK *work_end[LIST_MAX] ;	/* each list, from its last work */
-extern Sint16 work_cnt[LIST_MAX] ;
+extern PLAYER_WORK *Work_chain_top[LIST_MAX] ;	/* each list, from its first work */
+extern PLAYER_WORK *Work_chain_end[LIST_MAX] ;	/* each list, from its last work */
+extern Sint16 Work_chain_ctr[LIST_MAX] ;
 extern Sint16 free_cnt ;
 extern Uint8 unk_0C23DA7E[2] ;
 extern SHOT_BUFF shot_buff[SHOT_MAX] ;	/* the same for the shots, with one list */
 extern PLAYER_WORK *shot_free_top ;
 extern PLAYER_WORK *shot_free_end ;
-extern PLAYER_WORK *shot_top[SHOT_LIST_MAX] ;
-extern PLAYER_WORK *shot_end[SHOT_LIST_MAX] ;
+extern PLAYER_WORK *Hitck_chain_top[SHOT_LIST_MAX] ;
+extern PLAYER_WORK *Hitck_chain_end[SHOT_LIST_MAX] ;
 extern Sint16 shot_cnt[SHOT_LIST_MAX] ;
 extern Sint16 shot_free_cnt ;
 extern Uint8 unk_0C240B14[0xc] ;
 
 /* the fighters and the draw lists */
-extern PLAYER_WORK pl_work[2] ;	/* the two fighters */
-extern PL_ADRS pl_adrs_w[2] ;	/* each fighter's PL_ADRS */
-extern PLAYER_WORK *disp_prio_w[PRIO_MAX][128] ;	/* the works drawn at each priority, and how many */
-extern Sint8 disp_prio_cnt[PRIO_MAX] ;
+extern PLAYER_WORK player_work[2] ;	/* the two fighters */
+extern PL_ADRS pl_table_bin[2] ;	/* each fighter's PL_ADRS */
+extern PLAYER_WORK *Trans_stk_ptr[PRIO_MAX][128] ;	/* the works drawn at each priority, and how many */
+extern Sint8 Trans_stk_ctr[PRIO_MAX] ;
 extern Float prio_z[PRIO_MAX] ;	/* each priority's depth, stepped nearer with each sprite drawn */
 
 /* the fighters' character data (char_disp.c) */
@@ -187,22 +186,23 @@ extern CHAR_CACHE char_cache[0x4000] ;	/* the cells of each CHAR_DATA */
 extern CHAR_DATA char_data[2] ;
 extern Sint32 char_tex_top ;	/* the strip textures loaded */
 extern AFTER_IMG afterimg_buf[2][24] ;	/* each side's ring of after-images */
-extern AFTER_IMG *afterimg_top[2][2] ;	/* where each of its two images is in it */
+extern AFTER_IMG *pl_bak_ptr[2][2] ;	/* where each of its two images is in it */
 
-extern LOAD_CTRL ld_ctrl ;
+extern LOAD_CTRL load_w ;
 extern LOAD_REQ ld_req[32] ;
-extern Sint8 unk_0C254BEC, unk_0C254BED, unk_0C254BEE ;	/* 6, 0 and 0 at power on */
-extern SEL_WORK sel_w ;
+extern Sint8 Pal_timer, Pal_flag, Pal_turbo ;	/* 6, 0 and 0 at power on */
+extern Sint8 Pal_dummy ;	/* unused */
+extern SEL_WORK SelectWork ;
 extern Sint8 com_team[2][15] ;	/* each side's computer teams, 64 for a member still to pick, -1 none */
 extern Sint8 com_groove[2][5] ;	/* and their grooves */
 extern Sint8 com_code_team[2][15] ;	/* the same for a side that entered a code: the last members from com_boss_tbl */
 extern Sint8 com_code_groove[2][5] ;	/* and their grooves */
-extern FADE_WORK fade_work ;
-extern REPLAY_FILE replay_file ;	/* the replay */
+extern SCREEN_WORK ScreenWork ;
+extern REPLAY_FILE ReplayWork ;	/* the replay */
 extern REPLAY_HEAD rp_file[10] ;	/* the ten replays' heads */
-extern Uint16 col_edit_pal[PL_MAX][16] ;	/* each character's edited palette line */
-extern Sint8 col_edit_name[PL_MAX][8] ;	/* and its colour's name, coded */
-extern RANK_DATA rank_data[8][11] ;	/* the rankings: the scores' for each match kind, then the wins' (ten places and one more) */
+extern Uint16 EditColor[PL_MAX][16] ;	/* each character's edited palette line */
+extern Sint8 PlayerName[PL_MAX][8] ;	/* and its colour's name, coded */
+extern RANK_DATA RankingWork[8][11] ;	/* the rankings: the scores' for each match kind, then the wins' (ten places and one more) */
 #ifdef TARGET_DC
 extern char quick_msg[6][16] ;	/* the quick messages */
 extern Uint32 chr_open_bit[2] ;	/* the characters that may be chosen, a bit each */
@@ -217,7 +217,7 @@ extern Uint8 patch_data[0x200] ;
 extern FONT_WORK *font_w ;
 extern struct NET_CHAT *net_chat_p ;	/* the DC lobby's chat (dc.h), in memory set by nfInit */
 extern Uint8 unk_0C259700[2] ;
-extern Sint8 dbg_flag[56] ;	/* the debug switches, row * 4 + column */
+extern Sint8 SD[56] ;	/* the debug switches, row * 4 + column */
 extern Uint8 unk_0C25973A[0x2a] ;
 
 /* the system font's texture and the system sprites', in memory past the program */

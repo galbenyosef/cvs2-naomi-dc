@@ -21,18 +21,18 @@ static void st06_09_move( PLAYER_WORK *ew ) ;
 /****************************************************************/
 void st06_wk_move( PLAYER_WORK *ew )
 {
-	static void ( *stg6_ef_tbl[10] )( PLAYER_WORK *ew ) = {
+	static void ( *st06_wk_jmp_tbl[10] )( PLAYER_WORK *ew ) = {
 		st06_00_move, st06_01_move, st06_02_move, st06_03_move, st06_04_move,
 		st06_05_move, st06_06_move, st06_07_move, st06_08_move, st06_09_move,
 	} ;
 
-	ew->disp_flag = 1 ;
-	/* a stage effect's bytes: type its routine (stg6_ef_tbl), sub_no its first model; dir and sub_type its routine's own */
-	stg6_ef_tbl[ew->type]( ew ) ;
+	ew->in_screen = 1 ;
+	/* a stage effect's bytes: type its routine (st06_wk_jmp_tbl), id its first model; dir and type0 its routine's own */
+	st06_wk_jmp_tbl[ew->type]( ew ) ;
 }
 
 /* kind 1's turn on y, over 2688 frames */
-static Float stg6_ry1[64] = {
+static Float st06_s001_ang[64] = {
 	-45.0f, -45.0f, -45.0f, -45.0f, -30.0f, -32.0f, -29.0f, -30.0f,
 	-60.0f, -61.0f, -60.0f, -60.0f, -60.0f, -60.0f, -60.0f, -60.0f,
 	-49.8f, -50.5f, -50.2f, -50.0f, -50.0f, -50.0f, -50.0f, -50.0f,
@@ -91,9 +91,9 @@ static Sint8 stg6_line_n[7] = { 13, 13, 13, 14, 14, 14, 6, } ;
 /* kind 5's place */
 static VEC3 stg6_v = { -45.0872f, -2.0139f, -0.8941f } ;
 
-/* the keys of kinds 6 to 9: kind 7's over 256 frames, the others' over 2688; key_curve reads the
+/* the keys of kinds 6 to 9: kind 7's over 256 frames, the others' over 2688; stg_tblmove_calc reads the
    first 64 of kind 6's and kind 9's */
-static Float stg6_rx6[67] = {
+static Float st06_s002_ang[67] = {
 	0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 20.0f,
 	24.0f, 18.0f, 21.0f, 20.0f, 0.0f, 0.0f, 0.0f, 0.0f,
 	0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -104,7 +104,7 @@ static Float stg6_rx6[67] = {
 	5.0f, 5.0f, 5.0f, 20.0f, 20.5f, 20.0f, 20.5f, 0.0f,
 	4.0f, 2.0f, 0.0f,
 } ;
-static Float stg6_ry7[16] = {
+static Float st06_s009_ang[16] = {
 	0.0f, 0.0f, 0.0f, 0.0f, -5.0f, -5.0f, -5.0f, -5.0f,
 	-5.0f, -5.0f, -5.0f, -5.0f, 0.0f, 0.0f, 0.0f, 0.0f,
 } ;
@@ -165,17 +165,17 @@ static void st06_01_pull_sub( PLAYER_WORK *ew, int no )
 	PLAYER_WORK *nw ;
 	Sint8 *p ;
 
-	if( ( nw = Pull_work( ew, 7, 2 ) ) == 0 ) return ;
-	nw->work_func = stg_ef_main ;
+	if( ( nw = Pull_work( ew, 7, 2 ) ) == NULL ) return ;
+	nw->jmp_addr = stg_ef_main ;
 	p = stg6_part ;
-	nw->sub_no = p[no * 2] ;
-	nw->obj_no = nw->sub_no ;
-	nw->obj = stage_head->obj[nw->sub_no] ;
+	nw->id = p[no * 2] ;
+	nw->obj_no = nw->id ;
+	nw->obj = stage_head->obj[nw->id] ;
 	nw->type = *( p += no * 2 + 1 ) ;
 	nw->timer0 = 0 ;
-	nw->obj_flag = OBJ_BASE_MTX ;
+	nw->draw_type = OBJ_BASE_MTX ;
 	nw->base_mtx = &ew->obj_mtx ;
-	nw->master_w = ew ;
+	nw->master_add = ew ;
 }
 
 /*==============================================================*/
@@ -186,13 +186,13 @@ static void st06_01_move( PLAYER_WORK *ew )
 {
 	if( ew->routine_0 == 0 ){
 		ew->routine_0 ++ ;
-		ew->obj_flag = OBJ_POS | OBJ_ROT_Y ;
+		ew->draw_type = OBJ_POS | OBJ_ROT_Y ;
 		st06_01_pull_sub( ew, 0 ) ;
 		st06_01_pull_sub( ew, 1 ) ;
 		st06_01_pull_sub( ew, 2 ) ;
 	}
 	if( ++ ew->timer0 >= 2688 ) ew->timer0 = 0 ;
-	ew->rot.y = key_curve( stg6_ry1, 2688, ew->timer0, 64 ) ;
+	ew->rot.y = stg_tblmove_calc( st06_s001_ang, 2688, ew->timer0, 64 ) ;
 }
 
 /*==============================================================*/
@@ -203,15 +203,15 @@ static void st06_02_move( PLAYER_WORK *ew )
 {
 	if( ew->timer1 ){
 		ew->timer1 -- ;
-		ew->obj_no = ew->sub_no + ( ew->timer1 / 8 & 1 ) ;
-		ew->obj = stage_head->obj[ew->sub_no + ( ew->timer1 / 8 & 1 )] ;
+		ew->obj_no = ew->id + ( ew->timer1 / 8 & 1 ) ;
+		ew->obj = stage_head->obj[ew->id + ( ew->timer1 / 8 & 1 )] ;
 	} else {
 		if( ++ ew->timer0 >= 300 ){
 			ew->timer0 = 0 ;
 			ew->timer1 = 32 ;
 		}
-		ew->obj_no = ew->sub_no ;
-		ew->obj = stage_head->obj[ew->sub_no] ;
+		ew->obj_no = ew->id ;
+		ew->obj = stage_head->obj[ew->id] ;
 	}
 }
 
@@ -222,20 +222,20 @@ static void st06_03_pull_sub( PLAYER_WORK *ew, int no )
 {
 	PLAYER_WORK *nw ;
 
-	if( ( nw = Pull_work( ew, 7, 2 ) ) == 0 ) return ;
-	nw->work_func = stg_ef_main ;
-	nw->sub_no = no + 6 ;
-	nw->obj_no = nw->sub_no ;
-	nw->obj = stage_head->obj[nw->sub_no] ;
+	if( ( nw = Pull_work( ew, 7, 2 ) ) == NULL ) return ;
+	nw->jmp_addr = stg_ef_main ;
+	nw->id = no + 6 ;
+	nw->obj_no = nw->id ;
+	nw->obj = stage_head->obj[nw->id] ;
 	nw->type = no + 4 ;
-	nw->obj_flag = OBJ_ROT_Y | OBJ_SCALE | OBJ_BASE_MTX ;
+	nw->draw_type = OBJ_ROT_Y | OBJ_SCALE | OBJ_BASE_MTX ;
 	if( no ){
-		nw->obj_flag = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_SCALE | OBJ_BASE_MTX ;
+		nw->draw_type = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_SCALE | OBJ_BASE_MTX ;
 		nw->rot.y = -90.0f ;
 		nw->pos = nw->spd = stg6_v ;
 	}
 	nw->base_mtx = &ew->obj_mtx ;
-	nw->master_w = ew ;
+	nw->master_add = ew ;
 }
 
 /*==============================================================*/
@@ -251,34 +251,34 @@ static void st06_03_move( PLAYER_WORK *ew )
 
 	if( ew->routine_0 == 0 ){
 		ew->routine_0 ++ ;
-		ew->obj_flag = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z | OBJ_SCALE ;
+		ew->draw_type = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z | OBJ_SCALE ;
 		st06_03_pull_sub( ew, 0 ) ;
 		st06_03_pull_sub( ew, 1 ) ;
 		ew->rate_x = -1 ;
 	}
-	if( ew->rate_x != Sys->round_no ){
-		ew->rate_x = Sys->round_no ;
+	if( ew->rate_x != Sys->round ){
+		ew->rate_x = Sys->round ;
 		CpSnd_sw_vo_Req( ew, 8 ) ;
-		stg_se_vol_req( ew, 8, 0 ) ;
+		CpSnd_st_vol_Req( ew, 8, 0 ) ;
 	}
 	line = stg6_line ;
 	n = stg6_line_n ;
 	if( ++ ew->timer0 >= 1600 ) ew->timer0 = 0 ;
-	ew->rot.x = stg_line_get( line[0], ew->timer0, n[0] ) * 1440.0f / 65536.0f ;
-	ew->rot.y = stg_line_get( line[1], ew->timer0, n[1] ) * 1440.0f / 65536.0f ;
-	ew->rot.z = stg_line_get( line[2], ew->timer0, n[2] ) * 1440.0f / 65536.0f ;
-	ew->pos.x = stg_line_get( line[3], ew->timer0, n[3] ) / 16.0f ;
-	ew->pos.y = stg_line_get( line[4], ew->timer0, n[4] ) / 16.0f ;
-	ew->pos.z = stg_line_get( line[5], ew->timer0, n[5] ) / 16.0f ;
-	ew->scale.x = ew->scale.y = ew->scale.z = stg_line_get( line[6], ew->timer0, n[6] ) / 16.0f ;
+	ew->rot.x = stg_mtnmove_calc_l( line[0], ew->timer0, n[0] ) * 1440.0f / 65536.0f ;
+	ew->rot.y = stg_mtnmove_calc_l( line[1], ew->timer0, n[1] ) * 1440.0f / 65536.0f ;
+	ew->rot.z = stg_mtnmove_calc_l( line[2], ew->timer0, n[2] ) * 1440.0f / 65536.0f ;
+	ew->pos.x = stg_mtnmove_calc_l( line[3], ew->timer0, n[3] ) / 16.0f ;
+	ew->pos.y = stg_mtnmove_calc_l( line[4], ew->timer0, n[4] ) / 16.0f ;
+	ew->pos.z = stg_mtnmove_calc_l( line[5], ew->timer0, n[5] ) / 16.0f ;
+	ew->scale.x = ew->scale.y = ew->scale.z = stg_mtnmove_calc_l( line[6], ew->timer0, n[6] ) / 16.0f ;
 	if( ( ew->timer0 & 7 ) == 0 ){
 		vol = ew->pos.z + 130.0f ;
 		vol = -vol ;
 		vol = 128.0f - vol ;
 		if( vol < 0.0f ) vol = 0.0f ;
-		stg_se_vol_req( ew, 8, vol ) ;
-		pan = obj_pan_get( ew ) ;
-		stg_se_pan_req( ew, 8, pan ) ;
+		CpSnd_st_vol_Req( ew, 8, vol ) ;
+		pan = get_2d_pan2( ew ) ;
+		CpSnd_st_pan_Req( ew, 8, pan ) ;
 	}
 }
 
@@ -287,7 +287,7 @@ static void st06_03_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st06_04_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->scale = w->scale ;
 	ew->pos.x = ew->spd.x * w->scale.x ;
@@ -302,7 +302,7 @@ static void st06_04_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st06_05_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->scale = w->scale ;
 	ew->pos.x = ew->spd.x * w->scale.x ;
@@ -319,11 +319,11 @@ static void st06_06_move( PLAYER_WORK *ew )
 {
 	if( ew->routine_0 == 0 ){
 		ew->routine_0 ++ ;
-		ew->obj_flag |= OBJ_ROT_X ;
+		ew->draw_type |= OBJ_ROT_X ;
 		st06_01_pull_sub( ew, 3 ) ;
 	}
 	if( ++ ew->timer0 >= 2688 ) ew->timer0 = 0 ;
-	ew->rot.x = key_curve( stg6_rx6, 2688, ew->timer0, 64 ) ;
+	ew->rot.x = stg_tblmove_calc( st06_s002_ang, 2688, ew->timer0, 64 ) ;
 }
 
 /*==============================================================*/
@@ -333,14 +333,14 @@ static void st06_07_move( PLAYER_WORK *ew )
 {
 	if( ew->routine_0 == 0 ){
 		ew->routine_0 ++ ;
-		ew->obj_flag |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y ;
+		ew->draw_type |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y ;
 		ew->pos.x = 21.0f ;
 		ew->pos.y = 2.0f ;
 		ew->pos.z = 0.0f ;
 		ew->rot.x = 90.0f ;
 	}
 	if( ++ ew->timer0 >= 256 ) ew->timer0 = 0 ;
-	ew->rot.y = key_curve( stg6_ry7, 256, ew->timer0, 16 ) ;
+	ew->rot.y = stg_tblmove_calc( st06_s009_ang, 256, ew->timer0, 16 ) ;
 }
 
 /*==============================================================*/
@@ -350,11 +350,11 @@ static void st06_08_move( PLAYER_WORK *ew )
 {
 	if( ew->routine_0 == 0 ){
 		ew->routine_0 ++ ;
-		ew->obj_flag |= OBJ_ROT_X | OBJ_ROT_Y ;
+		ew->draw_type |= OBJ_ROT_X | OBJ_ROT_Y ;
 	}
 	if( ++ ew->timer0 >= 2688 ) ew->timer0 = 0 ;
-	ew->rot.y = key_curve( stg6_ry8, 2688, ew->timer0, 64 ) ;
-	ew->rot.x = key_curve( stg6_rx8, 2688, ew->timer0, 64 ) ;
+	ew->rot.y = stg_tblmove_calc( stg6_ry8, 2688, ew->timer0, 64 ) ;
+	ew->rot.x = stg_tblmove_calc( stg6_rx8, 2688, ew->timer0, 64 ) ;
 }
 
 /*==============================================================*/
@@ -364,13 +364,13 @@ static void st06_09_move( PLAYER_WORK *ew )
 {
 	if( ew->routine_0 == 0 ){
 		ew->routine_0 ++ ;
-		ew->obj_flag |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Z ;
+		ew->draw_type |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Z ;
 		ew->pos.x = -27.0f ;
 		ew->pos.y = 0.86f ;
 		ew->pos.z = 28.4f ;
 		ew->dir = 0 ;
 	}
 	if( ++ ew->timer0 >= 2688 ) ew->timer0 = 0 ;
-	ew->rot.x = key_curve( stg6_rx9, 2688, ew->timer0, 64 ) ;
-	ew->rot.z = key_curve( stg6_rz9, 2688, ew->timer0, 64 ) ;
+	ew->rot.x = stg_tblmove_calc( stg6_rx9, 2688, ew->timer0, 64 ) ;
+	ew->rot.z = stg_tblmove_calc( stg6_rz9, 2688, ew->timer0, 64 ) ;
 }

@@ -19,12 +19,12 @@ typedef struct {
 	Sint8	get ;		/* how the colour changes with time */
 } PL_COL_DATA ;
 
-static Sint32 pl_col_timer ;
-static PL_COL_WORK pl_col_w[2] ;
+static Sint32 palette_timer ;
+static PL_COL_WORK plt_ctr_work[2] ;
 
-static int pl_col_kind_get( PLAYER_WORK *w ) ;
+static int plt_chg_check( PLAYER_WORK *w ) ;
 static void plt_chg( PLAYER_WORK *w, int no ) ;
-static void pl_col_off( PLAYER_WORK *w ) ;
+static void plt_reset( PLAYER_WORK *w ) ;
 static void plt_sub_reset( PLAYER_WORK *w ) ;
 static Uint16 calc_col_00( PLAYER_WORK *w, int no ) ;
 static Uint16 calc_col_01( PLAYER_WORK *w, int no ) ;
@@ -50,7 +50,7 @@ static PL_COL_DATA pl_col_data[14] = {
 } ;
 
 /* the ways a kind's colour is mixed with a line's */
-static Uint16 ( *pl_col_mix_tbl[] )( Uint16 src, Uint16 col ) = {
+static Uint16 ( *set_col_tbl[] )( Uint16 src, Uint16 col ) = {
 	set_col_00, set_col_01, set_col_02, set_col_03, set_col_04, set_col_05, set_col_06,
 } ;
 
@@ -62,18 +62,18 @@ static Uint16 ( *pl_col_get_tbl[] )( PLAYER_WORK *w, int no ) = {
 /****************************************************************/
 /*			Each frame, each fighter's colour effect			*/
 /****************************************************************/
-void pl_col_move( void )
+void plt_move( void )
 {
 	PLAYER_WORK *w ;
 	int i, no ;
 
-	pl_col_timer ++ ;
+	palette_timer ++ ;
 	for( i = 0 ; i < 2 ; i ++ ){
-		w = &pl_work[i] ;
-		pl_col_w[w->pl_index].old = pl_col_w[w->pl_index].no ;
-		if( w->disp_flag != 0 && w->em_w->sa_stop_flag == 0 ){
-			no = pl_col_kind_get( w ) ;
-			if( no == 0 ) pl_col_off( w ) ;
+		w = &player_work[i] ;
+		plt_ctr_work[w->pl_id].old = plt_ctr_work[w->pl_id].no ;
+		if( w->in_screen != 0 && w->vs_player->pl_special_req == 0 ){
+			no = plt_chg_check( w ) ;
+			if( no == 0 ) plt_reset( w ) ;
 			else plt_chg( w, no ) ;
 		}
 	}
@@ -83,30 +83,30 @@ void pl_col_move( void )
 /*			The colour effects cleared, each fighter's lines	*/
 /*			put back											*/
 /****************************************************************/
-void pl_col_init( void )
+void plt_init( void )
 {
 	PL_COL_WORK *cw ;
 
-	pl_col_timer = 0 ;
-	cw = pl_col_w ;
+	palette_timer = 0 ;
+	cw = plt_ctr_work ;
 	cw->no = 0 ;
 	cw->old = 0 ;
 	cw->timer = 0 ;
 	cw->req = 0 ;
-	cw = &pl_col_w[1] ;
+	cw = &plt_ctr_work[1] ;
 	cw->no = 0 ;
 	cw->old = 0 ;
 	cw->timer = 0 ;
 	cw->req = 0 ;
-	plt_sub_reset( &pl_work[0] ) ;
-	plt_sub_reset( &pl_work[1] ) ;
+	plt_sub_reset( &player_work[0] ) ;
+	plt_sub_reset( &player_work[1] ) ;
 }
 
 /****************************************************************/
 /*			The kind a fighter's state asks for; a kind is		*/
 /*			held for its time before another is shown			*/
 /****************************************************************/
-static int pl_col_kind_get( PLAYER_WORK *w )
+static int plt_chg_check( PLAYER_WORK *w )
 {
 	int time = 0 ;
 	int no = 0 ;
@@ -114,33 +114,33 @@ static int pl_col_kind_get( PLAYER_WORK *w )
 	if( w->elem_disp == 5 ){
 		no = 11 ;
 		time = 0 ;
-		pl_col_w[w->pl_index].no = 11 ;
-		pl_col_w[w->pl_index].req = 11 ;
-	} else if( w->counter_hit == 1 ){
+		plt_ctr_work[w->pl_id].no = 11 ;
+		plt_ctr_work[w->pl_id].req = 11 ;
+	} else if( w->counter_flag == 1 ){
 		no = 5 ;
 		time = 4 ;
 	} else if( w->elem_disp > 0 && w->elem_disp <= 4 ) no = w->elem_disp ;
-	else if( w->block_flag == 1 ){
+	else if( w->pl_blk_flag == 1 ){
 		no = 6 ;
 		time = 6 ;
-		if( Sys->play_mode == PLAY_DEMO ) w->block_flag = 0 ;
-	} else if( w->block_flag == -1 ){
+		if( Sys->game_status == PLAY_DEMO ) w->pl_blk_flag = 0 ;
+	} else if( w->pl_blk_flag == -1 ){
 		no = 7 ;
 		time = 8 ;
-		if( Sys->play_mode == PLAY_DEMO ) w->block_flag = 0 ;
-	} else if( w->gc_bonus == 1 ){
+		if( Sys->game_status == PLAY_DEMO ) w->pl_blk_flag = 0 ;
+	} else if( w->grd_cancel_flag == 1 ){
 		no = 13 ;
 		time = 8 ;
 	} else if( w->elem_disp == 6 ) no = 12 ;
-	else if( w->max_timer && w->groove_type == 5 ) no = 9 ;
-	else if( w->max_timer && w->groove_type == 4 ) no = 10 ;
-	pl_col_w[w->pl_index].req = no ;
-	if( pl_col_w[w->pl_index].timer ){
-		pl_col_w[w->pl_index].timer -- ;
-		no = pl_col_w[w->pl_index].no ;
+	else if( w->power_up_flag && w->gauge_type == 5 ) no = 9 ;
+	else if( w->power_up_flag && w->gauge_type == 4 ) no = 10 ;
+	plt_ctr_work[w->pl_id].req = no ;
+	if( plt_ctr_work[w->pl_id].timer ){
+		plt_ctr_work[w->pl_id].timer -- ;
+		no = plt_ctr_work[w->pl_id].no ;
 	} else {
-		pl_col_w[w->pl_index].no = no ;
-		pl_col_w[w->pl_index].timer = time ;
+		plt_ctr_work[w->pl_id].no = no ;
+		plt_ctr_work[w->pl_id].timer = time ;
 	}
 	return no ;
 }
@@ -160,24 +160,24 @@ static void plt_chg( PLAYER_WORK *w, int no )
 	mix = pl_col_data[no].mix ;
 	get = pl_col_data[no].get ;
 	col = pl_col_get_tbl[get]( w, no ) ;
-	if( w->pl_color > 7 ) adrs = ( Uint8 * )Sys->edit_pal[w->pl_index] ;
-	else adrs = w->pl_adrs->col_adrs + w->pl_color * 192 ;
-	fade_col_set( adrs, w->col_no, mix, col ) ;
+	if( w->pl_color > 7 ) adrs = ( Uint8 * )Sys->edit_pal[w->pl_id] ;
+	else adrs = w->table_bin->bin_plt + w->pl_color * 192 ;
+	fade_col_set( adrs, w->obj_color, mix, col ) ;
 	ch = w->pl_type ;
 	if( ch == PL_HIBIKI || ch == PL_CHANG || ch == PL_VEGA || ch == PL_HAOHMARU || ch == PL_IORI || ch == PL_OROCHI_IORI ){
-		if( w->pl_color > 7 ) adrs = w->pl_adrs->col_adrs ;
-		else adrs = w->pl_adrs->col_adrs + w->pl_color * 192 ;
+		if( w->pl_color > 7 ) adrs = w->table_bin->bin_plt ;
+		else adrs = w->table_bin->bin_plt + w->pl_color * 192 ;
 		adrs += 32 ;
-		fade_col_set( adrs, w->col_no + 1, mix, col ) ;
+		fade_col_set( adrs, w->obj_color + 1, mix, col ) ;
 	}
 }
 
 /****************************************************************/
 /*			A fighter's lines put back, once its effect ends	*/
 /****************************************************************/
-static void pl_col_off( PLAYER_WORK *w )
+static void plt_reset( PLAYER_WORK *w )
 {
-	if( pl_col_w[w->pl_index].old != pl_col_w[w->pl_index].no ) plt_sub_reset( w ) ;
+	if( plt_ctr_work[w->pl_id].old != plt_ctr_work[w->pl_id].no ) plt_sub_reset( w ) ;
 }
 
 /****************************************************************/
@@ -188,15 +188,15 @@ static void plt_sub_reset( PLAYER_WORK *w )
 	Uint8 *adrs ;
 	int ch ;
 
-	if( w->pl_color > 7 ) adrs = ( Uint8 * )Sys->edit_pal[w->pl_index] ;
-	else adrs = w->pl_adrs->col_adrs + w->pl_color * 192 ;
-	nml_col_set( adrs, w->col_no ) ;
+	if( w->pl_color > 7 ) adrs = ( Uint8 * )Sys->edit_pal[w->pl_id] ;
+	else adrs = w->table_bin->bin_plt + w->pl_color * 192 ;
+	nml_col_set( adrs, w->obj_color ) ;
 	ch = w->pl_type ;
 	if( ch == PL_HIBIKI || ch == PL_CHANG || ch == PL_VEGA || ch == PL_HAOHMARU || ch == PL_IORI || ch == PL_OROCHI_IORI ){
-		if( w->pl_color > 7 ) adrs = w->pl_adrs->col_adrs ;
-		else adrs = w->pl_adrs->col_adrs + w->pl_color * 192 ;
+		if( w->pl_color > 7 ) adrs = w->table_bin->bin_plt ;
+		else adrs = w->table_bin->bin_plt + w->pl_color * 192 ;
 		adrs += 32 ;
-		nml_col_set( adrs, w->col_no + 1 ) ;
+		nml_col_set( adrs, w->obj_color + 1 ) ;
 	}
 }
 
@@ -219,8 +219,8 @@ static Uint16 calc_col_01( PLAYER_WORK *w, int no )
 	Uint8 a, b, c, d ;
 	Uint16 col ;
 
-	dir = pl_col_timer / 40 % 2 ;
-	t = pl_col_timer % 40 ;
+	dir = palette_timer / 40 % 2 ;
+	t = palette_timer % 40 ;
 	col = 0x8000 ;
 	for( i = 0 ; i < 3 ; i ++ ){
 		a = 0xf2b3 >> sh[i] & 31 ;
@@ -241,7 +241,7 @@ static Uint16 calc_col_02( PLAYER_WORK *w, int no )
 	const Uint16 col[2] = { 0xb184, 0x8000 } ;
 	int i ;
 
-	i = pl_col_timer / 8 % 2 ;
+	i = palette_timer / 8 % 2 ;
 	return col[i] ;
 }
 
@@ -254,9 +254,9 @@ static Uint16 calc_col_03( PLAYER_WORK *w, int no )
 	Sint16 t ;
 	Uint16 c ;
 
-	if( pl_col_w[w->pl_index].req ) return 0x8000 ;
+	if( plt_ctr_work[w->pl_id].req ) return 0x8000 ;
 	else {
-		t = 16 - pl_col_w[w->pl_index].timer ;
+		t = 16 - plt_ctr_work[w->pl_id].timer ;
 		c = t * 1.9375f ;
 		c &= 31 ;
 		return c << 10 | c << 5 | c | 0x8000U ;
@@ -264,12 +264,12 @@ static Uint16 calc_col_03( PLAYER_WORK *w, int no )
 }
 
 /****************************************************************/
-/*			A line of 16 colours into col_work's line no, its	*/
+/*			A line of 16 colours into ColorRam's line no, its	*/
 /*			first clear											*/
 /****************************************************************/
 static void nml_col_set( void *col, int no )
 {
-	COL_WORK *cw = &col_work[no] ;
+	COL_WORK *cw = &ColorRam[no] ;
 	Uint16 *adrs = col ;
 	Uint16 *dst ;
 	Uint32 j ;
@@ -289,7 +289,7 @@ static void nml_col_set( void *col, int no )
 /****************************************************************/
 static void fade_col_set( void *col, int no, int mix, Uint16 c )
 {
-	COL_WORK *cw = &col_work[no] ;
+	COL_WORK *cw = &ColorRam[no] ;
 	Uint16 *adrs = col ;
 	Uint16 *dst ;
 	Uint32 j ;
@@ -300,7 +300,7 @@ static void fade_col_set( void *col, int no, int mix, Uint16 c )
 	adrs ++ ;
 	j = 1 ;
 	do {
-		*dst = pl_col_mix_tbl[mix]( *adrs, c ) ;
+		*dst = set_col_tbl[mix]( *adrs, c ) ;
 		adrs ++ ;
 		*dst++ |= 0x8000 ;
 	} while( ++ j < 16 ) ;

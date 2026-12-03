@@ -45,7 +45,7 @@ VEC3 sel_mark_pos[10] = {
 } ;
 
 /* each character's cell's place in the grid */
-VEC3 sel_cell_pos[54] = {
+VEC3 esel_crspos_tbl[54] = {
 	{ -49.851f, 32.467f, -89.98f }, { -41.543f, 24.159f, -89.98f }, { -49.851f, 15.85f, -89.98f },
 	{ -8.309f, 24.159f, -89.98f }, { -24.926f, 7.542f, -89.98f }, { -24.926f, 40.776f, -89.98f },
 	{ -8.309f, 40.776f, -89.98f }, { -16.617f, 32.467f, -89.98f }, { -33.234f, -0.767f, -89.98f },
@@ -78,7 +78,7 @@ VEC3 sel_obj_scale[3] = {
 } ;
 
 /* the select's colours */
-NLCOLOR sel_col_tbl[19] = {
+NLCOLOR esel_fad_tbl[19] = {
 	{ 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 0.168f, 0.0f },
 	{ 1.0f, 0.0f, 0.3f, 1.0f }, { 1.0f, 0.3f, 0.3f, 0.3f },
 	{ 1.0f, 0.5f, 0.5f, 0.5f }, { 1.0f, 0.0f, 0.0f, 0.0f },

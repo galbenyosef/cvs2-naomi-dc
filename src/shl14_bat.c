@@ -5,7 +5,7 @@
 /* a bat's own work, over the fighter's fields from obj_mtx */
 typedef struct BAT_WORK {
 	Uint8	unk_00 ;
-	Uint8	mode ;		/* 001: the mode it moves by, her frame's own_prm */
+	Uint8	mode ;		/* 001: the mode it moves by, her frame's pl_free */
 	Sint16	x ;		/* 002: its place from hers */
 	Sint16	y ;		/* 004 */
 	Sint16	base_x ;	/* 006: the start of its path, from hers */
@@ -107,24 +107,24 @@ static void bat_500_init( PLAYER_WORK *ew ) ;
 static void bat_500_move( PLAYER_WORK *ew ) ;
 static void bat_700( PLAYER_WORK *ew ) ;
 static void bat_700_init( PLAYER_WORK *ew ) ;
-static void bat_7_move( PLAYER_WORK *ew ) ;
+static void bat_700_move( PLAYER_WORK *ew ) ;
 static void bat_800( PLAYER_WORK *ew ) ;
-static void bat_8_init( PLAYER_WORK *ew ) ;
-static void bat_8_move( PLAYER_WORK *ew ) ;
+static void bat_800_init( PLAYER_WORK *ew ) ;
+static void bat_800_move( PLAYER_WORK *ew ) ;
 static void bat_800_die( PLAYER_WORK *ew ) ;
 static void bat_900( PLAYER_WORK *ew ) ;
 static void bat_900_init( PLAYER_WORK *ew ) ;
 static void bat_a00( PLAYER_WORK *ew ) ;
 static void bat_a00_init( PLAYER_WORK *ew ) ;
-static void bat_10_move( PLAYER_WORK *ew ) ;
+static void bat_a00_move( PLAYER_WORK *ew ) ;
 static void bat_b00( PLAYER_WORK *ew ) ;
 static void bat_b00_init( PLAYER_WORK *ew ) ;
-static void bat_11_move( PLAYER_WORK *ew ) ;
+static void bat_b00_move( PLAYER_WORK *ew ) ;
 static void bat_b00_die( PLAYER_WORK *ew ) ;
 static void bat_c00( PLAYER_WORK *ew ) ;
 static void bat_c00_init( PLAYER_WORK *ew ) ;
 static void bat_c00_move( PLAYER_WORK *ew ) ;
-static void bat_13( PLAYER_WORK *ew ) ;
+static void bat_d00( PLAYER_WORK *ew ) ;
 static void bat_d00_init( PLAYER_WORK *ew ) ;
 static void bat_d00_move( PLAYER_WORK *ew ) ;
 static void bat_d00_die( PLAYER_WORK *ew ) ;
@@ -250,7 +250,7 @@ static BAT_PATH bat_path_tbl[] = {
 } ;
 
 /* mode 4's: each bat's place, by her frame's picture */
-static BAT_POSE bat_pose_tbl[][4] = {
+static BAT_POSE bat_40_data[][4] = {
 	{ { -28, 28, 1, 4 }, { -13, 35, 1, 4 }, { -66, 10, 0, 4 }, { -2, 8, 1, 4 } },
 	{ { -13, 1, 0, 8 }, { -58, 35, 0, 4 }, { -36, 6, 0, 4 }, { 2, 33, 0, 4 } },
 	{ { -15, 24, 0, 8 }, { -49, 43, 0, 4 }, { -25, 59, 0, 4 }, { -26, 35, 0, 8 } },
@@ -340,7 +340,7 @@ static BAT_FLY bat_13_tbl[] = {
 } ;
 
 /* the modes her frames name */
-static void ( *bat_tbl[] )( PLAYER_WORK *ew ) = {
+static void ( *bat_kind_tbl[] )( PLAYER_WORK *ew ) = {
 	bat_000,
 	bat_100,
 	bat_200,
@@ -354,7 +354,7 @@ static void ( *bat_tbl[] )( PLAYER_WORK *ew ) = {
 	bat_a00,
 	bat_b00,
 	bat_c00,
-	bat_13
+	bat_d00
 } ;
 
 /****************************************************************/
@@ -366,25 +366,25 @@ PLAYER_WORK *pl0e_bat_set( PLAYER_WORK *w, Uint8 no )
 	BAT_WORK *wk ;
 	PL_CHAR_HEAD *hd ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = pl0e_bat_main ;
-		ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = pl0e_bat_main ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 1 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 1 ;
 		wk = BAT_WK( ew ) ;
 		ew->type = no ;
-		ew->sub_no = w->pl_index ;
+		ew->id = w->pl_id ;
 		ew->be_flag = 1 ;
 		wk->prio = 8 ;
-		ew->prio = 3 ;
-		ew->pl_adrs = w->pl_adrs ;
-		ew->col_flag = 1 ;
-		ew->col_no = w->col_no ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 5 ;
-		hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-		wk->tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+		ew->obj_prio = 3 ;
+		ew->table_bin = w->table_bin ;
+		ew->color_flag = 1 ;
+		ew->obj_color = w->obj_color ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 5 ;
+		hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+		wk->tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	}
 	return ew ;
 }
@@ -424,24 +424,24 @@ static void rate_add_sub( PLAYER_WORK *ew, BAT_WORK *wk )
 /*==============================================================*/
 static void pl0e_bat_main( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
 		return ;
 	}
-	if( wk->mode != w->cg_adrs->own_prm ){
-		wk->mode = w->cg_adrs->own_prm ;
+	if( wk->mode != w->code_ptr->pl_free ){
+		wk->mode = w->code_ptr->pl_free ;
 		if( wk->mode > 13 ) wk->mode = 0 ;
 		ew->routine_0 = 0 ;
 	}
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	if( em->sa_stop_flag == 0 ){
-		if( Sys->move_stop == 0 ) bat_tbl[wk->mode]( ew ) ;
+	if( em->pl_special_req == 0 ){
+		if( Sys->wait_appear_flag == 0 ) bat_kind_tbl[wk->mode]( ew ) ;
 	}
 }
 
@@ -450,12 +450,12 @@ static void pl0e_bat_main( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_prio_set( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
-	ew->prio = w->prio ;
-	if( wk->prio == 4 ) ew->sub_prio = w->sub_prio - 1 ;
-	else ew->sub_prio = w->sub_prio + 1 ;
+	ew->obj_prio = w->obj_prio ;
+	if( wk->prio == 4 ) ew->prio_level = w->prio_level - 1 ;
+	else ew->prio_level = w->prio_level + 1 ;
 }
 
 /*==============================================================*/
@@ -466,7 +466,7 @@ static void bat_000( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		break ;
 	case 1 :
 		bat_prio_set( ew ) ;
@@ -486,7 +486,7 @@ static void bat_000( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_100( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *bat_100_jp[] )( PLAYER_WORK *ew ) = {
 		bat_100_init,
 		bat_100_move,
 		pl0e_bat_die,
@@ -494,7 +494,7 @@ static void bat_100( PLAYER_WORK *ew )
 	} ;
 
 	if( ew->type > 3 && ew->routine_0 < 2 ) ew->routine_0 = 2 ;
-	tbl[ew->routine_0]( ew ) ;
+	bat_100_jp[ew->routine_0]( ew ) ;
 }
 
 /*==============================================================*/
@@ -503,13 +503,13 @@ static void bat_100( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_100_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 	Sint16 r ;
 
 	ew->routine_0 ++ ;
-	ew->disp_flag = 1 ;
-	ew->rl_flag = w->rl_flag ;
+	ew->in_screen = 1 ;
+	ew->chr_dir = w->chr_dir ;
 	ew->rate_x = ew->rate_gx = 0 ;
 	r = Rnd() & 3 ;
 	ew->rate_y = bat_spd_tbl[r].spd ;
@@ -527,7 +527,7 @@ static void bat_100_init( PLAYER_WORK *ew )
 	r = Rnd() & 31 ;
 	wk->x = bat_pos_tbl[r].x ;
 	wk->y = bat_pos_tbl[r].y - 16 ;
-	if( ew->rl_flag ) wk->x = -wk->x ;
+	if( ew->chr_dir ) wk->x = -wk->x ;
 	ew->xyz.x.w.h += ( int )( wk->x * ew->scale.x ) ;
 	ew->xyz.y.w.h += ( int )( wk->y * ew->scale.y ) ;
 	bat_100_move( ew ) ;
@@ -539,7 +539,7 @@ static void bat_100_init( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_100_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
 	ew->timer0 -- ;
@@ -556,7 +556,7 @@ static void bat_100_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_200( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *bat_200_jp[] )( PLAYER_WORK *ew ) = {
 		bat_200_init,
 		bat_200_move,
 		pl0e_bat_die,
@@ -564,7 +564,7 @@ static void bat_200( PLAYER_WORK *ew )
 	} ;
 
 	if( ew->type > 3 && ew->routine_0 < 2 ) ew->routine_0 = 2 ;
-	tbl[ew->routine_0]( ew ) ;
+	bat_200_jp[ew->routine_0]( ew ) ;
 }
 
 /*==============================================================*/
@@ -572,15 +572,15 @@ static void bat_200( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_200_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
 	ew->routine_0 ++ ;
-	if( ew->type >= 4 ) ew->disp_flag = 0 ;
+	if( ew->type >= 4 ) ew->in_screen = 0 ;
 	else {
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		wk->prio = 8 ;
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		ew->xyz.x.l = w->xyz.x.l + ( int )( bat_path_tbl[ew->type].x * ew->scale.x ) ;
 		ew->xyz.y.l = w->xyz.y.l + ( int )( bat_path_tbl[ew->type].y * ew->scale.y ) ;
 		wk->base_x = bat_path_tbl[ew->type].x / 0x10000 ;
@@ -600,7 +600,7 @@ static void bat_200_init( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_200_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 	Sint16 *p ;
 	Sint16 x, y ;
@@ -618,7 +618,7 @@ static void bat_200_move( PLAYER_WORK *ew )
 			if( ew->scale.y * 56.0f >= ew->xyz.y.w.h ) wk->turn = 0 ;
 		}
 		if( wk->turn ) wk->home_y = -wk->home_y ;
-		if( ew->rl_flag ){
+		if( ew->chr_dir ){
 			wk->pos_x = -wk->pos_x ;
 			wk->home_x = -wk->home_x ;
 		}
@@ -647,7 +647,7 @@ static void bat_200_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_300( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *bat_300_jp[] )( PLAYER_WORK *ew ) = {
 		bat_300_init,
 		bat_200_move,
 		pl0e_bat_die,
@@ -655,20 +655,20 @@ static void bat_300( PLAYER_WORK *ew )
 	} ;
 
 	if( ew->type > 3 && ew->routine_0 < 2 ) ew->routine_0 = 2 ;
-	tbl[ew->routine_0]( ew ) ;
+	bat_300_jp[ew->routine_0]( ew ) ;
 }
 
 static void bat_300_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
 	ew->routine_0 ++ ;
-	if( ew->type >= 4 ) ew->disp_flag = 0 ;
+	if( ew->type >= 4 ) ew->in_screen = 0 ;
 	else {
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		wk->prio = 8 ;
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		ew->xyz = w->xyz ;
 		ew->xyz.x.l = w->xyz.x.l + ( int )( bat_path_tbl[ew->type].x * ew->scale.x ) ;
 		ew->xyz.y.l = w->xyz.y.l + ( int )( bat_path_tbl[ew->type].y * ew->scale.y ) ;
@@ -690,27 +690,27 @@ static void bat_300_init( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_400( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *bat_400_jp[] )( PLAYER_WORK *ew ) = {
 		bat_400_init,
 		bat_400_move,
 		pl0e_bat_die,
 		pl0e_bat_erase
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	bat_400_jp[ew->routine_0]( ew ) ;
 }
 
 static void bat_400_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
 	ew->routine_0 ++ ;
-	if( ew->type >= 4 ) ew->disp_flag = 0 ;
+	if( ew->type >= 4 ) ew->in_screen = 0 ;
 	else {
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		wk->prio = 8 ;
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		ef_char_set( ew, wk->tbl, 1 ) ;
 		bat_400_move( ew ) ;
 	}
@@ -718,20 +718,20 @@ static void bat_400_init( PLAYER_WORK *ew )
 
 static void bat_400_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 	BAT_POSE *p ;
 	Sint16 x, y ;
 
 	if( ew->type < 4 ){
-		p = &bat_pose_tbl[w->cg_adrs->back_char][ew->type] ;
+		p = &bat_40_data[w->code_ptr->free_no][ew->type] ;
 		x = p->x ;
-		if( ew->rl_flag ) ew->xyz.x.w.h = w->xyz.x.w.h + ( Sint16 )( x * ew->scale.x ) ;
+		if( ew->chr_dir ) ew->xyz.x.w.h = w->xyz.x.w.h + ( Sint16 )( x * ew->scale.x ) ;
 		else ew->xyz.x.w.h = w->xyz.x.w.h - ( Sint16 )( x * ew->scale.x ) ;
 		y = p->y ;
 		ew->xyz.y.w.h = w->xyz.y.w.h + ( Sint16 )( y * ew->scale.y ) ;
-		ew->rl_flag = w->rl_flag ;
-		ew->rl_flag ^= p->turn ;
+		ew->chr_dir = w->chr_dir ;
+		ew->chr_dir ^= p->turn ;
 		wk->prio = p->prio ;
 		ef_char_move( ew ) ;
 	}
@@ -743,7 +743,7 @@ static void bat_400_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_500( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *bat_500_jp[] )( PLAYER_WORK *ew ) = {
 		bat_500_init,
 		bat_500_move,
 		pl0e_bat_die,
@@ -751,25 +751,25 @@ static void bat_500( PLAYER_WORK *ew )
 	} ;
 
 	if( ew->type > 3 && ew->routine_0 < 2 ) ew->routine_0 = 2 ;
-	tbl[ew->routine_0]( ew ) ;
+	bat_500_jp[ew->routine_0]( ew ) ;
 }
 
 static void bat_500_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 	Sint16 x, y ;
 
 	ew->routine_0 ++ ;
-	if( ew->type >= 3 ) ew->disp_flag = 0 ;
+	if( ew->type >= 3 ) ew->in_screen = 0 ;
 	else {
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		wk->prio = 8 ;
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		ew->xyz = w->xyz ;
 		x = bat_5_tbl[ew->type].x ;
 		wk->x = x ;
-		if( !ew->rl_flag ) wk->x = -wk->x ;
+		if( !ew->chr_dir ) wk->x = -wk->x ;
 		ew->xyz.x.w.h += ( int )( wk->x * ew->scale.x ) ;
 		y = bat_5_tbl[ew->type].y ;
 		ew->xyz.y.w.h += ( int )( y * ew->scale.y ) ;
@@ -781,7 +781,7 @@ static void bat_500_init( PLAYER_WORK *ew )
 
 static void bat_500_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
 	if( ew->type < 3 ){
@@ -798,7 +798,7 @@ static void bat_700( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		bat_700_init,
-		bat_7_move,
+		bat_700_move,
 		pl0e_bat_die,
 		pl0e_bat_erase
 	} ;
@@ -808,30 +808,30 @@ static void bat_700( PLAYER_WORK *ew )
 
 static void bat_700_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 	Sint16 x, y ;
 
 	ew->routine_0 ++ ;
-	ew->disp_flag = 1 ;
-	ew->rl_flag = w->rl_flag ;
+	ew->in_screen = 1 ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
 	x = bat_7_tbl[ew->type].x ;
 	wk->x = x ;
-	if( !ew->rl_flag ) wk->x = -wk->x ;
+	if( !ew->chr_dir ) wk->x = -wk->x ;
 	y = bat_7_tbl[ew->type].y ;
 	wk->y = y ;
 	wk->prio = bat_7_tbl[ew->type].prio ;
 	ef_char_set( ew, wk->tbl, 1 ) ;
-	bat_7_move( ew ) ;
+	bat_700_move( ew ) ;
 }
 
-static void bat_7_move( PLAYER_WORK *ew )
+static void bat_700_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz.x.w.h = w->xyz.x.w.h + ( Sint16 )( wk->x * ew->scale.x ) ;
 	ew->xyz.y.w.h = w->xyz.y.w.h + ( Sint16 )( wk->y * ew->scale.y ) ;
 	ef_char_move( ew ) ;
@@ -845,8 +845,8 @@ static void bat_7_move( PLAYER_WORK *ew )
 static void bat_800( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		bat_8_init,
-		bat_8_move,
+		bat_800_init,
+		bat_800_move,
 		bat_800_die,
 		pl0e_bat_erase
 	} ;
@@ -854,21 +854,21 @@ static void bat_800( PLAYER_WORK *ew )
 	tbl[ew->routine_0]( ew ) ;
 }
 
-static void bat_8_init( PLAYER_WORK *ew )
+static void bat_800_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
 	ew->routine_0 ++ ;
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 	wk->prio = 8 ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
 	ew->xyz.y.w.h = w->xyz.y.w.h + ( Sint16 )( ew->scale.y * 56.0f ) ;
 	ew->rate_y = bat_8_tbl[ew->type].spd_y ;
 	ew->rate_gy = bat_8_tbl[ew->type].acc_y ;
 	wk->dec_y = bat_8_tbl[ew->type].dec_y ;
-	if( ew->rl_flag ){
+	if( ew->chr_dir ){
 		ew->rate_x = bat_8_tbl[ew->type].spd_x ;
 		ew->rate_gx = bat_8_tbl[ew->type].acc_x ;
 		wk->dec_x = bat_8_tbl[ew->type].dec_x ;
@@ -879,14 +879,14 @@ static void bat_8_init( PLAYER_WORK *ew )
 	}
 	ew->timer0 = 60 ;
 	ef_char_set( ew, wk->tbl, 1 ) ;
-	bat_8_move( ew ) ;
+	bat_800_move( ew ) ;
 }
 
 /*==============================================================*/
 /*			Flown for its time; then the place it has reached	*/
 /*			kept, and a turn by its number						*/
 /*==============================================================*/
-static void bat_8_move( PLAYER_WORK *ew )
+static void bat_800_move( PLAYER_WORK *ew )
 {
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
@@ -946,7 +946,7 @@ x_home :
 /*==============================================================*/
 static void bat_900( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *bat_900_jp[] )( PLAYER_WORK *ew ) = {
 		bat_900_init,
 		bat_100_move,
 		pl0e_bat_die,
@@ -954,18 +954,18 @@ static void bat_900( PLAYER_WORK *ew )
 	} ;
 
 	if( ew->type > 3 && ew->routine_0 < 2 ) ew->routine_0 = 2 ;
-	tbl[ew->routine_0]( ew ) ;
+	bat_900_jp[ew->routine_0]( ew ) ;
 }
 
 static void bat_900_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 	Sint16 r ;
 
 	ew->routine_0 ++ ;
-	ew->disp_flag = 1 ;
-	ew->rl_flag = w->rl_flag ;
+	ew->in_screen = 1 ;
+	ew->chr_dir = w->chr_dir ;
 	ew->rate_x = ew->rate_gx = 0 ;
 	r = Rnd() & 3 ;
 	ew->rate_y = bat_spd_tbl[r].spd ;
@@ -979,7 +979,7 @@ static void bat_900_init( PLAYER_WORK *ew )
 	r = Rnd() & 31 ;
 	wk->x = bat_pos_tbl[r].x ;
 	wk->y = bat_pos_tbl[r].y - 16 ;
-	if( ew->rl_flag ) wk->x = -wk->x ;
+	if( ew->chr_dir ) wk->x = -wk->x ;
 	ew->xyz.x.w.h += ( int )( wk->x * ew->scale.x ) ;
 	ew->xyz.y.w.h += ( int )( wk->y * ew->scale.y ) ;
 	bat_100_move( ew ) ;
@@ -993,7 +993,7 @@ static void bat_a00( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		bat_a00_init,
-		bat_10_move,
+		bat_a00_move,
 		pl0e_bat_die,
 		pl0e_bat_erase
 	} ;
@@ -1003,26 +1003,26 @@ static void bat_a00( PLAYER_WORK *ew )
 
 static void bat_a00_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 	Sint16 x, y ;
 
 	ew->routine_0 ++ ;
-	ew->disp_flag = 1 ;
-	ew->rl_flag = w->rl_flag ;
+	ew->in_screen = 1 ;
+	ew->chr_dir = w->chr_dir ;
 	wk->prio = 4 ;
 	ew->xyz = w->xyz ;
 	if( ew->type < 6 ) wk->prio = 8 ;
 	x = bat_10_tbl[ew->type].x ;
-	if( !ew->rl_flag ) x = -x ;
+	if( !ew->chr_dir ) x = -x ;
 	ew->xyz.x.w.h += ( int )( x * ew->scale.x ) ;
 	y = bat_10_tbl[ew->type].y ;
 	ew->xyz.y.w.h += ( int )( y * ew->scale.y ) ;
 	ef_char_set( ew, wk->tbl, 1 ) ;
-	bat_10_move( ew ) ;
+	bat_a00_move( ew ) ;
 }
 
-static void bat_10_move( PLAYER_WORK *ew )
+static void bat_a00_move( PLAYER_WORK *ew )
 {
 	ef_char_move( ew ) ;
 	bat_prio_set( ew ) ;
@@ -1036,7 +1036,7 @@ static void bat_b00( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		bat_b00_init,
-		bat_11_move,
+		bat_b00_move,
 		bat_b00_die,
 		pl0e_bat_erase
 	} ;
@@ -1046,12 +1046,12 @@ static void bat_b00( PLAYER_WORK *ew )
 
 static void bat_b00_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
 	ew->routine_0 ++ ;
 	wk->prio = 8 ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
 	if( ew->type >= 5 ) wk->prio = 8 ;
 	ew->rate_x = bat_11_tbl[ew->type].spd_x ;
@@ -1060,17 +1060,17 @@ static void bat_b00_init( PLAYER_WORK *ew )
 	ew->rate_y = bat_11_tbl[ew->type].spd_y ;
 	ew->rate_gy = bat_11_tbl[ew->type].acc_y ;
 	wk->home_y = bat_11_tbl[ew->type].dec_y ;
-	if( !ew->rl_flag ){
+	if( !ew->chr_dir ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
 		wk->home_x = -wk->home_x ;
 	}
 	ew->timer0 = 30 ;
 	ef_char_set( ew, wk->tbl, 1 ) ;
-	bat_11_move( ew ) ;
+	bat_b00_move( ew ) ;
 }
 
-static void bat_11_move( PLAYER_WORK *ew )
+static void bat_b00_move( PLAYER_WORK *ew )
 {
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
@@ -1095,32 +1095,32 @@ static void bat_b00_die( PLAYER_WORK *ew )
 /*==============================================================*/
 static void bat_c00( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *bat_c00_jp[] )( PLAYER_WORK *ew ) = {
 		bat_c00_init,
 		bat_c00_move,
 		pl0e_bat_die,
 		pl0e_bat_erase
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	bat_c00_jp[ew->routine_0]( ew ) ;
 }
 
 static void bat_c00_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
 	ew->routine_0 ++ ;
-	if( ew->type >= 2 ) ew->disp_flag = 0 ;
+	if( ew->type >= 2 ) ew->in_screen = 0 ;
 	else {
-		ew->disp_flag = 1 ;
-		ew->rl_flag = w->rl_flag ;
+		ew->in_screen = 1 ;
+		ew->chr_dir = w->chr_dir ;
 		ew->xyz = w->xyz ;
 		wk->x = bat_12_tbl[ew->type].x ;
 		wk->y = bat_12_tbl[ew->type].y ;
 		ew->rate_x = bat_12_tbl[ew->type].spd_x ;
 		ew->rate_y = bat_12_tbl[ew->type].spd_y ;
-		if( !ew->rl_flag ){
+		if( !ew->chr_dir ){
 			wk->x = -wk->x ;
 			ew->rate_x = -ew->rate_x ;
 		}
@@ -1147,27 +1147,27 @@ static void bat_c00_move( PLAYER_WORK *ew )
 /*			way they go, then turn and fly back to where they	*/
 /*			turned												*/
 /*==============================================================*/
-static void bat_13( PLAYER_WORK *ew )
+static void bat_d00( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *bat_d00_jp[] )( PLAYER_WORK *ew ) = {
 		bat_d00_init,
 		bat_d00_move,
 		bat_d00_die,
 		pl0e_bat_erase
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	bat_d00_jp[ew->routine_0]( ew ) ;
 }
 
 static void bat_d00_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	BAT_WORK *wk = BAT_WK( ew ) ;
 
 	ew->routine_0 ++ ;
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 	wk->prio = 4 ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
 	wk->x = bat_13_pos_tbl[ew->type].x ;
 	wk->y = bat_13_pos_tbl[ew->type].y ;
@@ -1178,7 +1178,7 @@ static void bat_d00_init( PLAYER_WORK *ew )
 	ew->rate_y = bat_13_tbl[ew->type].spd_y ;
 	ew->rate_gy = bat_13_tbl[ew->type].acc_y ;
 	wk->home_y = bat_13_tbl[ew->type].dec_y ;
-	if( !ew->rl_flag ){
+	if( !ew->chr_dir ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
 		wk->home_x = -wk->home_x ;
@@ -1211,9 +1211,9 @@ static void bat_d00_move( PLAYER_WORK *ew )
 		}
 	} else {
 		ew->rate_gx -= wk->home_x ;
-		ew->rl_flag = 1 ;
+		ew->chr_dir = 1 ;
 		spd = ew->rate_x + ew->rate_gx ;
-		if( spd >= 0 ) ew->rl_flag = 0 ;
+		if( spd >= 0 ) ew->chr_dir = 0 ;
 		ew->xyz.x.l += ( int )( ( float )spd * ew->scale.x ) ;
 		ew->rate_gy -= wk->home_y ;
 		ew->xyz.y.l += ( int )( ( float )( ew->rate_gy + ew->rate_y ) * ew->scale.y ) ;
@@ -1253,7 +1253,7 @@ x_home :
 static void pl0e_bat_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 }
 
 static void pl0e_bat_erase( PLAYER_WORK *ew )
@@ -1269,15 +1269,15 @@ static void pl0e_bat_erase( PLAYER_WORK *ew )
 static void bat_test_main( PLAYER_WORK *ew )
 {
 	BAT_WORK *wk = BAT_WK( ew ) ;
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 	Sint8 i ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
 		return ;
 	}
-	if( ( w->pl_sw.now & KEY_HK ) && ( w->pl_sw.on & KEY_UP ) ){
+	if( ( w->pl_sw_buff.new & KEY_HK ) && ( w->pl_sw_buff.on & KEY_UP ) ){
 		for( i = 4 ; i < 8 ; i ++ ) bat_test_set( w, i ) ;
 	}
 	if( wk->mode != bat_test_mode ){
@@ -1288,11 +1288,11 @@ static void bat_test_main( PLAYER_WORK *ew )
 		}
 		ew->routine_0 = 0 ;
 	}
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	if( em->sa_stop_flag == 0 ){
-		if( Sys->move_stop == 0 ) bat_tbl[wk->mode]( ew ) ;
+	if( em->pl_special_req == 0 ){
+		if( Sys->wait_appear_flag == 0 ) bat_kind_tbl[wk->mode]( ew ) ;
 	}
 }
 
@@ -1303,24 +1303,24 @@ static void bat_test_set( PLAYER_WORK *w, Uint8 no )
 	PL_CHAR_HEAD *hd ;
 
 	bat_test_mode = 0 ;
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = bat_test_main ;
-		ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = bat_test_main ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 1 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 1 ;
 		wk = BAT_WK( ew ) ;
 		ew->type = no ;
-		ew->sub_no = w->pl_index ;
+		ew->id = w->pl_id ;
 		ew->be_flag = 1 ;
 		wk->prio = 8 ;
-		ew->prio = 3 ;
-		ew->pl_adrs = w->pl_adrs ;
-		ew->col_flag = 1 ;
-		ew->col_no = w->col_no ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 5 ;
-		hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-		wk->tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+		ew->obj_prio = 3 ;
+		ew->table_bin = w->table_bin ;
+		ew->color_flag = 1 ;
+		ew->obj_color = w->obj_color ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 5 ;
+		hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+		wk->tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	}
 }

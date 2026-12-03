@@ -52,34 +52,34 @@ extern Sint32 CheckDemoCut( Sint32 mode ) ;
 extern void ending_sl_vo_work_init( void ) ;
 extern void ending_sl_vo_move( void ) ;
 extern void dm_mes_put00( Sint32 no, Sint32 pos, Sint32 col ) ;
-extern void name_chr_set( PLAYER_WORK *w, int no ) ;
+extern void EndingNameSet( PLAYER_WORK *w, int no ) ;
 
-static void end_talk_init( void ) ;
-static void end_talk_init2( void ) ;
-static void end_talk_move( void ) ;
-static void end_talk_end( void ) ;
-static void end_talk_cam_init( void ) ;
-static void end_talk_cam_move( void ) ;
-static void end_talk_msg_init( void ) ;
-static void end_talk_msg_move( void ) ;
-static void end_talk_obj_set( void ) ;
-static void end_talk_obj_move( PLAYER_WORK *ew ) ;
-static void end_talk_kind0( PLAYER_WORK *ew ) ;
-static void end_talk_kind0_init( PLAYER_WORK *ew ) ;
-static void end_talk_kind0_move( PLAYER_WORK *ew ) ;
-static void end_talk_kind1( PLAYER_WORK *ew ) ;
-static void end_talk_kind1_init( PLAYER_WORK *ew ) ;
-static void end_talk_kind1_move( PLAYER_WORK *ew ) ;
-static void end_talk_kind2( PLAYER_WORK *ew ) ;
-static void end_talk_kind2_init( PLAYER_WORK *ew ) ;
-static void end_talk_kind2_move( PLAYER_WORK *ew ) ;
-static void end_talk_kind3( PLAYER_WORK *ew ) ;
-static void end_talk_kind4( PLAYER_WORK *ew ) ;
-static void end_talk_kind5( PLAYER_WORK *ew ) ;
-static void end_talk_kind6( PLAYER_WORK *ew ) ;
-static void end_talk_obj_free( PLAYER_WORK *ew ) ;
-static VEC3 end_talk_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
-static float end_talk_float_move( float from, float to, Sint32 n, Sint32 t ) ;
+static void dm20_01_init( void ) ;
+static void dm20_01_wait( void ) ;
+static void dm20_01_move( void ) ;
+static void dm20_01_exit( void ) ;
+static void dm20_01_cam_init( void ) ;
+static void dm20_01_cam_move( void ) ;
+static void dm20_01_mes_init( void ) ;
+static void dm20_01_mes_move( void ) ;
+static void dm20_01_work_set( void ) ;
+static void dm20_01_work_move( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_00( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_00_00( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_00_01( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_01( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_01_00( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_01_01( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_02( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_02_00( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_02_01( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_03( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_04( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_05( PLAYER_WORK *ew ) ;
+static void dm20_01_work_move_06( PLAYER_WORK *ew ) ;
+static void dm20_01_work_die( PLAYER_WORK *ew ) ;
+static VEC3 dm20_01_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
+static float dm20_01_calc_point( float from, float to, Sint32 n, Sint32 t ) ;
 
 static VEC3 end_talk_cam_pos[] = {
 	{ 181.0f, -6.0f, -1173.0f },
@@ -643,117 +643,117 @@ static END_TALK_MSG *end_talk_msg_tbl[] = { end_talk_msg0, end_talk_msg1, end_ta
 /****************************************************************/
 /*			The talk: 1 once it has ended						*/
 /****************************************************************/
-Sint32 end_talk_main( void )
+Sint32 Dm20_01_set( void )
 {
 	static void ( *end_talk_jmp[] )( void ) = {
-		end_talk_init, end_talk_init2, end_talk_move, end_talk_end,
+		dm20_01_init, dm20_01_wait, dm20_01_move, dm20_01_exit,
 	} ;
 
-	end_talk_jmp[Sys->exit_flag]() ;
-	if( Sys->exit_flag == 0 ) return 1 ;
-	if( Sys->timer3 == 1 && CheckDemoCut( 2 ) ) Sys->exit_flag = 3 ;
-	if( !Sys->talk_skip ){
+	end_talk_jmp[Sys->r_no_7]() ;
+	if( Sys->r_no_7 == 0 ) return 1 ;
+	if( Sys->cnt_3 == 1 && CheckDemoCut( 2 ) ) Sys->r_no_7 = 3 ;
+	if( !Sys->demo_cut_flag ){
 		Work_move( 3 ) ;
 		Work_move( 6 ) ;
 	}
-	dbg_disp() ;
-	SysTransSet( scene_disp_c ) ;
+	fog_move() ;
+	GameTransSet( scene_disp_c ) ;
 	return 0 ;
 }
 
-/* the talk by the ending (timer3), its camera and lines, and its files; none once skipped */
-static void end_talk_init( void )
+/* the talk by the ending (Sys's cnt_3), its camera and lines, and its files; none once skipped */
+static void dm20_01_init( void )
 {
-	if( Sys->talk_skip ){
-		Sys->exit_flag = 0 ;
+	if( Sys->demo_cut_flag ){
+		Sys->r_no_7 = 0 ;
 		return ;
 	}
-	Sys->exit_flag ++ ;
-	Sys->timer2 = Sys->timer1 = Sys->timer3 = Sys->timer4 = Sys->timer5 = Sys->timer6 = 0 ;
-	if( Sys->ending_flag ) Sys->timer3 = 0 ;
-	else Sys->timer3 = 1 ;
+	Sys->r_no_7 ++ ;
+	Sys->cnt_2 = Sys->cnt_1 = Sys->cnt_3 = Sys->cnt_4 = Sys->cnt_5 = Sys->cnt_6 = 0 ;
+	if( Sys->next_ending ) Sys->cnt_3 = 0 ;
+	else Sys->cnt_3 = 1 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
 	load_init() ;
-	cam_init( 0 ) ;
-	back_color_set( 0 ) ;
+	camera_init( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 3 ) ;
 	light_set( 0 ) ;
-	end_talk_cam_init() ;
-	end_talk_msg_init() ;
+	dm20_01_cam_init() ;
+	dm20_01_mes_init() ;
 	ending_sl_vo_work_init() ;
 	scene_file_set( SCENE_END_TALK ) ;
 	country_file2_load() ;
 	scene_sound_load( 0 ) ;
 #ifdef CVS2_REV2
-	if( Sys->low_mem ){
+	if( Sys->back_load_flag ){
 		scene_file_req( SCENE_VS ) ;
 		scene_file_req( SCENE_STAGE ) ;
-		load_req_player_face( 1 << ( 1 - Sys->winner ) ) ;
+		load_req_player_face( 1 << ( 1 - Sys->win_player ) ) ;
 	}
 #endif
 }
 
 /* once the files are in: the models, the fade in, the song and the first key's line */
-static void end_talk_init2( void )
+static void dm20_01_wait( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->exit_flag ++ ;
-	end_talk_obj_set() ;
+	Sys->r_no_7 ++ ;
+	dm20_01_work_set() ;
 	screen_init() ;
-	fade_set( -1, 20, 0 ) ;
+	screen_fade_set( -1, 20, SCREEN_FADE_IN ) ;
 	sdStreamStopN() ;
 #ifdef TARGET_DC
 	bgm_load( BGM_END1 ) ;
 #else
 	bgm_req( BGM_END1 ) ;
 #endif
-	if( end_talk_cam_key[Sys->timer3][Sys->timer5].na >= 0 ) {
-		CpSnd_sl_vo_Req( end_talk_cam_key[Sys->timer3][Sys->timer5].na, 8, 0 ) ;
+	if( end_talk_cam_key[Sys->cnt_3][Sys->cnt_5].na >= 0 ) {
+		CpSnd_sl_vo_Req( end_talk_cam_key[Sys->cnt_3][Sys->cnt_5].na, 8, 0 ) ;
 	}
 }
 
 /* the camera's keys, to the last */
-static void end_talk_move( void )
+static void dm20_01_move( void )
 {
 	END_TALK_CAM_KEY *keys ;
 
-	if( Sys->talk_skip ) return ;
-	if( -- Sys->timer4 <= 0 ){
-		Sys->timer5 ++ ;
-		if( end_talk_cam_key[Sys->timer3][Sys->timer5].kind == 1 ){
-			Sys->timer5 += pl_work[Sys->winner].team_cnt - 1 ;
-		} else if( end_talk_cam_key[Sys->timer3][Sys->timer5].kind == 2 ){
-			Sys->timer5 ++ ;
-			if( end_talk_cam_key[Sys->timer3][Sys->timer5].kind == 2 ) Sys->timer5 ++ ;
+	if( Sys->demo_cut_flag ) return ;
+	if( -- Sys->cnt_4 <= 0 ){
+		Sys->cnt_5 ++ ;
+		if( end_talk_cam_key[Sys->cnt_3][Sys->cnt_5].kind == 1 ){
+			Sys->cnt_5 += player_work[Sys->win_player].team_cnt - 1 ;
+		} else if( end_talk_cam_key[Sys->cnt_3][Sys->cnt_5].kind == 2 ){
+			Sys->cnt_5 ++ ;
+			if( end_talk_cam_key[Sys->cnt_3][Sys->cnt_5].kind == 2 ) Sys->cnt_5 ++ ;
 		}
-		keys = end_talk_cam_key[Sys->timer3] ;
-		Sys->timer4 = keys[Sys->timer5].time ;
-		if( keys[Sys->timer5].fade ) fade_set( -1, 20, 1 ) ;
-		if( end_talk_cam_key[Sys->timer3][Sys->timer5].na >= 0 ) {
-			CpSnd_sl_vo_Req( end_talk_cam_key[Sys->timer3][Sys->timer5].na, 8, 0 ) ;
+		keys = end_talk_cam_key[Sys->cnt_3] ;
+		Sys->cnt_4 = keys[Sys->cnt_5].time ;
+		if( keys[Sys->cnt_5].fade ) screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
+		if( end_talk_cam_key[Sys->cnt_3][Sys->cnt_5].na >= 0 ) {
+			CpSnd_sl_vo_Req( end_talk_cam_key[Sys->cnt_3][Sys->cnt_5].na, 8, 0 ) ;
 		}
-		if( Sys->timer3 == 1 && Sys->timer5 == 7 ) sdStreamFadeOutN( 60 ) ;
-		if( Sys->timer4 == -1 ){
-			Sys->exit_flag ++ ;
+		if( Sys->cnt_3 == 1 && Sys->cnt_5 == 7 ) sdStreamFadeOutN( 60 ) ;
+		if( Sys->cnt_4 == -1 ){
+			Sys->r_no_7 ++ ;
 			return ;
 		}
 	}
 	ending_sl_vo_move() ;
-	end_talk_cam_move() ;
-	end_talk_msg_move() ;
+	dm20_01_cam_move() ;
+	dm20_01_mes_move() ;
 }
 
 /* the fade out: the models freed */
-static void end_talk_end( void )
+static void dm20_01_exit( void )
 {
-	if( fade_cnt() ) return ;
-	Sys->exit_flag = 0 ;
-	Sys->timer2 = Sys->timer1 = Sys->timer3 = Sys->timer4 = Sys->timer5 = Sys->timer6 = 0 ;
+	if( screen_fade_ck() ) return ;
+	Sys->r_no_7 = 0 ;
+	Sys->cnt_2 = Sys->cnt_1 = Sys->cnt_3 = Sys->cnt_4 = Sys->cnt_5 = Sys->cnt_6 = 0 ;
 	Work_chain_init( 5 ) ;
 	Work_chain_init( 3 ) ;
-	if( Sys->timer3 == 1 && Sys->talk_skip ){
+	if( Sys->cnt_3 == 1 && Sys->demo_cut_flag ){
 		sdStreamStopN() ;
 		CpSnd_sl_vo_Req( 1, 8, 0 ) ;
 	}
@@ -762,96 +762,96 @@ static void end_talk_end( void )
 /****************************************************************/
 /*			The camera											*/
 /****************************************************************/
-static void end_talk_cam_init( void )
+static void dm20_01_cam_init( void )
 {
 	END_TALK_CAM_KEY *keys ;
 	int pos, tgt, time ;
 
-	Sys->timer5 = 0 ;
-	keys = end_talk_cam_key[Sys->timer3] ;
-	pos = keys[Sys->timer5].pos ;
-	tgt = keys[Sys->timer5].tgt ;
-	time = keys[Sys->timer5].time ;
-	cam_work[0].eye = end_talk_cam_pos[pos] ;
-	cam_work[0].target = end_talk_cam_tgt[tgt] ;
-	cam_work[0].fov = end_talk_cam_fov ;
-	Sys->timer4 = time ;
+	Sys->cnt_5 = 0 ;
+	keys = end_talk_cam_key[Sys->cnt_3] ;
+	pos = keys[Sys->cnt_5].pos ;
+	tgt = keys[Sys->cnt_5].tgt ;
+	time = keys[Sys->cnt_5].time ;
+	cam_w[0].pos = end_talk_cam_pos[pos] ;
+	cam_w[0].tar = end_talk_cam_tgt[tgt] ;
+	cam_w[0].ang = end_talk_cam_fov ;
+	Sys->cnt_4 = time ;
 }
 
-static void end_talk_cam_move( void )
+static void dm20_01_cam_move( void )
 {
 	END_TALK_CAM_KEY *keys, *key, *old ;
 	Sint32 n, t ;
 	int j, i ;
 	VEC3 *tbl ;
 
-	keys = end_talk_cam_key[Sys->timer3] ;
-	key = &keys[Sys->timer5] ;
+	keys = end_talk_cam_key[Sys->cnt_3] ;
+	key = &keys[Sys->cnt_5] ;
 	if( key->jump ){
-		cam_work[0].eye = end_talk_cam_pos[key->pos] ;
-		cam_work[0].target = end_talk_cam_tgt[key->tgt] ;
-		cam_work[0].fov = end_talk_cam_fov ;
+		cam_w[0].pos = end_talk_cam_pos[key->pos] ;
+		cam_w[0].tar = end_talk_cam_tgt[key->tgt] ;
+		cam_w[0].ang = end_talk_cam_fov ;
 		return ;
 	}
-	old = &keys[Sys->timer5 - 1] ;
-	key = &keys[Sys->timer5] ;
+	old = &keys[Sys->cnt_5 - 1] ;
+	key = &keys[Sys->cnt_5] ;
 	n = key->time ;
-	t = key->time - Sys->timer4 ;
+	t = key->time - Sys->cnt_4 ;
 	if( old->pos != key->pos ){
 		i = old->pos ;
 		j = key->pos ;
 		tbl = end_talk_cam_pos ;
-		cam_work[0].eye = end_talk_vec_move( &tbl[i], &tbl[j], n, t ) ;
+		cam_w[0].pos = dm20_01_calc_point3( &tbl[i], &tbl[j], n, t ) ;
 	}
 	if( old->tgt != key->tgt ){
 		i = old->tgt ;
 		j = key->tgt ;
 		tbl = end_talk_cam_tgt ;
-		cam_work[0].target = end_talk_vec_move( &tbl[i], &tbl[j], n, t ) ;
+		cam_w[0].tar = dm20_01_calc_point3( &tbl[i], &tbl[j], n, t ) ;
 	}
 }
 
 /****************************************************************/
 /*			The lines, by the team's size						*/
 /****************************************************************/
-static void end_talk_msg_init( void )
+static void dm20_01_mes_init( void )
 {
 	int no ;
 
-	if( Sys->timer3 == 1 ) no = 3 ;
-	else no = pl_work[Sys->winner].team_cnt - 1 ;
-	Sys->timer2 = 0 ;
-	Sys->timer1 = end_talk_msg_tbl[no][Sys->timer2].time ;
-	Sys->pic_no = pl_work[Sys->winner].pl_index * 3 ;
+	if( Sys->cnt_3 == 1 ) no = 3 ;
+	else no = player_work[Sys->win_player].team_cnt - 1 ;
+	Sys->cnt_2 = 0 ;
+	Sys->cnt_1 = end_talk_msg_tbl[no][Sys->cnt_2].time ;
+	Sys->pic_no = player_work[Sys->win_player].pl_id * 3 ;
 	nfInit( 0 ) ;
 }
 
 /* each line in its turn, and the picture of the member that says it */
-static void end_talk_msg_move( void )
+static void dm20_01_mes_move( void )
 {
 	PLAYER_WORK *pl ;
 	Sint16 no, line ;
 	Sint8 chr ;
 	Sint8 m ;
 
-	if( Sys->timer3 == 1 ) no = 3 ;
-	else no = pl_work[Sys->winner].team_cnt - 1 ;
-	if( Sys->timer1 < 0 ) return ;
-	if( -- Sys->timer1 == 0 ){
-		Sys->timer2 ++ ;
-		Sys->timer1 = end_talk_msg_tbl[no][Sys->timer2].time ;
-		if( Sys->timer1 < 0 ) return ;
-		if( end_talk_msg_tbl[no][Sys->timer2].member - 1 > 0 ){
-			m = end_talk_msg_tbl[no][Sys->timer2].member ;
+	if( Sys->cnt_3 == 1 ) no = 3 ;
+	else no = player_work[Sys->win_player].team_cnt - 1 ;
+	if( Sys->cnt_1 < 0 ) return ;
+	if( -- Sys->cnt_1 == 0 ){
+		Sys->cnt_2 ++ ;
+		Sys->cnt_1 = end_talk_msg_tbl[no][Sys->cnt_2].time ;
+		if( Sys->cnt_1 < 0 ) return ;
+		if( end_talk_msg_tbl[no][Sys->cnt_2].member - 1 > 0 ){
+			m = end_talk_msg_tbl[no][Sys->cnt_2].member ;
 			m = m - 1 ;
-			chr = pl_work[Sys->winner].team_pl_type[0] ;	/* not used */
-			pl = &pl_work[Sys->winner] ;
-			Sys->pic_no = pl->pl_index * 3 + m ;
-			tex_req_no = 9 ;
+			chr = player_work[Sys->win_player].team_pl_type[0] ;	/* not used */
+			pl = &player_work[Sys->win_player] ;
+			Sys->pic_no = pl->pl_id * 3 + m ;
+			reload_flag = 9 ;
 		}
 	}
-	if( end_talk_msg_tbl[no][Sys->timer2].member >= 0 ){
-		line = end_talk_msg_tbl[no][Sys->timer2].no ;
+	if( end_talk_msg_tbl[no][Sys->cnt_2].member >= 0 ){
+		line = end_talk_msg_tbl[no][Sys->cnt_2].no ;
 		dm_mes_put00( line, 1, 0 ) ;
 	}
 }
@@ -859,101 +859,101 @@ static void end_talk_msg_move( void )
 /****************************************************************/
 /*			The models											*/
 /****************************************************************/
-static void end_talk_obj_set( void )
+static void dm20_01_work_set( void )
 {
 	PLAYER_WORK *ew ;
 	int i ;
 
 	for( i = 0 ; ; i ++ ){
-		if( end_talk_obj_tbl[Sys->timer3][i].obj < 0 ) return ;
-		if( end_talk_obj_tbl[Sys->timer3][i].obj == 54 ){
-			if( ( ew = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
+		if( end_talk_obj_tbl[Sys->cnt_3][i].obj < 0 ) return ;
+		if( end_talk_obj_tbl[Sys->cnt_3][i].obj == 54 ){
+			if( ( ew = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
 		} else {
-			if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
+			if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
 		}
-		ew->work_func = end_talk_obj_move ;
+		ew->jmp_addr = dm20_01_work_move ;
 		ew->rate_gy = i ;
-		/* a model's bytes: sub_no its member, type its routine (end_talk_kind_jmp), dir its model */
-		ew->sub_no = end_talk_obj_tbl[Sys->timer3][i].member ;
-		ew->type = end_talk_obj_tbl[Sys->timer3][i].kind ;
-		ew->dir = end_talk_obj_tbl[Sys->timer3][i].obj ;
-		ew->disp_flag = 0 ;
+		/* a model's bytes: id its member, type its routine (dm20_01_work_move_jp), dir its model */
+		ew->id = end_talk_obj_tbl[Sys->cnt_3][i].member ;
+		ew->type = end_talk_obj_tbl[Sys->cnt_3][i].kind ;
+		ew->dir = end_talk_obj_tbl[Sys->cnt_3][i].obj ;
+		ew->in_screen = 0 ;
 	}
 }
 
 /* its keys while the talk runs, then its kind's move */
-static void end_talk_obj_move( PLAYER_WORK *ew )
+static void dm20_01_work_move( PLAYER_WORK *ew )
 {
-	static void ( *end_talk_kind_jmp[] )( PLAYER_WORK *ew ) = {
-		end_talk_kind0, end_talk_kind1, end_talk_kind2, end_talk_kind3,
-		end_talk_kind4, end_talk_kind5, end_talk_kind6,
+	static void ( *dm20_01_work_move_jp[] )( PLAYER_WORK *ew ) = {
+		dm20_01_work_move_00, dm20_01_work_move_01, dm20_01_work_move_02, dm20_01_work_move_03,
+		dm20_01_work_move_04, dm20_01_work_move_05, dm20_01_work_move_06,
 	} ;
 	END_TALK_OBJ *obj ;
 	END_TALK_KEY **keys, *key ;
 
-	if( Sys->exit_flag > 2 ){
-		ew->disp_flag = 0 ;
-		end_talk_obj_free( ew ) ;
+	if( Sys->r_no_7 > 2 ){
+		ew->in_screen = 0 ;
+		dm20_01_work_die( ew ) ;
 		return ;
 	}
 	if( ew->routine_0 ){
-		obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-		keys = end_talk_key_tbl[Sys->timer3] ;
+		obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+		keys = end_talk_key_tbl[Sys->cnt_3] ;
 		if( -- ew->timer0 <= 0 ){
 			ew->rate_gx ++ ;
 			key = &keys[obj->key][ew->rate_gx] ;
 			ew->timer0 = key->time ;
 			if( ew->timer0 < 0 ){
-				ew->disp_flag = 0 ;
-				end_talk_obj_free( ew ) ;
+				ew->in_screen = 0 ;
+				dm20_01_work_die( ew ) ;
 				return ;
 			}
-			ew->disp_flag = key->disp ;
+			ew->in_screen = key->disp ;
 		}
 	}
-	end_talk_kind_jmp[ew->type]( ew ) ;
+	dm20_01_work_move_jp[ew->type]( ew ) ;
 }
 
 /* a model set and moved by its keys */
-static void end_talk_kind0( PLAYER_WORK *ew )
+static void dm20_01_work_move_00( PLAYER_WORK *ew )
 {
-	static void ( *end_talk_kind0_jmp[] )( PLAYER_WORK *ew ) = {
-		end_talk_kind0_init, end_talk_kind0_move,
+	static void ( *dm20_01_work_move00_jp[] )( PLAYER_WORK *ew ) = {
+		dm20_01_work_move_00_00, dm20_01_work_move_00_01,
 	} ;
 
-	end_talk_kind0_jmp[ew->routine_0]( ew ) ;
+	dm20_01_work_move00_jp[ew->routine_0]( ew ) ;
 }
 
-static void end_talk_kind0_init( PLAYER_WORK *ew )
+static void dm20_01_work_move_00_00( PLAYER_WORK *ew )
 {
 	END_TALK_OBJ *obj ;
 	END_TALK_KEY **keys, *key ;
 
 	ew->rate_gx = 0 ;
 	ew->routine_0 ++ ;
-	obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-	keys = end_talk_key_tbl[Sys->timer3] ;
+	obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+	keys = end_talk_key_tbl[Sys->cnt_3] ;
 	key = &keys[obj->key][ew->rate_gx] ;
 	ew->pos = end_talk_pos[key->pos] ;
 	ew->scale = end_talk_scale[key->scale] ;
 	ew->col = end_talk_col[key->pos] ;	/* by its place, not its colour */
-	ew->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
+	ew->draw_type = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
 	ew->obj_no = obj->obj ;
 	ew->obj = scene_head->obj[obj->obj] ;
 	ew->timer0 = key->time ;
-	ew->disp_flag = key->disp ;
+	ew->in_screen = key->disp ;
 }
 
 /* at its key, or moved to its size and colour from the key before */
-static void end_talk_kind0_move( PLAYER_WORK *ew )
+static void dm20_01_work_move_00_01( PLAYER_WORK *ew )
 {
 	END_TALK_OBJ *obj ;
 	END_TALK_KEY **keys, *key, *old ;
 	Sint32 n, t ;
 	VEC3 *tbl ;
 
-	obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-	keys = end_talk_key_tbl[Sys->timer3] ;
+	obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+	keys = end_talk_key_tbl[Sys->cnt_3] ;
 	key = &keys[obj->key][ew->rate_gx] ;
 	if( key->jump ){
 		ew->pos = end_talk_pos[key->pos] ;
@@ -967,28 +967,28 @@ static void end_talk_kind0_move( PLAYER_WORK *ew )
 	t = key->time - ew->timer0 ;
 	if( old->scale != key->scale ){
 		tbl = end_talk_scale ;
-		ew->scale = end_talk_vec_move( &tbl[old->scale], &tbl[key->scale], n, t ) ;
+		ew->scale = dm20_01_calc_point3( &tbl[old->scale], &tbl[key->scale], n, t ) ;
 	}
 	if( old->col != key->col ){
-		ew->obj_flag |= OBJ_TRNSL | OBJ_FADE ;
-		ew->col.a = end_talk_float_move( end_talk_col[old->col].a, end_talk_col[key->col].a, n, t ) ;
-		ew->col.r = end_talk_float_move( end_talk_col[old->col].r, end_talk_col[key->col].r, n, t ) ;
-		ew->col.g = end_talk_float_move( end_talk_col[old->col].g, end_talk_col[key->col].g, n, t ) ;
-		ew->col.b = end_talk_float_move( end_talk_col[old->col].b, end_talk_col[key->col].b, n, t ) ;
+		ew->draw_type |= OBJ_TRNSL | OBJ_FADE ;
+		ew->col.a = dm20_01_calc_point( end_talk_col[old->col].a, end_talk_col[key->col].a, n, t ) ;
+		ew->col.r = dm20_01_calc_point( end_talk_col[old->col].r, end_talk_col[key->col].r, n, t ) ;
+		ew->col.g = dm20_01_calc_point( end_talk_col[old->col].g, end_talk_col[key->col].g, n, t ) ;
+		ew->col.b = dm20_01_calc_point( end_talk_col[old->col].b, end_talk_col[key->col].b, n, t ) ;
 	}
 }
 
 /* a piece that falls, turning, from its place again and again */
-static void end_talk_kind1( PLAYER_WORK *ew )
+static void dm20_01_work_move_01( PLAYER_WORK *ew )
 {
-	static void ( *end_talk_kind1_jmp[] )( PLAYER_WORK *ew ) = {
-		end_talk_kind1_init, end_talk_kind1_move,
+	static void ( *dm20_01_work_move01_jp[] )( PLAYER_WORK *ew ) = {
+		dm20_01_work_move_01_00, dm20_01_work_move_01_01,
 	} ;
 
-	end_talk_kind1_jmp[ew->routine_0]( ew ) ;
+	dm20_01_work_move01_jp[ew->routine_0]( ew ) ;
 }
 
-static void end_talk_kind1_init( PLAYER_WORK *ew )
+static void dm20_01_work_move_01_00( PLAYER_WORK *ew )
 {
 	Sint8 col[12] = { 3, 5, 4, 3, 4, 5, 3, 5, 3, 4, 5, 5 } ;
 	Sint8 time[12] = { 0, 8, 20, 8, 16, 42, 18, 24, 36, 0, 0, 0 } ;
@@ -999,35 +999,35 @@ static void end_talk_kind1_init( PLAYER_WORK *ew )
 
 	ew->routine_0 ++ ;
 	ew->rate_gx = 0 ;
-	obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-	keys = end_talk_key_tbl[Sys->timer3] ;
+	obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+	keys = end_talk_key_tbl[Sys->cnt_3] ;
 	key = &keys[obj->key][ew->rate_gx] ;
-	ew->obj_flag = OBJ_POS | OBJ_ROT_X | OBJ_FADE ;
-	ew->pos = end_talk_fall_pos[ew->sub_no] ;
+	ew->draw_type = OBJ_POS | OBJ_ROT_X | OBJ_FADE ;
+	ew->pos = end_talk_fall_pos[ew->id] ;
 	ew->spd = spd[0] ;
-	ew->rate_y = col[ew->sub_no] ;
+	ew->rate_y = col[ew->id] ;
 	ew->col = end_talk_col[ew->rate_y] ;
-	ew->rot.x = rot[ew->sub_no] * 18 ;
+	ew->rot.x = rot[ew->id] * 18 ;
 	ew->rot.y = 18.0f ;
 	ew->obj_no = obj->obj ;
 	ew->obj = scene_head->obj[obj->obj] ;
-	ew->timer1 = time[ew->sub_no] ;
+	ew->timer1 = time[ew->id] ;
 	ew->rate_x = 180 ;
 	ew->timer0 = key->time ;
-	ew->disp_flag = key->disp ;
+	ew->in_screen = key->disp ;
 }
 
-static void end_talk_kind1_move( PLAYER_WORK *ew )
+static void dm20_01_work_move_01_01( PLAYER_WORK *ew )
 {
 	END_TALK_OBJ *obj ;
 	END_TALK_KEY **keys, *key ;
 
-	obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-	keys = end_talk_key_tbl[Sys->timer3] ;
+	obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+	keys = end_talk_key_tbl[Sys->cnt_3] ;
 	key = &keys[obj->key][ew->rate_gx] ;
 	if( -- ew->timer1 <= 0 ){
 		ew->timer1 = ew->rate_x ;
-		ew->pos = end_talk_fall_pos[ew->sub_no] ;
+		ew->pos = end_talk_fall_pos[ew->id] ;
 	}
 	ew->col = end_talk_col[key->col] ;
 	ew->col.r = ew->col.r * end_talk_col[ew->rate_y].r ;
@@ -1041,16 +1041,16 @@ static void end_talk_kind1_move( PLAYER_WORK *ew )
 }
 
 /* a bird that flies across, its wings beating, again and again */
-static void end_talk_kind2( PLAYER_WORK *ew )
+static void dm20_01_work_move_02( PLAYER_WORK *ew )
 {
-	static void ( *end_talk_kind2_jmp[] )( PLAYER_WORK *ew ) = {
-		end_talk_kind2_init, end_talk_kind2_move,
+	static void ( *dm20_01_work_move02_jp[] )( PLAYER_WORK *ew ) = {
+		dm20_01_work_move_02_00, dm20_01_work_move_02_01,
 	} ;
 
-	end_talk_kind2_jmp[ew->routine_0]( ew ) ;
+	dm20_01_work_move02_jp[ew->routine_0]( ew ) ;
 }
 
-static void end_talk_kind2_init( PLAYER_WORK *ew )
+static void dm20_01_work_move_02_00( PLAYER_WORK *ew )
 {
 	VEC3 spd = { -0.25f, -0.9375f, -0.375f } ;
 	END_TALK_OBJ *obj ;
@@ -1060,61 +1060,61 @@ static void end_talk_kind2_init( PLAYER_WORK *ew )
 
 	ew->routine_0 ++ ;
 	ew->rate_gx = 0 ;
-	obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-	keys = end_talk_key_tbl[Sys->timer3] ;
+	obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+	keys = end_talk_key_tbl[Sys->cnt_3] ;
 	key = &keys[obj->key][ew->rate_gx] ;
-	i = ew->sub_no % 4 ;
-	ew->obj_flag = OBJ_POS | OBJ_FADE ;
+	i = ew->id % 4 ;
+	ew->draw_type = OBJ_POS | OBJ_FADE ;
 	ew->pos = end_talk_fly_pos[i] ;
 	ew->spd = spd ;
-	ew->sub_type = obj->obj ;
+	ew->type0 = obj->obj ;
 	ew->col = end_talk_col[key->col] ;
 	ew->obj_no = obj->obj ;
 	ew->obj = scene_head->obj[obj->obj] ;
 	ew->rate_x = 600 ;
 	ew->timer0 = key->time ;
-	ew->disp_flag = key->disp ;
-	if( ew->sub_no < 4 ){
+	ew->in_screen = key->disp ;
+	if( ew->id < 4 ){
 		ew->timer1 = ew->rate_x ;
 	} else {
 		ew->timer1 = ew->rate_x / 2 ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 	}
 	time = 280 ;
 	ew->timer1 -= time ;
 	ew->pos.x = ew->spd.x * time + ew->pos.x ;
 	ew->pos.y = ew->spd.y * time + ew->pos.y ;
 	ew->pos.z = ew->spd.z * time + ew->pos.z ;
-	ew->timer2 = ew->sub_no * 6 ;
+	ew->utimer = ew->id * 6 ;
 }
 
-static void end_talk_kind2_move( PLAYER_WORK *ew )
+static void dm20_01_work_move_02_01( PLAYER_WORK *ew )
 {
 	Sint8 model[4] = { 14, 15, 2, 15 } ;
 	END_TALK_OBJ *obj ;
 	END_TALK_KEY **keys, *key ;
 	Sint8 i ;
 
-	obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-	keys = end_talk_key_tbl[Sys->timer3] ;
+	obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+	keys = end_talk_key_tbl[Sys->cnt_3] ;
 	key = &keys[obj->key][ew->rate_gx] ;
 	if( -- ew->timer1 <= 0 ){
 		ew->timer1 = ew->rate_x ;
-		i = ew->sub_no % 4 ;
+		i = ew->id % 4 ;
 		ew->pos = end_talk_fly_pos[i] ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	}
 	ew->pos.x = ew->pos.x + ew->spd.x ;
 	ew->pos.y = ew->pos.y + ew->spd.y ;
 	ew->pos.z = ew->pos.z + ew->spd.z ;
 	ew->col = end_talk_col[key->col] ;
-	ew->timer2 ++ ;
-	ew->obj_no = model[ew->timer2 / 8 % 4] ;
-	ew->obj = scene_head->obj[model[ew->timer2 / 8 % 4]] ;
+	ew->utimer ++ ;
+	ew->obj_no = model[ew->utimer / 8 % 4] ;
+	ew->obj = scene_head->obj[model[ew->utimer / 8 % 4]] ;
 }
 
 /* a member of the team, shown at the place for its size */
-static void end_talk_kind3( PLAYER_WORK *ew )
+static void dm20_01_work_move_03( PLAYER_WORK *ew )
 {
 	static Sint8 end_talk_member_pos[][4] = { { 1, 0, 0, 0 }, { 16, 17, 0, 0 }, { 1, 2, 3, 0 } } ;
 	END_TALK_OBJ *obj ;
@@ -1122,90 +1122,90 @@ static void end_talk_kind3( PLAYER_WORK *ew )
 	Sint16 n ;
 	Sint16 win ;
 
-	obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-	keys = end_talk_key_tbl[Sys->timer3] ;
+	obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+	keys = end_talk_key_tbl[Sys->cnt_3] ;
 	key = &keys[obj->key][ew->rate_gx] ;
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
 		ew->rate_gx = 0 ;
-		win = Sys->winner ;
-		n = pl_work[win].team_cnt - 1 ;
-		if( ew->sub_no > n ){
-			ew->disp_flag = 0 ;
+		win = Sys->win_player ;
+		n = player_work[win].team_cnt - 1 ;
+		if( ew->id > n ){
+			ew->in_screen = 0 ;
 			ew->routine_0 ++ ;
 			return ;
 		}
-		ew->obj_flag = OBJ_POS | OBJ_FADE ;
-		ew->pos = end_talk_pos[end_talk_member_pos[n][ew->sub_no]] ;
+		ew->draw_type = OBJ_POS | OBJ_FADE ;
+		ew->pos = end_talk_pos[end_talk_member_pos[n][ew->id]] ;
 		ew->timer0 = key->time ;
 		ew->obj_no = ew->dir ;
 		ew->obj = scene_head->obj[ew->dir] ;
 	case 1 :
 		ew->col = end_talk_col[key->col] ;
-		ew->disp_flag = key->disp ;
+		ew->in_screen = key->disp ;
 		break ;
 	}
 }
 
 /* the name of the member that speaks, once shown */
-static void end_talk_kind4( PLAYER_WORK *ew )
+static void dm20_01_work_move_04( PLAYER_WORK *ew )
 {
 	END_TALK_OBJ *obj ;
 	END_TALK_KEY **keys, *key ;
 	Sint16 member ;
 
-	obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-	keys = end_talk_key_tbl[Sys->timer3] ;
+	obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+	keys = end_talk_key_tbl[Sys->cnt_3] ;
 	key = &keys[obj->key][ew->rate_gx] ;
-	member = end_talk_msg_tbl[pl_work[Sys->winner].team_cnt - 1][Sys->timer2].member - 1 ;
+	member = end_talk_msg_tbl[player_work[Sys->win_player].team_cnt - 1][Sys->cnt_2].member - 1 ;
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
 		ew->rate_gx = 0 ;
-		ew->master_w = &pl_work[Sys->winner] ;
-		ew->obj_flag = OBJ_POS | OBJ_FADE | OBJ_UV_SCROLL ;
-		ew->pos = end_talk_pos[key->pos + ew->sub_no] ;
+		ew->master_add = &player_work[Sys->win_player] ;
+		ew->draw_type = OBJ_POS | OBJ_FADE | OBJ_UV_SCROLL ;
+		ew->pos = end_talk_pos[key->pos + ew->id] ;
 		ew->timer0 = key->time ;
 		ew->obj_no = ew->dir ;
 		ew->obj = scene_head->obj[ew->dir] ;
 	case 1 :
 		ew->col = end_talk_col[key->col] ;
-		ew->disp_flag = key->disp ;
-		if( !ew->disp_flag ) break ;
+		ew->in_screen = key->disp ;
+		if( !ew->in_screen ) break ;
 		ew->routine_0 ++ ;
 	case 2 :
 		if( member < 0 ){
 			ew->routine_0 ++ ;
 			return ;
 		}
-		name_chr_set( ew, member ) ;
+		EndingNameSet( ew, member ) ;
 		break ;
 	}
 }
 
 /* a model that bobs up and down while shown */
-static void end_talk_kind5( PLAYER_WORK *ew )
+static void dm20_01_work_move_05( PLAYER_WORK *ew )
 {
 	END_TALK_OBJ *obj ;
 	END_TALK_KEY **keys, *key ;
 
-	obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-	keys = end_talk_key_tbl[Sys->timer3] ;
+	obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+	keys = end_talk_key_tbl[Sys->cnt_3] ;
 	key = &keys[obj->key][ew->rate_gx] ;
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
 		ew->rate_gx = 0 ;
-		ew->obj_flag = OBJ_POS ;
+		ew->draw_type = OBJ_POS ;
 		ew->pos = end_talk_pos[key->pos] ;
 		ew->timer0 = key->time ;
 		ew->timer1 = 0 ;
 		ew->obj_no = ew->dir ;
 		ew->obj = scene_head->obj[ew->dir] ;
 	case 1 :
-		ew->disp_flag = key->disp ;
-		if( ew->disp_flag ){
+		ew->in_screen = key->disp ;
+		if( ew->in_screen ){
 			ew->timer1 ++ ;
 			ew->pos.y = ew->timer1 / 2 % 2 * 2 ;
 		}
@@ -1214,19 +1214,19 @@ static void end_talk_kind5( PLAYER_WORK *ew )
 }
 
 /* a model in its colour */
-static void end_talk_kind6( PLAYER_WORK *ew )
+static void dm20_01_work_move_06( PLAYER_WORK *ew )
 {
 	END_TALK_OBJ *obj ;
 	END_TALK_KEY **keys, *key ;
 
-	obj = &end_talk_obj_tbl[Sys->timer3][ew->rate_gy] ;
-	keys = end_talk_key_tbl[Sys->timer3] ;
+	obj = &end_talk_obj_tbl[Sys->cnt_3][ew->rate_gy] ;
+	keys = end_talk_key_tbl[Sys->cnt_3] ;
 	key = &keys[obj->key][ew->rate_gx] ;
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
 		ew->rate_gx = 0 ;
-		ew->obj_flag = OBJ_POS | OBJ_FADE ;
+		ew->draw_type = OBJ_POS | OBJ_FADE ;
 		ew->pos = end_talk_pos[key->pos] ;
 		ew->col = end_talk_col[key->col] ;
 		ew->timer0 = key->time ;
@@ -1234,20 +1234,20 @@ static void end_talk_kind6( PLAYER_WORK *ew )
 		ew->obj_no = ew->dir ;
 		ew->obj = scene_head->obj[ew->dir] ;
 	case 1 :
-		ew->disp_flag = key->disp ;
-		if( ew->disp_flag ){
+		ew->in_screen = key->disp ;
+		if( ew->in_screen ){
 		}
 		break ;
 	}
 }
 
-static void end_talk_obj_free( PLAYER_WORK *ew )
+static void dm20_01_work_die( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }
 
 /* the place t frames of n from one place to another */
-static VEC3 end_talk_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
+static VEC3 dm20_01_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
 {
 	VEC3 v ;
 	float fn, ft ;
@@ -1261,7 +1261,7 @@ static VEC3 end_talk_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
 }
 
 /* and a value */
-static float end_talk_float_move( float from, float to, Sint32 n, Sint32 t )
+static float dm20_01_calc_point( float from, float to, Sint32 n, Sint32 t )
 {
 	float fn, ft, v ;
 

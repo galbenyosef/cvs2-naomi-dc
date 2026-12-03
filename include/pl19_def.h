@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	sp_timer ;	/* 3c4: the Kaiser Wave's charge, and the God Press's frames left */
 	Uint8	kaiser_level ;	/* 3c5: the Kaiser Wave's level */
@@ -13,6 +13,6 @@ typedef struct {
 	Sint16	bounce_flag ;	/* 3c8: the Gigantic Pressure's bounce along the ground */
 	Uint8	unk_3ca ;
 } PL19_LOCAL ;
-#define	PL19_LW( w )	( ( PL19_LOCAL * )( w )->tlocal )
+#define	PL19_LW( w )	( ( PL19_LOCAL * )( w )->local_work )
 
 #endif

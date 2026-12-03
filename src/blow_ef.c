@@ -13,8 +13,8 @@ typedef struct BLOW_FRAME {
 
 static void ef_work_comn( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no ) ;
 static void set09_mv( PLAYER_WORK *ew ) ;
-static void blow_frame_set( PLAYER_WORK *ew, BLOW_FRAME *f ) ;
-static Sint8 blow_frame_next( PLAYER_WORK *ew ) ;
+static void set09_char_set( PLAYER_WORK *ew, BLOW_FRAME *f ) ;
+static Sint8 set09_char_move( PLAYER_WORK *ew ) ;
 
 /* the flash's size and brightness, and the burst's */
 static TBL_POINT blow_s0[4] = { { 22, 0 }, { 44, 5 }, { 56, 10 }, { 67, 25 } } ;
@@ -43,7 +43,7 @@ void ef_explosion_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
 	Sint8 no ;
 
-	if( w->rl_flag ) x = w->xyz.x.w.h - x ;
+	if( w->chr_dir ) x = w->xyz.x.w.h - x ;
 	else x += w->xyz.x.w.h ;
 	y += w->xyz.y.w.h ;
 	no = Rnd() & 15 ;
@@ -59,30 +59,30 @@ static void ef_work_comn( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no )
 	PLAYER_WORK *ew ;
 
 	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = set09_mv ;
-	ew->master_w = w ;
+	ew->jmp_addr = set09_mv ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->pl_index ;
-	ew->obj_flag = 0 ;
+	ew->pl_no = w->pl_id ;
+	ew->draw_type = 0 ;
 	ew->type = kind ;
-	ew->sub_type = no ;
+	ew->type0 = no ;
 	ew->obj_no = blow_no[ew->type] ;
 	ew->obj = effect_head->obj[blow_no[ew->type]] ;
-	ew->prio = kind == 0 ? 5 : 2 ;
+	ew->obj_prio = kind == 0 ? 5 : 2 ;
 	ew->xyz.x.w.h = x ;
 	ew->xyz.y.w.h = y ;
 	ew->scale.x = 1.0f ;
 	ew->scale.y = 1.0f ;
 	ew->scale.z = 1.0f ;
-	ew->rl_flag = w->rl_flag ;
-	ew->disp_ang = ew->sub_type * 0x1000 + 0x800 ;
+	ew->chr_dir = w->chr_dir ;
+	ew->disp_ang = ew->type0 * 0x1000 + 0x800 ;
 	if( kind == 0 ){
-		ew->obj_flag |= OBJ_FADE ;
+		ew->draw_type |= OBJ_FADE ;
 		ew->col.r = ew->col.g = ew->col.b = 1.0f ;
 	}
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
-	ew->obj_flag |= OBJ_TRNSL_MODE ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
+	ew->draw_type |= OBJ_TRNSL_MODE ;
 }
 
 /*==============================================================*/
@@ -93,10 +93,10 @@ static void set09_mv( PLAYER_WORK *ew )
 {
 	switch( ew->routine_0 ){
 	case 0 :
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
 		ew->timer0 = 0 ;
-		blow_frame_set( ew, blow_anim[ew->type] ) ;
+		set09_char_set( ew, blow_anim[ew->type] ) ;
 	case 1 :
 		ew->scale.x = motion_float_liner( blow_tbl[ew->type * 2], ew->timer0, blow_cnt[ew->type * 2] ) / 16.0f ;
 		ew->scale.y = motion_float_liner( blow_tbl[ew->type * 2], ew->timer0, blow_cnt[ew->type * 2] ) / 16.0f ;
@@ -104,9 +104,9 @@ static void set09_mv( PLAYER_WORK *ew )
 		ew->col.g = ew->col.b = ew->col.r ;
 		ew->timer0 ++ ;
 		if( ew->timer0 >= blow_end[ew->type] ) ew->timer0 = blow_end[ew->type] ;
-		if( Sys->finish_timer > -1 ) ew->disp_flag = 1 ;
-		else ew->disp_flag = 0 ;
-		if( blow_frame_next( ew ) < 0 ) Push_work( ew ) ;
+		if( Sys->akebono_timer > -1 ) ew->in_screen = 1 ;
+		else ew->in_screen = 0 ;
+		if( set09_char_move( ew ) < 0 ) Push_work( ew ) ;
 		break ;
 	}
 }
@@ -115,9 +115,9 @@ static void set09_mv( PLAYER_WORK *ew )
 /*			A frame of its pictures: its time, its end and its	*/
 /*			picture											*/
 /*==============================================================*/
-static void blow_frame_set( PLAYER_WORK *ew, BLOW_FRAME *f )
+static void set09_char_set( PLAYER_WORK *ew, BLOW_FRAME *f )
 {
-	ew->cg_adrs = ( FRAME_DATA * )f ;
+	ew->code_ptr = ( FRAME_DATA * )f ;
 	BLOW_WK( ew )->time = f->time ;
 	BLOW_WK( ew )->flag = f->flag ;
 	BLOW_WK( ew )->no = f->no ;
@@ -129,15 +129,15 @@ static void blow_frame_set( PLAYER_WORK *ew, BLOW_FRAME *f )
 /*			Its next frame when this one's time is up; less		*/
 /*			than 0 when the last is done						*/
 /*==============================================================*/
-static Sint8 blow_frame_next( PLAYER_WORK *ew )
+static Sint8 set09_char_move( PLAYER_WORK *ew )
 {
-	BLOW_FRAME *f = ( BLOW_FRAME * )ew->cg_adrs ;
+	BLOW_FRAME *f = ( BLOW_FRAME * )ew->code_ptr ;
 	Sint8 end = 0 ;
 
 	if( -- BLOW_WK( ew )->time == 0 ){
 		if( ( end = BLOW_WK( ew )->flag & 0x80 ) == 0 ){
 			f ++ ;
-			blow_frame_set( ew, f ) ;
+			set09_char_set( ew, f ) ;
 		}
 	}
 	return end ;

@@ -10,29 +10,29 @@
 void host_fight(HOST_FIGHT* f) {
     int i;
     for (i = 0; i < 2; i++) {
-        const PLAYER_WORK* w = &pl_work[i];
+        const PLAYER_WORK* w = &player_work[i];
         HOST_FIGHTER* p = &f->pl[i];
-        p->vitality = w->vitality;
-        p->vital_max = w->vital_max;
-        p->gauge = w->gauge;
+        p->vitality = w->damage_new;
+        p->vital_max = w->damage_max;
+        p->gauge = w->sp_gauge;
         p->be_flag = w->be_flag;
         p->pl_type = w->pl_type;
-        p->groove_no = w->groove_no;
-        p->groove_type = w->groove_type;
-        p->cpu_flag = w->cpu_flag;
+        p->groove_no = w->pl_ism_flag;
+        p->groove_type = w->gauge_type;
+        p->cpu_flag = w->pl_enemy_flag;
         p->round_win_cnt = w->round_win_cnt;
         p->guard_point = w->guard_point;
         p->stun_point = w->stun_point;
         p->stun_max = w->stun_max;
-        p->ko_flag = w->ko_flag;
-        p->max_timer = w->max_timer;
-        p->orig_combo_timer = w->orig_combo_timer;
+        p->ko_flag = w->pl_dead_vc;
+        p->max_timer = w->power_up_flag;
+        p->orig_combo_timer = w->oricom_flag;
     }
-    f->round_time = sys_work.round_time;
-    f->round_no = sys_work.round_no;
-    f->round_over = sys_work.round_over;
-    f->time_over = sys_work.time_over;
-    f->winner = sys_work.winner;
-    f->round_result = sys_work.round_result;
-    f->battle_type = sys_work.battle_type;
+    f->round_time = SystemWork.round_timer0;
+    f->round_no = SystemWork.round;
+    f->round_over = SystemWork.round_clr_flag;
+    f->time_over = SystemWork.time_over_flag;
+    f->winner = SystemWork.win_player;
+    f->round_result = SystemWork.ko_status;
+    f->battle_type = SystemWork.battle_type;
 }

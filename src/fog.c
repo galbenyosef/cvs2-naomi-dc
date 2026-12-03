@@ -13,13 +13,13 @@ void fog_table_set( void )
 	Sint32 i ;
 
 	i = 0 ;
-	while( i < fog_work.len ){
-		fog_work.table[i] = 1.0f - ( Float )i / fog_work.len ;
+	while( i < fog_work.fogi ){
+		fog_work.fog[i] = 1.0f - ( Float )i / fog_work.fogi ;
 		i ++ ;
 	}
-	for( ; i < FOG_TABLE ; i ++ ) fog_work.table[i] = 0.0f ;
-	nlFogDensityF( fog_work.density ) ;
-	nlFogTableColor( fog_work.col ) ;
+	for( ; i < FOG_TABLE ; i ++ ) fog_work.fog[i] = 0.0f ;
+	nlFogDensityF( fog_work.fdensity ) ;
+	nlFogTableColor( fog_work.fcol ) ;
 }
 
 /****************************************************************/
@@ -27,7 +27,7 @@ void fog_table_set( void )
 /****************************************************************/
 void fog_disp( void )
 {
-	if( fog_work.on ) nlFogTableSet( fog_work.table ) ;
+	if( fog_work.scrn_flag ) nlFogTableSet( fog_work.fog ) ;
 	else nlFogTableOff() ;
 }
 

@@ -13,39 +13,39 @@
 
 /* a fight of one on each side: on the Dreamcast, always in survival, training and the replays */
 #ifdef TARGET_DC
-#define VS_SINGLE	( Sys->home_mode == HOME_SURVIVAL || Sys->home_mode == HOME_TRAINING || Sys->home_mode == HOME_REPLAY \
-			|| ( Sys->home_mode == HOME_ARCADE && Sys->battle_type == BATTLE_SINGLE ) || ( Sys->home_mode == HOME_VERSUS && Sys->battle_type == BATTLE_SINGLE ) )
+#define VS_SINGLE	( Sys->cs_mode_flag == HOME_SURVIVAL || Sys->cs_mode_flag == HOME_TRAINING || Sys->cs_mode_flag == HOME_REPLAY \
+			|| ( Sys->cs_mode_flag == HOME_ARCADE && Sys->battle_type == BATTLE_SINGLE ) || ( Sys->cs_mode_flag == HOME_VERSUS && Sys->battle_type == BATTLE_SINGLE ) )
 #else
 #define VS_SINGLE	( Sys->battle_type == BATTLE_SINGLE )
 #endif
 
-static void vs_key_cnt( PLAYER_WORK *w, Sint16 *key ) ;
-static void vs_key_get( PLAYER_WORK *w, Sint16 *key ) ;
-static void vs_pos_set( PLAYER_WORK *w, Sint16 no ) ;
-static void vs_pos_move( PLAYER_WORK *w ) ;
-static void vs_rot_move( PLAYER_WORK *w ) ;
-static void vs_scale_move( PLAYER_WORK *w ) ;
-static void vs_fade_move( PLAYER_WORK *w ) ;
+static void get_tbl_num( PLAYER_WORK *w, Sint16 *key ) ;
+static void get_seq_idx( PLAYER_WORK *w, Sint16 *key ) ;
+static void dm03_tbl_set( PLAYER_WORK *w, Sint16 no ) ;
+static void dm03_pos_set( PLAYER_WORK *w ) ;
+static void dm03_ang_set( PLAYER_WORK *w ) ;
+static void dm03_scl_set( PLAYER_WORK *w ) ;
+static void dm03_alp_set( PLAYER_WORK *w ) ;
 static void dm03_id00( PLAYER_WORK *w ) ;
 static void dm03_id00_init( PLAYER_WORK *w ) ;
 static void dm03_id00_move( PLAYER_WORK *w ) ;
 static void dm03_id01( PLAYER_WORK *w ) ;
-static void vs_obj1_0( PLAYER_WORK *w ) ;
-static void vs_obj1_1( PLAYER_WORK *w ) ;
-static void vs_obj2( PLAYER_WORK *w ) ;
+static void dm03_id01_init( PLAYER_WORK *w ) ;
+static void dm03_id01_move( PLAYER_WORK *w ) ;
+static void dm03_id02( PLAYER_WORK *w ) ;
 static void dm03_id02_init( PLAYER_WORK *w ) ;
 static void dm03_id02_move( PLAYER_WORK *w ) ;
-static void vs_obj3( PLAYER_WORK *w ) ;
+static void dm03_id03( PLAYER_WORK *w ) ;
 static void dm03_id03_init( PLAYER_WORK *w ) ;
 static void dm03_id03_move( PLAYER_WORK *w ) ;
-static void vs_obj4( PLAYER_WORK *w ) ;
-static void vs_obj4_0( PLAYER_WORK *w ) ;
+static void dm03_id04( PLAYER_WORK *w ) ;
+static void dm03_id04_init( PLAYER_WORK *w ) ;
 static void dm03_id04_move( PLAYER_WORK *w ) ;
 static void dm03_id05( PLAYER_WORK *w ) ;
 static void dm03_id05_init( PLAYER_WORK *w ) ;
 static void dm03_id05_move( PLAYER_WORK *w ) ;
 static void dm03_id06( PLAYER_WORK *w ) ;
-static void vs_obj6_tex( PLAYER_WORK *w ) ;
+static void id06_uv_set( PLAYER_WORK *w ) ;
 static void dm03_id06_init( PLAYER_WORK *w ) ;
 static void dm03_id06_move( PLAYER_WORK *w ) ;
 static void dm03_id07( PLAYER_WORK *w ) ;
@@ -54,16 +54,16 @@ static void dm03_id07_move( PLAYER_WORK *w ) ;
 static void dm03_id08( PLAYER_WORK *w ) ;
 static void dm03_id08_init( PLAYER_WORK *w ) ;
 static void dm03_id08_move( PLAYER_WORK *w ) ;
-static void vs_obj9( PLAYER_WORK *w ) ;
-static void vs_obj9_0( PLAYER_WORK *w ) ;
-static void vs_obj9_1( PLAYER_WORK *w ) ;
+static void dm03_id09( PLAYER_WORK *w ) ;
+static void dm03_id09_init( PLAYER_WORK *w ) ;
+static void dm03_id09_move( PLAYER_WORK *w ) ;
 static void dm03_id0a( PLAYER_WORK *w ) ;
 static void dm03_id0a_init( PLAYER_WORK *w ) ;
 static void dm03_id0a_move( PLAYER_WORK *w ) ;
-static void vs_obj11( PLAYER_WORK *w ) ;
+static void dm03_id0b( PLAYER_WORK *w ) ;
 static void dm03_id0b_init( PLAYER_WORK *w ) ;
 static void dm03_id0b_move( PLAYER_WORK *w ) ;
-static void vs_obj12( PLAYER_WORK *w ) ;
+static void dm03_id0c( PLAYER_WORK *w ) ;
 static void dm03_id0c_init( PLAYER_WORK *w ) ;
 static void dm03_id0c_move( PLAYER_WORK *w ) ;
 static void dm03_id0d( PLAYER_WORK *w ) ;
@@ -75,19 +75,19 @@ static void dm03_id0e_move( PLAYER_WORK *w ) ;
 static void dm03_id0f( PLAYER_WORK *w ) ;
 static void dm03_id0f_init( PLAYER_WORK *w ) ;
 static void dm03_id0f_move( PLAYER_WORK *w ) ;
-static void vs_obj16( PLAYER_WORK *w ) ;
-static void vs_obj16_0( PLAYER_WORK *w ) ;
-static void vs_obj16_1( PLAYER_WORK *w ) ;
-static void vs_obj17( PLAYER_WORK *w ) ;
+static void dm03_id10( PLAYER_WORK *w ) ;
+static void dm03_id10_init( PLAYER_WORK *w ) ;
+static void dm03_id10_move( PLAYER_WORK *w ) ;
+static void dm03_id11( PLAYER_WORK *w ) ;
 static void dm03_id11_move( PLAYER_WORK *w ) ;
-static void vs_obj18( PLAYER_WORK *w ) ;
-static void vs_obj18_0( PLAYER_WORK *w ) ;
-static void vs_obj18_1( PLAYER_WORK *w ) ;
+static void dm03_id12( PLAYER_WORK *w ) ;
+static void dm03_id12_init( PLAYER_WORK *w ) ;
+static void dm03_id12_move( PLAYER_WORK *w ) ;
 
 /*--------------------------------------------------------------*/
 /*			A model's keys, counted								*/
 /*--------------------------------------------------------------*/
-static void vs_key_cnt( PLAYER_WORK *w, Sint16 *key )
+static void get_tbl_num( PLAYER_WORK *w, Sint16 *key )
 {
 	Sint32 i ;
 	Sint32 n ;
@@ -102,36 +102,36 @@ static void vs_key_cnt( PLAYER_WORK *w, Sint16 *key )
 /*			The key the screen's frame is in (dir), the			*/
 /*			frames into it (timer0) and its length (timer1)		*/
 /*--------------------------------------------------------------*/
-static void vs_key_get( PLAYER_WORK *w, Sint16 *key )
+static void get_seq_idx( PLAYER_WORK *w, Sint16 *key )
 {
 	Sint32 i ;
 
-	if( Sys->timer3 < key[0] ){
+	if( Sys->cnt_3 < key[0] ){
 		w->timer1 = key[0] - VS_WK( w )->start ;
-		w->timer0 = Sys->timer3 - VS_WK( w )->start ;
+		w->timer0 = Sys->cnt_3 - VS_WK( w )->start ;
 		w->dir = 0 ;
 	} else {
 		for( i = 0 ; i < VS_WK( w )->keys ; i ++ ){
-			if( Sys->timer3 >= key[i] && Sys->timer3 < *( key + i + 1 ) ){
-				w->timer0 = Sys->timer3 - key[i] ;
+			if( Sys->cnt_3 >= key[i] && Sys->cnt_3 < *( key + i + 1 ) ){
+				w->timer0 = Sys->cnt_3 - key[i] ;
 				w->timer1 = *( key + i + 1 ) - key[i] ;
 				w->dir = i + 1 ;
 				return ;
 			}
 		}
 		w->dir = VS_WK( w )->keys ;
-		w->timer1 = Sys->timer3 ;
-		w->timer0 = Sys->timer3 ;
+		w->timer1 = Sys->cnt_3 ;
+		w->timer0 = Sys->cnt_3 ;
 	}
 }
 
 /*--------------------------------------------------------------*/
 /*			A model put at its key no							*/
 /*--------------------------------------------------------------*/
-static void vs_pos_set( PLAYER_WORK *w, Sint16 no )
+static void dm03_tbl_set( PLAYER_WORK *w, Sint16 no )
 {
 	w->pos = vs_pos_tbl[w->type][no] ;
-	if( w->sub_type != 0xff ) w->rot = vs_rot_tbl[w->sub_type][no] ;
+	if( w->type0 != 0xff ) w->rot = vs_rot_tbl[w->type0][no] ;
 	else {
 		w->rot.x = 0.0f ;
 		w->rot.y = 0.0f ;
@@ -142,7 +142,7 @@ static void vs_pos_set( PLAYER_WORK *w, Sint16 no )
 /*--------------------------------------------------------------*/
 /*			A model's place between its keys					*/
 /*--------------------------------------------------------------*/
-static void vs_pos_move( PLAYER_WORK *w )
+static void dm03_pos_set( PLAYER_WORK *w )
 {
 	VEC3 *now, *next ;
 	Float t ;
@@ -158,14 +158,14 @@ static void vs_pos_move( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 /*			Its turn											*/
 /*--------------------------------------------------------------*/
-static void vs_rot_move( PLAYER_WORK *w )
+static void dm03_ang_set( PLAYER_WORK *w )
 {
 	VEC3 *now, *next ;
 	Float t ;
 
-	if( w->sub_type != 0xff ){
-		now = &vs_rot_tbl[w->sub_type][w->dir] ;
-		next = &vs_rot_tbl[w->sub_type][w->dir + 1] ;
+	if( w->type0 != 0xff ){
+		now = &vs_rot_tbl[w->type0][w->dir] ;
+		next = &vs_rot_tbl[w->type0][w->dir + 1] ;
 		t = ( Float )w->timer0 / w->timer1 ;
 		w->rot.x = VS_LERP( now->x, next->x, t ) ;
 		w->rot.y = VS_LERP( now->y, next->y, t ) ;
@@ -180,13 +180,13 @@ static void vs_rot_move( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 /*			Its size											*/
 /*--------------------------------------------------------------*/
-static void vs_scale_move( PLAYER_WORK *w )
+static void dm03_scl_set( PLAYER_WORK *w )
 {
 	VEC3 *now, *next ;
 	Float t ;
 
-	now = &vs_rot_tbl[w->sub_type][w->dir] ;
-	next = &vs_rot_tbl[w->sub_type][w->dir + 1] ;
+	now = &vs_rot_tbl[w->type0][w->dir] ;
+	next = &vs_rot_tbl[w->type0][w->dir + 1] ;
 	t = ( Float )w->timer0 / w->timer1 ;
 	w->scale.x = VS_LERP( now->x, next->x, t ) ;
 	w->scale.y = VS_LERP( now->y, next->y, t ) ;
@@ -196,7 +196,7 @@ static void vs_scale_move( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 /*			Its fade											*/
 /*--------------------------------------------------------------*/
-static void vs_fade_move( PLAYER_WORK *w )
+static void dm03_alp_set( PLAYER_WORK *w )
 {
 	Float *now, *next ;
 	Float t ;
@@ -213,11 +213,11 @@ static void vs_fade_move( PLAYER_WORK *w )
 void vs_obj_move( PLAYER_WORK *w )
 {
 	static void ( *vs_obj_jmp[] )( PLAYER_WORK *w ) = {
-		dm03_id00, dm03_id01, vs_obj2, vs_obj3, vs_obj4, dm03_id05, dm03_id06, dm03_id07, dm03_id08, vs_obj9,
-		dm03_id0a, vs_obj11, vs_obj12, dm03_id0d, dm03_id0e, dm03_id0f, vs_obj16, vs_obj17, vs_obj18,
+		dm03_id00, dm03_id01, dm03_id02, dm03_id03, dm03_id04, dm03_id05, dm03_id06, dm03_id07, dm03_id08, dm03_id09,
+		dm03_id0a, dm03_id0b, dm03_id0c, dm03_id0d, dm03_id0e, dm03_id0f, dm03_id10, dm03_id11, dm03_id12,
 	} ;
 
-	vs_obj_jmp[w->sub_no]( w ) ;
+	vs_obj_jmp[w->id]( w ) ;
 }
 
 /*==============================================================*/
@@ -225,37 +225,37 @@ void vs_obj_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm03_id00( PLAYER_WORK *w )
 {
-	static void ( *vs_obj0_jmp[] )( PLAYER_WORK *w ) = { dm03_id00_init, dm03_id00_move, } ;
+	static void ( *dm03_id00_jmp[] )( PLAYER_WORK *w ) = { dm03_id00_init, dm03_id00_move, } ;
 
-	vs_obj0_jmp[w->routine_0]( w ) ;
+	dm03_id00_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id00_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	if( VS_SINGLE && w->obj_no == 5 ){
 		Push_work( w ) ;
 		return ;
 	}
-	vs_key_cnt( w, VS_WK( w )->key ) ;
-	w->disp_flag = 1 ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
-	vs_rot_move( w ) ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
+	dm03_ang_set( w ) ;
 }
 
 static void dm03_id00_move( PLAYER_WORK *w )
 {
 	Sint16 *key ;
 
-	if( w->obj_no == 5 && Sys->timer3 > 175 ){
+	if( w->obj_no == 5 && Sys->cnt_3 > 175 ){
 		Push_work( w ) ;
 		return ;
 	}
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
-	vs_rot_move( w ) ;
-	w->disp_flag = 1 ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
+	dm03_ang_set( w ) ;
+	w->in_screen = 1 ;
 	if( w->timer0 == w->timer1 ){
 		key = VS_WK( w )->key ;
 		if( key[w->dir + 1] < 0 ) Push_work( w ) ;
@@ -268,48 +268,48 @@ static void dm03_id00_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm03_id01( PLAYER_WORK *w )
 {
-	static void ( *vs_obj1_jmp[] )( PLAYER_WORK *w ) = { vs_obj1_0, vs_obj1_1, } ;
+	static void ( *vs_obj1_jmp[] )( PLAYER_WORK *w ) = { dm03_id01_init, dm03_id01_move, } ;
 
 	vs_obj1_jmp[w->routine_0]( w ) ;
 }
-static void vs_obj1_0( PLAYER_WORK *w )
+static void dm03_id01_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	if( VS_SINGLE ){
 		Push_work( w ) ;
 		return ;
 	}
-	w->disp_flag = 1 ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
 	w->routine_1 = 0 ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_UV_SCROLL ;
-	w->timer0 = Sys->timer3 - 28 ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_UV_SCROLL ;
+	w->timer0 = Sys->cnt_3 - 28 ;
 	w->timer1 = 11 ;
-	vs_obj1_1( w ) ;
+	dm03_id01_move( w ) ;
 }
 
-static void vs_obj1_1( register PLAYER_WORK *w )
+static void dm03_id01_move( register PLAYER_WORK *w )
 {
 	Float t ;
 
-	if( Sys->timer3 > 54 ){
+	if( Sys->cnt_3 > 54 ){
 		Push_work( w ) ;
 		return ;
 	}
 	switch( w->routine_1 ){
 	case 0:
-		if( Sys->timer3 >= 39 ){
+		if( Sys->cnt_3 >= 39 ){
 			w->routine_1 ++ ;
 			w->scroll_v = 0.5f ;
 		} else {
-			w->timer0 = Sys->timer3 - 28 ;
+			w->timer0 = Sys->cnt_3 - 28 ;
 			t = ( Float )w->timer0 / w->timer1 ;
 			w->scroll_v = VS_LERP( 0.0f, 0.5f, t ) ;
 		}
 		break ;
 	case 1:
-		w->disp_flag = !( Sys->timer3 & 4 ) ;
+		w->in_screen = !( Sys->cnt_3 & 4 ) ;
 		break ;
 	}
 }
@@ -317,62 +317,62 @@ static void vs_obj1_1( register PLAYER_WORK *w )
 /*==============================================================*/
 /*			Kind 2: put at its first key						*/
 /*==============================================================*/
-static void vs_obj2( PLAYER_WORK *w )
+static void dm03_id02( PLAYER_WORK *w )
 {
-	static void ( *vs_obj2_jmp[] )( PLAYER_WORK *w ) = { dm03_id02_init, dm03_id02_move, } ;
+	static void ( *dm03_id02_jmp[] )( PLAYER_WORK *w ) = { dm03_id02_init, dm03_id02_move, } ;
 
-	vs_obj2_jmp[w->routine_0]( w ) ;
+	dm03_id02_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id02_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	if( VS_SINGLE ){
 		if( w->obj_no == 7 || w->obj_no == 8 || w->obj_no == 103 || w->obj_no == 104 ){
 			Push_work( w ) ;
 			return ;
 		}
 	}
-	w->disp_flag = 1 ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	vs_pos_set( w, 0 ) ;
+	dm03_tbl_set( w, 0 ) ;
 }
 
 static void dm03_id02_move( PLAYER_WORK *w )
 {
-	if( ( w->obj_no == 7 || w->obj_no == 8 || w->obj_no == 103 || w->obj_no == 104 ) && Sys->timer3 > 175 )
+	if( ( w->obj_no == 7 || w->obj_no == 8 || w->obj_no == 103 || w->obj_no == 104 ) && Sys->cnt_3 > 175 )
 		Push_work( w ) ;
 }
 
 /*==============================================================*/
 /*			Kind 3: moved and sized along its keys				*/
 /*==============================================================*/
-static void vs_obj3( PLAYER_WORK *w )
+static void dm03_id03( PLAYER_WORK *w )
 {
-	static void ( *vs_obj3_jmp[] )( PLAYER_WORK *w ) = { dm03_id03_init, dm03_id03_move, } ;
+	static void ( *dm03_id03_jmp[] )( PLAYER_WORK *w ) = { dm03_id03_init, dm03_id03_move, } ;
 
-	vs_obj3_jmp[w->routine_0]( w ) ;
+	dm03_id03_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id03_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
-	vs_key_cnt( w, VS_WK( w )->key ) ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_SCALE ;
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
-	vs_scale_move( w ) ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_SCALE ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
+	dm03_scl_set( w ) ;
 }
 
 static void dm03_id03_move( PLAYER_WORK *w )
 {
 	Sint16 *key ;
 
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
-	vs_scale_move( w ) ;
-	w->disp_flag = 1 ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
+	dm03_scl_set( w ) ;
+	w->in_screen = 1 ;
 	if( w->timer0 == w->timer1 ){
 		key = VS_WK( w )->key ;
 		if( key[w->dir + 1] < 0 ) Push_work( w ) ;
@@ -382,35 +382,35 @@ static void dm03_id03_move( PLAYER_WORK *w )
 /*==============================================================*/
 /*			Kind 4: moved, sized and faded along its keys		*/
 /*==============================================================*/
-static void vs_obj4( PLAYER_WORK *w )
+static void dm03_id04( PLAYER_WORK *w )
 {
-	static void ( *vs_obj4_jmp[] )( PLAYER_WORK *w ) = { vs_obj4_0, dm03_id04_move, } ;
+	static void ( *vs_obj4_jmp[] )( PLAYER_WORK *w ) = { dm03_id04_init, dm03_id04_move, } ;
 
 	vs_obj4_jmp[w->routine_0]( w ) ;
 }
-static void vs_obj4_0( PLAYER_WORK *w )
+static void dm03_id04_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
-	vs_key_cnt( w, VS_WK( w )->key ) ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_SCALE | OBJ_TRNSL ;
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
-	vs_scale_move( w ) ;
-	vs_fade_move( w ) ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_SCALE | OBJ_TRNSL ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
+	dm03_scl_set( w ) ;
+	dm03_alp_set( w ) ;
 }
 
 static void dm03_id04_move( PLAYER_WORK *w )
 {
 	Sint16 *key ;
 
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
-	vs_scale_move( w ) ;
-	vs_fade_move( w ) ;
-	w->disp_flag = 1 ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
+	dm03_scl_set( w ) ;
+	dm03_alp_set( w ) ;
+	w->in_screen = 1 ;
 	if( w->timer0 == w->timer1 ){
 		key = VS_WK( w )->key ;
 		if( key[w->dir + 1] < 0 ) Push_work( w ) ;
@@ -438,28 +438,28 @@ static void dm03_id05_init( PLAYER_WORK *w )
 	} ;
 	Uint16 no ;
 
-	if( Sys->timer3 < w->timer0 ) return ;
-	vs_key_cnt( w, VS_WK( w )->key ) ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_TRNSL ;
-	VS_WK( w )->fade = w->sub_type ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_TRNSL ;
+	VS_WK( w )->fade = w->type0 ;
 	no = w->routine_3 - 78 ;
 	w->pos.z = -15.001f ;
-	w->obj_no = vs_stage_name[no * 11 + stage_no] ;
-	w->obj = scene_head->obj[vs_stage_name[no * 11 + stage_no]] ;
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_fade_move( w ) ;
+	w->obj_no = vs_stage_name[no * 11 + stage_type] ;
+	w->obj = scene_head->obj[vs_stage_name[no * 11 + stage_type]] ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_alp_set( w ) ;
 }
 
 static void dm03_id05_move( PLAYER_WORK *w )
 {
 	Sint16 *key ;
 
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_fade_move( w ) ;
-	w->disp_flag = 1 ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_alp_set( w ) ;
+	w->in_screen = 1 ;
 	if( w->timer0 == w->timer1 ){
 		key = VS_WK( w )->key ;
 		if( key[w->dir + 1] < 0 ) Push_work( w ) ;
@@ -480,7 +480,7 @@ static void dm03_id06( PLAYER_WORK *w )
 /*			The picture's texture: swaying at its first key,	*/
 /*			then the stage's own								*/
 /*--------------------------------------------------------------*/
-static void vs_obj6_tex( PLAYER_WORK *w )
+static void id06_uv_set( PLAYER_WORK *w )
 {
 	static Float vs_obj6_u[] = { 0.0f, 0.0f, 0.1875f, 0.1875f } ;
 	Float *now, *next ;
@@ -497,26 +497,26 @@ static void vs_obj6_tex( PLAYER_WORK *w )
 	} else {
 		t = ( Float )w->timer0 / w->timer1 ;
 		w->scroll_u = VS_LERP( *now, *next, t ) ;
-		w->scroll_v = stage_no % 3 * 0.33203125f ;
-		w->obj_no = stage_no / 3 + 95 ;
-		w->obj = scene_head->obj[stage_no / 3 + 95] ;
+		w->scroll_v = stage_type % 3 * 0.33203125f ;
+		w->obj_no = stage_type / 3 + 95 ;
+		w->obj = scene_head->obj[stage_type / 3 + 95] ;
 	}
 }
 
 static void dm03_id06_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
-	vs_key_cnt( w, VS_WK( w )->key ) ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_SCALE | OBJ_TRNSL | OBJ_UV_SCROLL ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_SCALE | OBJ_TRNSL | OBJ_UV_SCROLL ;
 	VS_WK( w )->fade = 1 ;
 	w->rate_x = 0 ;
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
-	vs_fade_move( w ) ;
-	vs_obj6_tex( w ) ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
+	dm03_alp_set( w ) ;
+	id06_uv_set( w ) ;
 }
 
 static void dm03_id06_move( PLAYER_WORK *w )
@@ -524,15 +524,15 @@ static void dm03_id06_move( PLAYER_WORK *w )
 	Sint16 *key ;
 	Sint16 rot ;
 
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
-	vs_fade_move( w ) ;
-	vs_obj6_tex( w ) ;
-	rot = w->sub_type ;
-	w->sub_type = 11 ;
-	vs_scale_move( w ) ;
-	w->sub_type = rot ;
-	w->disp_flag = 1 ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
+	dm03_alp_set( w ) ;
+	id06_uv_set( w ) ;
+	rot = w->type0 ;
+	w->type0 = 11 ;
+	dm03_scl_set( w ) ;
+	w->type0 = rot ;
+	w->in_screen = 1 ;
 	if( w->timer0 == w->timer1 ){
 		key = VS_WK( w )->key ;
 		if( key[w->dir + 1] < 0 ) Push_work( w ) ;
@@ -544,32 +544,32 @@ static void dm03_id06_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm03_id07( PLAYER_WORK *w )
 {
-	static void ( *vs_obj7_jmp[] )( PLAYER_WORK *w ) = { dm03_id07_init, dm03_id07_move, } ;
+	static void ( *dm03_id07_jmp[] )( PLAYER_WORK *w ) = { dm03_id07_init, dm03_id07_move, } ;
 
-	vs_obj7_jmp[w->routine_0]( w ) ;
+	dm03_id07_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id07_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
-	vs_key_cnt( w, VS_WK( w )->key ) ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_TRNSL ;
-	VS_WK( w )->fade = w->sub_type ;
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
-	vs_fade_move( w ) ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_TRNSL ;
+	VS_WK( w )->fade = w->type0 ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
+	dm03_alp_set( w ) ;
 }
 
 static void dm03_id07_move( PLAYER_WORK *w )
 {
 	Sint16 *key ;
 
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
-	vs_fade_move( w ) ;
-	w->disp_flag = 1 ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
+	dm03_alp_set( w ) ;
+	w->in_screen = 1 ;
 	if( w->timer0 == w->timer1 ){
 		key = VS_WK( w )->key ;
 		if( key[w->dir + 1] < 0 ) Push_work( w ) ;
@@ -582,13 +582,13 @@ static void dm03_id07_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm03_id08( PLAYER_WORK *w )
 {
-	static void ( *vs_obj8_jmp[] )( PLAYER_WORK *w ) = { dm03_id08_init, dm03_id08_move, } ;
+	static void ( *dm03_id08_jmp[] )( PLAYER_WORK *w ) = { dm03_id08_init, dm03_id08_move, } ;
 
-	vs_obj8_jmp[w->routine_0]( w ) ;
+	dm03_id08_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id08_init( PLAYER_WORK *w )
 {
-	static VEC3 vs_obj8_pos[] = {
+	static VEC3 id08_pos_tbl[] = {
 		{ 2.477f, -1.591f, -7.0f },
 		{ 3.114f, -2.227f, -7.0f },
 		{ 3.75f, -2.864f, -7.0f },
@@ -598,18 +598,18 @@ static void dm03_id08_init( PLAYER_WORK *w )
 	} ;
 	Sint16 rot ;
 
-	if( Sys->timer3 < w->timer0 ) return ;
-	vs_key_cnt( w, VS_WK( w )->key ) ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag |= OBJ_SCALE ;
-	w->pos = vs_obj8_pos[w->type] ;
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_rot_move( w ) ;
-	rot = w->sub_type ;
-	w->sub_type = 7 ;
-	vs_scale_move( w ) ;
-	w->sub_type = rot ;
+	w->draw_type |= OBJ_SCALE ;
+	w->pos = id08_pos_tbl[w->type] ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_ang_set( w ) ;
+	rot = w->type0 ;
+	w->type0 = 7 ;
+	dm03_scl_set( w ) ;
+	w->type0 = rot ;
 }
 
 static void dm03_id08_move( PLAYER_WORK *w )
@@ -617,13 +617,13 @@ static void dm03_id08_move( PLAYER_WORK *w )
 	Sint16 *key ;
 	Sint16 rot ;
 
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_rot_move( w ) ;
-	rot = w->sub_type ;
-	w->sub_type = 7 ;
-	vs_scale_move( w ) ;
-	w->sub_type = rot ;
-	w->disp_flag = 1 ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_ang_set( w ) ;
+	rot = w->type0 ;
+	w->type0 = 7 ;
+	dm03_scl_set( w ) ;
+	w->type0 = rot ;
+	w->in_screen = 1 ;
 	if( w->timer0 == w->timer1 ){
 		key = VS_WK( w )->key ;
 		if( key[w->dir + 1] < 0 ) Push_work( w ) ;
@@ -631,30 +631,30 @@ static void dm03_id08_move( PLAYER_WORK *w )
 }
 
 /*==============================================================*/
-/*			Kind 9: the stage's mark, by stage_no				*/
+/*			Kind 9: the stage's mark, by stage_type				*/
 /*==============================================================*/
-static void vs_obj9( PLAYER_WORK *w )
+static void dm03_id09( PLAYER_WORK *w )
 {
-	static void ( *vs_obj9_jmp[] )( PLAYER_WORK *w ) = { vs_obj9_0, vs_obj9_1, } ;
+	static void ( *vs_obj9_jmp[] )( PLAYER_WORK *w ) = { dm03_id09_init, dm03_id09_move, } ;
 
 	vs_obj9_jmp[w->routine_0]( w ) ;
 }
-static void vs_obj9_0( PLAYER_WORK *w )
+static void dm03_id09_init( PLAYER_WORK *w )
 {
 	static Uint8 vs_stage_mark[] = { 43, 44, 45, 46, 47, 48, 49, 50, 50, 50, 50 } ;
 
-	if( Sys->timer3 < w->timer0 ) return ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_no = vs_stage_mark[stage_no] ;
-	w->obj = scene_head->obj[vs_stage_mark[stage_no]] ;
-	vs_obj9_1( w ) ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->obj_no = vs_stage_mark[stage_type] ;
+	w->obj = scene_head->obj[vs_stage_mark[stage_type]] ;
+	dm03_id09_move( w ) ;
 }
 
-static void vs_obj9_1( PLAYER_WORK *w )
+static void dm03_id09_move( PLAYER_WORK *w )
 {
-	if( Sys->timer3 >= 330 ) Push_work( w ) ;
+	if( Sys->cnt_3 >= 330 ) Push_work( w ) ;
 }
 
 /*==============================================================*/
@@ -663,24 +663,24 @@ static void vs_obj9_1( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm03_id0a( PLAYER_WORK *w )
 {
-	static void ( *vs_obj10_jmp[] )( PLAYER_WORK *w ) = { dm03_id0a_init, dm03_id0a_move, } ;
+	static void ( *dm03_id0a_jmp[] )( PLAYER_WORK *w ) = { dm03_id0a_init, dm03_id0a_move, } ;
 
-	vs_obj10_jmp[w->routine_0]( w ) ;
+	dm03_id0a_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id0a_init( PLAYER_WORK *w )
 {
 	Sint16 sum ;
 
-	if( Sys->timer3 < w->timer0 ) return ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_FADE | OBJ_UV_SCROLL ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_FADE | OBJ_UV_SCROLL ;
 	w->col.r = 1.0f ;
 	w->col.g = 1.0f ;
 	w->col.b = 1.0f ;
 	w->timer1 = 10 ;
-	w->timer0 = Sys->timer3 - 240 ;
+	w->timer0 = Sys->cnt_3 - 240 ;
 	if( w->dir ){
 		w->pos.x = w->pos.y = 0.0f ;
 		w->pos.z = 1.25f ;
@@ -720,18 +720,18 @@ static void dm03_id0a_move( PLAYER_WORK *w )
 /*			Kind 11: a model played through its frames, with	*/
 /*			a sound												*/
 /*==============================================================*/
-static void vs_obj11( PLAYER_WORK *w )
+static void dm03_id0b( PLAYER_WORK *w )
 {
-	static void ( *vs_obj11_jmp[] )( PLAYER_WORK *w ) = { dm03_id0b_init, dm03_id0b_move, } ;
+	static void ( *dm03_id0b_jmp[] )( PLAYER_WORK *w ) = { dm03_id0b_init, dm03_id0b_move, } ;
 
-	vs_obj11_jmp[w->routine_0]( w ) ;
+	dm03_id0b_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id0b_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
 	w->timer0 = 1 ;
 	CpSnd_cm_sd_Req( 81, 8 ) ;
 	dm03_id0b_move( w ) ;
@@ -739,7 +739,7 @@ static void dm03_id0b_init( PLAYER_WORK *w )
 
 static void dm03_id0b_move( PLAYER_WORK *w )
 {
-	if( Sys->timer3 >= 175 ){
+	if( Sys->cnt_3 >= 175 ){
 		Push_work( w ) ;
 		return ;
 	}
@@ -757,11 +757,11 @@ static void dm03_id0b_move( PLAYER_WORK *w )
 /*			Kind 12: a member's frame, moved, turned and sized	*/
 /*			along its keys, its model by the team's members		*/
 /*==============================================================*/
-static void vs_obj12( PLAYER_WORK *w )
+static void dm03_id0c( PLAYER_WORK *w )
 {
-	static void ( *vs_obj12_jmp[] )( PLAYER_WORK *w ) = { dm03_id0c_init, dm03_id0c_move, } ;
+	static void ( *dm03_id0c_jmp[] )( PLAYER_WORK *w ) = { dm03_id0c_init, dm03_id0c_move, } ;
 
-	vs_obj12_jmp[w->routine_0]( w ) ;
+	dm03_id0c_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id0c_init( PLAYER_WORK *w )
 {
@@ -769,43 +769,43 @@ static void dm03_id0c_init( PLAYER_WORK *w )
 	Sint16 no ;
 	Sint16 rot ;
 
-	if( Sys->timer3 < w->timer0 ) return ;
-	vs_key_cnt( w, VS_WK( w )->key ) ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag |= OBJ_SCALE ;
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
+	w->draw_type |= OBJ_SCALE ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
 	if( w->routine_3 >= 71 ) w->pos.z -= 0.001f ;
 	else {
 		side = ( w->type - 15 ) / 3 ;
 		no = ( w->type - 15 ) % 3 ;
 		switch( no ){
 		case 0:
-			if( pl_work[side].team_cnt == 1 ){
+			if( player_work[side].team_cnt == 1 ){
 				w->obj_no = w->type + 74 ;
 				w->obj = scene_head->obj[( Sint32 )( w->type + 74 )] ;
 			}
 			break ;
 		case 1:
-			if( pl_work[side].team_cnt == 2 ){
+			if( player_work[side].team_cnt == 2 ){
 				w->obj_no = w->type + 74 ;
 				w->obj = scene_head->obj[( Sint32 )( w->type + 74 )] ;
 			}
 			break ;
 		case 2:
-			if( pl_work[side].team_cnt == 1 ){
+			if( player_work[side].team_cnt == 1 ){
 				w->obj_no = w->type + 74 ;
 				w->obj = scene_head->obj[( Sint32 )( w->type + 74 )] ;
 			}
 			break ;
 		}
 	}
-	vs_rot_move( w ) ;
-	rot = w->sub_type ;
-	w->sub_type = 2 ;
-	vs_scale_move( w ) ;
-	w->sub_type = rot ;
+	dm03_ang_set( w ) ;
+	rot = w->type0 ;
+	w->type0 = 2 ;
+	dm03_scl_set( w ) ;
+	w->type0 = rot ;
 }
 
 static void dm03_id0c_move( PLAYER_WORK *w )
@@ -813,15 +813,15 @@ static void dm03_id0c_move( PLAYER_WORK *w )
 	Sint16 *key ;
 	Sint16 rot ;
 
-	vs_key_get( w, VS_WK( w )->key ) ;
-	vs_pos_move( w ) ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm03_pos_set( w ) ;
 	if( w->routine_3 >= 71 ) w->pos.z -= 0.1f ;
-	vs_rot_move( w ) ;
-	rot = w->sub_type ;
-	w->sub_type = 2 ;
-	vs_scale_move( w ) ;
-	w->sub_type = rot ;
-	w->disp_flag = 1 ;
+	dm03_ang_set( w ) ;
+	rot = w->type0 ;
+	w->type0 = 2 ;
+	dm03_scl_set( w ) ;
+	w->type0 = rot ;
+	w->in_screen = 1 ;
 	if( w->timer0 == w->timer1 ){
 		key = VS_WK( w )->key ;
 		if( key[w->dir + 1] < 0 ) Push_work( w ) ;
@@ -834,40 +834,40 @@ static void dm03_id0c_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm03_id0d( PLAYER_WORK *w )
 {
-	static void ( *vs_obj13_jmp[] )( PLAYER_WORK *w ) = { dm03_id0d_init, dm03_id0d_move, } ;
+	static void ( *dm03_id0d_jmp[] )( PLAYER_WORK *w ) = { dm03_id0d_init, dm03_id0d_move, } ;
 
-	vs_obj13_jmp[w->routine_0]( w ) ;
+	dm03_id0d_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id0d_init( PLAYER_WORK *w )
 {
 	static VEC3 vs_face_pos1 = { -8.75f, -8.75f, 0.0f } ;
 	static VEC3 vs_face_pos2 = { 8.75f, -8.75f, 0.0f } ;
 
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	w->routine_0 ++ ;
 	w->routine_1 = 0 ;
 	w->timer0 = 0 ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_no = w->sub_type * 3 + w->type + 23 ;
-	w->obj = scene_head->obj[( Sint32 )( w->sub_type * 3 + w->type + 23 )] ;
-	w->disp_flag = 0 ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->obj_no = w->type0 * 3 + w->type + 23 ;
+	w->obj = scene_head->obj[( Sint32 )( w->type0 * 3 + w->type + 23 )] ;
+	w->in_screen = 0 ;
 	switch( w->type ){
 	case 0:
-		w->disp_flag = 1 ;
-		if( pl_work[w->sub_type].team_cnt == 1 ){
+		w->in_screen = 1 ;
+		if( player_work[w->type0].team_cnt == 1 ){
 			w->pos = vs_face_pos1 ;
-			if( w->sub_type ) w->pos.x = -w->pos.x ;
+			if( w->type0 ) w->pos.x = -w->pos.x ;
 		}
 		break ;
 	case 1:
-		if( pl_work[w->sub_type].team_cnt == 2 ){
+		if( player_work[w->type0].team_cnt == 2 ){
 			w->pos = vs_face_pos2 ;
-			if( w->sub_type ) w->pos.x = -w->pos.x ;
-			w->disp_flag = 1 ;
-		} else if( pl_work[w->sub_type].team_cnt == 3 ) w->disp_flag = 1 ;
+			if( w->type0 ) w->pos.x = -w->pos.x ;
+			w->in_screen = 1 ;
+		} else if( player_work[w->type0].team_cnt == 3 ) w->in_screen = 1 ;
 		break ;
 	case 2:
-		if( pl_work[w->sub_type].team_cnt == 3 ) w->disp_flag = 1 ;
+		if( player_work[w->type0].team_cnt == 3 ) w->in_screen = 1 ;
 		break ;
 	default:
 		Push_work( w ) ;
@@ -877,7 +877,7 @@ static void dm03_id0d_init( PLAYER_WORK *w )
 
 static void dm03_id0d_move( PLAYER_WORK *w )
 {
-	if( Sys->timer3 >= 176 ) Push_work( w ) ;
+	if( Sys->cnt_3 >= 176 ) Push_work( w ) ;
 }
 
 /*==============================================================*/
@@ -886,16 +886,16 @@ static void dm03_id0d_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm03_id0e( PLAYER_WORK *w )
 {
-	static void ( *vs_obj14_jmp[] )( PLAYER_WORK *w ) = { dm03_id0e_init, dm03_id0e_move, } ;
+	static void ( *dm03_id0e_jmp[] )( PLAYER_WORK *w ) = { dm03_id0e_init, dm03_id0e_move, } ;
 
-	vs_obj14_jmp[w->routine_0]( w ) ;
+	dm03_id0e_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id0e_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	w->routine_0 ++ ;
-	w->disp_flag = w->routine_1 = 0 ;
-	w->pos = vs_stage_pos[stage_no] ;
+	w->in_screen = w->routine_1 = 0 ;
+	w->pos = id0e_pos[stage_type] ;
 	w->timer1 = 0 ;
 }
 
@@ -904,20 +904,20 @@ static void dm03_id0e_move( PLAYER_WORK *w )
 	PLAYER_WORK *nw ;
 	Sint32 i ;
 
-	if( Sys->timer3 >= 480 ){
+	if( Sys->cnt_3 >= 480 ){
 		Push_work( w ) ;
 		return ;
 	}
 	if( -- w->timer1 < 0 ){
-		w->disp_flag ^= 1 ;
-		if( w->disp_flag ){
+		w->in_screen ^= 1 ;
+		if( w->in_screen ){
 			CpSnd_st_vo_Req( 3 ) ;
 			for( i = 0 ; i < 2 ; i ++ ){
-				nw = Pull_work( 0, 5, 1 ) ;
-				nw->work_func = vs_obj_move ;
-				nw->sub_no = 15 ;
-				nw->obj_flag |= OBJ_POS | OBJ_SCALE | OBJ_FADE ;
-				nw->master_w = w->master_w ;
+				nw = Pull_work( NULL, 5, 1 ) ;
+				nw->jmp_addr = vs_obj_move ;
+				nw->id = 15 ;
+				nw->draw_type |= OBJ_POS | OBJ_SCALE | OBJ_FADE ;
+				nw->master_add = w->master_add ;
 				nw->obj_no = ( Uint8 )w->routine_3 + 1 ;
 				nw->obj = scene_head->obj[( Uint8 )w->routine_3 + 1] ;
 				nw->timer0 = i * 12 ;
@@ -932,16 +932,16 @@ static void dm03_id0e_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm03_id0f( PLAYER_WORK *w )
 {
-	static void ( *vs_obj15_jmp[] )( PLAYER_WORK *w ) = { dm03_id0f_init, dm03_id0f_move, } ;
+	static void ( *dm03_id0f_jmp[] )( PLAYER_WORK *w ) = { dm03_id0f_init, dm03_id0f_move, } ;
 
-	vs_obj15_jmp[w->routine_0]( w ) ;
+	dm03_id0f_jmp[w->routine_0]( w ) ;
 }
 static void dm03_id0f_init( PLAYER_WORK *w )
 {
 	if( -- w->timer0 < 0 ){
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->pos = vs_stage_pos[stage_no] ;
+		w->in_screen = 1 ;
+		w->pos = id0e_pos[stage_type] ;
 		w->pos.z = -13.0f ;
 		w->col.r = 1.0f ;
 		w->col.g = 1.0f ;
@@ -955,7 +955,7 @@ static void dm03_id0f_init( PLAYER_WORK *w )
 
 static void dm03_id0f_move( PLAYER_WORK *w )
 {
-	if( Sys->timer3 >= 480 ){
+	if( Sys->cnt_3 >= 480 ){
 		Push_work( w ) ;
 		return ;
 	}
@@ -971,29 +971,29 @@ static void dm03_id0f_move( PLAYER_WORK *w )
 /*==============================================================*/
 /*			Kind 16: a side's mark, and its flash				*/
 /*==============================================================*/
-static void vs_obj16( PLAYER_WORK *w )
+static void dm03_id10( PLAYER_WORK *w )
 {
-	static void ( *vs_obj16_jmp[] )( PLAYER_WORK *w ) = { vs_obj16_0, vs_obj16_1, } ;
+	static void ( *vs_obj16_jmp[] )( PLAYER_WORK *w ) = { dm03_id10_init, dm03_id10_move, } ;
 
 	vs_obj16_jmp[w->routine_0]( w ) ;
 }
-static void vs_obj16_0( PLAYER_WORK *w )
+static void dm03_id10_init( PLAYER_WORK *w )
 {
 	static VEC3 vs_mark_pos = { -10.2f, -2.0f, -30.0f } ;
 
 	w->routine_0 ++ ;
-	w->disp_flag = 1 ;
+	w->in_screen = 1 ;
 	w->timer0 = 16 ;
 	w->pos = vs_mark_pos ;
-	if( w->sub_type ) w->pos.x = -w->pos.x ;
+	if( w->type0 ) w->pos.x = -w->pos.x ;
 	if( w->type ){
 		w->col.r = w->col.g = w->col.b = 0.0f ;
 		w->spd.x = 1.0f / ( w->timer0 / 2 ) ;
 	}
-	vs_obj16_1( w ) ;
+	dm03_id10_move( w ) ;
 }
 
-static void vs_obj16_1( PLAYER_WORK *w )
+static void dm03_id10_move( PLAYER_WORK *w )
 {
 	if( -- w->timer0 < 0 ) Push_work( w ) ;
 	else if( w->type ){
@@ -1006,9 +1006,9 @@ static void vs_obj16_1( PLAYER_WORK *w )
 
 /*==============================================================*/
 /*			Kind 17: kind 0's, shown in flashes by the system's	*/
-/*			unk_16												*/
+/*			cnt_7												*/
 /*==============================================================*/
-static void vs_obj17( PLAYER_WORK *w )
+static void dm03_id11( PLAYER_WORK *w )
 {
 	static void ( *vs_obj17_jmp[] )( PLAYER_WORK *w ) = { dm03_id00_init, dm03_id11_move, } ;
 
@@ -1022,14 +1022,14 @@ static void dm03_id11_move( PLAYER_WORK *w )
 	dm03_id00_move( w ) ;
 	if( !w->routine_1 ){
 		bit = w->routine_3 - 15 ;
-		if( Sys->timer7 & ( 1 << bit ) ){
+		if( Sys->cnt_7 & ( 1 << bit ) ){
 			w->routine_1 ++ ;
-			w->timer2 = 16 ;
+			w->utimer = 16 ;
 		}
 	} else {
-		w->disp_flag = 0 ;
-		if( !( -- w->timer2 ) ){
-			w->disp_flag = 1 ;
+		w->in_screen = 0 ;
+		if( !( -- w->utimer ) ){
+			w->in_screen = 1 ;
 			w->routine_1 = 0 ;
 		}
 	}
@@ -1038,23 +1038,23 @@ static void dm03_id11_move( PLAYER_WORK *w )
 /*==============================================================*/
 /*			Kind 18: a model's texture by its no, or a flicker	*/
 /*==============================================================*/
-static void vs_obj18( PLAYER_WORK *w )
+static void dm03_id12( PLAYER_WORK *w )
 {
-	static void ( *vs_obj18_jmp[] )( PLAYER_WORK *w ) = { vs_obj18_0, vs_obj18_1, } ;
+	static void ( *vs_obj18_jmp[] )( PLAYER_WORK *w ) = { dm03_id12_init, dm03_id12_move, } ;
 
 	vs_obj18_jmp[w->routine_0]( w ) ;
 }
-static void vs_obj18_0( PLAYER_WORK *w )
+static void dm03_id12_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	w->routine_0 ++ ;
-	w->disp_flag = 1 ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_UV_SCROLL ;
-	vs_obj18_1( w ) ;
+	w->in_screen = 1 ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_UV_SCROLL ;
+	dm03_id12_move( w ) ;
 }
 
-static void vs_obj18_1( PLAYER_WORK *w )
+static void dm03_id12_move( PLAYER_WORK *w )
 {
 	static Uint8 vs_obj18_v[] = { 0, 7, 0, 0 } ;
 
@@ -1067,7 +1067,7 @@ static void vs_obj18_1( PLAYER_WORK *w )
 			break ;
 		case 1:
 			if( -- w->timer0 < 0 ){
-				w->disp_flag ^= 1 ;
+				w->in_screen ^= 1 ;
 				w->timer0 = 20 ;
 			}
 			break ;

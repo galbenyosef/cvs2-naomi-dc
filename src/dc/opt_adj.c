@@ -1,15 +1,15 @@
 /* The options' screen position page: the picture moved by up to ten steps each way, with the
-   defaults and leave; its works, run by opt_adj_obj_main. */
+   defaults and leave; its works, run by adj_mode_move. */
 #include "dc.h"
 #include "scr.h"
 #include "player.h"
 #include "key.h"
 
-extern void disp_adjust_set( void ) ;
+extern void AdjustScreen( void ) ;
 
 void display_adjust_move( void ) ;
-static void opt_adj_set( void ) ;
-static void opt_adj_obj_main( PLAYER_WORK *w ) ;
+static void restore_display_adjust( void ) ;
+static void adj_mode_move( PLAYER_WORK *w ) ;
 static void adj_model_000( PLAYER_WORK *w ) ;
 static void adj_model_001( PLAYER_WORK *w ) ;
 static void adj_model_002( PLAYER_WORK *w ) ;
@@ -19,135 +19,135 @@ static void adj_model_005( PLAYER_WORK *w ) ;
 static void adj_model_006( PLAYER_WORK *w ) ;
 static void adj_model_007( PLAYER_WORK *w ) ;
 static void display_set00( void ) ;
-static void opt_adj_obj_7_set( PLAYER_WORK *w ) ;
+static void display_set01( PLAYER_WORK *w ) ;
 
-static Sint8 opt_adj_w[2] ;	/* the position being set, x and y, -10 to 10 */
+static Sint8 display_adjust_buff[2] ;	/* the position being set, x and y, -10 to 10 */
 static Sint8 opt_adj_old[2] ;	/* and as the page opened */
 
 void display_adjust_move( void )
 {
 	Uint16 sw ;
 
-	switch( Sys->routine_3 ){
+	switch( Sys->r_no_6 ){
 	case 0:
-		Sys->routine_3 ++ ;
+		Sys->r_no_6 ++ ;
 		cs_option_init_sub() ;
 		scene_file_set( SCENE_OPT_ADJ ) ;
 		scene_file_set( SCENE_COMMON ) ;
-		opt_adj_w[0] = option_w.adjust_x ;
-		opt_adj_w[1] = option_w.adjust_y ;
-		opt_adj_old[0] = opt_adj_w[0] ;
-		opt_adj_old[1] = opt_adj_w[1] ;
+		display_adjust_buff[0] = CS_Option_Work.adjust_x ;
+		display_adjust_buff[1] = CS_Option_Work.adjust_y ;
+		opt_adj_old[0] = display_adjust_buff[0] ;
+		opt_adj_old[1] = display_adjust_buff[1] ;
 		break ;
 	case 1:
 		if( LoadBusyCheck() ) return ;
-		Sys->routine_3 ++ ;
-		Sys->timer3 = 0 ;
+		Sys->r_no_6 ++ ;
+		Sys->cnt_3 = 0 ;
 		option_set_common() ;
 		display_set00() ;
-		Sys->timer0 = 20 ;
-		fade_set( -1, Sys->timer0, 0 ) ;
+		Sys->cnt_0 = 20 ;
+		screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_IN ) ;
 		break ;
 	case 2:
-		Sys->timer0 -- ;
-		if( Sys->timer0 > 0 ) break ;
-		Sys->routine_3 ++ ;
-		Sys->timer2 = 0 ;
-		Sys->timer0 = 0 ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 > 0 ) break ;
+		Sys->r_no_6 ++ ;
+		Sys->cnt_2 = 0 ;
+		Sys->cnt_0 = 0 ;
 		break ;
 	case 3:
-		if( menu_decide() ){
-			switch( Sys->timer2 ){
+		if( shot_ok_ck_no_snd() ){
+			switch( Sys->cnt_2 ){
 			case 1:
-				menu_se_decide( 0 ) ;
-				Sys->timer2 = 0 ;
+				cs_snd_ok( 0 ) ;
+				Sys->cnt_2 = 0 ;
 				break ;
 			case 0:
-				menu_se_decide( 0 ) ;
-				Sys->timer2 = 1 ;
+				cs_snd_ok( 0 ) ;
+				Sys->cnt_2 = 1 ;
 				break ;
 			case 3:
-				menu_se_decide( 0 ) ;
-				Sys->routine_3 = 4 ;
-				opt_adj_set() ;
+				cs_snd_ok( 0 ) ;
+				Sys->r_no_6 = 4 ;
+				restore_display_adjust() ;
 				break ;
 			case 2:
-				menu_se_decide( 0 ) ;
-				opt_adj_w[0] = option_def.adjust_x ;
-				opt_adj_w[1] = option_def.adjust_y ;
-				opt_adj_set() ;
+				cs_snd_ok( 0 ) ;
+				display_adjust_buff[0] = option_def.adjust_x ;
+				display_adjust_buff[1] = option_def.adjust_y ;
+				restore_display_adjust() ;
 				break ;
 			}
 			break ;
 		}
-		sw = menu_sw() ;
-		if( Sys->timer2 == 1 ){
-			if( menu_cancel() ){
-				menu_se_cancel( 0 ) ;
-				opt_adj_w[0] = opt_adj_old[0] ;
-				opt_adj_w[1] = opt_adj_old[1] ;
-				opt_adj_set() ;
+		sw = op_swdata() ;
+		if( Sys->cnt_2 == 1 ){
+			if( shot_ng_ck_no_snd() ){
+				cs_snd_can( 0 ) ;
+				display_adjust_buff[0] = opt_adj_old[0] ;
+				display_adjust_buff[1] = opt_adj_old[1] ;
+				restore_display_adjust() ;
 				break ;
 			}
 			if( !( sw & ( KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT ) ) ) break ;
-			if( sw & KEY_RIGHT && opt_adj_w[0] < 10 ) opt_adj_w[0] ++ ;
-			if( sw & KEY_LEFT && opt_adj_w[0] > -10 ) opt_adj_w[0] -- ;
-			if( sw & KEY_UP && opt_adj_w[1] > -10 ) opt_adj_w[1] -- ;
-			if( sw & KEY_DOWN && opt_adj_w[1] < 10 ) opt_adj_w[1] ++ ;
-			opt_adj_set() ;
-		} else if( !Sys->timer0 ){
-			if( menu_cancel() ){
-				switch( Sys->timer2 ){
+			if( sw & KEY_RIGHT && display_adjust_buff[0] < 10 ) display_adjust_buff[0] ++ ;
+			if( sw & KEY_LEFT && display_adjust_buff[0] > -10 ) display_adjust_buff[0] -- ;
+			if( sw & KEY_UP && display_adjust_buff[1] > -10 ) display_adjust_buff[1] -- ;
+			if( sw & KEY_DOWN && display_adjust_buff[1] < 10 ) display_adjust_buff[1] ++ ;
+			restore_display_adjust() ;
+		} else if( !Sys->cnt_0 ){
+			if( shot_ng_ck_no_snd() ){
+				switch( Sys->cnt_2 ){
 				case 0:
 				case 2:
-					Sys->timer0 = 8 ;
-					menu_se_cancel( 0 ) ;
-					Sys->timer2 = 3 ;
+					Sys->cnt_0 = 8 ;
+					cs_snd_can( 0 ) ;
+					Sys->cnt_2 = 3 ;
 					break ;
 				}
 			} else if( sw & ( KEY_UP | KEY_DOWN ) ){
-				Sys->timer0 = 8 ;
-				menu_se_cursor( 0 ) ;
-				switch( Sys->timer2 ){
+				Sys->cnt_0 = 8 ;
+				cs_snd_cur( 0 ) ;
+				switch( Sys->cnt_2 ){
 				case 0:
-					if( sw & KEY_UP ) Sys->timer2 = 3 ;
-					else Sys->timer2 = 2 ;
+					if( sw & KEY_UP ) Sys->cnt_2 = 3 ;
+					else Sys->cnt_2 = 2 ;
 					break ;
 				case 2:
-					if( sw & KEY_UP ) Sys->timer2 = 0 ;
-					else Sys->timer2 = 3 ;
+					if( sw & KEY_UP ) Sys->cnt_2 = 0 ;
+					else Sys->cnt_2 = 3 ;
 					break ;
 				case 3:
-					if( sw & KEY_UP ) Sys->timer2 = 2 ;
-					else Sys->timer2 = 0 ;
+					if( sw & KEY_UP ) Sys->cnt_2 = 2 ;
+					else Sys->cnt_2 = 0 ;
 					break ;
 				}
 			}
-		} else Sys->timer0 -- ;
+		} else Sys->cnt_0 -- ;
 		break ;
 	case 4:
-		Sys->routine_3 ++ ;
-		Sys->timer0 = 21 ;
-		opt_adj_set() ;
-		fade_set( -1, 20, 1 ) ;
+		Sys->r_no_6 ++ ;
+		Sys->cnt_0 = 21 ;
+		restore_display_adjust() ;
+		screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 		break ;
 	case 5:
-		Sys->timer0 -- ;
-		if( Sys->timer0 > 0 ) break ;
-		opt_return() ;
-		disp_adjust_set() ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 > 0 ) break ;
+		option_menu_return() ;
+		AdjustScreen() ;
 		break ;
 	}
 }
 
 /* the position into the options */
-static void opt_adj_set( void )
+static void restore_display_adjust( void )
 {
-	option_w.adjust_x = opt_adj_w[0] ;
-	option_w.adjust_y = opt_adj_w[1] ;
+	CS_Option_Work.adjust_x = display_adjust_buff[0] ;
+	CS_Option_Work.adjust_y = display_adjust_buff[1] ;
 }
 
-static void opt_adj_obj_main( PLAYER_WORK *w )
+static void adj_mode_move( PLAYER_WORK *w )
 {
 	static void ( *opt_adj_obj_jmp[] )( PLAYER_WORK *w ) = {
 		adj_model_000, adj_model_001, adj_model_002, adj_model_003, adj_model_004, adj_model_005,
@@ -165,25 +165,25 @@ static void adj_model_000( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_FADE ;
-		w->col = menu_col_tbl[1] ;
-		w->pos.y = pos_y[Sys->timer2] ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_FADE ;
+		w->col = op_argb_tbl[1] ;
+		w->pos.y = pos_y[Sys->cnt_2] ;
 		w->pos.z = -938.0f ;
-		MENU_WK( w )->no = Sys->timer2 ;
+		MENU_WK( w )->no = Sys->cnt_2 ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( MENU_WK( w )->no == Sys->timer2 ) break ;
+		if( op_dead_check( w ) ) break ;
+		if( MENU_WK( w )->no == Sys->cnt_2 ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->no = Sys->timer2 ;
+		MENU_WK( w )->no = Sys->cnt_2 ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		w->pos.y = pos_y[Sys->timer2] ;
+		w->pos.y = pos_y[Sys->cnt_2] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -201,9 +201,9 @@ static void adj_model_001( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_ROT_X | OBJ_ROT_Y | OBJ_FADE ;
-		w->col = menu_col_tbl[2] ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_ROT_X | OBJ_ROT_Y | OBJ_FADE ;
+		w->col = op_argb_tbl[2] ;
 		w->rot.x = 360.0f ;
 		w->rot.y = 360.0f ;
 		w->timer0 = 10 ;
@@ -212,14 +212,14 @@ static void adj_model_001( PLAYER_WORK *w )
 		w->pos.x = 50.0f ;
 		w->pos.y = 30.0f ;
 		w->pos.z = 150.0f ;
-		w->spd.x = pos[Sys->timer2][0] ;
-		w->spd.y = pos[Sys->timer2][1] ;
+		w->spd.x = pos[Sys->cnt_2][0] ;
+		w->spd.y = pos[Sys->cnt_2][1] ;
 		w->spd.z = -880.0f ;
 		w->spd.x = ( w->spd.x - w->pos.x ) / w->timer0 ;
 		w->spd.y = ( w->spd.y - w->pos.y ) / w->timer0 ;
 		w->spd.z = ( w->spd.z - w->pos.z ) / w->timer0 ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 <= 0 ){
 			w->routine_0 ++ ;
@@ -235,13 +235,13 @@ static void adj_model_001( PLAYER_WORK *w )
 		}
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer1 += 4 ;
 		if( w->timer1 > 360 ) w->timer1 = 0 ;
 		w->rot.x = w->timer1 * 2 ;
 		w->rot.y = w->timer1 ;
-		w->pos.x = pos[Sys->timer2][0] ;
-		w->pos.y = pos[Sys->timer2][1] ;
+		w->pos.x = pos[Sys->cnt_2][0] ;
+		w->pos.y = pos[Sys->cnt_2][1] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -259,10 +259,10 @@ static void adj_model_002( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_TRNSL | OBJ_FADE ;
-		w->col = menu_col_tbl[0] ;
-		w->pos = menu_vec_tbl[3] ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_TRNSL | OBJ_FADE ;
+		w->col = op_argb_tbl[0] ;
+		w->pos = op_p3_tbl[3] ;
 		w->timer0 = 0 ;
 		w->acc.x = move[MENU_WK( w )->no][0] / 30.0f ;
 		w->acc.y = move[MENU_WK( w )->no][1] / 30.0f ;
@@ -271,43 +271,43 @@ static void adj_model_002( PLAYER_WORK *w )
 		w->spd.y = move[MENU_WK( w )->no][1] / 30.0f ;
 		w->spd.z = 1.0f / 30.0f ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( Sys->timer2 == 1 ){
-			w->col = menu_col_tbl[1] ;
-			sw = menu_sw() ;
+		if( op_dead_check( w ) ) break ;
+		if( Sys->cnt_2 == 1 ){
+			w->col = op_argb_tbl[1] ;
+			sw = op_swdata() ;
 			if( sw & KEY_UP && MENU_WK( w )->no == 0 ) w->routine_0 = 2 ;
 			if( sw & KEY_DOWN && MENU_WK( w )->no == 1 ) w->routine_0 = 2 ;
 			if( sw & KEY_LEFT && MENU_WK( w )->no == 2 ) w->routine_0 = 2 ;
 			if( sw & KEY_RIGHT && MENU_WK( w )->no == 3 ) w->routine_0 = 2 ;
 		} else {
 			w->routine_1 = 0 ;
-			w->col = menu_col_tbl[0] ;
+			w->col = op_argb_tbl[0] ;
 		}
 		break ;
 	case 2:
 		w->routine_0 = 1 ;
 		switch( MENU_WK( w )->no ){
 		case 0:
-			if( opt_adj_w[1] <= -10 ) return ;
+			if( display_adjust_buff[1] <= -10 ) return ;
 			break ;
 		case 1:
-			if( opt_adj_w[1] >= 10 ) return ;
+			if( display_adjust_buff[1] >= 10 ) return ;
 			break ;
 		case 2:
-			if( opt_adj_w[0] <= -10 ) return ;
+			if( display_adjust_buff[0] <= -10 ) return ;
 			break ;
 		case 3:
-			if( opt_adj_w[0] >= 10 ) return ;
+			if( display_adjust_buff[0] >= 10 ) return ;
 			break ;
 		}
 		w->routine_0 = 3 ;
-		opt_adj_obj_7_set( w ) ;
+		display_set01( w ) ;
 	case 3:
 		w->timer0 ++ ;
 		if( w->timer0 > 30 ){
 			w->routine_0 = 1 ;
 			w->timer0 = 0 ;
-			w->pos = menu_vec_tbl[3] ;
+			w->pos = op_p3_tbl[3] ;
 		} else {
 			w->pos.x = w->pos.x + w->spd.x ;
 			w->pos.y = w->pos.y + w->spd.y ;
@@ -327,14 +327,14 @@ static void adj_model_003( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_FADE ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_FADE ;
 		w->pos.y = pos_y[MENU_WK( w )->no] ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( Sys->timer2 == 1 ) w->col = menu_col_tbl[0] ;
-		else w->col = menu_col_tbl[5] ;
-		if( opt_adj_w[MENU_WK( w )->no] < 0 ){
+		if( op_dead_check( w ) ) break ;
+		if( Sys->cnt_2 == 1 ) w->col = op_argb_tbl[0] ;
+		else w->col = op_argb_tbl[5] ;
+		if( display_adjust_buff[MENU_WK( w )->no] < 0 ){
 			if( w->rate_x != 11 ){
 				w->rate_x = 11 ;
 				w->obj_no = w->rate_x ;
@@ -363,16 +363,16 @@ static void adj_model_004( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_FADE ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_FADE ;
 		w->pos.x = pos[MENU_WK( w )->no][MENU_WK( w )->sub][0] ;
 		w->pos.y = pos[MENU_WK( w )->no][MENU_WK( w )->sub][1] ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( Sys->timer2 == 1 ) w->col = menu_col_tbl[0] ;
-		else w->col = menu_col_tbl[5] ;
-		if( opt_adj_w[MENU_WK( w )->no] < 0 ) n = -opt_adj_w[MENU_WK( w )->no] ;
-		else n = opt_adj_w[MENU_WK( w )->no] ;
+		if( op_dead_check( w ) ) break ;
+		if( Sys->cnt_2 == 1 ) w->col = op_argb_tbl[0] ;
+		else w->col = op_argb_tbl[5] ;
+		if( display_adjust_buff[MENU_WK( w )->no] < 0 ) n = -display_adjust_buff[MENU_WK( w )->no] ;
+		else n = display_adjust_buff[MENU_WK( w )->no] ;
 		switch( MENU_WK( w )->sub ){
 		case 0:
 			no = n % 10 + 12 ;
@@ -381,20 +381,20 @@ static void adj_model_004( PLAYER_WORK *w )
 			no = n / 10 ;
 			if( no == 0 ) goto blank ;
 			no += 12 ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 			break ;
 		default:
 			return ;
 			break ;
 		}
 		if( w->rate_x == no ) break ;
-		menu_se_chg( 0 ) ;
+		cs_snd_cur2( 0 ) ;
 		w->rate_x = no ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		break ;
 	blank :	/* no tens digit: it is hidden */
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 		return ;
 	case 99:
 		Push_work( w ) ;
@@ -408,33 +408,33 @@ static void adj_model_005( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_FADE ;
-		MENU_WK( w )->item = Sys->timer2 ;
-		w->col = menu_col_tbl[5] ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_FADE ;
+		MENU_WK( w )->item = Sys->cnt_2 ;
+		w->col = op_argb_tbl[5] ;
 		return ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( MENU_WK( w )->item == ( Sint8 )Sys->timer2 ) break ;
+		if( op_dead_check( w ) ) break ;
+		if( MENU_WK( w )->item == ( Sint8 )Sys->cnt_2 ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->item = Sys->timer2 ;
+		MENU_WK( w )->item = Sys->cnt_2 ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
 		if( MENU_WK( w )->sub ){
-			if( ( Sint8 )Sys->timer2 == MENU_WK( w )->no ){
-				w->col = menu_col_tbl[0] ;
+			if( ( Sint8 )Sys->cnt_2 == MENU_WK( w )->no ){
+				w->col = op_argb_tbl[0] ;
 				return ;
 			}
-		} else if( ( Sint8 )Sys->timer2 == MENU_WK( w )->no ){
-			w->col = menu_col_tbl[7] ;
+		} else if( ( Sint8 )Sys->cnt_2 == MENU_WK( w )->no ){
+			w->col = op_argb_tbl[7] ;
 			break ;
 		}
-		w->col = menu_col_tbl[5] ;
+		w->col = op_argb_tbl[5] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -448,15 +448,15 @@ static void adj_model_006( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_FADE ;
-		w->col = menu_col_tbl[0] ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_FADE ;
+		w->col = op_argb_tbl[0] ;
 		w->pos.z = -935.0f ;
 		w->spd = w->pos ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		w->pos.x = w->spd.x + ( opt_adj_w[0] - opt_adj_old[0] ) * 2.0f ;
-		w->pos.y = w->spd.y - ( opt_adj_w[1] - opt_adj_old[1] ) * 2.0f ;
+		if( op_dead_check( w ) ) break ;
+		w->pos.x = w->spd.x + ( display_adjust_buff[0] - opt_adj_old[0] ) * 2.0f ;
+		w->pos.y = w->spd.y - ( display_adjust_buff[1] - opt_adj_old[1] ) * 2.0f ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -470,18 +470,18 @@ static void adj_model_007( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->col = menu_col_tbl[1] ;
+		w->in_screen = 1 ;
+		w->col = op_argb_tbl[1] ;
 		w->timer0 = 0 ;
 		w->timer1 = MENU_WK( w )->sub * 15 ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer1 -- ;
 		if( w->timer1 >= 0 ) break ;
 		w->routine_0 ++ ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 ++ ;
 		if( w->timer0 > 30 ){
 			w->routine_0 ++ ;
@@ -497,7 +497,7 @@ static void adj_model_007( PLAYER_WORK *w )
 		w->timer0 -- ;
 		if( w->timer0 < 0 ){
 			w->routine_0 = 99 ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 		} else {
 			w->pos.x = w->pos.x - w->spd.x ;
 			w->pos.y = w->pos.y - w->spd.y ;
@@ -527,20 +527,20 @@ static void display_set00( void )
 	int i ;
 
 	for( i = 0 ; i < sizeof( adj_tbl ) / sizeof( adj_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_adj_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = adj_mode_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = adj_tbl[i].model ;
 		MENU_WK( w )->type = adj_tbl[i].kind ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->no = adj_tbl[i].no ;
 		MENU_WK( w )->sub = adj_tbl[i].sub ;
-		w->pos = menu_vec_tbl[0] ;
-		w->rot = menu_vec_tbl[1] ;
-		if( w->rate_x == 22 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		w->pos = op_p3_tbl[0] ;
+		w->rot = op_p3_tbl[1] ;
+		if( w->rate_x == 22 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 	}
@@ -548,16 +548,16 @@ static void display_set00( void )
 }
 
 /* an arrow's two trails */
-static void opt_adj_obj_7_set( PLAYER_WORK *w )
+static void display_set01( PLAYER_WORK *w )
 {
 	PLAYER_WORK *ew ;
 	int i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		ew->work_func = opt_adj_obj_main ;
-		ew->obj_flag = OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
-		ew->disp_flag = 0 ;
+		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		ew->jmp_addr = adj_mode_move ;
+		ew->draw_type = OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
+		ew->in_screen = 0 ;
 		ew->rate_x = MENU_WK( w )->no + 5 ;
 		MENU_WK( ew )->type = 7 ;
 		ew->obj_no = ew->rate_x ;
@@ -565,7 +565,7 @@ static void opt_adj_obj_7_set( PLAYER_WORK *w )
 		ew->spd = w->acc ;
 		MENU_WK( ew )->no = MENU_WK( w )->no ;
 		MENU_WK( ew )->sub = i + 1 ;
-		ew->pos = menu_vec_tbl[3] ;
+		ew->pos = op_p3_tbl[3] ;
 		ew->timer0 = 0 ;
 		ew->timer1 = 0 ;
 	}

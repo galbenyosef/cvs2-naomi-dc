@@ -13,9 +13,11 @@ mkdir -p "$out"
 out=$(cd "$out" && pwd)
 host() { (cd "$1" && { pwd -W 2>/dev/null || pwd; }); }
 
+# the relay beside the game: the 64-bit static one, which any Linux server runs
+sh "$port/tools/linux/relay.sh" "$v" "$port/build-linux/relay" > /dev/null
 docker build --platform linux/386 -q -t cvs2-linux-i386 "$(host "$port/tools/linux")" > /dev/null
 # setarch: cmake takes the processor from uname, which says x86_64 in a 32-bit container
 MSYS_NO_PATHCONV=1 docker run --rm --platform linux/386 -v "$(host "$port"):/port" -v "$(host "$dec"):/decomp:ro" \
     -v "$(host "$out"):/out" -e CVS2_DECOMP=/decomp -e SOURCE_DATE_EPOCH -w /port cvs2-linux-i386 setarch i686 sh -c \
     "cmake -S . -B build-linux -G Ninja -DCMAKE_PREFIX_PATH=/opt/sdl3 -DCVS2_DECOMP=/decomp -DCVS2_VERSION=$v > /dev/null &&
-     sh tools/ninja_check.sh build-linux cvs2 cvs2dc && sh tools/linux/package.sh $v build-linux /out"
+     sh tools/ninja_check.sh build-linux cvs2 cvs2dc cvs2-relay && sh tools/linux/package.sh $v build-linux /out"

@@ -3,10 +3,10 @@
 
 extern void win_box_disp( NLVERTEX01 *vt ) ;
 
-void home_win_disp( VEC3 pos, VEC2 cen ) ;
+void spr_window_set( VEC3 pos, VEC2 cen ) ;
 
 /* a black window from pos, as far again past cen, in a white frame two dots wide */
-void home_win_disp( VEC3 pos, VEC2 cen )
+void spr_window_set( VEC3 pos, VEC2 cen )
 {
 	NLVERTEX01 vt[2] ;
 

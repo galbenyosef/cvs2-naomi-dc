@@ -15,9 +15,9 @@ sound	se_fade_move	if( pack_w[pack].vol_max < ( Uint8 )vol ){	if( pack_w[pack].v
 sound	se_fade_move	if( ( Uint8 )vol != pack_w[pack].vol_now ) nlsndControlChange( pack, 16, SND_MIDICH_VOLUME, ( Uint8 )vol & 127 ) ;	if( ( Uint8 )sh_u32( vol ) != pack_w[pack].vol_now ) nlsndControlChange( pack, 16, SND_MIDICH_VOLUME, ( Uint8 )sh_u32( vol ) & 127 ) ;	1
 sound	se_fade_move	pack_w[pack].vol_now = vol ;	pack_w[pack].vol_now = sh_u32( vol ) ;	1
 staff	ending_sl_vo_move	staff_na_vol = vol ;	staff_na_vol = sh_u32( vol ) ;	1
-st04	st04_01_move	stg_se_vol_req( ew, 8, vol ) ;	stg_se_vol_req( ew, 8, sh_u32( vol ) ) ;	1
-st05	st05_01_move	stg_se_vol_req( ew, 8, vol ) ;	stg_se_vol_req( ew, 8, sh_u32( vol ) ) ;	1
-st06	st06_03_move	stg_se_vol_req( ew, 8, vol ) ;	stg_se_vol_req( ew, 8, sh_u32( vol ) ) ;	1
+st04	st04_01_move	CpSnd_st_vol_Req( ew, 8, vol ) ;	CpSnd_st_vol_Req( ew, 8, sh_u32( vol ) ) ;	1
+st05	st05_01_move	CpSnd_st_vol_Req( ew, 8, vol ) ;	CpSnd_st_vol_Req( ew, 8, sh_u32( vol ) ) ;	1
+st06	st06_03_move	CpSnd_st_vol_Req( ew, 8, vol ) ;	CpSnd_st_vol_Req( ew, 8, sh_u32( vol ) ) ;	1
 win_disp	scr_box_disp	col |= ( Uint8 )( w->col.r * 255.0f ) << 16 ;	col |= ( Uint8 )sh_u32( w->col.r * 255.0f ) << 16 ;	1
 win_disp	scr_box_disp	col |= ( Uint8 )( w->col.g * 255.0f ) << 8 ;	col |= ( Uint8 )sh_u32( w->col.g * 255.0f ) << 8 ;	1
 win_disp	scr_box_disp	col |= ( Uint8 )( w->col.b * 255.0f ) ;	col |= ( Uint8 )sh_u32( w->col.b * 255.0f ) ;	1

@@ -19,7 +19,7 @@ typedef struct PIECE_DATA {
 } PIECE_DATA ;
 
 static void ef_hit_comn( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no ) ;
-static void spark_main( PLAYER_WORK *ew ) ;
+static void set02_mv( PLAYER_WORK *ew ) ;
 static void ef_hit_move00( PLAYER_WORK *ew ) ;
 static void ef_hit_move01( PLAYER_WORK *ew ) ;
 static void ef_hit_move02( PLAYER_WORK *ew ) ;
@@ -29,7 +29,7 @@ static int hit_combo_check( PLAYER_WORK *w, Uint8 level, Uint8 size ) ;
 static void set02_ef_move( PLAYER_WORK *ew ) ;
 
 /* the flashes (0 to 2), the bursts (3 to 5), the rings (6 and 7) and the bursts' parts (8 to 16) */
-static SPARK_DATA spark_tbl[17] = {
+static SPARK_DATA set02_set_tbl[17] = {
 	{   0, 0, -1, 1.8f, 1.8f },
 	{   0, 0, -1, 2.1f, 2.1f },
 	{   0, 0, -1, 2.4f, 2.4f },
@@ -73,7 +73,7 @@ static Sint8 spark3_cnt[7] = { 3, 3, 4, 3, 3, 3, 3 } ;
 static Sint8 spark3_size[25] = { 0, 1, 2, 0, 1, 2, 0, 1, 2 } ;	/* unused: each burst's size */
 
 /* the pieces of each size, by the attack's kind */
-static Uint16 piece_cnt_tbl[3][3] = { { 2, 1, 1 }, { 3, 2, 1 }, { 4, 4, 2 } } ;
+static Uint16 particle_num[3][3] = { { 2, 1, 1 }, { 3, 2, 1 }, { 4, 4, 2 } } ;
 static PIECE_DATA piece_tbl[3] = {
 	{ 5.0f, 0.15f, 6.0f },
 	{ 6.0f, 0.3f, 8.0f },
@@ -94,21 +94,21 @@ void ef_hit_set( PLAYER_WORK *w )
 	int kind ;
 	int i ;
 
-	hd = w->hit_data_adrs ;
+	hd = w->hit_adrs_buff ;
 	x = w->hit_mark_x ;
 	y = w->hit_mark_y ;
-	at_w = w->em_w ;
+	at_w = w->vs_player ;
 	flag = 1 ;
-	if( !at_w->blade_flag && at_w->pl_type == PL_VEGA ) flag = 0 ;
+	if( !at_w->blade_use && at_w->pl_type == PL_VEGA ) flag = 0 ;
 	if( flag ){
-		kind = hd->hit_se ;
+		kind = hd->sound_No ;
 		if( kind == 6 || kind == 7 || kind == 8 || kind == 21 || kind == 8 ){
-			if( w->counter_hit ){
+			if( w->counter_flag ){
 				ef_hit_comn( w, x, y, 2, 6 ) ;
 				for( i = 14 ; i < 17 ; i ++ ) ef_hit_comn( w, x, y, 3, i ) ;
-			} else if( hd->kind_of_waza >= WAZA_SPECIAL ){
+			} else if( hd->waz_kind >= WAZA_SPECIAL ){
 				ef_hit_comn( w, x, y, 2, 7 ) ;
-				if( hd->kind_of_waza == WAZA_SUPER ){
+				if( hd->waz_kind == WAZA_SUPER ){
 					for( i = 14 ; i < 17 ; i ++ ) ef_hit_comn( w, x, y, 3, i ) ;
 				} else {
 					for( i = 11 ; i < 14 ; i ++ ) ef_hit_comn( w, x, y, 3, i ) ;
@@ -119,10 +119,10 @@ void ef_hit_set( PLAYER_WORK *w )
 			goto end ;
 		}
 	}
-	ef_hit_comn( w, x, y, 0, hd->kind_of_waza ) ;
-	ef_hit_comn( w, x, y, 1, hd->kind_of_waza + 3 ) ;
-	if( hd->kind_of_waza >= WAZA_SPECIAL ) ef_hit_comn( w, x, y, 2, 7 ) ;
-	if( w->counter_hit ) ef_hit_comn( w, x, y, 2, 6 ) ;
+	ef_hit_comn( w, x, y, 0, hd->waz_kind ) ;
+	ef_hit_comn( w, x, y, 1, hd->waz_kind + 3 ) ;
+	if( hd->waz_kind >= WAZA_SPECIAL ) ef_hit_comn( w, x, y, 2, 7 ) ;
+	if( w->counter_flag ) ef_hit_comn( w, x, y, 2, 6 ) ;
 end :
 	hit_efct_set( w, x, y ) ;
 }
@@ -132,12 +132,12 @@ end :
 /****************************************************************/
 void ef_phit_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
-	if( w->rl_flag ) x = w->xyz.x.w.h - x ;
+	if( w->chr_dir ) x = w->xyz.x.w.h - x ;
 	else x = w->xyz.x.w.h + x ;
 	y = w->xyz.y.w.h + y ;
 	ef_hit_comn( w, x, y, 0, 0 ) ;
 	ef_hit_comn( w, x, y, 1, 3 ) ;
-	if( w->counter_hit ) ef_hit_comn( w, x, y, 2, 6 ) ;
+	if( w->counter_flag ) ef_hit_comn( w, x, y, 2, 6 ) ;
 }
 
 /****************************************************************/
@@ -145,10 +145,10 @@ void ef_phit_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /****************************************************************/
 void ef_phit_blade_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
-	PLAYER_WORK *op = w->em_w ;
+	PLAYER_WORK *op = w->vs_player ;
 	int i ;
 
-	if( op->rl_flag ) x = op->xyz.x.w.h - x ;
+	if( op->chr_dir ) x = op->xyz.x.w.h - x ;
 	else x = op->xyz.x.w.h + x ;
 	y += op->xyz.y.w.h ;
 	for( i = 8 ; i < 11 ; i ++ ) ef_hit_comn( w, x, y, 3, i ) ;
@@ -160,7 +160,7 @@ void ef_phit_blade_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /****************************************************************/
 void ef_phit_spe_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
-	if( w->rl_flag ) x = w->xyz.x.w.h - x ;
+	if( w->chr_dir ) x = w->xyz.x.w.h - x ;
 	else x = w->xyz.x.w.h + x ;
 	y = w->xyz.y.w.h + y ;
 	ef_hit_comn( w, x, y, 0, 1 ) ;
@@ -173,7 +173,7 @@ void ef_phit_spe_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /****************************************************************/
 void ef_phit_spe_ctr_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
-	if( w->rl_flag ) x = w->xyz.x.w.h - x ;
+	if( w->chr_dir ) x = w->xyz.x.w.h - x ;
 	else x = w->xyz.x.w.h + x ;
 	y = w->xyz.y.w.h + y ;
 	ef_hit_comn( w, x, y, 0, 1 ) ;
@@ -187,7 +187,7 @@ void ef_phit_spe_ctr_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /****************************************************************/
 void ef_phit_sup_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
-	if( w->rl_flag ) x = w->xyz.x.w.h - x ;
+	if( w->chr_dir ) x = w->xyz.x.w.h - x ;
 	else x = w->xyz.x.w.h + x ;
 	y = w->xyz.y.w.h + y ;
 	ef_hit_comn( w, x, y, 0, 2 ) ;
@@ -204,41 +204,41 @@ static void ef_hit_comn( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no )
 	SPARK_DATA *sd ;
 
 	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = spark_main ;
-	sd = &spark_tbl[no] ;
-	ew->master_w = w ;
-	ew->pl_type = w->pl_type ;	ew->char_side = w->pl_index ;
-	ew->obj_flag = 0 ;
-	ew->sub_no = kind ;
+	ew->jmp_addr = set02_mv ;
+	sd = &set02_set_tbl[no] ;
+	ew->master_add = w ;
+	ew->pl_type = w->pl_type ;	ew->pl_no = w->pl_id ;
+	ew->draw_type = 0 ;
+	ew->id = kind ;
 	ew->type = no ;
 	if( ew->type == 3 ) ew->type = 1 ;
 	ew->routine_3 = sd->no ;
 	ew->obj_no = sd->no ;
 	ew->obj = effect_head->obj[sd->no] ;
-	ew->prio = sd->prio ;
-	ew->sub_prio = sd->sub_prio ;
+	ew->obj_prio = sd->prio ;
+	ew->prio_level = sd->sub_prio ;
 	ew->xyz.x.w.h = x ;
 	ew->xyz.y.w.h = y ;
 	ew->scale.x = sd->sx ;
 	ew->scale.y = sd->sy ;
 	ew->scale.z = 1.0f ;
 	ew->disp_ang = 0 ;
-	ew->obj_flag |= OBJ_FADE ;
+	ew->draw_type |= OBJ_FADE ;
 	ew->col.r = ew->col.g = ew->col.b = 1.0f ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
-	ew->obj_flag |= OBJ_TRNSL_MODE ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
+	ew->draw_type |= OBJ_TRNSL_MODE ;
 }
 
 /*==============================================================*/
 /*			A spark's routine, by its kind						*/
 /*==============================================================*/
-static void spark_main( PLAYER_WORK *ew )
+static void set02_mv( PLAYER_WORK *ew )
 {
 	static void ( *spark_jmp[4] )( PLAYER_WORK *ew ) = { ef_hit_move00, ef_hit_move01, ef_hit_move02, ef_hit_move03 } ;
 
-	/* a spark's bytes: sub_no its routine (spark_jmp), type its kind, dir its row of spark3's tables */
-	spark_jmp[ew->sub_no]( ew ) ;
+	/* a spark's bytes: id its routine (spark_jmp), type its kind, dir its row of spark3's tables */
+	spark_jmp[ew->id]( ew ) ;
 }
 
 /*==============================================================*/
@@ -251,7 +251,7 @@ static void ef_hit_move00( PLAYER_WORK *ew )
 		ew->routine_0 ++ ;
 		ew->timer0 = 15 ;
 		ew->timer1 = 0 ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->disp_ang = ( Rnd() & 15 ) * 0x1000 + 0x800 ;
 	}
 	if( -- ew->timer0 < 0 ){
@@ -274,7 +274,7 @@ static void ef_hit_move01( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->timer0 = 6 ;
 		ew->spd.x = spd / ew->timer0 ;
 		ew->spd.y = ( 0.8f - 1.0f ) / ew->timer0 ;
@@ -309,7 +309,7 @@ static void ef_hit_move02( PLAYER_WORK *ew )
 {
 	switch( ew->routine_0 ){
 	case 0 :
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->timer0 = 0 ;
 		ew->routine_0 ++ ;
 	case 1 :
@@ -342,7 +342,7 @@ static void ef_hit_move03( PLAYER_WORK *ew )
 		case 11 :
 		case 14 :
 			ew->routine_0 ++ ;
-			ew->disp_flag = 1 ;
+			ew->in_screen = 1 ;
 			ew->timer1 = 8 ;
 			ew->dir = 0 ;
 			break ;
@@ -350,7 +350,7 @@ static void ef_hit_move03( PLAYER_WORK *ew )
 		case 12 :
 		case 15 :
 			ew->routine_0 ++ ;
-			ew->disp_flag = 1 ;
+			ew->in_screen = 1 ;
 			ew->timer1 = 19 ;
 			ew->dir = 2 ;
 			break ;
@@ -358,16 +358,16 @@ static void ef_hit_move03( PLAYER_WORK *ew )
 		case 13 :
 		case 16 :
 			ew->routine_0 ++ ;
-			ew->disp_flag = 1 ;
+			ew->in_screen = 1 ;
 			ew->timer1 = 11 ;
 			ew->dir = 4 ;
-			ew->obj_flag |= OBJ_TRNSL ;
+			ew->draw_type |= OBJ_TRNSL ;
 			break ;
 		}
 	case 1 :
 		if( ew->timer0 >= ew->timer1 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			break ;
 		}
 		tbl = &spark3_tbl[ew->dir] ;
@@ -396,35 +396,35 @@ static void hit_efct_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 	int level ;
 	int i, j, n ;
 
-	hd = w->hit_data_adrs ;
-	level = hd->kind_of_waza ;
+	hd = w->hit_adrs_buff ;
+	level = hd->waz_kind ;
 	if( level == WAZA_NODEATH ) level = WAZA_SPECIAL ;
 	for( i = 0 ; i < 3 ; i ++ ){
 		n = hit_combo_check( w, level, i ) ;
 		for( j = 0 ; j < n ; j ++ ){
-			if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-			ew->work_func = set02_ef_move ;
-			ew->master_w = w ;
+			if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+			ew->jmp_addr = set02_ef_move ;
+			ew->master_add = w ;
 			ew->pl_type = w->pl_type ;
-			ew->char_side = w->pl_index ;
-			ew->obj_flag = 0 ;
+			ew->pl_no = w->pl_id ;
+			ew->draw_type = 0 ;
 			ew->type = i ;
-			ew->sub_type = j ;
+			ew->type0 = j ;
 			ew->obj_no = piece_no[level] ;
 			ew->obj = effect_head->obj[piece_no[level]] ;
-			ew->prio = 5 ;
+			ew->obj_prio = 5 ;
 			ew->rate_x = ew->xyz.x.w.h = x ;
 			ew->rate_y = ew->xyz.y.w.h = y ;
 			ew->scale.x = piece_scale[i] ;
 			ew->scale.y = piece_scale[i] ;
 			ew->scale.z = 1.0f ;
 			ew->disp_ang = 0 ;
-			ew->obj_flag |= OBJ_FADE ;
+			ew->draw_type |= OBJ_FADE ;
 			ew->col.r = ew->col.g = ew->col.b = 1.0f ;
-			ew->trnsl_src = 4 ;
-			ew->trnsl_dst = 1 ;
-			ew->obj_flag |= OBJ_TRNSL_MODE ;
-			ew->size_top = ew->size_bottom = ew->size_right = ew->size_left = 16 ;
+			ew->src_mode = 4 ;
+			ew->dst_mode = 1 ;
+			ew->draw_type |= OBJ_TRNSL_MODE ;
+			ew->range_u = ew->range_d = ew->range_l = ew->range_r = 16 ;
 		}
 	}
 }
@@ -436,11 +436,11 @@ static int hit_combo_check( PLAYER_WORK *w, Uint8 level, Uint8 size )
 {
 	int n ;
 
-	if( w->combo_dm_cnt > 2 ){
-		n = piece_cnt_tbl[level][size] - w->combo_dm_cnt ;
+	if( w->dm_dm_cnt > 2 ){
+		n = particle_num[level][size] - w->dm_dm_cnt ;
 		if( n < 1 ) n = 1 ;
 	} else {
-		n = piece_cnt_tbl[level][size] ;
+		n = particle_num[level][size] ;
 	}
 	return n ;}
 
@@ -450,14 +450,14 @@ static int hit_combo_check( PLAYER_WORK *w, Uint8 level, Uint8 size )
 /*==============================================================*/
 static void set02_ef_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Float t ;
 	int ang, vec ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->spd.x = piece_tbl[ew->type].spd + ( Float )( Rnd() % 3 ) ;
 		t = ( Float )( Rnd() % 6 ) * ( piece_tbl[ew->type].dec / 10.0f ) ;
 		ew->acc.x = piece_tbl[ew->type].dec + t ;
@@ -465,7 +465,7 @@ static void set02_ef_move( PLAYER_WORK *ew )
 		vec = ( w->damage_vec << 8 ) & 0xff00 ;
 		ang -= ( Uint16 )( 0x1000 - vec ) ;
 		ew->disp_ang = ang ;
-		ew->rl_flag = w->rl_waza ;
+		ew->chr_dir = w->pl_chr_dir ;
 		break ;
 	case 1 :
 		ew->timer0 ++ ;
@@ -478,12 +478,12 @@ static void set02_ef_move( PLAYER_WORK *ew )
 			ew->col.r = 1.0f - 1.0f / ew->spd.x ;
 			ew->col.g = ew->col.b = ew->col.r ;
 		}
-		if( !ew->rl_flag ) ew->xyz.x.w.h += ( int )ew->spd.x ;
+		if( !ew->chr_dir ) ew->xyz.x.w.h += ( int )ew->spd.x ;
 		else ew->xyz.x.w.h -= ( int )ew->spd.x ;
 		ew->xyz.y.w.h = ew->rate_y + ( int )( nlTan( DEG_ANG( ew->disp_ang ) ) * ( ew->rate_x - ew->xyz.x.w.h < 0 ? -ew->rate_x + ew->xyz.x.w.h : ew->rate_x - ew->xyz.x.w.h ) ) ;
 		if( !screen_in_ck( ew ) ){
 		end :
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			ew->routine_0 ++ ;
 		}
 		break ;

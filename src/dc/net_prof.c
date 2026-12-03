@@ -5,23 +5,23 @@
 #include "font.h"
 
 extern void tk_eff_dummy( PLAYER_WORK *w ) ;
-extern void net_mode_name_set( Sint8 no, Float x, Float y ) ;	/* the mode's name put up */
-extern void net_blink_init( PLAYER_WORK *w ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
+extern void tk_rank_set( Sint8 no, Float x, Float y ) ;	/* the mode's name put up */
+extern void netInit_Cursor( PLAYER_WORK *w ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
 extern void tk_bg_set( void ) ;
-extern void net_mdm_mark_set( void ) ;
+extern void net_time_disp( void ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
 extern unsigned long strlen( const char *s ) ;
 extern char *strcpy( char *s1, const char *s2 ) ;
 
 extern Uint8 net_mes_state ;
-extern Uint8 net_sel_done ;
+extern Uint8 Shot_ptr ;
 extern Uint16 net_total_win, net_total_lose, net_total_draw ;	/* the totals kept */
 extern char net_my_id[8] ;
 extern char net_my_handle[18] ;
-extern Uint32 net_my_money ;	/* the player's money */
-extern Uint8 net_my_rank ;
+extern Uint32 USER_MONEY ;	/* the player's money */
+extern Uint8 USER_RANK ;
 extern Uint32 net_my_place ;	/* the player's place in the ranking */
 extern Uint32 net_ranked_cnt ;	/* the players ranked */
 extern Uint16 net_my_win, net_my_lose, net_my_draw ;
@@ -37,8 +37,8 @@ void Set_DispPrivateStatus( void )
 	tk_eff_set( 1, 19, tk_status_mv ) ;
 	tk_eff_set( 1, 0xa3, tk_eff_dummy ) ;
 	tk_eff_set( 1, 26, net_prof_cursor ) ;
-	net_mode_name_set( net_my_rank, 200.0f, 45.0f ) ;
-	net_mdm_mark_set() ;
+	tk_rank_set( USER_RANK, 200.0f, 45.0f ) ;
+	net_time_disp() ;
 }
 
 /* the page's lines */
@@ -116,8 +116,8 @@ void tk_status_mv( PLAYER_WORK *w )
 	font_print( 561.0f, 278.0f, 858.0f, "”s" ) ;
 
 	font_col_set( FONT_GREY ) ;
-	if( net_my_money > 99999999 ) strcpy( &str[0], "99999999" ) ;
-	else sprintf( &str[0], "%8u", net_my_money ) ;
+	if( USER_MONEY > 99999999 ) strcpy( &str[0], "99999999" ) ;
+	else sprintf( &str[0], "%8u", USER_MONEY ) ;
 	font_print( 463.0f, 358.0f, 858.0f, &str[0] ) ;
 	font_print( 559.0f, 358.0f, 858.0f, "‰~" ) ;
 }
@@ -133,14 +133,14 @@ void net_prof_cursor( PLAYER_WORK *w )
 		break ;
 	case 1 :
 	case 2 :
-		net_blink( w ) ;
-		if( net_sel_done && !net_menu3_state && !net_mes_state ){
+		tk_bright_sub( w ) ;
+		if( Shot_ptr && !net_menu3_state && !net_mes_state ){
 			w->routine_0 ++ ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
 		break ;
 	case 3 :
-		net_flash( w ) ;
+		tk_kettei_sub( w ) ;
 		break ;
 	}
 }

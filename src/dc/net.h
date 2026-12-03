@@ -4,7 +4,7 @@
 
 #include "work.h"
 
-/* the server's commands, by their codes (net_pkt_init's, and net_cmd_ck's): 0x60xx the line's, 0x61xx
+/* the server's commands, by their codes (SetSendCommand's, and Check_RecvData's): 0x60xx the line's, 0x61xx
    the log-in's and the lobby's, 0x62xx to 0x65xx the menu's, the rooms' and the fights asked for,
    0x67xx the calls, 0x69xx the match made, 0x68xx the news, topics, files, lists, rankings and
    patches, 0x70xx the tournament's */
@@ -123,7 +123,7 @@
 #define NET_SE_DECIDE	0x92	/* a choice made */
 #define NET_SE_CANCEL	0x93	/* cancelled, or refused */
 
-/* net_sel_move's modes: the keys that move the choice, and whether it goes round from one end to the other */
+/* tk_lever_ck's modes: the keys that move the choice, and whether it goes round from one end to the other */
 #define SEL_UD		0	/* up and down, round */
 #define SEL_LR		1	/* left and right, round */
 #define SEL_UD_STOP	2	/* up and down, stopped at the ends */
@@ -137,11 +137,11 @@ typedef struct NET_WORK {
 	Uint8	unk_19;
 } NET_WORK;
 /* the four steps r_no[n] to r_no[n + 3] set as one word */
-#define NET_R_NO_SET( n, l )	( *( Uint32 * )&net_w.r_no[n] = ( l ) )
+#define NET_R_NO_SET( n, l )	( *( Uint32 * )&dcon_tk_w.r_no[n] = ( l ) )
 
 typedef struct NET_WIN {	/* the window's work */
 	Uint8	unk_00[9];
-	Uint8	open_flag;	/* 009: the window has opened and its answers are up (net_win_ck) */
+	Uint8	open_flag;	/* 009: the window has opened and its answers are up (herecome_open) */
 	Uint8	unk_0a[0x20 - 0x0a];
 } NET_WIN;
 
@@ -181,8 +181,8 @@ typedef struct NET_PAD {
 
 /* one frame's keys of one side, as both sides keep them and as they are sent */
 typedef struct NET_KEY {
-	Uint16	sw_work;	/* 000: the keys */
-	Uint16	sw_copy;	/* 002: a second set of them */
+	Uint16	sw;	/* 000: the keys, Psw[0].now as sent; taken into net_game_sw */
+	Uint16	sw2;	/* 002: the copy's keys, Csw[0].now as sent; taken into net_game_sw2 */
 	Uint8	pad;	/* 004: the pad's kind (pad_kind); 0x10, a word of the message is sent with them */
 	Uint8	flag;	/* 005: the side's net_side_flag: 1 while it may keep the other waiting longer */
 	Uint16	no;	/* 006: the frame's number, 0 to 63 */
@@ -207,7 +207,7 @@ typedef struct NET_ENTRY {
 	Uint8	place;		/* 002: the place in the block, from 1 */
 	Uint8	round;		/* 003: the round reached, 1 to 3 */
 	Uint8	win;		/* 004: the wins in the part of the draw it is on, the lines lit to it (0 to 3) */
-	Uint8	out;		/* 005: the player is out (net_draw_out_mark) */
+	Uint8	out;		/* 005: the player is out (tk_lose_mv) */
 	char	id[8];		/* 006: the player's ID, six letters */
 	char	handle[0x20 - 0x0e];	/* 00e: the player's handle name */
 } NET_ENTRY;

@@ -27,25 +27,25 @@ typedef struct {
 #ifdef CVS2_REV2
 #define RANK_SHOWN( lw )	1
 #else
-#define RANK_SHOWN( lw )	( ( lw )->disp_flag )
+#define RANK_SHOWN( lw )	( ( lw )->in_screen )
 #endif
 
 static PLAYER_WORK *rank_pull_sub( PLAYER_WORK *lw, PLAYER_WORK *bw, Sint8 no, Uint16 obj, Sint8 kind ) ;
 static void set_groove_sub( RANK_DATA *rd, Sint8 kind, Sint8 mark, Sint8 no ) ;
-static void rank_obj_move( PLAYER_WORK *w ) ;
+static void dm08_mv( PLAYER_WORK *w ) ;
 static void dm08_id00( PLAYER_WORK *w ) ;
 static void dm08_id00_init( PLAYER_WORK *w ) ;
 static void dm08_id00_move( PLAYER_WORK *w ) ;
 static void dm08_id01( PLAYER_WORK *w ) ;
 static void dm08_id01_init( PLAYER_WORK *w ) ;
 static void dm08_id01_move( PLAYER_WORK *w ) ;
-static void rank_obj2( PLAYER_WORK *w ) ;
+static void dm08_id02( PLAYER_WORK *w ) ;
 static void dm08_id02_init( PLAYER_WORK *w ) ;
 static void dm08_id02_move( PLAYER_WORK *w ) ;
 static void dm08_id03( PLAYER_WORK *w ) ;
-static void rank_uv_set( PLAYER_WORK *w, Sint8 no ) ;
-static void rank_obj3_0( PLAYER_WORK *w ) ;
-static void rank_obj3_1( PLAYER_WORK *w ) ;
+static void pl_face_uv( PLAYER_WORK *w, Sint8 no ) ;
+static void dm08_id03_init( PLAYER_WORK *w ) ;
+static void dm08_id03_move( PLAYER_WORK *w ) ;
 static void dm08_id04( PLAYER_WORK *w ) ;
 static void dm08_id05( PLAYER_WORK *w ) ;
 static void dm08_id06( PLAYER_WORK *w ) ;
@@ -107,7 +107,7 @@ VEC3 rank_rot_tbl[] = {
 	{ -35.0f, 0.0f, 0.0f },
 } ;
 /* each digit's place on the digits' texture */
-Float rank_num_uv[] = {
+Float num_uv_tbl[] = {
 	0.0f, 0.0f,
 	0.109375f, 0.0f,
 	0.21875f, 0.0f,
@@ -129,7 +129,7 @@ Sint8 rank_char_tbl[] = {
 #endif
 } ;
 
-static Sint8 rank_num[7] ;	/* the digits of the number set, the highest first, -1 none */
+static Sint8 gp_buff[7] ;	/* the digits of the number set, the highest first, -1 none */
 
 /*==============================================================*/
 /*			The ranking's frame and title						*/
@@ -142,32 +142,32 @@ void Dm08_set( void )
 	int side ;
 	Sint32 i, n ;
 
-	side = Sys->demo_no & 1 ;
+	side = Sys->demo_loop_cnt & 1 ;
 #ifdef TARGET_DC
-	if( !side ) rd = rank_data[Sys->rank_kind] ;
-	else rd = rank_data[Sys->rank_kind + 3] ;
+	if( !side ) rd = RankingWork[Sys->demo_rank_type] ;
+	else rd = RankingWork[Sys->demo_rank_type + 3] ;
 	ot = rank_obj_tbl ;
 	n = 25 ;
 #else
-	if( !side ) rd = rank_data[Sys->battle_type] ;
-	else rd = rank_data[Sys->battle_type + 3] ;
+	if( !side ) rd = RankingWork[Sys->battle_type] ;
+	else rd = RankingWork[Sys->battle_type + 3] ;
 	ot = rank_obj_tbl ;
 	if( !Sys->pass_open ) n = 23 ;
 	else n = 25 ;
 #endif
 	for( i = 0 ; i < n ; i ++ , ot ++ ){
-		w = Pull_work( 0, 5, 0 ) ;
-		w->work_func = rank_obj_move ;
-		w->disp_flag = 1 ;
+		w = Pull_work( NULL, 5, 0 ) ;
+		w->jmp_addr = dm08_mv ;
+		w->in_screen = 1 ;
 		w->routine_3 = ot->obj ;
 		w->obj_no = ot->obj ;
 		w->obj = scene_head->obj[ot->obj] ;
 		w->type = ot->pos ;
-		w->sub_type = ot->rot ;
-		w->sub_no = ot->kind ;
-		w->obj_flag |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ;
+		w->type0 = ot->rot ;
+		w->id = ot->kind ;
+		w->draw_type |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ;
 		w->pos = rank_pos_tbl[w->type] ;
-		w->rot = rank_rot_tbl[w->sub_type] ;
+		w->rot = rank_rot_tbl[w->type0] ;
 		RANK_WK( w )->rd = rd ;
 		w->routine_2 = side ;
 	}
@@ -177,34 +177,34 @@ void Dm08_set( void )
 /*--------------------------------------------------------------*/
 /*			A digit of the number set							*/
 /*--------------------------------------------------------------*/
-Sint8 rank_num_get( Sint8 no )
+Sint8 get_gp_pts( Sint8 no )
 {
-	return rank_num[no] ;
+	return gp_buff[no] ;
 }
 
 /*--------------------------------------------------------------*/
 /*			A number set as its digits, with no leading zeros	*/
 /*--------------------------------------------------------------*/
-void rank_num_set( Sint32 num, Sint8 digits )
+void rank_set_sub( Sint32 num, Sint8 digits )
 {
 	Sint32 i ;
 	Sint32 d ;
 	Sint32 on ;
 	Sint8 *p ;
 
-	for( i = 0 ; i < digits ; i ++ ) rank_num[i] = -1 ;
+	for( i = 0 ; i < digits ; i ++ ) gp_buff[i] = -1 ;
 	if( !num ){
 		if( digits == 7 ){
-			rank_num[0] = rank_num[1] = rank_num[2] = -1 ;
-			rank_num[3] = 0 ;
-			rank_num[4] = rank_num[5] = rank_num[6] = 0 ;
-		} else rank_num[2] = 0 ;
+			gp_buff[0] = gp_buff[1] = gp_buff[2] = -1 ;
+			gp_buff[3] = 0 ;
+			gp_buff[4] = gp_buff[5] = gp_buff[6] = 0 ;
+		} else gp_buff[2] = 0 ;
 		return ;
 	}
 	d = 1 ;
 	for( i = 0 ; i < digits - 1 ; i ++ ) d *= 10 ;
 	on = 0 ;
-	p = rank_num ;
+	p = gp_buff ;
 	for( i = 0 ; i < digits ; i ++ ){
 		if( num >= d ){
 			p[i] = num / d ;
@@ -224,18 +224,18 @@ static PLAYER_WORK *rank_pull_sub( PLAYER_WORK *lw, PLAYER_WORK *bw, Sint8 no, U
 	PLAYER_WORK *w ;
 
 	w = Pull_work( bw, 5, 2 ) ;
-	w->work_func = rank_obj_move ;
-	w->disp_flag = 0 ;
+	w->jmp_addr = dm08_mv ;
+	w->in_screen = 0 ;
 	w->routine_3 = obj ;
 	w->obj_no = obj ;
 	w->obj = scene_head->obj[obj] ;
 	w->type = bw->type ;
-	if( no < 0 ) w->sub_type = 0xff ;
-	else w->sub_type = no ;
-	w->sub_no = kind ;
+	if( no < 0 ) w->type0 = 0xff ;
+	else w->type0 = no ;
+	w->id = kind ;
 	w->base_mtx = &lw->obj_mtx ;
-	w->master_w = lw ;
-	w->obj_flag |= OBJ_BASE_MTX ;
+	w->master_add = lw ;
+	w->draw_type |= OBJ_BASE_MTX ;
 	RANK_WK( w )->rd = RANK_WK( lw )->rd ;
 	return w ;
 }
@@ -253,74 +253,74 @@ void Set_rank_name( int no )
 	int side ;
 	Sint32 i ;
 
-	side = Sys->demo_no & 1 ;
+	side = Sys->demo_loop_cnt & 1 ;
 #ifdef TARGET_DC
-	if( !side ) rd = &rank_data[Sys->rank_kind][no - 1] ;
-	else rd = &rank_data[Sys->rank_kind + 3][no - 1] ;
+	if( !side ) rd = &RankingWork[Sys->demo_rank_type][no - 1] ;
+	else rd = &RankingWork[Sys->demo_rank_type + 3][no - 1] ;
 #else
-	if( !side ) rd = &rank_data[Sys->battle_type][no - 1] ;
-	else rd = &rank_data[Sys->battle_type + 3][no - 1] ;
+	if( !side ) rd = &RankingWork[Sys->battle_type][no - 1] ;
+	else rd = &RankingWork[Sys->battle_type + 3][no - 1] ;
 #endif
-	w = Pull_work( 0, 5, 0 ) ;
-	w->work_func = rank_obj_move ;
-	w->disp_flag = 0 ;
+	w = Pull_work( NULL, 5, 0 ) ;
+	w->jmp_addr = dm08_mv ;
+	w->in_screen = 0 ;
 	w->routine_3 = 39 ;
 	w->obj_no = w->routine_3 ;
 	w->obj = scene_head->obj[w->routine_3] ;
 	w->type = no ;
-	w->sub_type = rank_char_tbl[rd->name[0]] ;
-	w->sub_no = 4 ;
-	w->obj_flag |= OBJ_POS | OBJ_ROT_X ;
+	w->type0 = rank_char_tbl[rd->name[0]] ;
+	w->id = 4 ;
+	w->draw_type |= OBJ_POS | OBJ_ROT_X ;
 	RANK_WK( w )->rd = rd ;
 	lw = w ;
 	for( i = 1 ; i < 3 ; i ++ ){
 		bw = w ;
 		w = Pull_work( bw, 5, 2 ) ;
-		w->work_func = rank_obj_move ;
-		w->disp_flag = 0 ;
+		w->jmp_addr = dm08_mv ;
+		w->in_screen = 0 ;
 		w->routine_3 = i + 39 ;
 		w->obj_no = w->routine_3 ;
 		w->obj = scene_head->obj[w->routine_3] ;
 		w->type = no ;
-		w->sub_type = rank_char_tbl[rd->name[i]] ;
-		w->sub_no = 5 ;
+		w->type0 = rank_char_tbl[rd->name[i]] ;
+		w->id = 5 ;
 		w->base_mtx = &lw->obj_mtx ;
-		w->master_w = lw ;
-		w->obj_flag |= OBJ_BASE_MTX ;
+		w->master_add = lw ;
+		w->draw_type |= OBJ_BASE_MTX ;
 		RANK_WK( w )->rd = RANK_WK( lw )->rd ;
 	}
 	if( !side ){
-		rank_num_set( rd->score, 7 ) ;
-		w = rank_pull_sub( lw, w, rank_num[0], 42, 6 ) ;
-		w = rank_pull_sub( lw, w, rank_num[1], 43, 6 ) ;
-		w = rank_pull_sub( lw, w, rank_num[2], 44, 6 ) ;
-		w = rank_pull_sub( lw, w, rank_num[3], 45, 6 ) ;
-		w = rank_pull_sub( lw, w, rank_num[4], 47, 6 ) ;
-		w = rank_pull_sub( lw, w, rank_num[5], 48, 6 ) ;
-		w = rank_pull_sub( lw, w, rank_num[6], 49, 6 ) ;
+		rank_set_sub( rd->score, 7 ) ;
+		w = rank_pull_sub( lw, w, gp_buff[0], 42, 6 ) ;
+		w = rank_pull_sub( lw, w, gp_buff[1], 43, 6 ) ;
+		w = rank_pull_sub( lw, w, gp_buff[2], 44, 6 ) ;
+		w = rank_pull_sub( lw, w, gp_buff[3], 45, 6 ) ;
+		w = rank_pull_sub( lw, w, gp_buff[4], 47, 6 ) ;
+		w = rank_pull_sub( lw, w, gp_buff[5], 48, 6 ) ;
+		w = rank_pull_sub( lw, w, gp_buff[6], 49, 6 ) ;
 		w = rank_pull_sub( lw, w, 0, 46, 7 ) ;
-		if( rd->new_flag ){
+		if( rd->rankin ){
 			for( i = 0 ; i < 3 ; i ++ ) w = rank_pull_sub( lw, w, rank_char_tbl[rd->name[i]], i + 50, 11 ) ;
-			w = rank_pull_sub( lw, w, rank_num[0], 53, 12 ) ;
-			w = rank_pull_sub( lw, w, rank_num[1], 54, 12 ) ;
-			w = rank_pull_sub( lw, w, rank_num[2], 55, 12 ) ;
-			w = rank_pull_sub( lw, w, rank_num[3], 56, 12 ) ;
-			w = rank_pull_sub( lw, w, rank_num[4], 58, 12 ) ;
-			w = rank_pull_sub( lw, w, rank_num[5], 59, 12 ) ;
-			w = rank_pull_sub( lw, w, rank_num[6], 60, 12 ) ;
+			w = rank_pull_sub( lw, w, gp_buff[0], 53, 12 ) ;
+			w = rank_pull_sub( lw, w, gp_buff[1], 54, 12 ) ;
+			w = rank_pull_sub( lw, w, gp_buff[2], 55, 12 ) ;
+			w = rank_pull_sub( lw, w, gp_buff[3], 56, 12 ) ;
+			w = rank_pull_sub( lw, w, gp_buff[4], 58, 12 ) ;
+			w = rank_pull_sub( lw, w, gp_buff[5], 59, 12 ) ;
+			w = rank_pull_sub( lw, w, gp_buff[6], 60, 12 ) ;
 			rank_pull_sub( lw, w, 0, 57, 13 ) ;
 		}
 	} else {
-		rank_num_set( rd->win_cnt, 3 ) ;
-		w = rank_pull_sub( lw, w, rank_num[0], 42, 6 ) ;
-		w = rank_pull_sub( lw, w, rank_num[1], 43, 6 ) ;
-		w = rank_pull_sub( lw, w, rank_num[2], 44, 6 ) ;
-		if( rd->win_cnt > 1 ) w = rank_pull_sub( lw, w, 0, 80, 7 ) ;
+		rank_set_sub( rd->wins, 3 ) ;
+		w = rank_pull_sub( lw, w, gp_buff[0], 42, 6 ) ;
+		w = rank_pull_sub( lw, w, gp_buff[1], 43, 6 ) ;
+		w = rank_pull_sub( lw, w, gp_buff[2], 44, 6 ) ;
+		if( rd->wins > 1 ) w = rank_pull_sub( lw, w, 0, 80, 7 ) ;
 		else w = rank_pull_sub( lw, w, 0, 61, 7 ) ;
-		if( rd->new_flag ){
+		if( rd->rankin ){
 			for( i = 0 ; i < 3 ; i ++ ) w = rank_pull_sub( lw, w, rank_char_tbl[rd->name[i]], i + 50, 11 ) ;
-			for( i = 0 ; i < 3 ; i ++ ) w = rank_pull_sub( lw, w, rank_num[i], i + 53, 12 ) ;
-			if( rd->win_cnt > 1 ) rank_pull_sub( lw, w, 0, 81, 13 ) ;
+			for( i = 0 ; i < 3 ; i ++ ) w = rank_pull_sub( lw, w, gp_buff[i], i + 53, 12 ) ;
+			if( rd->wins > 1 ) rank_pull_sub( lw, w, 0, 81, 13 ) ;
 			else rank_pull_sub( lw, w, 0, 62, 13 ) ;
 		}
 	}
@@ -339,21 +339,21 @@ void SetGroove( RANK_DATA *rd, int no )
 
 	rd = rd - ( 10 - no ) ;
 	for( i = 0 ; i < 5 ; i ++ ){
-		w = Pull_work( 0, 5, 1 ) ;
-		w->work_func = rank_obj_move ;
-		w->disp_flag = 0 ;
-		w->sub_no = 8 ;
+		w = Pull_work( NULL, 5, 1 ) ;
+		w->jmp_addr = dm08_mv ;
+		w->in_screen = 0 ;
+		w->id = 8 ;
 		w->type = rd[i].groove ;
-		w->sub_type = i ;
+		w->type0 = i ;
 		w->obj_no = w->type + 28 ;
 		w->obj = scene_head->obj[w->type + 28] ;
-		w->obj_flag |= OBJ_POS | OBJ_SCALE ;
+		w->draw_type |= OBJ_POS | OBJ_SCALE ;
 	}
-	if( !( Sys->demo_no & 1 ) ){
+	if( !( Sys->demo_loop_cnt & 1 ) ){
 		for( i = 0 ; i < 5 ; i ++ ){
 			r = &rd[i] ;
-			if( !r->ending_flag ) continue ;
-			mark = r->ending_flag ;
+			if( !r->ending ) continue ;
+			mark = r->ending ;
 			if( mark & 0x7f ){
 				set_groove_sub( r, 9, mark & 0x7f, i ) ;
 				set_groove_sub( r, 10, mark & 0x7f, i ) ;
@@ -374,13 +374,13 @@ static void set_groove_sub( RANK_DATA *rd, Sint8 kind, Sint8 mark, Sint8 no )
 	PLAYER_WORK *w ;
 	int obj_no ;
 
-	w = Pull_work( 0, 5, 1 ) ;
-	w->work_func = rank_obj_move ;
-	w->disp_flag = 0 ;
-	w->sub_no = kind ;
-	w->sub_type = no ;
+	w = Pull_work( NULL, 5, 1 ) ;
+	w->jmp_addr = dm08_mv ;
+	w->in_screen = 0 ;
+	w->id = kind ;
+	w->type0 = no ;
 	mark ^= 3 ;
-	w->obj_flag |= OBJ_POS | OBJ_SCALE ;
+	w->draw_type |= OBJ_POS | OBJ_SCALE ;
 	if( mark & 0x80 ){
 		w->dir = 0 ;
 		if( ( mark & 0x7f ) != 3 ) w->dir = 1 ;
@@ -410,15 +410,15 @@ static void set_groove_sub( RANK_DATA *rd, Sint8 kind, Sint8 mark, Sint8 no )
 /*==============================================================*/
 /*			A model of the ranking, run by its kind				*/
 /*==============================================================*/
-static void rank_obj_move( PLAYER_WORK *w )
+static void dm08_mv( PLAYER_WORK *w )
 {
-	static void ( *rank_obj_jmp[] )( PLAYER_WORK *w ) = {
-		dm08_id00, dm08_id01, rank_obj2, dm08_id03, dm08_id04, dm08_id05, dm08_id06, dm08_id07, dm08_id08,
+	static void ( *dm08_id_jmp[] )( PLAYER_WORK *w ) = {
+		dm08_id00, dm08_id01, dm08_id02, dm08_id03, dm08_id04, dm08_id05, dm08_id06, dm08_id07, dm08_id08,
 		dm08_id09, dm08_id0a, dm08_id0b, dm08_id0c, dm08_id0d, dm08_id0e,
 	} ;
 
-	/* a model's bytes: sub_no its kind and routine (rank_obj_jmp); type its row of places or its line; sub_type its turns, its letter or its number; dir whether it is set off */
-	rank_obj_jmp[w->sub_no]( w ) ;
+	/* a model's bytes: id its kind and routine (dm08_id_jmp); type its row of places or its line; type0 its turns, its letter or its number; dir whether it is set off */
+	dm08_id_jmp[w->id]( w ) ;
 }
 
 /*==============================================================*/
@@ -426,9 +426,9 @@ static void rank_obj_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm08_id00( PLAYER_WORK *w )
 {
-	static void ( *rank_obj0_jmp[] )( PLAYER_WORK *w ) = { dm08_id00_init, dm08_id00_move, } ;
+	static void ( *dm08_id00_jmp[] )( PLAYER_WORK *w ) = { dm08_id00_init, dm08_id00_move, } ;
 
-	rank_obj0_jmp[w->routine_0]( w ) ;
+	dm08_id00_jmp[w->routine_0]( w ) ;
 }
 
 static void dm08_id00_init( PLAYER_WORK *w )
@@ -444,9 +444,9 @@ static void dm08_id00_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm08_id01( PLAYER_WORK *w )
 {
-	static void ( *rank_obj1_jmp[] )( PLAYER_WORK *w ) = { dm08_id01_init, dm08_id01_move, } ;
+	static void ( *dm08_id01_jmp[] )( PLAYER_WORK *w ) = { dm08_id01_init, dm08_id01_move, } ;
 
-	rank_obj1_jmp[w->routine_0]( w ) ;
+	dm08_id01_jmp[w->routine_0]( w ) ;
 }
 
 static void dm08_id01_init( PLAYER_WORK *w )
@@ -465,18 +465,18 @@ static void dm08_id01_move( PLAYER_WORK *w )
 /*			Kind 2: a place's number; its texture rocks until	*/
 /*			its line shows										*/
 /*==============================================================*/
-static void rank_obj2( PLAYER_WORK *w )
+static void dm08_id02( PLAYER_WORK *w )
 {
-	static void ( *rank_obj2_jmp[] )( PLAYER_WORK *w ) = { dm08_id02_init, dm08_id02_move, } ;
+	static void ( *dm08_id02_jmp[] )( PLAYER_WORK *w ) = { dm08_id02_init, dm08_id02_move, } ;
 
-	rank_obj2_jmp[w->routine_0]( w ) ;
+	dm08_id02_jmp[w->routine_0]( w ) ;
 }
 
 static void dm08_id02_init( PLAYER_WORK *w )
 {
 	w->routine_0 ++ ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_UV_SCROLL ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_UV_SCROLL ;
 	w->spd.x = 0.00390625f ;
 	w->spd.y = 0.00390625f ;
 }
@@ -485,15 +485,15 @@ static void dm08_id02_move( PLAYER_WORK *w )
 {
 	Sint32 n ;
 
-	n = Sys->timer6 + w->sub_type + 3 ;
-	if( n <= 30 && n >= 1 && Sys->routine_2 ){
+	n = Sys->cnt_6 + w->type0 + 3 ;
+	if( n <= 30 && n >= 1 && Sys->r_no_5 ){
 		w->scroll_u = ( n - 1 ) % 8 * 0.125f ;
 		w->scroll_v = ( n - 1 ) / 8 * 0.125f ;
-		w->obj_no = w->sub_type + 8 ;
-		w->obj = scene_head->obj[w->sub_type + 8] ;
+		w->obj_no = w->type0 + 8 ;
+		w->obj = scene_head->obj[w->type0 + 8] ;
 	} else {
-		w->obj_no = w->sub_type + 3 ;
-		w->obj = scene_head->obj[w->sub_type + 3] ;
+		w->obj_no = w->type0 + 3 ;
+		w->obj = scene_head->obj[w->type0 + 3] ;
 		w->timer0 += 512 ;
 		w->scroll_u = w->spd.x * nlSin( DEG_ANG( w->timer0 ) ) * 16.0f ;
 		w->scroll_v = w->spd.y * nlCos( DEG_ANG( w->timer0 ) ) * 16.0f ;
@@ -506,7 +506,7 @@ static void dm08_id02_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm08_id03( PLAYER_WORK *w )
 {
-	static void ( *rank_obj3_jmp[] )( PLAYER_WORK *w ) = { rank_obj3_0, rank_obj3_1, } ;
+	static void ( *rank_obj3_jmp[] )( PLAYER_WORK *w ) = { dm08_id03_init, dm08_id03_move, } ;
 
 	rank_obj3_jmp[w->routine_0]( w ) ;
 }
@@ -514,32 +514,32 @@ static void dm08_id03( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 /*			The face of character no, from the faces' texture	*/
 /*--------------------------------------------------------------*/
-static void rank_uv_set( PLAYER_WORK *w, Sint8 no )
+static void pl_face_uv( PLAYER_WORK *w, Sint8 no )
 {
 	w->scroll_u = no % 8 * 0.125f ;
 	w->scroll_v = no / 8 * 0.125f ;
 }
 
-static void rank_obj3_0( PLAYER_WORK *w )
+static void dm08_id03_init( PLAYER_WORK *w )
 {
 	w->routine_0 ++ ;
-	w->disp_flag = 1 ;
+	w->in_screen = 1 ;
 	w->timer0 = 0 ;
 	w->timer1 = 3 ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_UV_SCROLL ;
-	rank_uv_set( w, 0 ) ;
-	rank_obj3_1( w ) ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_UV_SCROLL ;
+	pl_face_uv( w, 0 ) ;
+	dm08_id03_move( w ) ;
 }
 
-static void rank_obj3_1( PLAYER_WORK *w )
+static void dm08_id03_move( PLAYER_WORK *w )
 {
 	Sint32 n ;
 	Sint8 no ;
 	RANK_DATA *rd ;
 
-	n = Sys->timer6 + w->sub_type + 3 ;
-	if( !Sys->routine_2 ){
+	n = Sys->cnt_6 + w->type0 + 3 ;
+	if( !Sys->r_no_5 ){
 		w->obj_no = w->routine_3 + 51 ;
 		w->obj = scene_head->obj[( Sint32 )( w->routine_3 + 51 )] ;
 		w->rate_x += 512 ;
@@ -550,8 +550,8 @@ static void rank_obj3_1( PLAYER_WORK *w )
 		w->obj = scene_head->obj[w->routine_3] ;
 		if( n <= 30 && n >= 1 ){
 			rd = RANK_WK( w )->rd ;
-			no = rd[n - 1].member[w->type] ;
-			rank_uv_set( w, no ) ;
+			no = rd[n - 1].pl_type[w->type] ;
+			pl_face_uv( w, no ) ;
 		}
 		else {
 			if( -- w->timer1 < 0 ){
@@ -559,7 +559,7 @@ static void rank_obj3_1( PLAYER_WORK *w )
 				w->timer0 ++ ;
 				if( w->timer0 > 47 ) w->timer0 = 0 ;
 			}
-			rank_uv_set( w, w->timer0 ) ;
+			pl_face_uv( w, w->timer0 ) ;
 		}
 	}
 }
@@ -576,22 +576,22 @@ static void dm08_id04( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->pos = rank_line_pos ;
 		w->rot.x = -16.65f ;
 		w->spd.x = 0.1734375f ;
 		w->timer0 = 32 ;
 		w->timer1 = 0 ;
-		if( w->sub_type & 0x80 ) w->disp_flag = 0 ;
-		w->scroll_u = w->sub_type % 9 * 0.109375f ;
-		w->scroll_v = w->sub_type / 9 * 0.109375f ;
-		w->obj_flag |= OBJ_FADE | OBJ_UV_SCROLL ;
+		if( w->type0 & 0x80 ) w->in_screen = 0 ;
+		w->scroll_u = w->type0 % 9 * 0.109375f ;
+		w->scroll_v = w->type0 / 9 * 0.109375f ;
+		w->draw_type |= OBJ_FADE | OBJ_UV_SCROLL ;
 		w->col.r = 1.0f ;
 		w->col.g = 0.784f ;
 		w->col.b = 0.0f ;
 	case 1:
-		if( Sys->routine_2 > 0 ) break ;
-		if( Sys->routine_2 < 0 && w->type < 6 ) break ;
+		if( Sys->r_no_5 > 0 ) break ;
+		if( Sys->r_no_5 < 0 && w->type < 6 ) break ;
 		w->rot.x += w->spd.x ;
 		if( -- w->timer0 > 0 ) break ;
 		w->timer0 = 32 ;
@@ -612,17 +612,17 @@ static void dm08_id05( PLAYER_WORK *w )
 {
 	PLAYER_WORK *lw ;
 
-	lw = w->master_w ;
+	lw = w->master_add ;
 #ifdef CVS2_REV2
-	w->disp_flag = !( w->sub_type & 0x80 ) ;
+	w->in_screen = !( w->type0 & 0x80 ) ;
 #else
-	if( w->sub_type & 0x80 ) w->disp_flag = 0 ;
-	else w->disp_flag = lw->disp_flag ;
+	if( w->type0 & 0x80 ) w->in_screen = 0 ;
+	else w->in_screen = lw->in_screen ;
 #endif
-	w->obj_flag |= OBJ_FADE | OBJ_UV_SCROLL ;
+	w->draw_type |= OBJ_FADE | OBJ_UV_SCROLL ;
 	w->col = lw->col ;
-	w->scroll_u = w->sub_type % 9 * 0.109375f ;
-	w->scroll_v = w->sub_type / 9 * 0.109375f ;
+	w->scroll_u = w->type0 % 9 * 0.109375f ;
+	w->scroll_v = w->type0 / 9 * 0.109375f ;
 	if( lw->routine_0 == 2 ) Push_work( w ) ;
 }
 
@@ -633,15 +633,15 @@ static void dm08_id06( PLAYER_WORK *w )
 {
 	PLAYER_WORK *lw ;
 
-	lw = w->master_w ;
-	if( w->sub_type == 0xff ){
+	lw = w->master_add ;
+	if( w->type0 == 0xff ){
 		Push_work( w ) ;
 		return ;
 	}
-	w->disp_flag = RANK_SHOWN( lw ) ;
-	w->obj_flag |= OBJ_UV_SCROLL ;
-	w->scroll_u = rank_num_uv[w->sub_type * 2] ;
-	w->scroll_v = rank_num_uv[w->sub_type * 2 + 1] ;
+	w->in_screen = RANK_SHOWN( lw ) ;
+	w->draw_type |= OBJ_UV_SCROLL ;
+	w->scroll_u = num_uv_tbl[w->type0 * 2] ;
+	w->scroll_v = num_uv_tbl[w->type0 * 2 + 1] ;
 	if( lw->routine_0 == 2 ) Push_work( w ) ;
 }
 
@@ -652,8 +652,8 @@ static void dm08_id07( PLAYER_WORK *w )
 {
 	PLAYER_WORK *lw ;
 
-	lw = w->master_w ;
-	w->disp_flag = RANK_SHOWN( lw ) ;
+	lw = w->master_add ;
+	w->in_screen = RANK_SHOWN( lw ) ;
 	if( lw->routine_0 == 2 ) Push_work( w ) ;
 }
 
@@ -663,7 +663,7 @@ static void dm08_id07( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm08_id08( PLAYER_WORK *w )
 {
-	static VEC3 rank_member_pos[] = {
+	static VEC3 id08_pos[] = {
 		{ -7.25f, 10.25f, -18.0f },
 		{ -7.25f, 5.9f, -18.0f },
 		{ -7.25f, 1.55f, -18.0f },
@@ -671,18 +671,18 @@ static void dm08_id08( PLAYER_WORK *w )
 		{ -7.25f, -7.15f, -18.0f },
 	} ;
 
-	if( !Sys->routine_2 ){
+	if( !Sys->r_no_5 ){
 		Push_work( w ) ;
 		return ;
 	}
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->scale.y = 0.0f ;
 		w->scale.x = 1.0f ;
 		w->scale.z = 1.0f ;
-		w->pos = rank_member_pos[w->sub_type] ;
+		w->pos = id08_pos[w->type0] ;
 		w->spd.y = 0.125f ;
 		w->timer0 = 8 ;
 	case 1:
@@ -693,7 +693,7 @@ static void dm08_id08( PLAYER_WORK *w )
 		}
 		break ;
 	case 2:
-		if( Sys->routine_2 ) break ;
+		if( Sys->r_no_5 ) break ;
 		Push_work( w ) ;
 		break ;
 	}
@@ -704,7 +704,7 @@ static void dm08_id08( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm08_id09( PLAYER_WORK *w )
 {
-	static VEC3 rank_mark_pos[] = {
+	static VEC3 id09_pos[] = {
 		{ 0.0f, 0.0f, -40.0f },
 		{ 0.0f, -9.25f, -40.0f },
 		{ 0.0f, -18.5f, -40.0f },
@@ -712,16 +712,16 @@ static void dm08_id09( PLAYER_WORK *w )
 		{ 0.0f, -37.0f, -40.0f },
 	} ;
 
-	if( !Sys->routine_2 ){
+	if( !Sys->r_no_5 ){
 		Push_work( w ) ;
 		return ;
 	}
 	if( !w->routine_0 ){
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->scale.y = 1.0f ;
 		w->scale.x = 1.0f ;
 		w->scale.z = 1.0f ;
-		w->pos = rank_mark_pos[w->sub_type] ;
+		w->pos = id09_pos[w->type0] ;
 		if( w->dir ) w->pos.x += -4.0f ;
 	}
 }
@@ -747,21 +747,21 @@ static void dm08_id0a( PLAYER_WORK *w )
 		{ 0.0f, -37.0f, -39.95f },
 	} ;
 
-	if( !Sys->routine_2 ){
+	if( !Sys->r_no_5 ){
 		Push_work( w ) ;
 		return ;
 	}
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->scale.y = 1.0f ;
 		w->scale.x = 1.0f ;
 		w->scale.z = 1.0f ;
-		w->pos = rank_light_pos[w->sub_type] ;
+		w->pos = rank_light_pos[w->type0] ;
 		w->timer0 = 16 ;
-		w->obj_flag |= OBJ_FADE ;
-		if( w->type == 4 ) w->pos = rank_flash_pos[w->sub_type] ;
+		w->draw_type |= OBJ_FADE ;
+		if( w->type == 4 ) w->pos = rank_flash_pos[w->type0] ;
 		if( w->dir ) w->pos.x += -4.0f ;
 		if( w->type == 1 ){
 			w->acc.x = w->col.r = 1.0f ;
@@ -801,12 +801,12 @@ static void dm08_id0a( PLAYER_WORK *w )
 	case 2:
 		break ;
 	case 3:
-		if( w->timer0 & 2 ) w->disp_flag = 0 ;
-		else w->disp_flag = 1 ;
+		if( w->timer0 & 2 ) w->in_screen = 0 ;
+		else w->in_screen = 1 ;
 		if( -- w->timer0 < 0 ){
 			w->routine_0 = 4 ;
 			w->timer0 = 64 ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		}
 		break ;
 	case 4:
@@ -826,12 +826,12 @@ static void dm08_id0b( PLAYER_WORK *w )
 {
 	PLAYER_WORK *lw ;
 
-	lw = w->master_w ;
-	if( w->sub_type == 0xff ) w->disp_flag = 0 ;
-	else w->disp_flag = RANK_SHOWN( lw ) ;
+	lw = w->master_add ;
+	if( w->type0 == 0xff ) w->in_screen = 0 ;
+	else w->in_screen = RANK_SHOWN( lw ) ;
 	if( !w->routine_0 ){
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_FADE | OBJ_UV_SCROLL ;
+		w->draw_type |= OBJ_FADE | OBJ_UV_SCROLL ;
 		w->timer0 = 16 ;
 		w->spd.x = -0.0625f ;
 		w->col.r = w->col.g = w->col.b = 1.0f ;
@@ -843,8 +843,8 @@ static void dm08_id0b( PLAYER_WORK *w )
 		w->timer0 = 16 ;
 		w->spd.x = -w->spd.x ;
 	}
-	w->scroll_u = w->sub_type % 9 * 0.109375f ;
-	w->scroll_v = w->sub_type / 9 * 0.109375f ;
+	w->scroll_u = w->type0 % 9 * 0.109375f ;
+	w->scroll_v = w->type0 / 9 * 0.109375f ;
 	if( lw->routine_0 == 2 ) Push_work( w ) ;
 }
 
@@ -855,16 +855,16 @@ static void dm08_id0c( PLAYER_WORK *w )
 {
 	PLAYER_WORK *lw ;
 
-	lw = w->master_w ;
-	if( w->sub_type == 0xff ){
+	lw = w->master_add ;
+	if( w->type0 == 0xff ){
 		Push_work( w ) ;
 		return ;
 	}
-	if( w->sub_type == 0xff ) w->disp_flag = 0 ;
-	else w->disp_flag = RANK_SHOWN( lw ) ;
+	if( w->type0 == 0xff ) w->in_screen = 0 ;
+	else w->in_screen = RANK_SHOWN( lw ) ;
 	if( !w->routine_0 ){
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_FADE | OBJ_UV_SCROLL ;
+		w->draw_type |= OBJ_FADE | OBJ_UV_SCROLL ;
 		w->timer0 = 16 ;
 		w->spd.x = -0.0625f ;
 		w->col.r = w->col.g = w->col.b = 1.0f ;
@@ -876,8 +876,8 @@ static void dm08_id0c( PLAYER_WORK *w )
 		w->timer0 = 16 ;
 		w->spd.x = -w->spd.x ;
 	}
-	w->scroll_u = rank_num_uv[w->sub_type * 2] ;
-	w->scroll_v = rank_num_uv[w->sub_type * 2 + 1] ;
+	w->scroll_u = num_uv_tbl[w->type0 * 2] ;
+	w->scroll_v = num_uv_tbl[w->type0 * 2 + 1] ;
 	if( lw->routine_0 == 2 ) Push_work( w ) ;
 }
 
@@ -888,11 +888,11 @@ static void dm08_id0d( PLAYER_WORK *w )
 {
 	PLAYER_WORK *lw ;
 
-	lw = w->master_w ;
-	w->disp_flag = RANK_SHOWN( lw ) ;
+	lw = w->master_add ;
+	w->in_screen = RANK_SHOWN( lw ) ;
 	if( !w->routine_0 ){
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_FADE ;
+		w->draw_type |= OBJ_FADE ;
 		w->timer0 = 16 ;
 		w->spd.x = -0.0625f ;
 		w->col.r = w->col.g = w->col.b = 1.0f ;
@@ -920,18 +920,18 @@ static void dm08_id0e( PLAYER_WORK *w )
 	} ;
 
 	if( !w->routine_0 ){
-		w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+		w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
 		w->routine_0 ++ ;
-		if( !w->sub_type ){
-			w->obj_flag |= OBJ_FADE ;
+		if( !w->type0 ){
+			w->draw_type |= OBJ_FADE ;
 			w->col.r = 1.0f ;
 			w->col.g = 0.165f ;
 			w->col.b = 0.0f ;
 		} else {
 #ifdef TARGET_DC
-			w->pos = rank_kind_pos[Sys->rank_kind] ;
-			w->obj_no = rank_kind_obj[Sys->rank_kind] ;
-			w->obj = scene_head->obj[rank_kind_obj[Sys->rank_kind]] ;
+			w->pos = rank_kind_pos[Sys->demo_rank_type] ;
+			w->obj_no = rank_kind_obj[Sys->demo_rank_type] ;
+			w->obj = scene_head->obj[rank_kind_obj[Sys->demo_rank_type]] ;
 #else
 			w->pos = rank_kind_pos[Sys->battle_type] ;
 			w->obj_no = rank_kind_obj[Sys->battle_type] ;

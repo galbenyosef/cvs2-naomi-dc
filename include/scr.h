@@ -17,7 +17,7 @@ typedef struct MES_WORK {
 /* message.c */
 extern void mes_puts( const MES_WORK *mw ) ;
 extern void mes_font_start( void ) ;
-extern void FontPut( const MES_WORK *mw, Float pz ) ;
+extern void FontPut( const MES_WORK *tbl, Float pz ) ;
 extern void mes_font_end( void ) ;
 
 /* light.c: the scenes' light, by number */
@@ -26,21 +26,32 @@ extern NLCOLOR light_dif_tbl[6] ;
 extern NLCOLOR light_amb_tbl[6] ;
 extern void light_set( int no ) ;
 
-/* the fade (fade.c): a colour over the screen, over time frames, out to cover it or not */
-typedef struct FADE_WORK {
-	Sint32	on;		/* 000: the fade is running */
-	Sint32	out;	/* 004: its kind: 0 it clears, 1 it covers the screen, 2 and 3 the same undrawn, 5 and 6 the wipe */
-	Uint32	col;	/* 008: the colour, its alpha in the top byte */
-	Uint32	cnt;	/* 00c: frames left */
-	Uint32	time;	/* 010: the fade's length in frames */
-	Sint32	step;	/* 014: the wipe's step */
-	Uint8	unk_18[0x20 - 0x18];
-} FADE_WORK;
-extern void screen_init( void ) ;
-extern void fade_set( int col, int time, int out ) ;
-extern Uint32 fade_cnt( void ) ;	/* the frames the fade has left */
+/* the fade's kinds (screen_fade_set's type) */
+enum {
+	SCREEN_FADE_IN,		/* 0: the colour clears */
+	SCREEN_FADE_OUT,	/* 1: the colour covers the screen */
+	SCREEN_STOP_IN,		/* 2: the same as 0, not drawn */
+	SCREEN_STOP_OUT,	/* 3: the same as 1, not drawn, and it ends */
+	SCREEN_STOP_HERE,	/* 4: nothing */
+	SCREEN_WIPE_IN_A,	/* 5: the wipe closes over the screen */
+	SCREEN_WIPE_OUT_A,	/* 6: the wipe opens */
+} ;
 
-/* a palette line the game keeps (col_work) */
+/* the fade (fade.c): a colour over the screen over count frames, or the wipe */
+typedef struct SCREEN_WORK {
+	Sint32	in_screen;	/* 000: the fade is running */
+	Sint32	type;	/* 004: its kind (SCREEN_FADE_IN ...) */
+	Uint32	color;	/* 008: the colour, its alpha in the top byte */
+	Uint32	timer;	/* 00c: frames left */
+	Uint32	count;	/* 010: the fade's length in frames */
+	Sint32	wipe_r_no;	/* 014: the wipe's step */
+	Uint8	freeDT[0x20 - 0x18];
+} SCREEN_WORK;
+extern void screen_init( void ) ;
+extern void screen_fade_set( Uint32 color, Uint32 count, int type ) ;
+extern Uint32 screen_fade_ck( void ) ;	/* the frames the fade has left */
+
+/* a palette line the game keeps (ColorRam) */
 typedef struct COL_WORK {
 	Uint32	pal_no;		/* 000: the hardware palette line it is sent to */
 	Sint32	cnt;		/* 004: the colours it sends, 16 */
@@ -51,26 +62,26 @@ typedef struct COL_WORK {
 	Uint16	col[16];	/* 010: the line's 16 colours */
 } COL_WORK;
 
-extern void cpsprpltset( void *col, int no, int cnt ) ;	/* cnt lines of 16 colours into col_work from no, the first clear */
-extern void col_set2( void *col, int no, int cnt ) ;	/* the same, as they are */
+extern void cpsprpltset( void *col, int no, int cnt ) ;	/* cnt lines of 16 colours into ColorRam from no, the first clear */
+extern void netcpsprpltset( void *col, int no, int cnt ) ;	/* the same, as they are */
 extern void lz_unpack16( Sint16 *src, Uint16 *dst ) ;	/* unpacks LZ-style word data */
 
-extern void back_color_set( int no ) ;	/* the background colour, by number */
+extern void bg_set( int no ) ;	/* the background colour, by number */
 extern void fog_init( int no ) ;	/* the fog, by number */
-extern void stg_light_set( void ) ;	/* the stage's light, fog and effects */
-extern void stg_fog_set( void ) ;
+extern void light_set_stage( void ) ;	/* the stage's light, fog and effects */
+extern void fog_set_stage( void ) ;
 extern void stage_set_init( void ) ;
 
 /* the fog table: fog_table_set makes it, fog_disp sends it */
 #define FOG_TABLE	129
 typedef struct FOG_WORK {
-	Uint8	on;		/* 000: the table is sent; the fog is off without it */
-	Sint8	no;		/* 001: the fog's number in fog_density_tbl, -1 none */
+	Sint8	scrn_flag;		/* 000: the table is sent; the fog is off without it */
+	Sint8	fog_type;		/* 001: the fog's number in fog_density_tbl, -1 none */
 	Uint8	unk_02[2];
-	Sint32	len;	/* 004: the table's entries that fade, the rest are clear */
-	Uint32	col;	/* 008: the fog's colour */
-	Float	density;	/* 00c */
-	Float	table[FOG_TABLE];	/* 010 */
+	Sint32	fogi;	/* 004: the table's entries that fade, the rest are clear */
+	Uint32	fcol;	/* 008: the fog's colour */
+	Float	fdensity;	/* 00c */
+	Float	fog[FOG_TABLE];	/* 010 */
 } FOG_WORK;
 
 /* spr_tbl.c: the 2D sprites */
@@ -116,25 +127,25 @@ extern void fog_disp( void ) ;
 #define DEG_ANG( n )	( ( Sint32 )( ( n ) * 65536.0f / 360.0f + 0.5f ) & 0xffff )
 #define ANG_DEG( n )	( ( n ) * 360.0f / 65536.0f )
 
-/* a camera of the 3D scenes (cam_work) */
+/* a camera of the 3D scenes (cam_w) */
 typedef struct CAM_WORK {
-	VEC3	eye;		/* 000: where it is */
-	VEC3	target;		/* 00c: the point it looks at */
+	VEC3	pos;		/* 000: where it is */
+	VEC3	tar;		/* 00c: the point it looks at */
 	VEC3	bob;		/* 018: its bob in the title and the opening's last part: x an angle in degrees, y a height added */
-	Float	fov_tan;		/* 024: nlTan of half the field of view */
+	Float	tan;		/* 024: nlTan of half the field of view */
 	Float	roll_deg;	/* 028: its roll, in degrees */
-	Float	unk_2c;		/* 02c */
-	Float	fov;		/* 030: the field of view, in degrees */
+	Float	f_free1;	/* 02c: spare, never used */
+	Float	ang;		/* 030: the field of view, in degrees */
 	Float	shift_y;		/* 034: the projection's shift in y (nlShiftPerspective's) */
 	Sint32	roll;		/* 038: its roll, an angle */
-	Uint8	unk_3c;		/* 03c */
-	Uint8	unk_3d;		/* 03d */
-	Sint16	timer;		/* 03e: a count of frames: the opening's last part's */
-	Sint16	unk_40;		/* 040 */
+	Uint8	routine_0;	/* 03c: its steps; only cleared */
+	Uint8	routine_1;	/* 03d */
+	Sint16	timer0;		/* 03e: a count of frames: the opening's last part's */
+	Sint16	timer1;		/* 040: a second count; only cleared */
 } CAM_WORK;
 
-extern void cam_init( int mode ) ;
-extern void cam_move( int mode ) ;	/* the camera's frame: in the fight (1), it follows the screen */
+extern void camera_init( int type ) ;
+extern void camera_move( int type ) ;	/* the camera's frame: in the fight (1), it follows the screen */
 extern void cam_matrix_set( int no ) ;	/* the projection and camera no's view */
 extern void cam_matrix_set2( int no ) ;
 extern void cam_matrix_set3( int no ) ;

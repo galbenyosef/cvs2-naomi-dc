@@ -5,14 +5,14 @@
 #include "font.h"
 
 extern void tk_eff_dummy( PLAYER_WORK *w ) ;
-extern void net_blink_init( PLAYER_WORK *w ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
-extern Sint8 net_sel_move( Uint8 *p, Uint8 a, int b ) ;	/* a choice moved by the keys */
+extern void netInit_Cursor( PLAYER_WORK *w ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
+extern Sint8 tk_lever_ck( Uint8 *p, Uint8 a, int b ) ;	/* a choice moved by the keys */
 extern void tk_bg_set( void ) ;
-extern Sint16 net_trg_ck( int key ) ;
+extern Sint16 tk_sw_on_ck( int key ) ;
 extern void Sound_Heart_SYSTEM( int a, int b ) ;
-extern void net_mdm_mark_set( void ) ;
+extern void net_time_disp( void ) ;
 extern Sint32 Task_bar_ck( void ) ;
 extern void nwDispStr_Html( Float x, Float y, Float z, char *str ) ;
 extern void nwReq_TopRankingSuu( Uint8 no ) ;
@@ -60,7 +60,7 @@ Sint32 nwSetMenu_DbRanking( NET_FILE *file )
 			w = tk_eff_set( 1, 27, net_rank_cursor ) ;
 			w->type = 1 ;
 			w->ef_w = ( PLAYER_WORK * )file ;
-			net_mdm_mark_set() ;
+			net_time_disp() ;
 			memset( net_rank_page, 0, sizeof( net_rank_page ) ) ;
 			if( net_rank_cnt > 1 ){
 				file->routine_0 = 1 ;
@@ -83,14 +83,14 @@ Sint32 nwSetMenu_DbRanking( NET_FILE *file )
 		switch( file->routine_1 ){
 		case 0 :
 			if( Task_bar_ck() ) break ;
-			net_sel_move( &file->sel_no, net_rank_cnt - 1, SEL_UD_STOP ) ;
-			if( net_trg_ck( 0x1010 ) ){
+			tk_lever_ck( &file->sel_no, net_rank_cnt - 1, SEL_UD_STOP ) ;
+			if( tk_sw_on_ck( 0x1010 ) ){
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 				file->routine_1 ++ ;
 				file->mes_no = 1 ;
 				nwReq_TopRankingSuu( file->sel_no ) ;
 			}
-			else if( net_trg_ck( KEY_MK ) ){
+			else if( tk_sw_on_ck( KEY_MK ) ){
 				Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 				return -2 ;
 			}
@@ -110,8 +110,8 @@ Sint32 nwSetMenu_DbRanking( NET_FILE *file )
 		switch( file->routine_1 ){
 		case 0 :
 			if( !Task_bar_ck() ){
-				net_sel_move( &file->ans_no, 3, SEL_LR_STOP ) ;
-				if( net_trg_ck( 0x1010 ) ){
+				tk_lever_ck( &file->ans_no, 3, SEL_LR_STOP ) ;
+				if( tk_sw_on_ck( 0x1010 ) ){
 					file->routine_1 ++ ;
 					file->mes_no = 1 ;
 					file->timer = 16 ;
@@ -140,7 +140,7 @@ Sint32 nwSetMenu_DbRanking( NET_FILE *file )
 						break ;
 					}
 				}
-				else if( net_trg_ck( KEY_MK ) ){
+				else if( tk_sw_on_ck( KEY_MK ) ){
 					Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 					if( net_rank_cnt <= 1 ) return -2 ;
 					file->routine_0 = 1 ;
@@ -263,37 +263,37 @@ void net_rank_cursor( PLAYER_WORK *w )
 
 	if( w->type == 0 ){
 		if( file->disp_page == 0 ){
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 			w->scale.x = net_rank_cursor_pos[0] ;
 			w->scale.y = net_rank_cursor_pos[1] ;
 			w->pos.x = net_rank_cursor_pos[2] ;
 			w->pos.y = net_rank_cursor_pos[3] - ( Float )file->sel_no * net_rank_cursor_pos[4] ;
 		}
-		else w->disp_flag = 0 ;
+		else w->in_screen = 0 ;
 	}
 	else if( file->disp_page == 1 ){
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->scale.x = 1.0f ;
 		w->pos.x = pos_tbl[file->ans_no] ;
 		w->pos.y = pos_tbl[4] ;
 		w->scale.y = pos_tbl[5] ;
 	}
-	else w->disp_flag = 0 ;
+	else w->in_screen = 0 ;
 	switch( w->routine_1 ){
 	case 0 :
 		w->routine_1 ++ ;
-		w->obj_flag |= OBJ_SCALE ;
-		net_blink_init( w ) ;
+		w->draw_type |= OBJ_SCALE ;
+		netInit_Cursor( w ) ;
 	case 1 :
 		if( file->mes_no ){
 			w->routine_1 ++ ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
-		else net_blink( w ) ;
+		else tk_bright_sub( w ) ;
 		break ;
 	case 2 :
 		if( !file->mes_no ) w->routine_1 = 0 ;
-		else net_flash( w ) ;
+		else tk_kettei_sub( w ) ;
 		break ;
 	}
 }

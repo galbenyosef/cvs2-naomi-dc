@@ -8,7 +8,7 @@ game frame of a fight in both, and reports the first frame each field differs.
   in `emu.cfg`. `hunt.py` copies the file there. Flycast knows the set as `cvs2mf`: `cvs2mf.zip` (a copy
   of MAME's `cvs2gd.zip`) beside `cvs2mf/gdl-0007a.chd`, and `naomi.zip`.
 - `menu.py` gets both sides to the fight, Ryu's team against Kyo's. It keeps the random numbers
-  (`rnd_hi`/`rnd_lo`) the same in both every frame from the coins to the entrances, since the board's loads
+  (`Krnd1`/`Krnd0`) the same in both every frame from the coins to the entrances, since the board's loads
   take frames the port's don't and the game picks the routes and the stage on the way; there it sets the
   frame counters the same, and from the fight's first frame a game frame is a new `game_timer`.
 - `fight.py SEED FRAMES [CHAR1 CHAR2]` adds both sides' keys, picked at random, for a fight; the characters
@@ -23,7 +23,7 @@ HUNT_WORKS=1 python -I tools/hunt/roster.py build-hunt/roster 5000
 ```
 
 What it compares, each game frame of the fight, to the bit (floats too, unless `HUNT_TOL`): both fighters'
-`PLAYER_WORK`, the random numbers, `sys_work`'s `game_timer`, and with `HUNT_WORKS` each work list's length
+`PLAYER_WORK`, the random numbers, `SystemWork`'s `game_timer`, and with `HUNT_WORKS` each work list's length
 and its works' fields. What it skips:
 - pointers (a field declared as one, and a word of a work's own data that points to the same work or into
   the program's data in both);

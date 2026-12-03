@@ -4,43 +4,43 @@
 #include "ef_char.h"
 
 static void pshl02_move( PLAYER_WORK *ew ) ;
-static void kikou0_main( PLAYER_WORK *ew ) ;
+static void type00_move( PLAYER_WORK *ew ) ;
 static void type00_int( PLAYER_WORK *ew ) ;
 static void type00_mov( PLAYER_WORK *ew ) ;
 static void type00_die( PLAYER_WORK *ew ) ;
 static void type00_die_int( PLAYER_WORK *ew ) ;
 static void type00_die_mov( PLAYER_WORK *ew ) ;
 static void type01_move( PLAYER_WORK *ew ) ;
-static void kikou1_init( PLAYER_WORK *ew ) ;
-static void kikou1_move( PLAYER_WORK *ew ) ;
-static void kikou1_end( PLAYER_WORK *ew ) ;
+static void type01_int( PLAYER_WORK *ew ) ;
+static void type01_mov( PLAYER_WORK *ew ) ;
+static void pshl02_die( PLAYER_WORK *ew ) ;
 static void pshl02_ers( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
 /*			A shot of Chun-Li's set: type 0 the Kikouken,		*/
 /*			1 the Kikoushou										*/
 /****************************************************************/
-PLAYER_WORK *pshl02_set( PLAYER_WORK *w, Uint8 type, Uint8 no )
+PLAYER_WORK *pshl02_set( PLAYER_WORK *w, Uint8 type, Uint8 type0 )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_hitck( 0, W_SHOT, 0 ) ) ){
-		ew->work_func = pshl02_move ;
-		ew->master_w = w ;
+	if( ( ew = Pull_hitck( NULL, W_SHOT, 0 ) ) ){
+		ew->jmp_addr = pshl02_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
+		ew->pl_no = w->pl_id ;
 		ew->type = type ;
-		ew->sub_type = no ;
-		ew->spr_x1_flag = 0 ;
-		w->shot_out_cnt ++ ;
+		ew->type0 = type0 ;
+		ew->square_flag = 0 ;
+		w->pl_shl_cnt ++ ;
 		ew->master_id = w->master_id ;
-		ew->orig_combo_timer = w->orig_combo_timer ;
+		ew->oricom_flag = w->oricom_flag ;
 		ew->atck_level = w->atck_level ;
 		ew->dm_rate = w->dm_rate ;
 		ew->be_flag = 1 ;
-		ew->prio = 2 ;
+		ew->obj_prio = 2 ;
 	}
-	w->shot_w = ew ;
+	w->pl_shl_adrs = ew ;
 	return ew ;
 }
 
@@ -50,29 +50,29 @@ PLAYER_WORK *pshl02_set( PLAYER_WORK *w, Uint8 type, Uint8 no )
 /*==============================================================*/
 static void pshl02_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		kikou0_main,
+	static void ( *pshl02_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+		type00_move,
 		type01_move
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( w->pl_type != ew->pl_type ) Push_hitck( ew ) ;
-	else tbl[ew->type]( ew ) ;
+	else pshl02_move_jmp_tbl[ew->type]( ew ) ;
 }
 
 /*==============================================================*/
 /*			The Kikouken										*/
 /*==============================================================*/
-static void kikou0_main( PLAYER_WORK *ew )
+static void type00_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type00_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type00_int,
 		type00_mov,
 		type00_die,
 		pshl02_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	type00_move_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -83,37 +83,37 @@ static void type00_int( PLAYER_WORK *ew )
 {
 	static const Sint32 spd_tbl[3] = { -0x30000, -0x40000, -0x50000 } ;
 	static const Uint8 time_tbl[3] = { 56, 24, 8 } ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->table_bin = w->table_bin ;
 	pshl_tbl_set( ew, 0 ) ;
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->shot_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->shot_tbl + w->table_bin->bin_tbl ) ;
 	shell_char_set( ew, tbl, w->atck_level ) ;
 	ew->shell_vs_refrect = 1 ;
 	ew->baigaeshi_ok = 1 ;
 	ew->repel_ok = 1 ;
-	ew->obj_flag = 0 ;
+	ew->draw_type = 0 ;
 	ew->col.a = ew->col.r = ew->col.g = ew->col.b = 1.0f ;
 	ew->scale = w->scale ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
 	ew->rate_x = spd_tbl[ew->atck_level] ;
 	ew->rate_gx = 0 ;
-	if( w->rl_flag ) ew->rate_x = -ew->rate_x ;
-	if( w->rl_flag == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - ( Sint16 )( 88.0f * w->scale.x ) ;
+	if( w->chr_dir ) ew->rate_x = -ew->rate_x ;
+	if( w->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - ( Sint16 )( 88.0f * w->scale.x ) ;
 	else ew->xyz.x.w.h = w->xyz.x.w.h + ( Sint16 )( 88.0f * w->scale.x ) ;
 	ew->xyz.y.w.h = w->xyz.y.w.h + ( Sint16 )( 56.0f * w->scale.y ) ;
 	ew->timer0 = time_tbl[ew->atck_level] ;
-	ew->disp_flag = 1 ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 16 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
+	ew->in_screen = 1 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 16 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
 	ew->timer1 = 0 ;
 }
 
@@ -127,7 +127,7 @@ static void type00_mov( PLAYER_WORK *ew )
 	pl_rate_add_x( ew ) ;
 	if( !screen_lr_ck( ew ) ){
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 	}
 	else {
 		if( ew->timer0 -- ) return ;
@@ -142,12 +142,12 @@ static void type00_mov( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void type00_die( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pshl02_00_die_tbl[] )( PLAYER_WORK *ew ) = {
 		type00_die_int,
 		type00_die_mov
 	} ;
 
-	tbl[ew->routine_1]( ew ) ;
+	pshl02_00_die_tbl[ew->routine_1]( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -156,22 +156,22 @@ static void type00_die( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void type00_die_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	ew->routine_1 ++ ;
-	if( ew->refrect_flag ){
-		em->shot_out_cnt -- ;
-		if( em->shot_w == ew ) em->shot_w = 0 ;
+	if( ew->reflect_flag ){
+		em->pl_shl_cnt -- ;
+		if( em->pl_shl_adrs == ew ) em->pl_shl_adrs = 0 ;
 	}
 	else {
-		w->shot_out_cnt -- ;
-		w->shot_w = 0 ;
+		w->pl_shl_cnt -- ;
+		w->pl_shl_adrs = 0 ;
 	}
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->shot_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->shot_tbl + w->table_bin->bin_tbl ) ;
 	if( ew->timer1 == 0 ) shell_char_set( ew, tbl, 3 ) ;
 	else shell_char_set( ew, tbl, 5 ) ;
 }
@@ -184,7 +184,7 @@ static void type00_die_mov( PLAYER_WORK *ew )
 	if( ew->cg_end_flag < 0 ){
 		ew->routine_0 ++ ;
 		ew->routine_1 = 0 ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 	}
 	shell_char_move( ew ) ;
 }
@@ -195,9 +195,9 @@ static void type00_die_mov( PLAYER_WORK *ew )
 static void type01_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		kikou1_init,
-		kikou1_move,
-		kikou1_end,
+		type01_int,
+		type01_mov,
+		pshl02_die,
 		pshl02_ers
 	} ;
 
@@ -207,58 +207,58 @@ static void type01_move( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			Its boxes and its picture, and no vitality to lose	*/
 /*--------------------------------------------------------------*/
-static void kikou1_init( PLAYER_WORK *ew )
+static void type01_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
-	ew->vitality = ew->vital_old = 0 ;
+	ew->table_bin = w->table_bin ;
+	ew->damage_new = ew->damage_old = 0 ;
 	pshl_tbl_set( ew, 0 ) ;
 	ew->shell_vs_refrect = 0 ;
 	ew->baigaeshi_ok = 0 ;
 	ew->repel_ok = 0 ;
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->shot_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->shot_tbl + w->table_bin->bin_tbl ) ;
 	shell_char_set( ew, tbl, 4 ) ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
-	ew->obj_flag = 0 ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
+	ew->draw_type = 0 ;
 	ew->col.a = ew->col.r = ew->col.g = ew->col.b = 1.0f ;
 	ew->scale = w->scale ;
-	ew->disp_flag = 1 ;
-	ew->size_top = ew->size_bottom = 0 ;
-	ew->size_right = ew->size_left = 0 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
+	ew->in_screen = 1 ;
+	ew->range_u = ew->range_d = 0 ;
+	ew->range_l = ew->range_r = 0 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
 	ew->timer0 = 6 ;
-	kikou1_move( ew ) ;
+	type01_mov( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Held at her hands while her move lasts and its		*/
 /*			time is not up										*/
 /*--------------------------------------------------------------*/
-static void kikou1_move( PLAYER_WORK *ew )
+static void type01_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( w->routine_0 != 1 || w->routine_1 != 0 || w->routine_2 != 8 ){
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->routine_0 ++ ;
 		ew->be_flag = 2 ;
 		return ;
 	}
 	if( ew->timer0 -- == 0 ){
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->be_flag = 2 ;
 		return ;
 	}
-	if( w->rl_flag == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - ( Sint16 )( 72.0f * w->scale.x ) ;
+	if( w->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - ( Sint16 )( 72.0f * w->scale.x ) ;
 	else ew->xyz.x.w.h = w->xyz.x.w.h + ( Sint16 )( 72.0f * w->scale.x ) ;
 	ew->xyz.y.w.h = w->xyz.y.w.h + ( Sint16 )( 58.0f * w->scale.y ) ;
 }
@@ -266,18 +266,18 @@ static void kikou1_move( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			Its shot no longer out								*/
 /*--------------------------------------------------------------*/
-static void kikou1_end( PLAYER_WORK *ew )
+static void pshl02_die( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
-	w->shot_out_cnt -- ;
-	ew->disp_flag = 0 ;
+	w->pl_shl_cnt -- ;
+	ew->in_screen = 0 ;
 }
 
 /*--------------------------------------------------------------*/
 static void pshl02_ers( PLAYER_WORK *ew )
 {
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 	Push_hitck( ew ) ;
 }

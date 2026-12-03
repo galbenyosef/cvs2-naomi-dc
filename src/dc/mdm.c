@@ -132,7 +132,7 @@ Sint32 pad_kind( void )
 	Sint32 ret ;
 
 	if( port_peri[0]->info->type & 1 ){
-		if( port_state[0].six_button == 1 ) ret = 2 ;
+		if( CS_PadInfo[0].six_button == 1 ) ret = 2 ;
 		else ret = 1 ;
 	} else {
 		ret = 0 ;

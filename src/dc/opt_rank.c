@@ -1,5 +1,5 @@
 /* The options' ranking page: a groove's ranking chosen from the Capcom, SNK and EX grooves and
-   shown, or the rankings cleared; its works, run by opt_rank_obj_main. */
+   shown, or the rankings cleared; its works, run by his_mode_move. */
 #include "dc.h"
 #include "scr.h"
 #include "player.h"
@@ -10,123 +10,123 @@ extern char *strcpy( char *s1, const char *s2 ) ;
 extern unsigned long strlen( const char *s ) ;
 
 void history_option_move( void ) ;
-static void opt_rank_obj_main( PLAYER_WORK *w ) ;
+static void his_mode_move( PLAYER_WORK *w ) ;
 static void his_model_000( PLAYER_WORK *w ) ;
 static void his_model_001( PLAYER_WORK *w ) ;
 static void his_model_002( PLAYER_WORK *w ) ;
 static void his_model_003( PLAYER_WORK *w ) ;
-static void opt_rank_obj_4_col( PLAYER_WORK *w ) ;
+static void his_model_004_sub( PLAYER_WORK *w ) ;
 static void his_model_004( PLAYER_WORK *w ) ;
-static void opt_rank_obj_5_col( PLAYER_WORK *w ) ;
+static void his_model_005_sub( PLAYER_WORK *w ) ;
 static void his_model_005( PLAYER_WORK *w ) ;
 static void his_model_006( PLAYER_WORK *w ) ;
 static void his_model_007( PLAYER_WORK *w ) ;
 static void history_op_set00( void ) ;
-static void opt_rank_clr_set( void ) ;
-static void opt_rank_disp_obj_set( void ) ;
+static void history_op_set01( void ) ;
+static void history_op_set02( void ) ;
 
-Sint16 opt_rank_w ;	/* the SNK groove chosen (the Capcom one is Sys->timer1, the EX one Sys->timer4) */
+Sint16 opt_rank_w ;	/* the SNK groove chosen (the Capcom one is Sys->cnt_1, the EX one Sys->cnt_4) */
 static Sint8 opt_rank_lr ;	/* the arrow pressed this frame: 1 left, 2 right */
 
 void history_option_move( void )
 {
 	Uint16 sw ;
 
-	switch( Sys->routine_3 ){
+	switch( Sys->r_no_6 ){
 	case 0:
-		Sys->routine_3 ++ ;
+		Sys->r_no_6 ++ ;
 		cs_option_init_sub() ;
 		nfInit( 0 ) ;
 		scene_file_set( SCENE_OPT_RANK ) ;
 		scene_file_set( SCENE_COMMON ) ;
 		opt_rank_w = 0 ;
-		Sys->timer1 = 0 ;
-		Sys->timer4 = 0 ;
+		Sys->cnt_1 = 0 ;
+		Sys->cnt_4 = 0 ;
 		break ;
 	case 1:
 		if( LoadBusyCheck() ) return ;
-		Sys->routine_3 ++ ;
+		Sys->r_no_6 ++ ;
 		sel_item00_set() ;
 	case 2:
-		Sys->routine_3 ++ ;
+		Sys->r_no_6 ++ ;
 		option_set_common_sub() ;
-		Sys->timer0 = 20 ;
-		Sys->timer3 = 0 ;
-		Sys->timer1 = Sys->timer1 % 3 ;
-		Sys->timer4 &= 1 ;
+		Sys->cnt_0 = 20 ;
+		Sys->cnt_3 = 0 ;
+		Sys->cnt_1 = Sys->cnt_1 % 3 ;
+		Sys->cnt_4 &= 1 ;
 		opt_rank_w = opt_rank_w % 3 ;
 		history_op_set00() ;
-		fade_set( -1, Sys->timer0, 0 ) ;
+		screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_IN ) ;
 		break ;
 	case 3:
-		Sys->timer0 -- ;
-		if( Sys->timer0 > 0 ) break ;
-		Sys->routine_3 ++ ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 > 0 ) break ;
+		Sys->r_no_6 ++ ;
 		break ;
 	case 4:
-		if( menu_decide_se() ){
-			switch( Sys->timer2 ){
+		if( shot_ok_ck() ){
+			switch( Sys->cnt_2 ){
 			case 4:
-				Sys->routine_3 = 10 ;
+				Sys->r_no_6 = 10 ;
 				return ;
 				break ;
 			case 3:
-				Sys->timer5 = 1 ;
-				opt_rank_clr_set() ;
-				Sys->timer0 = 0 ;
-				Sys->routine_3 = 8 ;
+				Sys->cnt_5 = 1 ;
+				history_op_set01() ;
+				Sys->cnt_0 = 0 ;
+				Sys->r_no_6 = 8 ;
 				return ;
 				break ;
 			default:
-				Sys->timer0 = 20 ;
-				fade_set( -1, Sys->timer0, 1 ) ;
-				Sys->routine_3 = 5 ;
-				opt_rank_disp_set() ;
+				Sys->cnt_0 = 20 ;
+				screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_OUT ) ;
+				Sys->r_no_6 = 5 ;
+				his_rank_init() ;
 			}
 			break ;
 		}
-		if( !Sys->timer0 ){
-			if( menu_cancel() ){
-				if( Sys->timer2 == 4 ) return ;
-				Sys->timer0 = 8 ;
-				Sys->timer2 = 4 ;
-				menu_se_cancel( 0 ) ;
+		if( !Sys->cnt_0 ){
+			if( shot_ng_ck_no_snd() ){
+				if( Sys->cnt_2 == 4 ) return ;
+				Sys->cnt_0 = 8 ;
+				Sys->cnt_2 = 4 ;
+				cs_snd_can( 0 ) ;
 			} else {
-				sw = menu_sw() ;
+				sw = op_swdata() ;
 				if( sw & ( KEY_UP | KEY_DOWN ) ){
-					Sys->timer0 = 8 ;
-					menu_se_cursor( 0 ) ;
-					if( sw & KEY_UP ) Sys->timer2 -- ;
-					if( sw & KEY_DOWN ) Sys->timer2 ++ ;
-					Sys->timer2 = ( Sys->timer2 + 5 ) % 5 ;
+					Sys->cnt_0 = 8 ;
+					cs_snd_cur( 0 ) ;
+					if( sw & KEY_UP ) Sys->cnt_2 -- ;
+					if( sw & KEY_DOWN ) Sys->cnt_2 ++ ;
+					Sys->cnt_2 = ( Sys->cnt_2 + 5 ) % 5 ;
 				} else if( sw & ( KEY_LEFT | KEY_RIGHT ) ){
-					switch( Sys->timer2 ){
+					switch( Sys->cnt_2 ){
 					case 0:
-						menu_se_chg( 0 ) ;
+						cs_snd_cur2( 0 ) ;
 						if( sw & KEY_LEFT ){
-							Sys->timer1 ++ ;
+							Sys->cnt_1 ++ ;
 							opt_rank_lr = 1 ;
 						}
 						if( sw & KEY_RIGHT ){
-							Sys->timer1 -- ;
+							Sys->cnt_1 -- ;
 							opt_rank_lr = 2 ;
 						}
-						Sys->timer1 = ( Sys->timer1 + 3 ) % 3 ;
+						Sys->cnt_1 = ( Sys->cnt_1 + 3 ) % 3 ;
 						break ;
 					case 2:
-						menu_se_chg( 0 ) ;
+						cs_snd_cur2( 0 ) ;
 						if( sw & KEY_LEFT ){
-							Sys->timer4 -- ;
+							Sys->cnt_4 -- ;
 							opt_rank_lr = 1 ;
 						}
 						if( sw & KEY_RIGHT ){
-							Sys->timer4 ++ ;
+							Sys->cnt_4 ++ ;
 							opt_rank_lr = 2 ;
 						}
-						Sys->timer4 &= 1 ;
+						Sys->cnt_4 &= 1 ;
 						break ;
 					case 1:
-						menu_se_chg( 0 ) ;
+						cs_snd_cur2( 0 ) ;
 						if( sw & KEY_LEFT ){
 							opt_rank_w ++ ;
 							opt_rank_lr = 1 ;
@@ -140,81 +140,81 @@ void history_option_move( void )
 					}
 				} else opt_rank_lr = 0 ;
 			}
-		} else Sys->timer0 -- ;
+		} else Sys->cnt_0 -- ;
 		break ;
 	case 5:
-		Sys->timer0 -- ;
-		if( Sys->timer0 >= 0 ) return ;
-		Sys->routine_3 ++ ;
-		Sys->timer0 = 20 ;
-		fade_set( -1, Sys->timer0, 0 ) ;
-		opt_rank_disp() ;
-		Sys->timer3 = 1 ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 >= 0 ) return ;
+		Sys->r_no_6 ++ ;
+		Sys->cnt_0 = 20 ;
+		screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_IN ) ;
+		his_rank_move() ;
+		Sys->cnt_3 = 1 ;
 		break ;
 	case 6:
-		Sys->routine_3 ++ ;
-		Sys->timer3 = 0 ;
-		opt_rank_disp_obj_set() ;
+		Sys->r_no_6 ++ ;
+		Sys->cnt_3 = 0 ;
+		history_op_set02() ;
 	case 7:
-		Sys->timer0 -- ;
-		opt_rank_disp() ;
-		if( Sys->timer0 > 0 ) break ;
-		Sys->routine_3 ++ ;
+		Sys->cnt_0 -- ;
+		his_rank_move() ;
+		if( Sys->cnt_0 > 0 ) break ;
+		Sys->r_no_6 ++ ;
 	case 8:
-		switch( Sys->timer2 ){
+		switch( Sys->cnt_2 ){
 		case 0:
 		case 1:
 		case 2:
-			opt_rank_disp() ;
-			if( menu_cancel_se() ){
-				menu_se_cancel( 0 ) ;
-				Sys->routine_3 = 9 ;
-				Sys->timer0 = 20 ;
-				fade_set( -1, Sys->timer0, 1 ) ;
+			his_rank_move() ;
+			if( shot_ng_ck() ){
+				cs_snd_can( 0 ) ;
+				Sys->r_no_6 = 9 ;
+				Sys->cnt_0 = 20 ;
+				screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_OUT ) ;
 			}
 			break ;
 		case 3:
-			if( menu_cancel_se() ) Sys->routine_3 = 4 ;
-			else if( menu_decide_se() ){
-				if( !Sys->timer5 ){
+			if( shot_ng_ck() ) Sys->r_no_6 = 4 ;
+			else if( shot_ok_ck() ){
+				if( !Sys->cnt_5 ){
 					Rank_work_init() ;
 					opt_chg_flag = 1 ;
 				}
-				Sys->routine_3 = 4 ;
+				Sys->r_no_6 = 4 ;
 			} else {
-				sw = menu_sw() ;
+				sw = op_swdata() ;
 				if( sw & ( KEY_LEFT | KEY_RIGHT ) ){
-					menu_se_chg( 0 ) ;
-					if( sw & KEY_LEFT ) Sys->timer5 -- ;
-					if( sw & KEY_RIGHT ) Sys->timer5 ++ ;
-					Sys->timer5 &= 1 ;
+					cs_snd_cur2( 0 ) ;
+					if( sw & KEY_LEFT ) Sys->cnt_5 -- ;
+					if( sw & KEY_RIGHT ) Sys->cnt_5 ++ ;
+					Sys->cnt_5 &= 1 ;
 				}
 			}
 			break ;
 		}
 		break ;
 	case 9:
-		Sys->timer0 -- ;
-		if( Sys->timer0 < 0 ){
-			Sys->timer3 = 1 ;
-			Sys->routine_3 = 2 ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 < 0 ){
+			Sys->cnt_3 = 1 ;
+			Sys->r_no_6 = 2 ;
 		}
-		opt_rank_disp() ;
+		his_rank_move() ;
 		break ;
 	case 10:
-		Sys->routine_3 ++ ;
-		Sys->timer0 = 21 ;
-		fade_set( -1, 20, 1 ) ;
+		Sys->r_no_6 ++ ;
+		Sys->cnt_0 = 21 ;
+		screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 		break ;
 	case 11:
-		Sys->timer0 -- ;
-		if( Sys->timer0 > 0 ) break ;
-		opt_return() ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 > 0 ) break ;
+		option_menu_return() ;
 		break ;
 	}
 }
 
-static void opt_rank_obj_main( PLAYER_WORK *w )
+static void his_mode_move( PLAYER_WORK *w )
 {
 	static void ( *opt_rank_obj_jmp[] )( PLAYER_WORK *w ) = {
 		his_model_000, his_model_001, his_model_002, his_model_003, his_model_004, his_model_005,
@@ -230,9 +230,9 @@ static void his_model_000( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1:
-		opt_obj_end_ck( w ) ;
+		op_dead_check( w ) ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -248,22 +248,22 @@ static void his_model_001( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = Sys->timer2 ;
-		w->pos.y = pos_y[Sys->timer2] ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = Sys->cnt_2 ;
+		w->pos.y = pos_y[Sys->cnt_2] ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( MENU_WK( w )->no == Sys->timer2 ) break ;
+		if( op_dead_check( w ) ) break ;
+		if( MENU_WK( w )->no == Sys->cnt_2 ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->no = Sys->timer2 ;
+		MENU_WK( w )->no = Sys->cnt_2 ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		w->pos.y = pos_y[Sys->timer2] ;
+		w->pos.y = pos_y[Sys->cnt_2] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -279,8 +279,8 @@ static void his_model_002( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_ROT_X | OBJ_ROT_Y ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_ROT_X | OBJ_ROT_Y ;
 		w->rot.x = 360.0f ;
 		w->rot.y = 360.0f ;
 		w->timer0 = 10 ;
@@ -290,13 +290,13 @@ static void his_model_002( PLAYER_WORK *w )
 		w->pos.y = 30.0f ;
 		w->pos.z = 150.0f ;
 		w->spd.x = -730.0f ;
-		w->spd.y = pos_y[Sys->timer2] ;
+		w->spd.y = pos_y[Sys->cnt_2] ;
 		w->spd.z = -880.0f ;
 		w->spd.x = ( w->spd.x - w->pos.x ) / w->timer0 ;
 		w->spd.y = ( w->spd.y - w->pos.y ) / w->timer0 ;
 		w->spd.z = ( w->spd.z - w->pos.z ) / w->timer0 ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 <= 0 ){
 			w->routine_0 ++ ;
@@ -313,12 +313,12 @@ static void his_model_002( PLAYER_WORK *w )
 		}
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer1 += 4 ;
 		if( w->timer1 > 360 ) w->timer1 = 0 ;
 		w->rot.x = w->timer1 * 2 ;
 		w->rot.y = w->timer1 ;
-		w->pos.y = pos_y[Sys->timer2] ;
+		w->pos.y = pos_y[Sys->cnt_2] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -332,24 +332,24 @@ static void his_model_003( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = Sys->timer2 ;
-		if( MENU_WK( w )->item == Sys->timer2 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = Sys->cnt_2 ;
+		if( MENU_WK( w )->item == Sys->cnt_2 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( MENU_WK( w )->no == Sys->timer2 ) break ;
+		if( op_dead_check( w ) ) break ;
+		if( MENU_WK( w )->no == Sys->cnt_2 ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->no = Sys->timer2 ;
+		MENU_WK( w )->no = Sys->cnt_2 ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		if( MENU_WK( w )->item == Sys->timer2 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == Sys->cnt_2 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -358,22 +358,22 @@ static void his_model_003( PLAYER_WORK *w )
 }
 
 /* a row's groove: its name's model and colour */
-static void opt_rank_obj_4_col( PLAYER_WORK *w )
+static void his_model_004_sub( PLAYER_WORK *w )
 {
-	if( MENU_WK( w )->item == Sys->timer2 ) w->col = menu_col_tbl[6] ;
-	else w->col = menu_col_tbl[8] ;
+	if( MENU_WK( w )->item == Sys->cnt_2 ) w->col = op_argb_tbl[6] ;
+	else w->col = op_argb_tbl[8] ;
 	switch( MENU_WK( w )->item ){
 	case 0:
-		w->obj_no = w->rate_x + Sys->timer1 ;
-		w->obj = scene_head->obj[Sys->timer1 + w->rate_x] ;
+		w->obj_no = w->rate_x + Sys->cnt_1 ;
+		w->obj = scene_head->obj[Sys->cnt_1 + w->rate_x] ;
 		break ;
 	case 1:
 		w->obj_no = w->rate_x + opt_rank_w ;
 		w->obj = scene_head->obj[w->rate_x + opt_rank_w] ;
 		break ;
 	case 2:
-		w->obj_no = w->rate_x + Sys->timer4 ;
-		w->obj = scene_head->obj[Sys->timer4 + w->rate_x] ;
+		w->obj_no = w->rate_x + Sys->cnt_4 ;
+		w->obj = scene_head->obj[Sys->cnt_4 + w->rate_x] ;
 		break ;
 	}
 }
@@ -384,27 +384,27 @@ static void his_model_004( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->sub = Sys->timer2 ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->sub = Sys->cnt_2 ;
 		w->routine_1 = 0 ;
 		w->pos.y = MENU_WK( w )->no * -130 ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( MENU_WK( w )->sub != ( Uint8 )Sys->timer2 ){
+		if( op_dead_check( w ) ) break ;
+		if( MENU_WK( w )->sub != ( Uint8 )Sys->cnt_2 ){
 			w->routine_0 ++ ;
 			w->timer0 = 6 ;
-			MENU_WK( w )->sub = Sys->timer2 ;
+			MENU_WK( w )->sub = Sys->cnt_2 ;
 			break ;
 		}
-		opt_rank_obj_4_col( w ) ;
+		his_model_004_sub( w ) ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
 		w->routine_1 = 0 ;
-		opt_rank_obj_4_col( w ) ;
+		his_model_004_sub( w ) ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -414,10 +414,10 @@ static void his_model_004( PLAYER_WORK *w )
 
 /* a row's arrow (item: left or right): shown on the cursor's row, lit for six frames as its key
    is pressed */
-static void opt_rank_obj_5_col( PLAYER_WORK *w )
+static void his_model_005_sub( PLAYER_WORK *w )
 {
-	if( Sys->timer2 == MENU_WK( w )->no ){
-		w->disp_flag = 1 ;
+	if( Sys->cnt_2 == MENU_WK( w )->no ){
+		w->in_screen = 1 ;
 		switch( opt_rank_lr ){
 		case 1:
 			if( MENU_WK( w )->item == 0 ) w->timer0 = 6 ;
@@ -428,12 +428,12 @@ static void opt_rank_obj_5_col( PLAYER_WORK *w )
 		}
 		if( w->timer0 ){
 			w->timer0 -- ;
-			w->col = menu_col_tbl[6] ;
-		} else w->col = menu_col_tbl[10] ;
+			w->col = op_argb_tbl[6] ;
+		} else w->col = op_argb_tbl[10] ;
 	} else {
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 		w->timer0 = 0 ;
-		w->col = menu_col_tbl[5] ;
+		w->col = op_argb_tbl[5] ;
 	}
 }
 
@@ -443,21 +443,21 @@ static void his_model_005( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 		w->timer0 = 0 ;
-		MENU_WK( w )->sub = Sys->timer2 ;
+		MENU_WK( w )->sub = Sys->cnt_2 ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( ( Sint8 )MENU_WK( w )->sub != Sys->timer2 ){
+		if( op_dead_check( w ) ) break ;
+		if( ( Sint8 )MENU_WK( w )->sub != Sys->cnt_2 ){
 			w->routine_0 ++ ;
 			w->timer0 = 6 ;
-			MENU_WK( w )->sub = Sys->timer2 ;
+			MENU_WK( w )->sub = Sys->cnt_2 ;
 			break ;
 		}
-		opt_rank_obj_5_col( w ) ;
+		his_model_005_sub( w ) ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
@@ -478,17 +478,17 @@ static void his_model_006( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1:
-		if( Sys->routine_3 != 8 ){
+		if( Sys->r_no_6 != 8 ){
 			w->routine_0 = 99 ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		} else {
 			font_col_set( FONT_WHITE ) ;
 			msg = clr_str ;
 			strcpy( str, msg[0] ) ;
 			font_col_print( 320 - ( int )strlen( str ) / 2 * 10, 320.0f, FONT_WHITE, str ) ;
-			yes_no_disp( Sys->timer5, 350 ) ;
+			yes_no_disp_yu( Sys->cnt_5, 350 ) ;
 		}
 		break ;
 	case 99:
@@ -506,19 +506,19 @@ static void his_model_007( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->routine_1 = 0 ;
 		w->spd = w->pos ;
 	case 1:
 		if( MENU_WK( w )->item ){
-			if( Sys->pause_side & 1 ) sw = sw_work[0].now ;
-			else sw = sw_work[1].now ;
+			if( Sys->cs_player_flag & 1 ) sw = Psw[0].new ;
+			else sw = Psw[1].new ;
 			if( ( ( sw & KEY_UP && MENU_WK( w )->no == 0 ) || ( sw & KEY_DOWN && MENU_WK( w )->no == 1 ) )
-			 && opt_rank_scroll_ck( MENU_WK( w )->no ) ) w->routine_3 = 0 ;
+			 && hr_scr_ok_check( MENU_WK( w )->no ) ) w->routine_3 = 0 ;
 			else w->routine_3 = 1 ;
-			obj_slide_y( w, MENU_WK( w )->no ) ;
-		} else w->disp_flag = opt_rank_scroll_ck( MENU_WK( w )->no ) ;
-		opt_obj_end_ck( w ) ;
+			arrow_flash_move( w, MENU_WK( w )->no ) ;
+		} else w->in_screen = hr_scr_ok_check( MENU_WK( w )->no ) ;
+		op_dead_check( w ) ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -548,102 +548,102 @@ static void history_op_set00( void )
 	int i, j ;
 
 	for( i = 0 ; i < sizeof( rank_tbl ) / sizeof( rank_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_rank_obj_main ;
-		w->obj_flag = OBJ_POS ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = his_mode_move ;
+		w->draw_type = OBJ_POS ;
+		w->in_screen = 0 ;
 		w->rate_x = rank_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->type = rank_tbl[i].kind ;
-		w->pos = menu_vec_tbl[0] ;
-		w->rot = menu_vec_tbl[1] ;
-		w->col = menu_col_tbl[rank_tbl[i].col] ;
-		if( w->col.r != 1.0f || w->col.g != 1.0f || w->col.b != 1.0f ) w->obj_flag |= OBJ_FADE ;
-		if( w->col.a != 1.0f ) w->obj_flag |= OBJ_TRNSL ;
+		w->pos = op_p3_tbl[0] ;
+		w->rot = op_p3_tbl[1] ;
+		w->col = op_argb_tbl[rank_tbl[i].col] ;
+		if( w->col.r != 1.0f || w->col.g != 1.0f || w->col.b != 1.0f ) w->draw_type |= OBJ_FADE ;
+		if( w->col.a != 1.0f ) w->draw_type |= OBJ_TRNSL ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 		MENU_WK( w )->item = 0 ;
 	}
 	for( i = 0 ; i < sizeof( rank_name_tbl ) / sizeof( rank_name_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_rank_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = his_mode_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = rank_name_tbl[i].model ;
 		MENU_WK( w )->item = rank_name_tbl[i].no ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->type = 3 ;
-		w->pos = menu_vec_tbl[0] ;
-		w->rot = menu_vec_tbl[1] ;
-		if( MENU_WK( w )->item == Sys->timer2 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		w->pos = op_p3_tbl[0] ;
+		w->rot = op_p3_tbl[1] ;
+		if( MENU_WK( w )->item == Sys->cnt_2 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 	}
 	for( i = 0 ; i < sizeof( rank_val_tbl ) / sizeof( rank_val_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_rank_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = his_mode_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = rank_val_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->item = rank_val_tbl[i].no ;
 		MENU_WK( w )->type = 4 ;
 		MENU_WK( w )->no = i ;
-		w->pos = menu_vec_tbl[0] ;
-		w->rot = menu_vec_tbl[1] ;
-		if( MENU_WK( w )->item == Sys->timer2 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		w->pos = op_p3_tbl[0] ;
+		w->rot = op_p3_tbl[1] ;
+		if( MENU_WK( w )->item == Sys->cnt_2 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 	}
 	for( i = 0 ; i < 3 ; i ++ ){
 		for( j = 0 ; j < 2 ; j ++ ){
-			if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-			w->work_func = opt_rank_obj_main ;
-			w->obj_flag = OBJ_POS | OBJ_FADE ;
-			w->disp_flag = 0 ;
+			if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+			w->jmp_addr = his_mode_move ;
+			w->draw_type = OBJ_POS | OBJ_FADE ;
+			w->in_screen = 0 ;
 			w->rate_x = j + 16 ;
 			w->obj_no = w->rate_x ;
 			w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 			MENU_WK( w )->type = 5 ;
 			MENU_WK( w )->no = i ;
 			MENU_WK( w )->item = j ;
-			w->pos = menu_vec_tbl[0] ;
+			w->pos = op_p3_tbl[0] ;
 			w->pos.y = i * -130 ;
-			w->rot = menu_vec_tbl[1] ;
-			w->col = menu_col_tbl[7] ;
+			w->rot = op_p3_tbl[1] ;
+			w->col = op_argb_tbl[7] ;
 		}
 	}
 	option_bg_set( 12 ) ;
 }
 
 /* the question whether to clear the rankings */
-static void opt_rank_clr_set( void )
+static void history_op_set01( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	w->work_func = opt_rank_obj_main ;
-	w->obj_flag = OBJ_POS ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+	w->jmp_addr = his_mode_move ;
+	w->draw_type = OBJ_POS ;
+	w->in_screen = 0 ;
 	w->rate_x = 11 ;
 	w->obj_no = w->rate_x ;
 	w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 	MENU_WK( w )->type = 6 ;
-	w->pos = menu_vec_tbl[0] ;
-	w->rot = menu_vec_tbl[1] ;
-	w->col = menu_col_tbl[0] ;
+	w->pos = op_p3_tbl[0] ;
+	w->rot = op_p3_tbl[1] ;
+	w->col = op_argb_tbl[0] ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
 	MENU_WK( w )->item = 0 ;
 }
 
 /* the ranking shown: its arrows, its five rows' panels, its frame and the groove's name */
-static void opt_rank_disp_obj_set( void )
+static void history_op_set02( void )
 {
 	static Float pos_y[5] = { 350.0f, 160.0f, -30.0f, -220.0f, -410.0f } ;
 	PLAYER_WORK *w ;
@@ -651,10 +651,10 @@ static void opt_rank_disp_obj_set( void )
 
 	for( i = 0 ; i < 2 ; i ++ ){
 		for( j = 0 ; j < 2 ; j ++ ){
-			if( ( w = Pull_work( 0, 3, 1 ) ) == 0 ) return ;
-			w->work_func = opt_rank_obj_main ;
-			w->obj_flag = OBJ_POS ;
-			w->disp_flag = 0 ;
+			if( ( w = Pull_work( NULL, 3, 1 ) ) == NULL ) return ;
+			w->jmp_addr = his_mode_move ;
+			w->draw_type = OBJ_POS ;
+			w->in_screen = 0 ;
 			w->rate_x = j + 24 ;
 			w->obj_no = w->rate_x ;
 			w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
@@ -666,15 +666,15 @@ static void opt_rank_disp_obj_set( void )
 			MENU_WK( w )->item = i ;
 			if( MENU_WK( w )->item ) w->pos.z = 0.01f ;
 			else w->pos.z = 0.0f ;
-			w->rot = menu_vec_tbl[1] ;
-			w->col = menu_col_tbl[0] ;
+			w->rot = op_p3_tbl[1] ;
+			w->col = op_argb_tbl[0] ;
 		}
 	}
 	for( i = 0 ; i < 5 ; i ++ ){
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_rank_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = his_mode_move ;
+		w->draw_type = OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = 29 ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
@@ -682,77 +682,77 @@ static void opt_rank_disp_obj_set( void )
 		w->pos.x = 0.0f ;
 		w->pos.y = pos_y[i] ;
 		w->pos.z = -930.0f ;
-		w->rot = menu_vec_tbl[1] ;
-		w->col = menu_col_tbl[3] ;
+		w->rot = op_p3_tbl[1] ;
+		w->col = op_argb_tbl[3] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 		MENU_WK( w )->item = 0 ;
 	}
-	if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	w->work_func = opt_rank_obj_main ;
-	w->obj_flag = OBJ_POS | OBJ_FADE ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+	w->jmp_addr = his_mode_move ;
+	w->draw_type = OBJ_POS | OBJ_FADE ;
+	w->in_screen = 0 ;
 	w->rate_x = 3 ;
 	w->obj_no = w->rate_x ;
 	w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 	MENU_WK( w )->type = 0 ;
-	w->pos = menu_vec_tbl[0] ;
-	w->rot = menu_vec_tbl[1] ;
-	w->col = menu_col_tbl[4] ;
-	if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	w->work_func = opt_rank_obj_main ;
-	w->obj_flag = OBJ_POS ;
-	w->disp_flag = 0 ;
+	w->pos = op_p3_tbl[0] ;
+	w->rot = op_p3_tbl[1] ;
+	w->col = op_argb_tbl[4] ;
+	if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+	w->jmp_addr = his_mode_move ;
+	w->draw_type = OBJ_POS ;
+	w->in_screen = 0 ;
 	{ w->rate_x = 4 ; }	/* a block of its own */
 	w->obj_no = w->rate_x ;
 	w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 	MENU_WK( w )->type = 0 ;
-	w->pos = menu_vec_tbl[0] ;
-	w->rot = menu_vec_tbl[1] ;
-	w->col = menu_col_tbl[0] ;
-	if( Sys->timer2 == 2 ){
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_rank_obj_main ;
-		w->obj_flag = OBJ_POS ;
-		w->disp_flag = 0 ;
-		w->rate_x = 23 - Sys->timer4 ;
+	w->pos = op_p3_tbl[0] ;
+	w->rot = op_p3_tbl[1] ;
+	w->col = op_argb_tbl[0] ;
+	if( Sys->cnt_2 == 2 ){
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = his_mode_move ;
+		w->draw_type = OBJ_POS ;
+		w->in_screen = 0 ;
+		w->rate_x = 23 - Sys->cnt_4 ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[+( Sint16 )w->rate_x] ;	/* kept apart from the else's */
 		MENU_WK( w )->type = 0 ;
-		w->pos = menu_vec_tbl[0] ;
-		w->rot = menu_vec_tbl[1] ;
-		w->col = menu_col_tbl[0] ;
+		w->pos = op_p3_tbl[0] ;
+		w->rot = op_p3_tbl[1] ;
+		w->col = op_argb_tbl[0] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 		MENU_WK( w )->item = 0 ;
 	} else {
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_rank_obj_main ;
-		w->obj_flag = OBJ_POS ;
-		w->disp_flag = 0 ;
-		if( Sys->timer2 == 0 ) w->rate_x = 18 ;
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = his_mode_move ;
+		w->draw_type = OBJ_POS ;
+		w->in_screen = 0 ;
+		if( Sys->cnt_2 == 0 ) w->rate_x = 18 ;
 		else w->rate_x = 31 ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->type = 0 ;
-		w->pos = menu_vec_tbl[0] ;
-		w->rot = menu_vec_tbl[1] ;
-		w->col = menu_col_tbl[0] ;
+		w->pos = op_p3_tbl[0] ;
+		w->rot = op_p3_tbl[1] ;
+		w->col = op_argb_tbl[0] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 		MENU_WK( w )->item = 0 ;
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_rank_obj_main ;
-		w->obj_flag = OBJ_POS ;
-		w->disp_flag = 0 ;
-		if( Sys->timer2 == 0 ) w->rate_x = Sys->timer1 + 19 ;
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = his_mode_move ;
+		w->draw_type = OBJ_POS ;
+		w->in_screen = 0 ;
+		if( Sys->cnt_2 == 0 ) w->rate_x = Sys->cnt_1 + 19 ;
 		else w->rate_x = opt_rank_w + 19 ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->type = 0 ;
-		w->pos = menu_vec_tbl[0] ;
-		w->rot = menu_vec_tbl[1] ;
-		w->col = menu_col_tbl[0] ;
+		w->pos = op_p3_tbl[0] ;
+		w->rot = op_p3_tbl[1] ;
+		w->col = op_argb_tbl[0] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 		MENU_WK( w )->item = 0 ;

@@ -1,5 +1,5 @@
 /* Blanka (fighter 07): the computer's play, its answers to what the opponent does (em_eye_ck).
-   A part of EM07_DAT.BIN on the Dreamcast; PL_ADRS's cpu_answer_adrs points here.
+   A part of EM07_DAT.BIN on the Dreamcast; PL_ADRS's bin_eme points here.
 
    em07_answer_tbl  a script for each answer, by its number (eye_reset)
    em07_answer_NN   a script, in cpu_cmd.h's commands: first what it does when the fighter gets up

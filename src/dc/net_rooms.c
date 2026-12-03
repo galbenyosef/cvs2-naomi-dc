@@ -5,17 +5,17 @@
 #include "font.h"
 
 extern void tk_eff_dummy( PLAYER_WORK *w ) ;
-extern void net_blink_init( PLAYER_WORK *w ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
+extern void netInit_Cursor( PLAYER_WORK *w ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
 extern void tk_bg_set( void ) ;
-extern void net_wk_kill( void ) ;
-extern void net_mdm_mark_set( void ) ;
+extern void Dcon_Work_Init( void ) ;
+extern void net_time_disp( void ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
 
-extern Uint8 net_routine_2 ;
+extern Uint8 COM_R_No_2 ;
 extern Sint8 net_cursor ;	/* the room under the cursor */
-extern Uint8 net_sel_done ;
+extern Uint8 Shot_ptr ;
 extern Sint8 net_room_last_page ;	/* the last page */
 extern Sint8 net_room_page ;	/* the page shown */
 extern Sint8 net_room_known ;	/* the rooms known on the page */
@@ -23,8 +23,8 @@ extern Sint8 net_room_known ;	/* the rooms known on the page */
 static void net_vs_room_obj01_mv( PLAYER_WORK *w ) ;
 static void net_vs_room_obj02_mv( PLAYER_WORK *w ) ;
 static void net_vs_room_obj03_mv( PLAYER_WORK *w ) ;
-static void net_rooms_page_mark( PLAYER_WORK *w ) ;
-static void net_rooms_page_no( PLAYER_WORK *w ) ;
+static void net_vs_room_obj04_mv( PLAYER_WORK *w ) ;
+static void net_vs_room_obj05_mv( PLAYER_WORK *w ) ;
 
 Float net_rooms_page_mark_x[5] = { 78.0f, 123.0f, 168.0f, 213.0f, 258.0f } ;	/* the page mark's x, by the page */
 Float net_rooms_page_no_x[5] = { 78.0f, 123.0f, 168.0f, 213.0f, 258.0f } ;	/* the pages' numbers' x */
@@ -42,9 +42,9 @@ VEC3 net_rooms_cursor_pos[10] = {	/* the cursor's place on each room */
 char *net_people_mes = "êl" ;
 char *net_room_state_mes[2] = { "Åõ", "Å~" } ;	/* a room open, and full */
 
-void net_rooms_end( void )
+void net_vs_room_obj_init( void )
 {
-	net_wk_kill() ;
+	Dcon_Work_Init() ;
 }
 
 /* the page put up */
@@ -58,12 +58,12 @@ void net_vs_room_obj( void )
 	tk_eff_set( 1, 160, tk_eff_dummy ) ;
 	tk_eff_set( 1, 26, net_vs_room_obj01_mv ) ;
 	tk_eff_set( 1, 56, net_vs_room_obj02_mv ) ;
-	tk_eff_set( 1, 61, net_rooms_page_mark ) ;
+	tk_eff_set( 1, 61, net_vs_room_obj04_mv ) ;
 	for( i = 0 ; i < 5 ; i ++ ){
-		w = tk_eff_set( 1, 60, net_rooms_page_no ) ;
-		w->char_side = i ;	/* char_side: here the work's own number */
+		w = tk_eff_set( 1, 60, net_vs_room_obj05_mv ) ;
+		w->pl_no = i ;	/* char_side: here the work's own number */
 	}
-	net_mdm_mark_set() ;
+	net_time_disp() ;
 }
 
 /* the mark of a room that can be entered */
@@ -72,17 +72,17 @@ static void net_vs_room_obj01_mv( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		w->scale.x = 0.8f ;
 		w->scale.y = 1.0f ;
 		w->scale.z = 1.0f ;
 		w->pos.x = net_room_open_pos[0] ;
 		w->pos.y = net_room_open_pos[1] ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
-		if( net_room_list[net_cursor].state == 3 && net_routine_2 == 3 ) w->disp_flag = 1 ;
-		else w->disp_flag = 0 ;
-		net_blink( w ) ;
+		if( RoomInfo[net_cursor].state == 3 && COM_R_No_2 == 3 ) w->in_screen = 1 ;
+		else w->in_screen = 0 ;
+		tk_bright_sub( w ) ;
 		break ;
 	}
 }
@@ -93,26 +93,26 @@ static void net_vs_room_obj02_mv( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		w->scale.x = 1.03f ;
 		w->scale.y = 1.0f ;
 		w->scale.z = 1.0f ;
-		w->disp_flag = 1 ;
-		net_blink_init( w ) ;
+		w->in_screen = 1 ;
+		netInit_Cursor( w ) ;
 	case 1 :
-		net_blink( w ) ;
-		if( net_routine_2 >= 3 && net_routine_2 <= 6 ) w->disp_flag = 1 ;
-		else w->disp_flag = 0 ;
+		tk_bright_sub( w ) ;
+		if( COM_R_No_2 >= 3 && COM_R_No_2 <= 6 ) w->in_screen = 1 ;
+		else w->in_screen = 0 ;
 		w->pos.x = net_rooms_cursor_pos[net_cursor].x ;
 		w->pos.y = net_rooms_cursor_pos[net_cursor].y ;
-		if( net_sel_done ){
+		if( Shot_ptr ){
 			w->routine_0 = 2 ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
 		break ;
 	case 2 :
-		if( net_sel_done == 0 ) w->routine_0 = 0 ;
-		else net_flash( w ) ;
+		if( Shot_ptr == 0 ) w->routine_0 = 0 ;
+		else tk_kettei_sub( w ) ;
 		break ;
 	}
 }
@@ -131,13 +131,13 @@ static void net_vs_room_obj03_mv( PLAYER_WORK *w )
 	mes = &net_people_mes ;
 	for( i = 0 ; i < n ; i ++ ){
 		font_col_set( FONT_WHITE ) ;
-		font_print( 35.0f, 96.0f + i * 31.5f, 858.0f, net_room_list[i].name ) ;
+		font_print( 35.0f, 96.0f + i * 31.5f, 858.0f, RoomInfo[i].name ) ;
 		font_col_set( 23 ) ;
-		sprintf( str, "%3d", net_room_list[i].people ) ;
+		sprintf( str, "%3d", RoomInfo[i].people ) ;
 		font_print( 278.0f, 96.0f + i * 31.5f, 858.0f, str ) ;
 		font_col_set( FONT_WHITE ) ;
 		font_print( 315.0f, 96.0f + i * 31.5f, 858.0f, *mes ) ;
-		if( net_room_list[i].state == 3 ){
+		if( RoomInfo[i].state == 3 ){
 			font_col_set( 22 ) ;
 			font_print( 340.0f, 96.0f + i * 31.5f, 858.0f, net_room_state_mes[0] ) ;
 		}
@@ -149,7 +149,7 @@ static void net_vs_room_obj03_mv( PLAYER_WORK *w )
 }
 
 /* the mark of the page shown */
-static void net_rooms_page_mark( PLAYER_WORK *w )
+static void net_vs_room_obj04_mv( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0 :
@@ -157,30 +157,30 @@ static void net_rooms_page_mark( PLAYER_WORK *w )
 		w->scale.x = 1.0f ;
 		w->scale.y = 1.0f ;
 		w->pos.y = 50.0f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
-		if( net_routine_2 == 3 ) w->disp_flag = 1 ;
-		else w->disp_flag = 0 ;
+		if( COM_R_No_2 == 3 ) w->in_screen = 1 ;
+		else w->in_screen = 0 ;
 		w->pos.x = net_rooms_page_mark_x[net_room_page] ;
-		net_blink( w ) ;
+		tk_bright_sub( w ) ;
 		break ;
 	}
 }
 
 /* a page's number, shown while the page is there */
-static void net_rooms_page_no( PLAYER_WORK *w )
+static void net_vs_room_obj05_mv( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
 		w->scale.x = 1.0f ;
 		w->scale.y = 1.0f ;
-		w->pos.x = net_rooms_page_no_x[w->char_side] ;
+		w->pos.x = net_rooms_page_no_x[w->pl_no] ;
 		w->pos.y = 25.0f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
-		if( w->char_side <= net_room_last_page && net_routine_2 == 3 ) w->disp_flag = 0 ;
-		else w->disp_flag = 1 ;
+		if( w->pl_no <= net_room_last_page && COM_R_No_2 == 3 ) w->in_screen = 0 ;
+		else w->in_screen = 1 ;
 		break ;
 	}
 }

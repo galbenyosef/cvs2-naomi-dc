@@ -4,10 +4,10 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	upper_flag ;	/* 3c4: set while his Cross Cutter's upper cutter is out */
 } PL25_LOCAL ;
-#define	PL25_LW( w )	( ( PL25_LOCAL * )( w )->tlocal )
+#define	PL25_LW( w )	( ( PL25_LOCAL * )( w )->local_work )
 
 #endif

@@ -19,26 +19,26 @@ extern void sel_item04_set( void ) ;
 extern void sel_item10_set( void ) ;
 extern void sel_item14_set( void ) ;
 extern void sel_item05_set( void ) ;
-extern void sel_end_move( void ) ;
+extern void ratio_select( void ) ;
 extern void next_stage_set( PLAYER_WORK *w ) ;
-extern void sel_join_set( void ) ;
+extern void HereDemoMain( void ) ;
 #ifdef CVS2_REV2
-extern int groove_snk_ck( int side, int groove ) ;	/* 1 for the S, N and K grooves, and for a side's edited one like them */
+extern int player_face_type_check( int side, int groove ) ;	/* 1 for the S, N and K grooves, and for a side's edited one like them */
 #else
-extern int groove_snk_ck( int groove ) ;	/* 1 for the S, N and K grooves */
+extern int player_face_type_check( int groove ) ;	/* 1 for the S, N and K grooves */
 #endif
-extern Sint8 cpu_color_get( int side, int no ) ;
+extern Sint8 Pl_color_set( int side, int no ) ;
 
 /* the characters of the grid, 0x80 those that may not be chosen */
 static Sint8 sel_char_grid[8][16] ;
 /* the keys each side had the frame before */
-static SW_WORK sel_sw[2] ;
+static SW_WORK old_sw_data[2] ;
 /* each side's cursor's place, x then y: on the arcade's panel, in pixels; on the Dreamcast's grid, within its
    cell, 0 to 47 */
-Sint32 sel_cur_pos[2][2] ;
+Sint32 cursor_point[2][2] ;
 /* the panel's picture: the character of each cell, and the cell's shape */
 static Uint8 sel_panel_chr[18][20] ;
-static Uint8 sel_panel_type[18][20] ;
+static Uint8 cursor_map[18][20] ;
 
 static void sel_init( void ) ;
 static void sel_main( void ) ;
@@ -55,7 +55,7 @@ static void pl_sel_wait( void ) ;
 static void rs_sel_init( void ) ;
 static void rs_sel_main( void ) ;
 static void rs_sel_end( void ) ;
-static void sel_groove_move( PLAYER_WORK *w ) ;
+static void pl_select_grv_sub( PLAYER_WORK *w ) ;
 static void pl_sel_sub_grv_ck( PLAYER_WORK *w ) ;
 static void pl_sel_sub_grb( PLAYER_WORK *w ) ;
 static void pl_sel_sub_grv_end( PLAYER_WORK *w ) ;
@@ -65,8 +65,8 @@ static void pl_sel_sub_pl( PLAYER_WORK *w ) ;
 static void pl_sel_sub_end( PLAYER_WORK *w ) ;
 static void pl_sel_sub_wait1( PLAYER_WORK *w ) ;
 static void sel_next_player_set( PLAYER_WORK *w ) ;
-static void sel_char_4( PLAYER_WORK *w ) ;
-static void sel_dummy( PLAYER_WORK *w ) ;
+static void pl_sel_sub_end_ck( PLAYER_WORK *w ) ;
+static void pl_sel_sub_wait( PLAYER_WORK *w ) ;
 static void pl_sel_sub_time_over( PLAYER_WORK *w ) ;
 static void cursor_ck2( PLAYER_WORK *w ) ;
 static Sint8 sel_color_set( int side, int no, int col ) ;
@@ -80,7 +80,7 @@ static void tex_sel_sub_col( PLAYER_WORK *w ) ;
 static void tex_sel_sub_end( PLAYER_WORK *w ) ;
 static void tex_sel_sub_check( PLAYER_WORK *w ) ;
 static void tex_sel_sub_end_ck( PLAYER_WORK *w ) ;
-static void sel_dbg_dummy( PLAYER_WORK *w ) ;
+static void tex_sel_sub_wait( PLAYER_WORK *w ) ;
 static void pl_sel_disp( PLAYER_WORK *w ) ;
 static void sel_stage( void ) ;
 static void point_hosei( PLAYER_WORK *w, Uint8 dir ) ;
@@ -119,15 +119,15 @@ static const Uint8 sel_panel_chr_tbl[18][20] ;
 /****************************************************************/
 /*			The select's task									*/
 /****************************************************************/
-void task_select( void )
+void SelectMainMove( void )
 {
-	static void ( *select_jmp[] )( void ) = {
+	static void ( *sel_main_jmp[] )( void ) = {
 		sel_init,
 		sel_main,
 		sel_exit,
 	} ;
 
-	select_jmp[Sys->routine_0]() ;
+	sel_main_jmp[Sys->r_no_3]() ;
 }
 
 /*==============================================================*/
@@ -145,17 +145,17 @@ static void sel_init( void )
 	sdStreamStopN() ;
 	CpSnd_na_vo_Req( 123, 8 ) ;
 	light_set( 1 ) ;
-	cam_init( 0 ) ;
-	if( dbg_flag_ck( 1, 13 ) ) back_color_set( 0 ) ;
-	else back_color_set( 1 ) ;
+	camera_init( 0 ) ;
+	if( dbg_flag_ck( 1, 13 ) ) bg_set( 0 ) ;
+	else bg_set( 1 ) ;
 	screen_init() ;
 	scene_file_set( SCENE_SEL_GROOVE ) ;
 	scene_load( SCENE_COMMON ) ;
 	ex_sound_load() ;
-	switch( Sys->new_side ){
+	switch( Sys->sanka_flag ){
 	case 1:
-		pl = &pl_work[0] ;
-		sel_w.char_no[0] = 0 ;
+		pl = &player_work[0] ;
+		SelectWork.now_sel_no[0] = 0 ;
 		pl->team_cnt = 0 ;
 		pl->groove = 0 ;
 		pl->snk_groove = 0 ;
@@ -168,11 +168,11 @@ static void sel_init( void )
 		pl->team_pl_type[i] = -1 ;
 		pl->team_order[i] = -1 ;
 		pl->pl_type = 0 ;
-		sel_w.ratio_sel[0] = 0 ;
+		SelectWork.ratio_ratio[0] = 0 ;
 		break ;
 	case 2:
-		pl = &pl_work[1] ;
-		sel_w.char_no[1] = 0 ;
+		pl = &player_work[1] ;
+		SelectWork.now_sel_no[1] = 0 ;
 		pl->team_cnt = 0 ;
 		pl->groove = 0 ;
 		pl->snk_groove = 0 ;
@@ -186,14 +186,14 @@ static void sel_init( void )
 		pl->team_order[i] = -1 ;
 		pl->team_pl_type[0] = 16 ;
 		pl->pl_type = 16 ;
-		sel_w.ratio_sel[1] = 0 ;
+		SelectWork.ratio_ratio[1] = 0 ;
 		break ;
 	case 3:
 		for( j = 0 ; j < 2 ; j ++ ){
-			pl = &pl_work[j] ;
-			sel_w.char_no[j] = 0 ;
+			pl = &player_work[j] ;
+			SelectWork.now_sel_no[j] = 0 ;
 			pl->team_cnt = 1 ;
-			if( sel_w.end_flag != 1 || !( sel_w.side_flag & ( 1 << pl->pl_index ) ) ) pl->groove = 0 ;
+			if( SelectWork.sel_end_status != 1 || !( SelectWork.keep_sanka_flag & ( 1 << pl->pl_id ) ) ) pl->groove = 0 ;
 			pl->snk_groove = 0 ;
 			for( i = 0 ; i < 3 ; i ++ ){
 				pl->team_pl_type[i] = 0 ;
@@ -204,58 +204,58 @@ static void sel_init( void )
 			pl->team_pl_type[i] = -1 ;
 			pl->team_order[i] = -1 ;
 		}
-		pl_work[0].pl_type = 0 ;
-		pl_work[1].pl_type = 16 ;
-		pl_work[0].team_pl_type[0] = 0 ;
-		pl_work[1].team_pl_type[0] = 16 ;
-		sel_w.ratio_sel[0] = 0 ;
-		sel_w.ratio_sel[1] = 0 ;
+		player_work[0].pl_type = 0 ;
+		player_work[1].pl_type = 16 ;
+		player_work[0].team_pl_type[0] = 0 ;
+		player_work[1].team_pl_type[0] = 16 ;
+		SelectWork.ratio_ratio[0] = 0 ;
+		SelectWork.ratio_ratio[1] = 0 ;
 		break ;
 	default:
 		while( 1 ) ;
 		break ;
 	}
 	if( dbg_flag_ck( 1, 13 ) ){
-		sel_w.char_no[0] = 0 ;
-		sel_w.char_no[1] = 0 ;
-		pl_work[0].team_cnt = 1 ;
-		pl_work[1].team_cnt = 1 ;
-		pl_work[0].team_color[0] = 0 ;
-		pl_work[1].team_color[0] = 0 ;
+		SelectWork.now_sel_no[0] = 0 ;
+		SelectWork.now_sel_no[1] = 0 ;
+		player_work[0].team_cnt = 1 ;
+		player_work[1].team_cnt = 1 ;
+		player_work[0].team_color[0] = 0 ;
+		player_work[1].team_color[0] = 0 ;
 	}
-	sel_w.end_side = 0 ;
-	sel_w.side_step[0] = 0 ;
-	sel_w.side_step[1] = 0 ;
-	sel_w.routine_no[0] = 0 ;
-	sel_w.timer = 0 ;
-	sel_w.team_side = 0 ;
-	sel_w.end_flag = 0 ;
-	sel_w.side_flag = Sys->new_side ;
-	sel_sw[0] = *pl_work[0].side_sw ;
-	sel_sw[1] = *pl_work[1].side_sw ;
-	switch( Sys->new_side | Sys->play_side ){
+	SelectWork.end_sel_pl = 0 ;
+	SelectWork.pl_r_no[0] = 0 ;
+	SelectWork.pl_r_no[1] = 0 ;
+	SelectWork.r_no[0] = 0 ;
+	SelectWork.sel_timer = 0 ;
+	SelectWork.sel_status = 0 ;
+	SelectWork.sel_end_status = 0 ;
+	SelectWork.keep_sanka_flag = Sys->sanka_flag ;
+	old_sw_data[0] = *player_work[0].sys_sw_buff ;
+	old_sw_data[1] = *player_work[1].sys_sw_buff ;
+	switch( Sys->sanka_flag | Sys->entry_flag ){
 	case 1:
-		next_stage_set( &pl_work[0] ) ;
-		for( i = 0 ; i < 3 ; i ++ ) pl_work[1].team_color[i] = -1 ;
+		next_stage_set( &player_work[0] ) ;
+		for( i = 0 ; i < 3 ; i ++ ) player_work[1].team_color[i] = -1 ;
 		break ;
 	case 2:
-		next_stage_set( &pl_work[1] ) ;
-		for( i = 0 ; i < 3 ; i ++ ) pl_work[0].team_color[i] = -1 ;
+		next_stage_set( &player_work[1] ) ;
+		for( i = 0 ; i < 3 ; i ++ ) player_work[0].team_color[i] = -1 ;
 		break ;
 	default:
 #ifdef TARGET_DC
-		if( Sys->home_mode == HOME_NETWORK ) stage_no = 0 ;
-		else if( Sys->home_mode == HOME_TRAINING ) stage_no = 10 ;
-		else stage_no = Rnd() % 7 ;
+		if( Sys->cs_mode_flag == HOME_NETWORK ) stage_type = 0 ;
+		else if( Sys->cs_mode_flag == HOME_TRAINING ) stage_type = 10 ;
+		else stage_type = Rnd() % 7 ;
 #elif defined( CVS2_REV2 )
-		stage_no = Rnd() % 7 ;	/* one stage more */
+		stage_type = Rnd() % 7 ;	/* one stage more */
 #else
-		stage_no = Rnd() % 6 ;
+		stage_type = Rnd() % 6 ;
 #endif
 		break ;
 	}
-	Sys->routine_0 ++ ;
-	if( Sys->low_mem ){
+	Sys->r_no_3 ++ ;
+	if( Sys->back_load_flag ){
 		load_init() ;
 		scene_file_req( SCENE_SEL_GRID ) ;
 		if( !Sys->battle_type ) scene_file_req( SCENE_SEL_ORDER ) ;
@@ -289,17 +289,17 @@ static void sel_main( void )
 		rs_sel_end,
 	} ;
 
-	if( Sys->new_side != sel_w.side_flag ){
-		sel_join_set() ;
-		SysTransSet( scene_disp_e ) ;
+	if( Sys->sanka_flag != SelectWork.keep_sanka_flag ){
+		HereDemoMain() ;
+		GameTransSet( scene_disp_e ) ;
 		Work_move( 8 ) ;
-		SysTransSet( scene_disp_f ) ;
+		GameTransSet( scene_disp_f ) ;
 		return ;
 	}
 	if( dbg_flag_ck( 1, 13 ) ) TextSelect() ;
-	else sel_jmp[sel_w.routine_no[0]]() ;
-	sel_sw[0] = *pl_work[0].side_sw ;
-	sel_sw[1] = *pl_work[1].side_sw ;
+	else sel_jmp[SelectWork.r_no[0]]() ;
+	old_sw_data[0] = *player_work[0].sys_sw_buff ;
+	old_sw_data[1] = *player_work[1].sys_sw_buff ;
 }
 
 /*--------------------------------------------------------------*/
@@ -313,18 +313,18 @@ static void gr_sel_init( void )
 	sel_item03_set() ;
 	sel_item04_set() ;
 	sel_item05_set() ;
-	sel_w.timer = 0 ;
-	sel_w.team_side = 1 ;
-	tex_req_no = 7 ;
+	SelectWork.sel_timer = 0 ;
+	SelectWork.sel_status = 1 ;
+	reload_flag = 7 ;
 #ifdef TARGET_DC
 	bgm_load( BGM_GRV ) ;
 #else
 	bgm_req( BGM_GRV ) ;
 #endif
-	Sys->timer3 = 1200 ;
-	fade_set( -1, 10, 0 ) ;
-	Sys->entry_stop = 0 ;
-	sel_w.routine_no[0] ++ ;
+	Sys->cnt_3 = 1200 ;
+	screen_fade_set( -1, 10, SCREEN_FADE_IN ) ;
+	Sys->no_attend_flag = 0 ;
+	SelectWork.r_no[0] ++ ;
 }
 
 /*--------------------------------------------------------------*/
@@ -332,10 +332,10 @@ static void gr_sel_init( void )
 /*--------------------------------------------------------------*/
 static void gr_sel_demo( void )
 {
-	if( sel_w.timer > 150 ) sel_w.routine_no[0] ++ ;
-	sel_w.timer ++ ;
+	if( SelectWork.sel_timer > 150 ) SelectWork.r_no[0] ++ ;
+	SelectWork.sel_timer ++ ;
 	Work_move( 5 ) ;
-	SysTransSet( scene_disp_e ) ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -345,23 +345,23 @@ static void gr_sel_main( void )
 {
 	int i ;
 
-	if( Sys->timer3 > 0 ) Sys->timer3 -- ;
-	switch( sel_w.end_side ){
+	if( Sys->cnt_3 > 0 ) Sys->cnt_3 -- ;
+	switch( SelectWork.end_sel_pl ){
 	case 0:
 	case 1:
 	case 2:
-		for( i = 0 ; i < 2 ; i ++ ) sel_groove_move( &pl_work[i] ) ;
+		for( i = 0 ; i < 2 ; i ++ ) pl_select_grv_sub( &player_work[i] ) ;
 		break ;
 	case 3:
-		sel_w.routine_no[0] ++ ;
-		sel_w.wait_timer = 60 ;
-		Sys->entry_stop = 1 ;
-		sel_w.end_flag = 1 ;
+		SelectWork.r_no[0] ++ ;
+		SelectWork.free_timer0 = 60 ;
+		Sys->no_attend_flag = 1 ;
+		SelectWork.sel_end_status = 1 ;
 		break ;
 	}
 	Work_move( 5 ) ;
-	sel_w.timer ++ ;
-	SysTransSet( scene_disp_e ) ;
+	SelectWork.sel_timer ++ ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -369,18 +369,18 @@ static void gr_sel_main( void )
 /*--------------------------------------------------------------*/
 static void gr_sel_wait( void )
 {
-	if( -- sel_w.wait_timer <= 0 ){
+	if( -- SelectWork.free_timer0 <= 0 ){
 		CpSnd_na_vo_Req( 124, 8 ) ;
 		CpSnd_sl_vo_Req( 8, 8, 0 ) ;
 		sdStreamStopN() ;
-		sel_w.routine_no[0] ++ ;
-		sel_w.wait_timer = 12 ;
-		fade_set( -1, 10, 1 ) ;
-		sel_w.end_flag = 1 ;
+		SelectWork.r_no[0] ++ ;
+		SelectWork.free_timer0 = 12 ;
+		screen_fade_set( -1, 10, SCREEN_FADE_OUT ) ;
+		SelectWork.sel_end_status = 1 ;
 	}
 	Work_move( 5 ) ;
-	sel_w.timer ++ ;
-	SysTransSet( scene_disp_e ) ;
+	SelectWork.sel_timer ++ ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -388,15 +388,15 @@ static void gr_sel_wait( void )
 /*--------------------------------------------------------------*/
 static void pl_sel_init1( void )
 {
-	if( -- sel_w.wait_timer <= 0 ){
-		sel_w.wait_timer = 1 ;
-		if( load_req_ck( 14 ) ) goto disp ;
+	if( -- SelectWork.free_timer0 <= 0 ){
+		SelectWork.free_timer0 = 1 ;
+		if( LoadBusyCheckOnce( 14 ) ) goto disp ;
 		Work_init_all() ;
 		Palette_Init() ;
 		Texture_Init() ;
-		cam_init( 0 ) ;
-		back_color_set( 0 ) ;
-		if( Sys->low_mem ){
+		camera_init( 0 ) ;
+		bg_set( 0 ) ;
+		if( Sys->back_load_flag ){
 			scene_load( SCENE_SEL_GRID ) ;
 			scene_load( SCENE_COMMON ) ;
 			scene_file_req( SCENE_VS ) ;
@@ -412,14 +412,14 @@ static void pl_sel_init1( void )
 		else bgm_req( BGM_SEL2 ) ;
 #endif
 		CpSnd_na_vo_Req( 123, 8 ) ;
-		sel_w.team_side = 0 ;
-		sel_w.timer = 0 ;
-		sel_w.routine_no[0] ++ ;
+		SelectWork.sel_status = 0 ;
+		SelectWork.sel_timer = 0 ;
+		SelectWork.r_no[0] ++ ;
 	} else {
 	disp :
 		Work_move( 5 ) ;
-		sel_w.timer ++ ;
-		SysTransSet( scene_disp_e ) ;
+		SelectWork.sel_timer ++ ;
+		GameTransSet( scene_disp_e ) ;
 	}
 }
 
@@ -439,48 +439,48 @@ static void pl_sel_init2( void )
 	sel_item10_set() ;
 	sel_item14_set() ;
 	sel_item05_set() ;
-	sel_w.side_step[0] = 0 ;
-	sel_w.side_step[1] = 0 ;
-	sel_w.end_side = 0 ;
-	Sys->timer4 = 140 ;
-	if( Sys->new_side & 1 ){
-		sel_w.cur[0][0] = 1 ;
-		sel_w.cur[0][1] = 5 ;
-		sel_w.char_no[0] = 0 ;
-		sel_w.groove_cur[0] = 0 ;
-		sel_w.side_timer[0] = 4 ;
-		sel_w.random_char[0] = 0 ;
-		sel_w.cur_state[0] = 0xff ;
+	SelectWork.pl_r_no[0] = 0 ;
+	SelectWork.pl_r_no[1] = 0 ;
+	SelectWork.end_sel_pl = 0 ;
+	Sys->cnt_4 = 140 ;
+	if( Sys->sanka_flag & 1 ){
+		SelectWork.cursor_pos[0][0] = 1 ;
+		SelectWork.cursor_pos[0][1] = 5 ;
+		SelectWork.now_sel_no[0] = 0 ;
+		SelectWork.groove_cur[0] = 0 ;
+		SelectWork.free_timer1[0] = 4 ;
+		SelectWork.rnd_pl_type[0] = 0 ;
+		SelectWork.sel_wait_flag[0] = 0xff ;
 	}
-	if( Sys->new_side & 2 ){
-		sel_w.cur[1][0] = 14 ;
-		sel_w.cur[1][1] = 2 ;
-		sel_w.char_no[1] = 0 ;
-		sel_w.groove_cur[1] = 0 ;
-		sel_w.side_timer[1] = 4 ;
-		sel_w.random_char[1] = 0 ;
-		sel_w.cur_state[1] = 0xff ;
+	if( Sys->sanka_flag & 2 ){
+		SelectWork.cursor_pos[1][0] = 14 ;
+		SelectWork.cursor_pos[1][1] = 2 ;
+		SelectWork.now_sel_no[1] = 0 ;
+		SelectWork.groove_cur[1] = 0 ;
+		SelectWork.free_timer1[1] = 4 ;
+		SelectWork.rnd_pl_type[1] = 0 ;
+		SelectWork.sel_wait_flag[1] = 0xff ;
 	}
-	pl_work[0].pl_type = pl_work[0].team_pl_type[0] ;
-	pl_work[1].pl_type = pl_work[1].team_pl_type[0] ;
-	sel_cur_pos[0][0] = 96 ;
-	sel_cur_pos[0][1] = 224 ;
-	sel_cur_pos[1][0] = 512 ;
-	sel_cur_pos[1][1] = 384 ;
-	Sys->entry_stop = 0 ;
-	Sys->timer3 = 3600 ;
-	fade_set( -1, 10, 0 ) ;
-	tex_req_no = 3 ;
+	player_work[0].pl_type = player_work[0].team_pl_type[0] ;
+	player_work[1].pl_type = player_work[1].team_pl_type[0] ;
+	cursor_point[0][0] = 96 ;
+	cursor_point[0][1] = 224 ;
+	cursor_point[1][0] = 512 ;
+	cursor_point[1][1] = 384 ;
+	Sys->no_attend_flag = 0 ;
+	Sys->cnt_3 = 3600 ;
+	screen_fade_set( -1, 10, SCREEN_FADE_IN ) ;
+	reload_flag = 3 ;
 	s = sel_grid_tbl[0] ;
 	d = sel_char_grid[0] ;
 	for( i = 128 ; i ; i -- ){
 		if( *s >= 0 && *s < PL_MAX ){
-			if( SEL_BIT( Sys->char_enable, *s ) ) *d ++ = *s ++ ;
+			if( SEL_BIT( Sys->use_player, *s ) ) *d ++ = *s ++ ;
 			else {
 				*d ++ = 0x80 ;
 				s ++ ;
 			}
-		} else if( ( Sys->battle_type == BATTLE_SINGLE || Sys->member_num ) && ( *s == SEL_END_C || *s == SEL_END_S ) ){
+		} else if( ( Sys->battle_type == BATTLE_SINGLE || Sys->fix_mode ) && ( *s == SEL_END_C || *s == SEL_END_S ) ){
 			*d ++ = 0x80 ;
 			s ++ ;
 		} else *d ++ = *s ++ ;
@@ -489,9 +489,9 @@ static void pl_sel_init2( void )
 	pd = sel_panel_chr[0] ;
 	for( i = 0x168 ; i ; i -- ) *pd ++ = *ps ++ ;
 	ps = sel_panel_type_tbl[0] ;
-	pd = sel_panel_type[0] ;
+	pd = cursor_map[0] ;
 	for( i = 0x168 ; i ; i -- ) *pd ++ = *ps ++ ;
-	if( !SEL_BIT( Sys->char_enable, PL_EVIL_RYU ) && !SEL_BIT( Sys->char_enable, PL_SHIN_GOUKI ) ){
+	if( !SEL_BIT( Sys->use_player, PL_EVIL_RYU ) && !SEL_BIT( Sys->use_player, PL_SHIN_GOUKI ) ){
 		sel_panel_chr[4][2] = 128 ;
 		sel_panel_chr[5][2] = 128 ;
 		sel_panel_chr[3][3] = 128 ;
@@ -499,33 +499,33 @@ static void pl_sel_init2( void )
 		sel_panel_chr[5][3] = 1 ;
 		sel_panel_chr[3][4] = 128 ;
 		sel_panel_chr[4][4] = SEL_RANDOM_C ;
-		sel_panel_type[4][2] = 1 ;
-		sel_panel_type[5][2] = 1 ;
-		sel_panel_type[3][3] = 3 ;
-		sel_panel_type[4][3] = 3 ;
-		sel_panel_type[5][3] = 10 ;
-		sel_panel_type[3][4] = 3 ;
-		sel_panel_type[4][4] = 10 ;
-	} else if( !SEL_BIT( Sys->char_enable, PL_EVIL_RYU ) ){
+		cursor_map[4][2] = 1 ;
+		cursor_map[5][2] = 1 ;
+		cursor_map[3][3] = 3 ;
+		cursor_map[4][3] = 3 ;
+		cursor_map[5][3] = 10 ;
+		cursor_map[3][4] = 3 ;
+		cursor_map[4][4] = 10 ;
+	} else if( !SEL_BIT( Sys->use_player, PL_EVIL_RYU ) ){
 		sel_panel_chr[4][2] = 128 ;
 		sel_panel_chr[5][2] = 128 ;
 		sel_panel_chr[4][3] = 45 ;
 		sel_panel_chr[5][3] = 1 ;
-		sel_panel_type[4][2] = 1 ;
-		sel_panel_type[5][2] = 1 ;
-		sel_panel_type[4][3] = 9 ;
-		sel_panel_type[5][3] = 10 ;
-	} else if( !SEL_BIT( Sys->char_enable, PL_SHIN_GOUKI ) ){
+		cursor_map[4][2] = 1 ;
+		cursor_map[5][2] = 1 ;
+		cursor_map[4][3] = 9 ;
+		cursor_map[5][3] = 10 ;
+	} else if( !SEL_BIT( Sys->use_player, PL_SHIN_GOUKI ) ){
 		sel_panel_chr[3][3] = 128 ;
 		sel_panel_chr[4][3] = 15 ;
 		sel_panel_chr[3][4] = 128 ;
 		sel_panel_chr[4][4] = SEL_RANDOM_C ;
-		sel_panel_type[3][3] = 3 ;
-		sel_panel_type[4][3] = 11 ;
-		sel_panel_type[3][4] = 3 ;
-		sel_panel_type[4][4] = 10 ;
+		cursor_map[3][3] = 3 ;
+		cursor_map[4][3] = 11 ;
+		cursor_map[3][4] = 3 ;
+		cursor_map[4][4] = 10 ;
 	}
-	if( !SEL_BIT( Sys->char_enable, PL_OROCHI_IORI ) && !SEL_BIT( Sys->char_enable, PL_GOD_RUGAL ) ){
+	if( !SEL_BIT( Sys->use_player, PL_OROCHI_IORI ) && !SEL_BIT( Sys->use_player, PL_GOD_RUGAL ) ){
 		sel_panel_chr[14][14] = SEL_RANDOM_S ;
 		sel_panel_chr[15][14] = 128 ;
 		sel_panel_chr[13][15] = 18 ;
@@ -533,51 +533,51 @@ static void pl_sel_init2( void )
 		sel_panel_chr[15][15] = 128 ;
 		sel_panel_chr[13][16] = 128 ;
 		sel_panel_chr[14][16] = 128 ;
-		sel_panel_type[14][14] = 12 ;
-		sel_panel_type[15][14] = 4 ;
-		sel_panel_type[13][15] = 9 ;
-		sel_panel_type[14][15] = 2 ;
-		sel_panel_type[15][15] = 4 ;
-		sel_panel_type[13][16] = 2 ;
-		sel_panel_type[14][16] = 2 ;
-	} else if( !SEL_BIT( Sys->char_enable, PL_OROCHI_IORI ) ){
+		cursor_map[14][14] = 12 ;
+		cursor_map[15][14] = 4 ;
+		cursor_map[13][15] = 9 ;
+		cursor_map[14][15] = 2 ;
+		cursor_map[15][15] = 4 ;
+		cursor_map[13][16] = 2 ;
+		cursor_map[14][16] = 2 ;
+	} else if( !SEL_BIT( Sys->use_player, PL_OROCHI_IORI ) ){
 		sel_panel_chr[13][15] = 18 ;
 		sel_panel_chr[14][15] = 46 ;
 		sel_panel_chr[13][16] = 128 ;
 		sel_panel_chr[14][16] = 128 ;
-		sel_panel_type[13][15] = 9 ;
-		sel_panel_type[14][15] = 12 ;
-		sel_panel_type[13][16] = 2 ;
-		sel_panel_type[14][16] = 2 ;
-	} else if( !SEL_BIT( Sys->char_enable, PL_GOD_RUGAL ) ){
+		cursor_map[13][15] = 9 ;
+		cursor_map[14][15] = 12 ;
+		cursor_map[13][16] = 2 ;
+		cursor_map[14][16] = 2 ;
+	} else if( !SEL_BIT( Sys->use_player, PL_GOD_RUGAL ) ){
 		sel_panel_chr[14][14] = SEL_RANDOM_S ;
 		sel_panel_chr[15][14] = 128 ;
 		sel_panel_chr[14][15] = 31 ;
 		sel_panel_chr[15][15] = 128 ;
-		sel_panel_type[14][14] = 12 ;
-		sel_panel_type[15][14] = 4 ;
-		sel_panel_type[14][15] = 9 ;
-		sel_panel_type[15][15] = 4 ;
+		cursor_map[14][14] = 12 ;
+		cursor_map[15][14] = 4 ;
+		cursor_map[14][15] = 9 ;
+		cursor_map[15][15] = 4 ;
 	}
-	if( Sys->battle_type == BATTLE_SINGLE || Sys->member_num != 0 ){
+	if( Sys->battle_type == BATTLE_SINGLE || Sys->fix_mode != 0 ){
 		sel_panel_chr[3][5] = 128 ;
 		sel_panel_chr[4][5] = SEL_RANDOM_C ;
 		sel_panel_chr[3][6] = 128 ;
 		sel_panel_chr[4][6] = 33 ;
-		sel_panel_type[3][5] = 3 ;
-		sel_panel_type[4][5] = 11 ;
-		sel_panel_type[3][6] = 3 ;
-		sel_panel_type[4][6] = 10 ;
+		cursor_map[3][5] = 3 ;
+		cursor_map[4][5] = 11 ;
+		cursor_map[3][6] = 3 ;
+		cursor_map[4][6] = 10 ;
 		sel_panel_chr[14][12] = 34 ;
 		sel_panel_chr[15][12] = 128 ;
 		sel_panel_chr[14][13] = SEL_RANDOM_S ;
 		sel_panel_chr[15][13] = 128 ;
-		sel_panel_type[14][12] = 12 ;
-		sel_panel_type[15][12] = 4 ;
-		sel_panel_type[14][13] = 9 ;
-		sel_panel_type[15][13] = 4 ;
+		cursor_map[14][12] = 12 ;
+		cursor_map[15][12] = 4 ;
+		cursor_map[14][13] = 9 ;
+		cursor_map[15][13] = 4 ;
 	}
-	sel_w.routine_no[0] ++ ;
+	SelectWork.r_no[0] ++ ;
 }
 
 /*--------------------------------------------------------------*/
@@ -585,15 +585,15 @@ static void pl_sel_init2( void )
 /*--------------------------------------------------------------*/
 static void pl_sel_demo( void )
 {
-	if( -- Sys->timer4 < 0 ){
-		sel_w.cur_state[0] = 0 ;
-		sel_w.cur_state[1] = 0 ;
-		Sys->timer3 = 3600 ;
-		sel_w.routine_no[0] ++ ;
+	if( -- Sys->cnt_4 < 0 ){
+		SelectWork.sel_wait_flag[0] = 0 ;
+		SelectWork.sel_wait_flag[1] = 0 ;
+		Sys->cnt_3 = 3600 ;
+		SelectWork.r_no[0] ++ ;
 	}
-	sel_w.timer ++ ;
+	SelectWork.sel_timer ++ ;
 	Work_move( 5 ) ;
-	SysTransSet( scene_disp_e ) ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -603,22 +603,22 @@ static void pl_sel_main( void )
 {
 	int i ;
 
-	if( Sys->timer3 > 0 ) Sys->timer3 -- ;
-	switch( sel_w.end_side ){
+	if( Sys->cnt_3 > 0 ) Sys->cnt_3 -- ;
+	switch( SelectWork.end_sel_pl ){
 	case 0:
 	case 1:
 	case 2:
-		for( i = 0 ; i < 2 ; i ++ ) pl_select_pl_sub( &pl_work[i] ) ;
+		for( i = 0 ; i < 2 ; i ++ ) pl_select_pl_sub( &player_work[i] ) ;
 		break ;
 	case 3:
-		sel_w.routine_no[0] ++ ;
-		sel_w.wait_timer = 60 ;
-		Sys->entry_stop = 1 ;
+		SelectWork.r_no[0] ++ ;
+		SelectWork.free_timer0 = 60 ;
+		Sys->no_attend_flag = 1 ;
 		break ;
 	}
 	Work_move( 5 ) ;
-	sel_w.timer ++ ;
-	SysTransSet( scene_disp_e ) ;
+	SelectWork.sel_timer ++ ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -626,15 +626,15 @@ static void pl_sel_main( void )
 /*--------------------------------------------------------------*/
 static void pl_sel_wait( void )
 {
-	if( -- sel_w.wait_timer <= 0 ){
-		if( Sys->member_num == 0 ) sel_w.routine_no[0] ++ ;
-		else sel_w.routine_no[0] = 11 ;
-		sel_w.wait_timer = 12 ;
-		fade_set( -1, 10, 1 ) ;
+	if( -- SelectWork.free_timer0 <= 0 ){
+		if( Sys->fix_mode == 0 ) SelectWork.r_no[0] ++ ;
+		else SelectWork.r_no[0] = 11 ;
+		SelectWork.free_timer0 = 12 ;
+		screen_fade_set( -1, 10, SCREEN_FADE_OUT ) ;
 	}
 	Work_move( 5 ) ;
-	sel_w.timer ++ ;
-	SysTransSet( scene_disp_e ) ;
+	SelectWork.sel_timer ++ ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -642,57 +642,57 @@ static void pl_sel_wait( void )
 /*--------------------------------------------------------------*/
 static void rs_sel_init( void )
 {
-	if( -- sel_w.wait_timer <= 0 ){
-		sel_w.wait_timer = 1 ;
+	if( -- SelectWork.free_timer0 <= 0 ){
+		SelectWork.free_timer0 = 1 ;
 #ifdef CVS2_REV2
 		if( LoadBusyCheck() ) goto disp ;
 #else
-		if( load_req_ck( 205 ) ) goto disp ;
+		if( LoadBusyCheckOnce( 205 ) ) goto disp ;
 #endif
-		sel_w.routine_no[0] ++ ;
+		SelectWork.r_no[0] ++ ;
 		Work_init_all() ;
 		Palette_Init() ;
 		Texture_Init() ;
-		cam_init( 0 ) ;
-		back_color_set( 0 ) ;
+		camera_init( 0 ) ;
+		bg_set( 0 ) ;
 #ifdef CVS2_REV2
-		if( Sys->low_mem ) scene_load( SCENE_SEL_ORDER ) ;
+		if( Sys->back_load_flag ) scene_load( SCENE_SEL_ORDER ) ;
 		else {
 			load_player_face( 3 ) ;
 			scene_file_set( SCENE_SEL_ORDER ) ;
 		}
 #else
 		load_player_face( 3 ) ;
-		if( Sys->low_mem ) scene_load( SCENE_SEL_ORDER ) ;
+		if( Sys->back_load_flag ) scene_load( SCENE_SEL_ORDER ) ;
 		else scene_file_set( SCENE_SEL_ORDER ) ;
 #endif
 		scene_load( SCENE_COMMON ) ;
-		sel_w.timer = 0 ;
-		sel_w.routine_no[2] = 0 ;
-		sel_w.routine_no[3] = 0 ;
-		sel_w.ratio_side = 0 ;
-		sel_w.side_timer[0] = 0 ;
-		sel_w.side_timer[1] = 0 ;
-		sel_w.side_step[0] = 0 ;
-		sel_w.side_step[1] = 0 ;
+		SelectWork.sel_timer = 0 ;
+		SelectWork.r_no[2] = 0 ;
+		SelectWork.r_no[3] = 0 ;
+		SelectWork.end_ratio = 0 ;
+		SelectWork.free_timer1[0] = 0 ;
+		SelectWork.free_timer1[1] = 0 ;
+		SelectWork.pl_r_no[0] = 0 ;
+		SelectWork.pl_r_no[1] = 0 ;
 		CpSnd_na_vo_Req( 123, 8 ) ;
 #ifdef TARGET_DC
 		bgm_load( BGM_RATO ) ;
 #else
 		bgm_req( BGM_RATO ) ;
 #endif
-		Sys->entry_stop = 0 ;
-		fade_set( -1, 10, 0 ) ;
+		Sys->no_attend_flag = 0 ;
+		screen_fade_set( -1, 10, SCREEN_FADE_IN ) ;
 		return ;
-	} else if( sel_w.wait_timer == 1 ){
+	} else if( SelectWork.free_timer0 == 1 ){
 		CpSnd_na_vo_Req( 124, 8 ) ;
 		CpSnd_sl_vo_Req( 9, 8, 0 ) ;
 		sdStreamStopN() ;
 	}
 disp :
 	Work_move( 5 ) ;
-	sel_w.timer ++ ;
-	SysTransSet( scene_disp_e ) ;
+	SelectWork.sel_timer ++ ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -700,15 +700,15 @@ disp :
 /*--------------------------------------------------------------*/
 static void rs_sel_main( void )
 {
-	if( sel_w.ratio_side != 48 ) sel_end_move() ;
+	if( SelectWork.end_ratio != 48 ) ratio_select() ;
 	else {
-		sel_w.routine_no[0] ++ ;
-		sel_w.wait_timer = 40 ;
-		Sys->entry_stop = 1 ;
+		SelectWork.r_no[0] ++ ;
+		SelectWork.free_timer0 = 40 ;
+		Sys->no_attend_flag = 1 ;
 	}
 	Work_move( 5 ) ;
-	sel_w.timer ++ ;
-	SysTransSet( scene_disp_e ) ;
+	SelectWork.sel_timer ++ ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -716,17 +716,17 @@ static void rs_sel_main( void )
 /*--------------------------------------------------------------*/
 static void rs_sel_end( void )
 {
-	if( -- sel_w.wait_timer <= 0 ){
-		Sys->routine_0 ++ ;
+	if( -- SelectWork.free_timer0 <= 0 ){
+		Sys->r_no_3 ++ ;
 		CpSnd_na_vo_Req( 124, 8 ) ;
 		CpSnd_na_vo_Req( 125, 8 ) ;
 		sdStreamStopN() ;
-		Sys->entry_stop = 1 ;
-		sel_w.end_flag = 0xff ;
+		Sys->no_attend_flag = 1 ;
+		SelectWork.sel_end_status = 0xff ;
 	}
 	Work_move( 5 ) ;
-	sel_w.timer ++ ;
-	SysTransSet( scene_disp_e ) ;
+	SelectWork.sel_timer ++ ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /*==============================================================*/
@@ -738,61 +738,61 @@ static void sel_exit( void )
 	int i, j, side ;
 
 	for( i = 0 ; i < 3 ; i ++ ){
-		pl_work[0].team_order[i] = i ;
-		pl_work[1].team_order[i] = i ;
+		player_work[0].team_order[i] = i ;
+		player_work[1].team_order[i] = i ;
 	}
-	pl_work[0].team_order[3] = -1 ;
-	pl_work[1].team_order[3] = -1 ;
-	pl_work[0].team_no = 0 ;
-	pl_work[1].team_no = 0 ;
-	Sys->scene_no = 2 ;
-	Sys->routine_0 = 0 ;
-	Sys->routine_1 = 0 ;
-	Sys->routine_2 = 0 ;
-	Sys->routine_3 = 0 ;
-	Sys->exit_flag = 0 ;
-	Sys->play_side |= Sys->new_side ;
-	Sys->new_side = 0 ;
-	Sys->join_flag = 0 ;
-	if( Sys->play_side != 3 ){
-		side = ( Sys->play_side & 1 ) ? 1 : 0 ;
-		for( i = 0 ; i < 3 ; i ++ ) pl_work[side].team_color[i] = cpu_color_get( side, i ) ;
+	player_work[0].team_order[3] = -1 ;
+	player_work[1].team_order[3] = -1 ;
+	player_work[0].team_no = 0 ;
+	player_work[1].team_no = 0 ;
+	Sys->r_no_2 = 2 ;
+	Sys->r_no_3 = 0 ;
+	Sys->r_no_4 = 0 ;
+	Sys->r_no_5 = 0 ;
+	Sys->r_no_6 = 0 ;
+	Sys->r_no_7 = 0 ;
+	Sys->entry_flag |= Sys->sanka_flag ;
+	Sys->sanka_flag = 0 ;
+	Sys->here_busy_flag = 0 ;
+	if( Sys->entry_flag != 3 ){
+		side = ( Sys->entry_flag & 1 ) ? 1 : 0 ;
+		for( i = 0 ; i < 3 ; i ++ ) player_work[side].team_color[i] = Pl_color_set( side, i ) ;
 	}
 #ifdef CVS2_REV2
-	if( Sys->member_num != 0 && !Sys->low_mem ) load_player_face( 3 ) ;
+	if( Sys->fix_mode != 0 && !Sys->back_load_flag ) load_player_face( 3 ) ;
 #else
-	if( Sys->member_num ) load_player_face( 3 ) ;
+	if( Sys->fix_mode ) load_player_face( 3 ) ;
 #endif
-	switch( Sys->member_num ){
+	switch( Sys->fix_mode ){
 	case 0:
 		break ;
 	case 1:
-		if( !Sys->round_win_max ){
-			pl_work[0].team_ratio[0] = 1 ;
-			pl_work[1].team_ratio[0] = 1 ;
+		if( !Sys->round_mode ){
+			player_work[0].team_ratio[0] = 1 ;
+			player_work[1].team_ratio[0] = 1 ;
 		} else {
 			for( i = 0 ; i < 2 ; i ++ ){
-				for( j = 0 ; j < Sys->round_win_max ; j ++ ){
-					pl_work[i].team_pl_type[j] = pl_work[i].team_pl_type[0] ;
-					pl_work[i].team_color[j] = pl_work[i].team_color[0] ;
-					pl_work[i].team_ratio[j] = 1 ;
+				for( j = 0 ; j < Sys->round_mode ; j ++ ){
+					player_work[i].team_pl_type[j] = player_work[i].team_pl_type[0] ;
+					player_work[i].team_color[j] = player_work[i].team_color[0] ;
+					player_work[i].team_ratio[j] = 1 ;
 				}
 			}
 		}
 		break ;
 	case 2:
 		for( i = 0 ; i < 2 ; i ++ ){
-			for( j = 0 ; j < pl_work[i].team_cnt ; j ++ ){
-				pl_work[i].team_ratio[j] = 1 ;
-				if( pl_work[i].team_pl_type[j] == 0xff ) break ;
+			for( j = 0 ; j < player_work[i].team_cnt ; j ++ ){
+				player_work[i].team_ratio[j] = 1 ;
+				if( player_work[i].team_pl_type[j] == 0xff ) break ;
 			}
 		}
 		break ;
 	case 3:
 		for( i = 0 ; i < 2 ; i ++ ){
-			for( j = 0 ; j < pl_work[i].team_cnt ; j ++ ){
-				pl_work[i].team_ratio[j] = 1 ;
-				if( pl_work[i].team_pl_type[j] == 0xff ) break ;
+			for( j = 0 ; j < player_work[i].team_cnt ; j ++ ){
+				player_work[i].team_ratio[j] = 1 ;
+				if( player_work[i].team_pl_type[j] == 0xff ) break ;
 			}
 		}
 		break ;
@@ -802,16 +802,16 @@ static void sel_exit( void )
 /*--------------------------------------------------------------*/
 /*			A side's groove: its step							*/
 /*--------------------------------------------------------------*/
-static void sel_groove_move( PLAYER_WORK *w )
+static void pl_select_grv_sub( PLAYER_WORK *w )
 {
-	static void ( *groove_jmp[] )( PLAYER_WORK *w ) = {
+	static void ( *pl_sel_grv_sub_jmp[] )( PLAYER_WORK *w ) = {
 		pl_sel_sub_grv_ck,
 		pl_sel_sub_grb,
 		pl_sel_sub_grv_end,
-		sel_dummy,
+		pl_sel_sub_wait,
 	} ;
 
-	groove_jmp[sel_w.side_step[w->pl_index]]( w ) ;
+	pl_sel_grv_sub_jmp[SelectWork.pl_r_no[w->pl_id]]( w ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -820,13 +820,13 @@ static void sel_groove_move( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 static void pl_sel_sub_grv_ck( PLAYER_WORK *w )
 {
-	if( Sys->new_side & ( 1 << w->pl_index ) ) sel_w.side_step[w->pl_index] ++ ;
+	if( Sys->sanka_flag & ( 1 << w->pl_id ) ) SelectWork.pl_r_no[w->pl_id] ++ ;
 	else {
-		sel_w.side_step[w->pl_index] = 2 ;
+		SelectWork.pl_r_no[w->pl_id] = 2 ;
 #ifdef CVS2_REV2
-		if( Sys->play_side & ( 1 << w->pl_index ) ) w->snk_groove = groove_snk_ck( w->pl_index, w->groove ) ;
+		if( Sys->entry_flag & ( 1 << w->pl_id ) ) w->snk_groove = player_face_type_check( w->pl_id, w->groove ) ;
 #else
-		if( Sys->play_side & ( 1 << w->pl_index ) ) w->snk_groove = groove_snk_ck( w->groove ) ;
+		if( Sys->entry_flag & ( 1 << w->pl_id ) ) w->snk_groove = player_face_type_check( w->groove ) ;
 #endif
 	}
 }
@@ -839,8 +839,8 @@ static void pl_sel_sub_grb( PLAYER_WORK *w )
 	int old ;
 
 	old = w->groove ;
-	if( ( w->side_sw->on | w->side_sw->rep ) & KEY_UP ) w->groove -- ;
-	else if( ( w->side_sw->on | w->side_sw->rep ) & KEY_DOWN ) w->groove ++ ;
+	if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_UP ) w->groove -- ;
+	else if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_DOWN ) w->groove ++ ;
 #ifdef TARGET_DC
 	if( Sys->edit_groove_flag == 0 ){
 		if( w->groove < 0 ) w->groove += 6 ;
@@ -854,17 +854,17 @@ static void pl_sel_sub_grb( PLAYER_WORK *w )
 	if( w->groove >= 6 ) w->groove -= 6 ;
 #endif
 	if( w->groove != old ){
-		tex_req_no |= w->side_bit + 4 ;
-		CpSnd_sl_vo_Req( w->pl_index << 2, 8, 0 ) ;
+		reload_flag |= w->pl_flag + 4 ;
+		CpSnd_sl_vo_Req( w->pl_id << 2, 8, 0 ) ;
 	}
-	if( !( w->side_sw->on & ( KEY_START | KEY_BUTTON ) ) && ( Sys->timer3 > 0 || dbg_flag_ck( 1, 13 ) ) ) return ;
+	if( !( w->sys_sw_buff->on & ( KEY_START | KEY_BUTTON ) ) && ( Sys->cnt_3 > 0 || dbg_flag_ck( 1, 13 ) ) ) return ;
 #ifdef CVS2_REV2
-	w->snk_groove = groove_snk_ck( w->pl_index, w->groove ) ;
+	w->snk_groove = player_face_type_check( w->pl_id, w->groove ) ;
 #else
-	w->snk_groove = groove_snk_ck( w->groove ) ;
+	w->snk_groove = player_face_type_check( w->groove ) ;
 #endif
-	sel_w.side_step[w->pl_index] ++ ;
-	CpSnd_sl_vo_Req( w->pl_index * 4 + 1, 8, 0 ) ;
+	SelectWork.pl_r_no[w->pl_id] ++ ;
+	CpSnd_sl_vo_Req( w->pl_id * 4 + 1, 8, 0 ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -872,8 +872,8 @@ static void pl_sel_sub_grb( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 static void pl_sel_sub_grv_end( PLAYER_WORK *w )
 {
-	sel_w.end_side |= 1 << w->pl_index ;
-	sel_w.side_step[w->pl_index] = 3 ;
+	SelectWork.end_sel_pl |= 1 << w->pl_id ;
+	SelectWork.pl_r_no[w->pl_id] = 3 ;
 }
 
 /*--------------------------------------------------------------*/
@@ -881,7 +881,7 @@ static void pl_sel_sub_grv_end( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 static void pl_select_pl_sub( PLAYER_WORK *w )
 {
-	static void ( *char_jmp[] )( PLAYER_WORK *w ) = {
+	static void ( *pl_sel_grv_sub_jmp[] )( PLAYER_WORK *w ) = {
 		pl_sel_sub_ck,
 		pl_sel_sub_pl,
 		pl_sel_sub_end,
@@ -892,12 +892,12 @@ static void pl_select_pl_sub( PLAYER_WORK *w )
 		pl_sel_sub_pl,
 		pl_sel_sub_end,
 		pl_sel_sub_wait1,
-		sel_char_4,
-		sel_dummy,
+		pl_sel_sub_end_ck,
+		pl_sel_sub_wait,
 		pl_sel_sub_time_over,
 	} ;
 
-	char_jmp[sel_w.side_step[w->pl_index]]( w ) ;
+	pl_sel_grv_sub_jmp[SelectWork.pl_r_no[w->pl_id]]( w ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -905,24 +905,24 @@ static void pl_select_pl_sub( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 static void pl_sel_sub_ck( PLAYER_WORK *w )
 {
-	if( Sys->new_side & ( 1 << w->pl_index ) ){
+	if( Sys->sanka_flag & ( 1 << w->pl_id ) ){
 		if( Sys->battle_type != BATTLE_SINGLE ){
-			switch( Sys->member_num ){
+			switch( Sys->fix_mode ){
 			case 0:
-				sel_w.side_step[w->pl_index] ++ ;
+				SelectWork.pl_r_no[w->pl_id] ++ ;
 				break ;
 			case 1:
-				sel_w.side_step[w->pl_index] = 7 ;
+				SelectWork.pl_r_no[w->pl_id] = 7 ;
 				break ;
 			case 2:
-				sel_w.side_step[w->pl_index] = 4 ;
+				SelectWork.pl_r_no[w->pl_id] = 4 ;
 				break ;
 			case 3:
-				sel_w.side_step[w->pl_index] ++ ;
+				SelectWork.pl_r_no[w->pl_id] ++ ;
 				break ;
 			}
-		} else sel_w.side_step[w->pl_index] = 7 ;
-	} else sel_w.side_step[w->pl_index] = 10 ;
+		} else SelectWork.pl_r_no[w->pl_id] = 7 ;
+	} else SelectWork.pl_r_no[w->pl_id] = 10 ;
 }
 
 /*--------------------------------------------------------------*/
@@ -933,94 +933,94 @@ static void pl_sel_sub_pl( PLAYER_WORK *w )
 {
 	Sint8 x, y, i ;
 
-	if( sel_w.cur_state[w->pl_index] ) return ;
-	x = sel_w.cur[w->pl_index][0] ;
-	y = sel_w.cur[w->pl_index][1] ;
+	if( SelectWork.sel_wait_flag[w->pl_id] ) return ;
+	x = SelectWork.cursor_pos[w->pl_id][0] ;
+	y = SelectWork.cursor_pos[w->pl_id][1] ;
 	cursor_sub2( w ) ;
-	if( ( sel_char_grid[sel_w.cur[w->pl_index][1]][sel_w.cur[w->pl_index][0]] == SEL_END_C
-	 || sel_char_grid[sel_w.cur[w->pl_index][1]][sel_w.cur[w->pl_index][0]] == SEL_END_S )
-	 && sel_w.char_no[w->pl_index] == 0 ){
-		sel_w.cur[w->pl_index][0] = x ;
-		sel_w.cur[w->pl_index][1] = y ;
+	if( ( sel_char_grid[SelectWork.cursor_pos[w->pl_id][1]][SelectWork.cursor_pos[w->pl_id][0]] == SEL_END_C
+	 || sel_char_grid[SelectWork.cursor_pos[w->pl_id][1]][SelectWork.cursor_pos[w->pl_id][0]] == SEL_END_S )
+	 && SelectWork.now_sel_no[w->pl_id] == 0 ){
+		SelectWork.cursor_pos[w->pl_id][0] = x ;
+		SelectWork.cursor_pos[w->pl_id][1] = y ;
 	}
-	w->pl_type = sel_char_grid[sel_w.cur[w->pl_index][1]][sel_w.cur[w->pl_index][0]] ;
+	w->pl_type = sel_char_grid[SelectWork.cursor_pos[w->pl_id][1]][SelectWork.cursor_pos[w->pl_id][0]] ;
 	if( w->pl_type == SEL_RANDOM_C || w->pl_type == SEL_RANDOM_S ){
-		if( !( ( w->side_sw->on | sel_sw[w->pl_index].on ) & ( KEY_START | KEY_BUTTON ) ) ){
-			if( -- sel_w.side_timer[w->pl_index] <= 0 ){
-				sel_w.side_timer[w->pl_index] = 3 ;
+		if( !( ( w->sys_sw_buff->on | old_sw_data[w->pl_id].on ) & ( KEY_START | KEY_BUTTON ) ) ){
+			if( -- SelectWork.free_timer1[w->pl_id] <= 0 ){
+				SelectWork.free_timer1[w->pl_id] = 3 ;
 			next:
-				if( ++ sel_w.random_char[w->pl_index] >= sizeof( sel_random_tbl ) ) sel_w.random_char[w->pl_index] = 0 ;
-				if( !SEL_BIT( Sys->char_enable, sel_random_tbl[sel_w.random_char[w->pl_index]] ) ) goto next ;
+				if( ++ SelectWork.rnd_pl_type[w->pl_id] >= sizeof( sel_random_tbl ) ) SelectWork.rnd_pl_type[w->pl_id] = 0 ;
+				if( !SEL_BIT( Sys->use_player, sel_random_tbl[SelectWork.rnd_pl_type[w->pl_id]] ) ) goto next ;
 				if( Sys->same_char == 0 ){
-					for( i = 0 ; i < sel_w.char_no[w->pl_index] ; i ++ ){
-						if( w->team_pl_type[i] == sel_random_tbl[sel_w.random_char[w->pl_index]] ) goto next ;
+					for( i = 0 ; i < SelectWork.now_sel_no[w->pl_id] ; i ++ ){
+						if( w->team_pl_type[i] == sel_random_tbl[SelectWork.rnd_pl_type[w->pl_id]] ) goto next ;
 					}
 				}
 			}
 		}
-		w->pl_type = sel_random_tbl[sel_w.random_char[w->pl_index]] ;
+		w->pl_type = sel_random_tbl[SelectWork.rnd_pl_type[w->pl_id]] ;
 	}
-	if( w->pl_type != w->team_pl_type[sel_w.char_no[w->pl_index]] ){
-		if( w->pl_type < PL_MAX ) tex_req_no |= w->side_bit ;
-		CpSnd_sl_vo_Req( w->pl_index * 4 + 2, 8, 0 ) ;
+	if( w->pl_type != w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] ){
+		if( w->pl_type < PL_MAX ) reload_flag |= w->pl_flag ;
+		CpSnd_sl_vo_Req( w->pl_id * 4 + 2, 8, 0 ) ;
 	}
-	w->team_pl_type[sel_w.char_no[w->pl_index]] = w->pl_type ;
-	if( ( w->side_sw->on | sel_sw[w->pl_index].on ) & ( KEY_START | KEY_BUTTON ) ){
+	w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] = w->pl_type ;
+	if( ( w->sys_sw_buff->on | old_sw_data[w->pl_id].on ) & ( KEY_START | KEY_BUTTON ) ){
 		if( w->pl_type == SEL_END_C || w->pl_type == SEL_END_S ){
-			sel_w.side_step[w->pl_index] = 10 ;
-			sel_w.team_side |= 1 << w->pl_index ;
-			CpSnd_sl_vo_Req( w->pl_index * 4 + 3, 8, 0 ) ;
+			SelectWork.pl_r_no[w->pl_id] = 10 ;
+			SelectWork.sel_status |= 1 << w->pl_id ;
+			CpSnd_sl_vo_Req( w->pl_id * 4 + 3, 8, 0 ) ;
 			return ;
 		}
-		tex_req_no |= w->side_bit ;
-		switch( ( w->side_sw->on | sel_sw[w->pl_index].on ) & ( KEY_START | KEY_BUTTON ) ){
+		reload_flag |= w->pl_flag ;
+		switch( ( w->sys_sw_buff->on | old_sw_data[w->pl_id].on ) & ( KEY_START | KEY_BUTTON ) ){
 		case KEY_LP:
-			w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 0 ) ;
+			w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 0 ) ;
 			break ;
 		case KEY_MP:
-			w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 1 ) ;
+			w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 1 ) ;
 			break ;
 		case KEY_HP:
-			w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 2 ) ;
+			w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 2 ) ;
 			break ;
 		case KEY_LK:
-			w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 3 ) ;
+			w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 3 ) ;
 			break ;
 		case KEY_MK:
-			w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 4 ) ;
+			w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 4 ) ;
 			break ;
 		case KEY_HK:
-			w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 5 ) ;
+			w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 5 ) ;
 			break ;
 		case KEY_PUNCH:
-			w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 6 ) ;
+			w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 6 ) ;
 			break ;
 		case KEY_KICK:
-			w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 7 ) ;
+			w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 7 ) ;
 			break ;
 		case KEY_START:
-			if( Sys->ex_col_flag != 0 && SEL_BIT( Sys->ex_col_enable, w->pl_type ) ){
-				w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 8 ) ;
-			} else w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 0 ) ;
+			if( Sys->ex_col_flag != 0 && SEL_BIT( Sys->col_player, w->pl_type ) ){
+				w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 8 ) ;
+			} else w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 0 ) ;
 			break ;
 		default:
-			w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 0 ) ;
+			w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 0 ) ;
 			break ;
 		}
-		if( sel_w.char_no[w->pl_index] <= 3 ){
-			if( Sys->battle_type == BATTLE_SINGLE ) sel_w.team_side |= 1 << w->pl_index ;
-			else if( Sys->member_num == 1 ) sel_w.team_side |= 1 << w->pl_index ;
-			else if( Sys->member_num == 2 && sel_w.char_no[w->pl_index] >= 2 ) sel_w.team_side |= 1 << w->pl_index ;
-			else w->team_pl_type[sel_w.char_no[w->pl_index]] = w->pl_type ;
-		} else sel_w.team_side |= 1 << w->pl_index ;
+		if( SelectWork.now_sel_no[w->pl_id] <= 3 ){
+			if( Sys->battle_type == BATTLE_SINGLE ) SelectWork.sel_status |= 1 << w->pl_id ;
+			else if( Sys->fix_mode == 1 ) SelectWork.sel_status |= 1 << w->pl_id ;
+			else if( Sys->fix_mode == 2 && SelectWork.now_sel_no[w->pl_id] >= 2 ) SelectWork.sel_status |= 1 << w->pl_id ;
+			else w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] = w->pl_type ;
+		} else SelectWork.sel_status |= 1 << w->pl_id ;
 		w->timer0 = 32 ;
-		sel_w.side_step[w->pl_index] ++ ;
-		CpSnd_sl_vo_Req( w->pl_index * 4 + 3, 8, 0 ) ;
-		sel_w.cur_state[w->pl_index] = 1 ;
-	} else if( Sys->timer3 <= 0 ){
-		w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 0 ) ;
-		CpSnd_sl_vo_Req( w->pl_index * 4 + 3, 8, 0 ) ;
-		sel_w.side_step[w->pl_index] = 10 ;
+		SelectWork.pl_r_no[w->pl_id] ++ ;
+		CpSnd_sl_vo_Req( w->pl_id * 4 + 3, 8, 0 ) ;
+		SelectWork.sel_wait_flag[w->pl_id] = 1 ;
+	} else if( Sys->cnt_3 <= 0 ){
+		w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 0 ) ;
+		CpSnd_sl_vo_Req( w->pl_id * 4 + 3, 8, 0 ) ;
+		SelectWork.pl_r_no[w->pl_id] = 10 ;
 	}
 }
 
@@ -1031,18 +1031,18 @@ static void pl_sel_sub_end( PLAYER_WORK *w )
 {
 	if( w->timer0 == 28 ){
 #ifdef CVS2_REV2
-		if( Sys->low_mem ) load_req_player_face_once( w, sel_w.char_no[w->pl_index] ) ;
+		if( Sys->back_load_flag ) load_req_player_face_once( w, SelectWork.now_sel_no[w->pl_id] ) ;
 #endif
-		sel_w.char_no[w->pl_index] ++ ;
-		sel_w.cur_state[w->pl_index] = 3 ;
+		SelectWork.now_sel_no[w->pl_id] ++ ;
+		SelectWork.sel_wait_flag[w->pl_id] = 3 ;
 	}
 	if( -- w->timer0 < 0 ){
-		if( sel_w.char_no[w->pl_index] >= 3 ) sel_w.side_step[w->pl_index] = 10 ;
+		if( SelectWork.now_sel_no[w->pl_id] >= 3 ) SelectWork.pl_r_no[w->pl_id] = 10 ;
 		else {
-			sel_w.side_step[w->pl_index] ++ ;
-			if( !( sel_w.team_side & ( 1 << w->pl_index ) ) ) sel_next_player_set( w ) ;
+			SelectWork.pl_r_no[w->pl_id] ++ ;
+			if( !( SelectWork.sel_status & ( 1 << w->pl_id ) ) ) sel_next_player_set( w ) ;
 		}
-		sel_w.cur_state[w->pl_index] = 2 ;
+		SelectWork.sel_wait_flag[w->pl_id] = 2 ;
 		w->timer0 = 4 ;
 	}
 }
@@ -1053,8 +1053,8 @@ static void pl_sel_sub_end( PLAYER_WORK *w )
 static void pl_sel_sub_wait1( PLAYER_WORK *w )
 {
 	if( -- w->timer0 < 0 ){
-		sel_w.side_step[w->pl_index] ++ ;
-		sel_w.cur_state[w->pl_index] = 0 ;
+		SelectWork.pl_r_no[w->pl_id] ++ ;
+		SelectWork.sel_wait_flag[w->pl_id] = 0 ;
 	}
 }
 
@@ -1066,64 +1066,64 @@ static void sel_next_player_set( PLAYER_WORK *w )
 	int i ;
 
 	cursor_ck2( w ) ;
-	w->pl_type = sel_char_grid[sel_w.cur[w->pl_index][1]][sel_w.cur[w->pl_index][0]] ;
+	w->pl_type = sel_char_grid[SelectWork.cursor_pos[w->pl_id][1]][SelectWork.cursor_pos[w->pl_id][0]] ;
 	if( w->pl_type == SEL_RANDOM_C || w->pl_type == SEL_RANDOM_S ){
-		sel_w.side_timer[w->pl_index] = 3 ;
-		sel_w.random_char[w->pl_index] += 3 ;
-		sel_w.random_char[w->pl_index] *= 7 ;
-		sel_w.random_char[w->pl_index] = sel_w.random_char[w->pl_index] % sizeof( sel_random_tbl ) ;
+		SelectWork.free_timer1[w->pl_id] = 3 ;
+		SelectWork.rnd_pl_type[w->pl_id] += 3 ;
+		SelectWork.rnd_pl_type[w->pl_id] *= 7 ;
+		SelectWork.rnd_pl_type[w->pl_id] = SelectWork.rnd_pl_type[w->pl_id] % sizeof( sel_random_tbl ) ;
 	next:
-		if( ++ sel_w.random_char[w->pl_index] >= sizeof( sel_random_tbl ) ) sel_w.random_char[w->pl_index] = 0 ;
-		if( !SEL_BIT( Sys->char_enable, sel_random_tbl[sel_w.random_char[w->pl_index]] ) ) goto next ;
+		if( ++ SelectWork.rnd_pl_type[w->pl_id] >= sizeof( sel_random_tbl ) ) SelectWork.rnd_pl_type[w->pl_id] = 0 ;
+		if( !SEL_BIT( Sys->use_player, sel_random_tbl[SelectWork.rnd_pl_type[w->pl_id]] ) ) goto next ;
 		if( Sys->same_char == 0 ){
-			for( i = 0 ; i < sel_w.char_no[w->pl_index] ; i ++ ){
-				if( w->team_pl_type[i] == sel_random_tbl[sel_w.random_char[w->pl_index]] ) goto next ;
+			for( i = 0 ; i < SelectWork.now_sel_no[w->pl_id] ; i ++ ){
+				if( w->team_pl_type[i] == sel_random_tbl[SelectWork.rnd_pl_type[w->pl_id]] ) goto next ;
 			}
 		}
-		w->pl_type = sel_random_tbl[sel_w.random_char[w->pl_index]] ;
+		w->pl_type = sel_random_tbl[SelectWork.rnd_pl_type[w->pl_id]] ;
 	}
-	w->team_pl_type[sel_w.char_no[w->pl_index]] = w->pl_type ;
-	tex_req_no |= w->side_bit ;
+	w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] = w->pl_type ;
+	reload_flag |= w->pl_flag ;
 }
 
 /*--------------------------------------------------------------*/
 /*			The team chosen: the side done						*/
 /*--------------------------------------------------------------*/
-static void sel_char_4( PLAYER_WORK *w )
+static void pl_sel_sub_end_ck( PLAYER_WORK *w )
 {
 #ifdef CVS2_REV2
-	if( Sys->member_num ){
-		if( Sys->timer3 <= 0 ){
-			sel_w.side_step[w->pl_index] = 12 ;
+	if( Sys->fix_mode ){
+		if( Sys->cnt_3 <= 0 ){
+			SelectWork.pl_r_no[w->pl_id] = 12 ;
 			w->timer1 = 0 ;
 			return ;
 		}
-	} else if( Sys->timer3 <= 0 && sel_w.char_no[w->pl_index] == 0 ){
-		sel_w.side_step[w->pl_index] = 12 ;
-		w->team_pl_type[sel_w.char_no[w->pl_index]] = w->pl_type ;
-		w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 0 ) ;
-		sel_w.cur_state[w->pl_index] = 1 ;
-		tex_req_no |= w->side_bit ;
-		sel_w.team_side |= 1 << w->pl_index ;
+	} else if( Sys->cnt_3 <= 0 && SelectWork.now_sel_no[w->pl_id] == 0 ){
+		SelectWork.pl_r_no[w->pl_id] = 12 ;
+		w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] = w->pl_type ;
+		w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 0 ) ;
+		SelectWork.sel_wait_flag[w->pl_id] = 1 ;
+		reload_flag |= w->pl_flag ;
+		SelectWork.sel_status |= 1 << w->pl_id ;
 		w->timer1 = 32 ;
 		return ;
 	}
 #else
-	if( Sys->member_num && Sys->timer3 <= 0 ){
-		sel_w.side_step[w->pl_index] = 12 ;
+	if( Sys->fix_mode && Sys->cnt_3 <= 0 ){
+		SelectWork.pl_r_no[w->pl_id] = 12 ;
 		w->timer1 = 0 ;
 		return ;
 	}
 #endif
-	sel_w.end_side |= 1 << w->pl_index ;
-	sel_w.side_step[w->pl_index] ++ ;
-	if( Sys->new_side & w->side_bit ){
-		if( !sel_w.char_no[w->pl_index] ) w->team_cnt = 1 ;
-		else w->team_cnt = sel_w.char_no[w->pl_index] ;
+	SelectWork.end_sel_pl |= 1 << w->pl_id ;
+	SelectWork.pl_r_no[w->pl_id] ++ ;
+	if( Sys->sanka_flag & w->pl_flag ){
+		if( !SelectWork.now_sel_no[w->pl_id] ) w->team_cnt = 1 ;
+		else w->team_cnt = SelectWork.now_sel_no[w->pl_id] ;
 	}
 }
 
-static void sel_dummy( PLAYER_WORK *w )
+static void pl_sel_sub_wait( PLAYER_WORK *w )
 {
 }
 
@@ -1134,40 +1134,40 @@ static void sel_dummy( PLAYER_WORK *w )
 static void pl_sel_sub_time_over( PLAYER_WORK *w )
 {
 	if( w->timer1 == 0 ){
-		if( Sys->new_side & w->side_bit ){
-			if( sel_w.char_no[w->pl_index] < Sys->member_num ){
-				w->team_pl_type[sel_w.char_no[w->pl_index]] = w->pl_type ;
-				w->team_color[sel_w.char_no[w->pl_index]] = sel_color_set( w->pl_index, sel_w.char_no[w->pl_index], 0 ) ;
-				tex_req_no |= w->side_bit ;
-				sel_w.cur_state[w->pl_index] = 1 ;
-				if( sel_w.char_no[w->pl_index] >= Sys->member_num - 1 ) sel_w.team_side |= 1 << w->pl_index ;
+		if( Sys->sanka_flag & w->pl_flag ){
+			if( SelectWork.now_sel_no[w->pl_id] < Sys->fix_mode ){
+				w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] = w->pl_type ;
+				w->team_color[SelectWork.now_sel_no[w->pl_id]] = sel_color_set( w->pl_id, SelectWork.now_sel_no[w->pl_id], 0 ) ;
+				reload_flag |= w->pl_flag ;
+				SelectWork.sel_wait_flag[w->pl_id] = 1 ;
+				if( SelectWork.now_sel_no[w->pl_id] >= Sys->fix_mode - 1 ) SelectWork.sel_status |= 1 << w->pl_id ;
 				w->timer1 = 32 ;
 			} else {
-				sel_w.end_side |= 1 << w->pl_index ;
-				sel_w.side_step[w->pl_index] = 11 ;
-				if( Sys->new_side & w->side_bit ){
-					if( !sel_w.char_no[w->pl_index] ) w->team_cnt = 1 ;
-					else w->team_cnt = sel_w.char_no[w->pl_index] ;
+				SelectWork.end_sel_pl |= 1 << w->pl_id ;
+				SelectWork.pl_r_no[w->pl_id] = 11 ;
+				if( Sys->sanka_flag & w->pl_flag ){
+					if( !SelectWork.now_sel_no[w->pl_id] ) w->team_cnt = 1 ;
+					else w->team_cnt = SelectWork.now_sel_no[w->pl_id] ;
 				}
 			}
 		}
 	} else if( -- w->timer1 == 28 ){
 #ifdef CVS2_REV2
-		if( sel_w.char_no[w->pl_index] <= Sys->member_num - 1 || ( Sys->member_num == 0 && sel_w.char_no[w->pl_index] == 0 ) ){
-			if( Sys->low_mem ) load_req_player_face_once( w, sel_w.char_no[w->pl_index] ) ;
+		if( SelectWork.now_sel_no[w->pl_id] <= Sys->fix_mode - 1 || ( Sys->fix_mode == 0 && SelectWork.now_sel_no[w->pl_id] == 0 ) ){
+			if( Sys->back_load_flag ) load_req_player_face_once( w, SelectWork.now_sel_no[w->pl_id] ) ;
 #else
-		if( sel_w.char_no[w->pl_index] <= Sys->member_num - 1 ){
+		if( SelectWork.now_sel_no[w->pl_id] <= Sys->fix_mode - 1 ){
 #endif
-			sel_w.cur_state[w->pl_index] = 3 ;
-			sel_w.char_no[w->pl_index] ++ ;
+			SelectWork.sel_wait_flag[w->pl_id] = 3 ;
+			SelectWork.now_sel_no[w->pl_id] ++ ;
 		}
 	} else if( w->timer1 == 8 ){
-		if( sel_w.char_no[w->pl_index] <= Sys->member_num - 1 ){
-			sel_w.cur_state[w->pl_index] = 2 ;
-			if( sel_w.char_no[w->pl_index] < Sys->member_num ) sel_next_player_set( w ) ;
+		if( SelectWork.now_sel_no[w->pl_id] <= Sys->fix_mode - 1 ){
+			SelectWork.sel_wait_flag[w->pl_id] = 2 ;
+			if( SelectWork.now_sel_no[w->pl_id] < Sys->fix_mode ) sel_next_player_set( w ) ;
 		}
 	} else if( w->timer1 == 1 ){
-		sel_w.cur_state[w->pl_index] = 0 ;
+		SelectWork.sel_wait_flag[w->pl_id] = 0 ;
 	}
 }
 
@@ -1180,21 +1180,21 @@ static void cursor_ck2( PLAYER_WORK *w )
 	Sint8 x, i ;
 
 	if( Sys->same_char != 0 ) return ;
-	if( sel_char_grid[sel_w.cur[w->pl_index][1]][sel_w.cur[w->pl_index][0]] == SEL_RANDOM_C
-	 || sel_char_grid[sel_w.cur[w->pl_index][1]][sel_w.cur[w->pl_index][0]] == SEL_RANDOM_S ) return ;
-	x = sel_w.cur[w->pl_index][0] ;
+	if( sel_char_grid[SelectWork.cursor_pos[w->pl_id][1]][SelectWork.cursor_pos[w->pl_id][0]] == SEL_RANDOM_C
+	 || sel_char_grid[SelectWork.cursor_pos[w->pl_id][1]][SelectWork.cursor_pos[w->pl_id][0]] == SEL_RANDOM_S ) return ;
+	x = SelectWork.cursor_pos[w->pl_id][0] ;
 next:
-	if( x < sel_row_left[sel_w.cur[w->pl_index][1]] ){
-		sel_w.cur[w->pl_index][0] ++ ;
-		if( sel_w.cur[w->pl_index][0] >= 16 ) sel_w.cur[w->pl_index][0] -= 16 ;
+	if( x < sel_row_left[SelectWork.cursor_pos[w->pl_id][1]] ){
+		SelectWork.cursor_pos[w->pl_id][0] ++ ;
+		if( SelectWork.cursor_pos[w->pl_id][0] >= 16 ) SelectWork.cursor_pos[w->pl_id][0] -= 16 ;
 	} else {
-		sel_w.cur[w->pl_index][0] -- ;
-		if( sel_w.cur[w->pl_index][0] < 0 ) sel_w.cur[w->pl_index][0] += 16 ;
+		SelectWork.cursor_pos[w->pl_id][0] -- ;
+		if( SelectWork.cursor_pos[w->pl_id][0] < 0 ) SelectWork.cursor_pos[w->pl_id][0] += 16 ;
 	}
-	if( sel_char_grid[sel_w.cur[w->pl_index][1]][sel_w.cur[w->pl_index][0]] < 0 ) goto next ;
+	if( sel_char_grid[SelectWork.cursor_pos[w->pl_id][1]][SelectWork.cursor_pos[w->pl_id][0]] < 0 ) goto next ;
 	if( Sys->same_char != 0 ) return ;
-	for( i = 0 ; i < sel_w.char_no[w->pl_index] ; i ++ ){
-		if( w->team_pl_type[i] == sel_char_grid[sel_w.cur[w->pl_index][1]][sel_w.cur[w->pl_index][0]] ) goto next ;
+	for( i = 0 ; i < SelectWork.now_sel_no[w->pl_id] ; i ++ ){
+		if( w->team_pl_type[i] == sel_char_grid[SelectWork.cursor_pos[w->pl_id][1]][SelectWork.cursor_pos[w->pl_id][0]] ) goto next ;
 	}
 }
 
@@ -1206,11 +1206,11 @@ static Sint8 sel_color_set( int side, int no, int col )
 {
 	int ch ;
 
-	ch = pl_work[side].team_pl_type[no] ;
+	ch = player_work[side].team_pl_type[no] ;
 	if( ch == -1 ) return 0 ;
 	while( pl_color_ck( side, no, ch, col ) ){
 		col ++ ;
-		if( Sys->ex_col_flag != 0 && SEL_BIT( Sys->ex_col_enable, ch ) ) col = col % 9 ;
+		if( Sys->ex_col_flag != 0 && SEL_BIT( Sys->col_player, ch ) ) col = col % 9 ;
 		else col = col % 8 ;
 	}
 	return col ;
@@ -1227,15 +1227,15 @@ static Uint8 pl_color_ck( int side, int no, int ch, int col )
 
 	i = 0 ;
 	other = side ^ 1 ;
-	color = &pl_work[side].team_color[0] ;
-	type = &pl_work[side].team_pl_type[0] ;
+	color = &player_work[side].team_color[0] ;
+	type = &player_work[side].team_pl_type[0] ;
 	for( ; i < no ; i ++ ){
 		if( *type == ch && *color == col ) return 0xff ;
 		color ++ ;
 		type = type + 1 ;	/* type stepped as a sum */
 	}
-	color = &pl_work[other].team_color[0] ;
-	type = &pl_work[other].team_pl_type[0] ;
+	color = &player_work[other].team_color[0] ;
+	type = &player_work[other].team_pl_type[0] ;
 	for( i = 0 ; i < 3 ; i ++ ){
 		if( *type == ch && *color == col ) return 0xff ;
 		color ++ ;
@@ -1253,12 +1253,12 @@ static void TextSelect( void )
 	PLAYER_WORK *w ;
 	int i ;
 
-	switch( sel_w.end_side ){
+	switch( SelectWork.end_sel_pl ){
 	case 0:
 	case 1:
 	case 2:
 		for( i = 0 ; i < 2 ; i ++ ){
-			w = &pl_work[i] ;
+			w = &player_work[i] ;
 			tex_select_sub( w ) ;
 		}
 		break ;
@@ -1266,10 +1266,10 @@ static void TextSelect( void )
 		sel_stage() ;
 		break ;
 	default:
-		Sys->routine_0 ++ ;
+		Sys->r_no_3 ++ ;
 		load_player_face( 3 ) ;
 #ifdef CVS2_REV2
-		if( Sys->low_mem ){
+		if( Sys->back_load_flag ){
 			scene_file_req( SCENE_VS ) ;
 			scene_file_req( SCENE_STAGE ) ;
 		}
@@ -1277,16 +1277,16 @@ static void TextSelect( void )
 		break ;
 	}
 	for( i = 0 ; i < 2 ; i ++ ){
-		w = &pl_work[i] ;
+		w = &player_work[i] ;
 		pl_sel_disp( w ) ;
 	}
-	sel_sw[0] = *pl_work[0].side_sw ;
-	sel_sw[1] = *pl_work[1].side_sw ;
+	old_sw_data[0] = *player_work[0].sys_sw_buff ;
+	old_sw_data[1] = *player_work[1].sys_sw_buff ;
 }
 
 static void tex_select_sub( PLAYER_WORK *w )
 {
-	static void ( *dbg_jmp[] )( PLAYER_WORK *w ) = {
+	static void ( *tex_sel_sub_jmp[] )( PLAYER_WORK *w ) = {
 		tex_sel_sub_ck,
 		tex_sel_sub_grb,
 		tex_sel_sub_pl,
@@ -1302,15 +1302,15 @@ static void tex_select_sub( PLAYER_WORK *w )
 		tex_sel_sub_end,
 		tex_sel_sub_check,
 		tex_sel_sub_end_ck,
-		sel_dbg_dummy,
+		tex_sel_sub_wait,
 	} ;
 
-	dbg_jmp[sel_w.side_step[w->pl_index]]( w ) ;
+	tex_sel_sub_jmp[SelectWork.pl_r_no[w->pl_id]]( w ) ;
 }
 
 static void tex_sel_sub_ck( PLAYER_WORK *w )
 {
-	sel_w.side_step[w->pl_index] ++ ;
+	SelectWork.pl_r_no[w->pl_id] ++ ;
 }
 
 /*--------------------------------------------------------------*/
@@ -1321,22 +1321,22 @@ static void tex_sel_sub_grb( PLAYER_WORK *w )
 	int old ;
 
 	old = w->groove ;
-	if( ( w->side_sw->on | w->side_sw->rep ) & KEY_LEFT ) w->groove -- ;
-	else if( ( w->side_sw->on | w->side_sw->rep ) & KEY_RIGHT ) w->groove ++ ;
+	if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_LEFT ) w->groove -- ;
+	else if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_RIGHT ) w->groove ++ ;
 	if( w->groove < 0 ) w->groove += 8 ;
 	if( w->groove >= 8 ) w->groove -= 8 ;
 	if( w->groove != old ){
-		tex_req_no |= w->side_bit + 4 ;
-		CpSnd_sl_vo_Req( w->pl_index << 2, 8, 0 ) ;
+		reload_flag |= w->pl_flag + 4 ;
+		CpSnd_sl_vo_Req( w->pl_id << 2, 8, 0 ) ;
 	}
-	if( w->side_sw->on & ( KEY_START | KEY_BUTTON ) ){
+	if( w->sys_sw_buff->on & ( KEY_START | KEY_BUTTON ) ){
 #ifdef CVS2_REV2
-		w->snk_groove = groove_snk_ck( w->pl_index, w->groove ) ;
+		w->snk_groove = player_face_type_check( w->pl_id, w->groove ) ;
 #else
-		w->snk_groove = groove_snk_ck( w->groove ) ;
+		w->snk_groove = player_face_type_check( w->groove ) ;
 #endif
-		sel_w.side_step[w->pl_index] ++ ;
-		CpSnd_sl_vo_Req( w->pl_index * 4 + 1, 8, 0 ) ;
+		SelectWork.pl_r_no[w->pl_id] ++ ;
+		CpSnd_sl_vo_Req( w->pl_id * 4 + 1, 8, 0 ) ;
 	}
 }
 
@@ -1345,13 +1345,13 @@ static void tex_sel_sub_grb( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 static void tex_sel_sub_pl( PLAYER_WORK *w )
 {
-	if( ( w->side_sw->on | w->side_sw->rep ) & KEY_LEFT ) w->team_pl_type[sel_w.char_no[w->pl_index]] -- ;
-	else if( ( w->side_sw->on | w->side_sw->rep ) & KEY_RIGHT ) w->team_pl_type[sel_w.char_no[w->pl_index]] ++ ;
-	else if( ( w->side_sw->on | w->side_sw->rep ) & KEY_UP ) w->team_pl_type[sel_w.char_no[w->pl_index]] -= 16 ;
-	else if( ( w->side_sw->on | w->side_sw->rep ) & KEY_DOWN ) w->team_pl_type[sel_w.char_no[w->pl_index]] += 16 ;
-	if( w->team_pl_type[sel_w.char_no[w->pl_index]] >= PL_MAX ) w->team_pl_type[sel_w.char_no[w->pl_index]] -= PL_MAX ;
-	if( w->team_pl_type[sel_w.char_no[w->pl_index]] < 0 ) w->team_pl_type[sel_w.char_no[w->pl_index]] += PL_MAX ;
-	if( w->side_sw->on & ( KEY_START | KEY_BUTTON ) ) sel_w.side_step[w->pl_index] ++ ;
+	if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_LEFT ) w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] -- ;
+	else if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_RIGHT ) w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] ++ ;
+	else if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_UP ) w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] -= 16 ;
+	else if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_DOWN ) w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] += 16 ;
+	if( w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] >= PL_MAX ) w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] -= PL_MAX ;
+	if( w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] < 0 ) w->team_pl_type[SelectWork.now_sel_no[w->pl_id]] += PL_MAX ;
+	if( w->sys_sw_buff->on & ( KEY_START | KEY_BUTTON ) ) SelectWork.pl_r_no[w->pl_id] ++ ;
 }
 
 /*--------------------------------------------------------------*/
@@ -1359,25 +1359,25 @@ static void tex_sel_sub_pl( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 static void tex_sel_sub_col( PLAYER_WORK *w )
 {
-	if( ( w->side_sw->on | w->side_sw->rep ) & KEY_LEFT ) w->team_color[sel_w.char_no[w->pl_index]] -- ;
-	else if( ( w->side_sw->on | w->side_sw->rep ) & KEY_RIGHT ) w->team_color[sel_w.char_no[w->pl_index]] ++ ;
-	if( w->team_color[sel_w.char_no[w->pl_index]] >= 8 ) w->team_color[sel_w.char_no[w->pl_index]] = 0 ;
-	if( w->team_color[sel_w.char_no[w->pl_index]] >= 64 ) w->team_color[sel_w.char_no[w->pl_index]] = 7 ;
-	if( w->side_sw->on & ( KEY_START | KEY_BUTTON ) ){
-		sel_w.side_step[w->pl_index] ++ ;
-		sel_w.char_no[w->pl_index] ++ ;
+	if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_LEFT ) w->team_color[SelectWork.now_sel_no[w->pl_id]] -- ;
+	else if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_RIGHT ) w->team_color[SelectWork.now_sel_no[w->pl_id]] ++ ;
+	if( w->team_color[SelectWork.now_sel_no[w->pl_id]] >= 8 ) w->team_color[SelectWork.now_sel_no[w->pl_id]] = 0 ;
+	if( w->team_color[SelectWork.now_sel_no[w->pl_id]] >= 64 ) w->team_color[SelectWork.now_sel_no[w->pl_id]] = 7 ;
+	if( w->sys_sw_buff->on & ( KEY_START | KEY_BUTTON ) ){
+		SelectWork.pl_r_no[w->pl_id] ++ ;
+		SelectWork.now_sel_no[w->pl_id] ++ ;
 	}
 }
 
 static void tex_sel_sub_end( PLAYER_WORK *w )
 {
-	sel_w.side_step[w->pl_index] = 14 ;
-	sel_w.groove_cur[w->pl_index] = 0 ;
+	SelectWork.pl_r_no[w->pl_id] = 14 ;
+	SelectWork.groove_cur[w->pl_id] = 0 ;
 }
 
 static void tex_sel_sub_check( PLAYER_WORK *w )
 {
-	sel_w.side_step[w->pl_index] ++ ;
+	SelectWork.pl_r_no[w->pl_id] ++ ;
 }
 
 /*--------------------------------------------------------------*/
@@ -1385,15 +1385,15 @@ static void tex_sel_sub_check( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 static void tex_sel_sub_end_ck( PLAYER_WORK *w )
 {
-	sel_w.end_side |= 1 << w->pl_index ;
-	sel_w.side_step[w->pl_index] ++ ;
-	if( Sys->new_side & w->side_bit ){
-		if( !sel_w.char_no[w->pl_index] ) w->team_cnt = 1 ;
-		else w->team_cnt = sel_w.char_no[w->pl_index] ;
+	SelectWork.end_sel_pl |= 1 << w->pl_id ;
+	SelectWork.pl_r_no[w->pl_id] ++ ;
+	if( Sys->sanka_flag & w->pl_flag ){
+		if( !SelectWork.now_sel_no[w->pl_id] ) w->team_cnt = 1 ;
+		else w->team_cnt = SelectWork.now_sel_no[w->pl_id] ;
 	}
 }
 
-static void sel_dbg_dummy( PLAYER_WORK *w )
+static void tex_sel_sub_wait( PLAYER_WORK *w )
 {
 }
 
@@ -1402,18 +1402,18 @@ static void sel_dbg_dummy( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 static void pl_sel_disp( PLAYER_WORK *w )
 {
-	GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 40, 9, "%2dP", w->pl_index + 1 ) ;
-	if( w->groove == 0 ) GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 72, 9, "GROOVE  :  C-GROOVE " ) ;
-	else if( w->groove == 1 ) GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 72, 9, "GROOVE  :  A-GROOVE " ) ;
-	else if( w->groove == 2 ) GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 72, 9, "GROOVE  :  P-GROOVE " ) ;
-	else if( w->groove == 3 ) GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 72, 9, "GROOVE  :  S-GROOVE " ) ;
-	else if( w->groove == 4 ) GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 72, 9, "GROOVE  :  N-GROOVE " ) ;
-	else if( w->groove == 5 ) GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 72, 9, "GROOVE  :  K-GROOVE " ) ;
-	else if( w->groove == 6 ) GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 72, 9, "GROOVE  :  o1-GROOVE" ) ;
-	else if( w->groove == 7 ) GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 72, 9, "GROOVE  :  o2-GROOVE" ) ;
-	if( sel_w.side_step[w->pl_index] >= 2 ) GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 104, 9, "TYPE  :  %02X", w->team_pl_type[0] ) ;
-	if( sel_w.side_step[w->pl_index] >= 3 ) GTrPrint( ( w->pl_index * 100 + 6 ) * 4, 136, 9, "COLOR :  %02X", w->team_color[0] ) ;
-	if( w->pl_index == 0 && sel_w.end_side >= 3 ) GTrPrint( 200, 264, 9, "STAGE :  %02X", stage_no ) ;
+	GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 40, 9, "%2dP", w->pl_id + 1 ) ;
+	if( w->groove == 0 ) GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 72, 9, "GROOVE  :  C-GROOVE " ) ;
+	else if( w->groove == 1 ) GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 72, 9, "GROOVE  :  A-GROOVE " ) ;
+	else if( w->groove == 2 ) GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 72, 9, "GROOVE  :  P-GROOVE " ) ;
+	else if( w->groove == 3 ) GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 72, 9, "GROOVE  :  S-GROOVE " ) ;
+	else if( w->groove == 4 ) GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 72, 9, "GROOVE  :  N-GROOVE " ) ;
+	else if( w->groove == 5 ) GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 72, 9, "GROOVE  :  K-GROOVE " ) ;
+	else if( w->groove == 6 ) GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 72, 9, "GROOVE  :  o1-GROOVE" ) ;
+	else if( w->groove == 7 ) GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 72, 9, "GROOVE  :  o2-GROOVE" ) ;
+	if( SelectWork.pl_r_no[w->pl_id] >= 2 ) GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 104, 9, "TYPE  :  %02X", w->team_pl_type[0] ) ;
+	if( SelectWork.pl_r_no[w->pl_id] >= 3 ) GTrPrint( ( w->pl_id * 100 + 6 ) * 4, 136, 9, "COLOR :  %02X", w->team_color[0] ) ;
+	if( w->pl_id == 0 && SelectWork.end_sel_pl >= 3 ) GTrPrint( 200, 264, 9, "STAGE :  %02X", stage_type ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -1425,13 +1425,13 @@ static void sel_stage( void )
 	int i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		w = &pl_work[i] ;
-		if( ( w->side_sw->on | w->side_sw->rep ) & KEY_LEFT ) stage_no -- ;
-		else if( ( w->side_sw->on | w->side_sw->rep ) & KEY_RIGHT ) stage_no ++ ;
+		w = &player_work[i] ;
+		if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_LEFT ) stage_type -- ;
+		else if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_RIGHT ) stage_type ++ ;
 	}
-	if( stage_no >= 11 ) stage_no = 0 ;
-	if( stage_no < 0 ) stage_no = 10 ;
-	if( ( pl_work[0].side_sw->on | pl_work[1].side_sw->on ) & ( KEY_START | KEY_BUTTON ) ) sel_w.end_side ++ ;
+	if( stage_type >= 11 ) stage_type = 0 ;
+	if( stage_type < 0 ) stage_type = 10 ;
+	if( ( player_work[0].sys_sw_buff->on | player_work[1].sys_sw_buff->on ) & ( KEY_START | KEY_BUTTON ) ) SelectWork.end_sel_pl ++ ;
 }
 
 /* the panel's cells' shapes and characters, as the select starts them */
@@ -1496,11 +1496,11 @@ Sint8 point2id( PLAYER_WORK *w )
 {
 	int x, y, dx, dy ;
 
-	x = sel_cur_pos[w->pl_index][0] ;
-	y = sel_cur_pos[w->pl_index][1] ;
+	x = cursor_point[w->pl_id][0] ;
+	y = cursor_point[w->pl_id][1] ;
 	dx = x & 31 ;
 	dy = y & 31 ;
-	switch( sel_panel_type[y / 32][x / 32] ){
+	switch( cursor_map[y / 32][x / 32] ){
 	case 9:
 	case 10:
 	case 11:
@@ -1526,14 +1526,14 @@ static void point_hosei( PLAYER_WORK *w, Uint8 dir )
 {
 	int x, y, cx, cy, dx, dy ;
 
-	x = sel_cur_pos[w->pl_index][0] ;
-	y = sel_cur_pos[w->pl_index][1] ;
+	x = cursor_point[w->pl_id][0] ;
+	y = cursor_point[w->pl_id][1] ;
 next:
 	cx = x & ~31 ;
 	cy = y & ~31 ;
 	dx = x & 31 ;
 	dy = y & 31 ;
-	switch( sel_panel_type[y / 32][x / 32] ){
+	switch( cursor_map[y / 32][x / 32] ){
 	case 1:
 		cx += 32 ;
 		dx = 0 ;
@@ -1747,8 +1747,8 @@ next:
 	default:
 		for( ;; ) ;
 	}
-	sel_cur_pos[w->pl_index][0] = x ;
-	sel_cur_pos[w->pl_index][1] = y ;
+	cursor_point[w->pl_id][0] = x ;
+	cursor_point[w->pl_id][1] = y ;
 }
 
 /*--------------------------------------------------------------*/
@@ -1760,34 +1760,34 @@ static Uint8 point_lever_ck( PLAYER_WORK *w )
 	Uint8 dir ;
 
 	dir = 0xff ;
-	if( !( w->side_sw->now & ( KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT ) ) ) return 0xff ;
-	if( ( w->side_sw->now & ( KEY_UP | KEY_LEFT ) ) == ( KEY_UP | KEY_LEFT ) ){
-		sel_cur_pos[w->pl_index][0] -= 4 ;
-		sel_cur_pos[w->pl_index][1] += 4 ;
+	if( !( w->sys_sw_buff->new & ( KEY_UP | KEY_DOWN | KEY_LEFT | KEY_RIGHT ) ) ) return 0xff ;
+	if( ( w->sys_sw_buff->new & ( KEY_UP | KEY_LEFT ) ) == ( KEY_UP | KEY_LEFT ) ){
+		cursor_point[w->pl_id][0] -= 4 ;
+		cursor_point[w->pl_id][1] += 4 ;
 		dir = 3 ;
-	} else if( ( w->side_sw->now & ( KEY_DOWN | KEY_LEFT ) ) == ( KEY_DOWN | KEY_LEFT ) ){
-		sel_cur_pos[w->pl_index][0] -= 4 ;
-		sel_cur_pos[w->pl_index][1] -= 4 ;
+	} else if( ( w->sys_sw_buff->new & ( KEY_DOWN | KEY_LEFT ) ) == ( KEY_DOWN | KEY_LEFT ) ){
+		cursor_point[w->pl_id][0] -= 4 ;
+		cursor_point[w->pl_id][1] -= 4 ;
 		dir = 5 ;
-	} else if( ( w->side_sw->now & ( KEY_UP | KEY_RIGHT ) ) == ( KEY_UP | KEY_RIGHT ) ){
-		sel_cur_pos[w->pl_index][0] += 4 ;
-		sel_cur_pos[w->pl_index][1] += 4 ;
+	} else if( ( w->sys_sw_buff->new & ( KEY_UP | KEY_RIGHT ) ) == ( KEY_UP | KEY_RIGHT ) ){
+		cursor_point[w->pl_id][0] += 4 ;
+		cursor_point[w->pl_id][1] += 4 ;
 		dir = 1 ;
-	} else if( ( w->side_sw->now & ( KEY_DOWN | KEY_RIGHT ) ) == ( KEY_DOWN | KEY_RIGHT ) ){
-		sel_cur_pos[w->pl_index][0] += 4 ;
-		sel_cur_pos[w->pl_index][1] -= 4 ;
+	} else if( ( w->sys_sw_buff->new & ( KEY_DOWN | KEY_RIGHT ) ) == ( KEY_DOWN | KEY_RIGHT ) ){
+		cursor_point[w->pl_id][0] += 4 ;
+		cursor_point[w->pl_id][1] -= 4 ;
 		dir = 7 ;
-	} else if( w->side_sw->now & KEY_LEFT ){
-		sel_cur_pos[w->pl_index][0] -= 4 ;
+	} else if( w->sys_sw_buff->new & KEY_LEFT ){
+		cursor_point[w->pl_id][0] -= 4 ;
 		dir = 0 ;
-	} else if( w->side_sw->now & KEY_RIGHT ){
-		sel_cur_pos[w->pl_index][0] += 4 ;
+	} else if( w->sys_sw_buff->new & KEY_RIGHT ){
+		cursor_point[w->pl_id][0] += 4 ;
 		dir = 4 ;
-	} else if( w->side_sw->now & KEY_UP ){
-		sel_cur_pos[w->pl_index][1] += 4 ;
+	} else if( w->sys_sw_buff->new & KEY_UP ){
+		cursor_point[w->pl_id][1] += 4 ;
 		dir = 2 ;
-	} else if( w->side_sw->now & KEY_DOWN ){
-		sel_cur_pos[w->pl_index][1] -= 4 ;
+	} else if( w->sys_sw_buff->new & KEY_DOWN ){
+		cursor_point[w->pl_id][1] -= 4 ;
 		dir = 6 ;
 	}
 	return dir ;
@@ -1813,7 +1813,7 @@ static Sint8 same_char_ck( PLAYER_WORK *w, Uint8 ch )
 	int i ;
 
 	if( Sys->same_char == 0 ){
-		for( i = 0 ; i < sel_w.char_no[w->pl_index] ; i ++ ){
+		for( i = 0 ; i < SelectWork.now_sel_no[w->pl_id] ; i ++ ){
 			if( w->team_pl_type[i] == ch ) return 0 ;
 		}
 	}
@@ -1829,16 +1829,16 @@ void cursor_sub2( PLAYER_WORK *w )
 	Uint8 ch ;
 
 	ch = cursor_sub( w ) ;
-	if( ( ch == SEL_END_C || ch == SEL_END_S ) && !sel_w.char_no[w->pl_index] ) return ;
+	if( ( ch == SEL_END_C || ch == SEL_END_S ) && !SelectWork.now_sel_no[w->pl_id] ) return ;
 	if( sel_char_grid[sel_char_cell[ch].y][sel_char_cell[ch].x] == -1 ) return ;
 	if( sel_char_grid[sel_char_cell[ch].y][sel_char_cell[ch].x] == -128 ) return ;
-	if( SEL_BIT( Sys->char_enable, ch ) && same_char_ck( w, ch ) ){
-		sel_w.cur[w->pl_index][0] = sel_char_cell[ch].x ;
-		sel_w.cur[w->pl_index][1] = sel_char_cell[ch].y ;
+	if( SEL_BIT( Sys->use_player, ch ) && same_char_ck( w, ch ) ){
+		SelectWork.cursor_pos[w->pl_id][0] = sel_char_cell[ch].x ;
+		SelectWork.cursor_pos[w->pl_id][1] = sel_char_cell[ch].y ;
 		if( sel_char_grid[sel_char_cell[ch].y][sel_char_cell[ch].x] != ch ) while( 1 ) ;
 	} else if( ch == SEL_END_C || ch == SEL_END_S || ch == SEL_RANDOM_C || ch == SEL_RANDOM_S ){
-		sel_w.cur[w->pl_index][0] = sel_char_cell[ch].x ;
-		sel_w.cur[w->pl_index][1] = sel_char_cell[ch].y ;
+		SelectWork.cursor_pos[w->pl_id][0] = sel_char_cell[ch].x ;
+		SelectWork.cursor_pos[w->pl_id][1] = sel_char_cell[ch].y ;
 	}
 }
 

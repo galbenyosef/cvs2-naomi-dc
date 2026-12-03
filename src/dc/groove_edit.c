@@ -1,6 +1,6 @@
 /* The home game's groove edit: two grooves of its own, each a gauge and the system's and sub system's
    abilities bought with points, saved, loaded, and checked against the network game's limit; and the
-   pages' works: titles, choices, marks and moves, each run by edit_obj_main. */
+   pages' works: titles, choices, marks and moves, each run by gr_edit_move. */
 #include "dc.h"
 #include "scr.h"
 #include "player.h"
@@ -10,8 +10,8 @@
 extern char *strcpy( char *s1, const char *s2 ) ;
 extern unsigned long strlen( const char *s ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
-extern void home_win_disp( VEC3 pos, VEC2 cen ) ;	/* the warnings' window */
-extern void home_menu_return( void ) ;
+extern void spr_window_set( VEC3 pos, VEC2 cen ) ;	/* the warnings' window */
+extern void demo_exit_sub( void ) ;
 extern void sel_item00_set( void ) ;	/* the select's background */
 
 /* the pages' works, at the end */
@@ -21,7 +21,7 @@ void gr_menu_set03( void ) ;
 void gr_menu_set04( void ) ;
 
 
-void groove_edit( void ) ;
+void GrooveEditMain( void ) ;
 static void groove_edit00( void ) ;
 static void groove_edit00_sub( void ) ;
 static void groove_edit01( void ) ;
@@ -36,25 +36,25 @@ static void mode_edit_0005( void ) ;
 static void subsystem_check( void ) ;
 static void mode_edit_0006( void ) ;
 static void mode_edit_0007( void ) ;
-static void edit_win_set( void ) ;
+static void ge_window_set( void ) ;
 static void ge_warning_disp( char **msg ) ;
 static void mode_edit_0008( void ) ;
-static void edit_page_end( void ) ;
+static void mode_edit_0009( void ) ;
 static void mode_save( void ) ;
 static void mode_load( void ) ;
 static void groove_edit03( void ) ;
 static void groove_edit04( void ) ;
 static void groove_edit05( void ) ;
-static void edit_get( Sint8 no ) ;
+static void copy_gr_sub( Sint8 no ) ;
 static void copy_groove_work( Sint8 no ) ;
-static void edit_put( Sint8 from, Sint8 to ) ;
+static void restore_gr_sub( Sint8 from, Sint8 to ) ;
 static void restore_groove_work( Sint8 no ) ;
-static void edit_put_one( Sint16 from, Sint8 to ) ;
-static void edit_copy( Sint8 from, Sint8 to ) ;
+static void restore_groove_work2( Sint16 from, Sint8 to ) ;
+static void copy_buff_to_buff( Sint8 from, Sint8 to ) ;
 static Sint8 possibility_buy_goods( Sint8 page, Sint8 dir ) ;
-static void edit_point_ck( void ) ;
-int groove_net_ck( EDIT_GROOVE *gr ) ;
-void edit_obj_main( PLAYER_WORK *w ) ;
+static void groove_money_limit_ck( void ) ;
+int ex_usable_check( EDIT_GROOVE *gr ) ;
+void gr_edit_move( PLAYER_WORK *w ) ;
 void ge_model_000( PLAYER_WORK *w ) ;
 void ge_model_001( PLAYER_WORK *w ) ;
 void ge_model_002( PLAYER_WORK *w ) ;
@@ -68,12 +68,12 @@ static int edit_dead_check( PLAYER_WORK *w ) ;
 void ge_model_008( PLAYER_WORK *w ) ;
 void ge_model_009( PLAYER_WORK *w ) ;
 static void ge_model_009_sub( PLAYER_WORK *w ) ;
-static void edit_obj_9_blink( PLAYER_WORK *w ) ;
+static void ge_model_009_flash( PLAYER_WORK *w ) ;
 void ge_model_010( PLAYER_WORK *w ) ;
 void ge_model_011( PLAYER_WORK *w ) ;
-static void edit_obj_system_col( PLAYER_WORK *w ) ;
+static void ge_model_012_sub( PLAYER_WORK *w ) ;
 void ge_model_012( PLAYER_WORK *w ) ;
-static void edit_obj_sub_col( PLAYER_WORK *w ) ;
+static void ge_model_013_sub( PLAYER_WORK *w ) ;
 void ge_model_013( PLAYER_WORK *w ) ;
 void ge_model_014( PLAYER_WORK *w ) ;
 void ge_model_015( PLAYER_WORK *w ) ;
@@ -82,7 +82,7 @@ static void ge_model_017_sub( PLAYER_WORK *w ) ;
 void ge_model_018( PLAYER_WORK *w ) ;
 void ge_model_019( PLAYER_WORK *w ) ;
 void ge_model_020( PLAYER_WORK *w ) ;
-static void edit_obj_20_col( PLAYER_WORK *w ) ;
+static void ge_model_020_sub( PLAYER_WORK *w ) ;
 static void ge_mes_disp( Sint8 page ) ;
 static void gr_menu_set00( void ) ;
 
@@ -101,7 +101,7 @@ static Sint16 sub_cost[10] = { 200, 300, 400, 600, 400, 300, 500, 600, 200, 300 
 static Sint16 *edit_cost[3] = { gauge_cost, system_cost, sub_cost } ;
 
 /* each page's choices, before its three moves */
-static Sint8 page_max[4] = { 7, 6, 10, 0 } ;
+static Sint8 ge_018_ge[4] = { 7, 6, 10, 0 } ;
 
 static char *edit_str[] = {
 	"\x81\x40",
@@ -181,47 +181,47 @@ static char **edit_help[3][13] = {
 /* the warnings, three lines each */
 static char **edit_msg[4] = { &edit_str[29], &edit_str[32], &edit_str[35], &edit_str[38] } ;
 
-Sint8 edit_no ;			/* the groove edited, 0 or 1 */
-Sint8 edit_cursor ;	/* the page's choice the cursor is on */
+Sint8 mc_id ;			/* the groove edited, 0 or 1 */
+Sint8 ge_no ;	/* the page's choice the cursor is on */
 Sint8 edit_back ;	/* set once the background is set */
-Sint16 edit_point[2] ;	/* each groove's points */
-Sint8 edit_gauge[2] ;		/* each groove's gauge, 6 none */
-Sint8 edit_system[4][7] ;	/* each groove's system abilities, 0 each it has, and its gauge; [2] and [3] a copy */
-Sint8 edit_sub[4][10] ;	/* and its sub system's */
-Sint8 edit_flag ;	/* set when the edit changed */
-Sint8 edit_ret ;		/* the step the warning goes back to */
+Sint16 ge_money[2] ;	/* each groove's points */
+Sint8 ge_gauge[2] ;		/* each groove's gauge, 6 none */
+Sint8 ge_sys0_buff[4][7] ;	/* each groove's system abilities, 0 each it has, and its gauge; [2] and [3] a copy */
+Sint8 ge_sys1_buff[4][10] ;	/* and its sub system's */
+Sint8 ge_buyable ;	/* set when the edit changed */
+Sint8 old_ge_r_no ;		/* the step the warning goes back to */
 Sint8 edit_yes ;		/* the warning's choice: 0 yes */
 EDIT_GROOVE edit_old[2] ;	/* the grooves as they were read */
 
 /****************************************************************/
 /*			The groove edit, each frame							*/
 /****************************************************************/
-void groove_edit( void )
+void GrooveEditMain( void )
 {
 	static void ( *groove_edit_jmp[] )( void ) = {
 		groove_edit00, groove_edit01, groove_edit02, groove_edit03, groove_edit04, groove_edit05,
 	} ;
 
-	groove_edit_jmp[Sys->routine_0]() ;
+	groove_edit_jmp[Sys->r_no_3]() ;
 	Work_move( 5 ) ;
 	Work_move( 3 ) ;
-	SysTransSet( scene_disp_c ) ;
+	GameTransSet( scene_disp_c ) ;
 }
 
 /* started once the files are read */
 static void groove_edit00( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->routine_0 ++ ;
-	Sys->routine_1 = 0 ;
-	Sys->routine_2 = 0 ;
-	edit_no = 0 ;
-	Sys->routine_3 = edit_no ;
+	Sys->r_no_3 ++ ;
+	Sys->r_no_4 = 0 ;
+	Sys->r_no_5 = 0 ;
+	mc_id = 0 ;
+	Sys->r_no_6 = mc_id ;
 	edit_back = 0 ;
 	groove_edit00_sub() ;
 	copy_groove_work( 2 ) ;
-	edit_old[0] = edit_groove[0] ;
-	edit_old[1] = edit_groove[1] ;
+	edit_old[0] = CS_Groove_Work[0] ;
+	edit_old[1] = CS_Groove_Work[1] ;
 }
 
 static void groove_edit00_sub( void )
@@ -230,8 +230,8 @@ static void groove_edit00_sub( void )
 	Texture_Init() ;
 	Work_init_all() ;
 	load_init() ;
-	cam_init( 3 ) ;
-	back_color_set( 0 ) ;
+	camera_init( 3 ) ;
+	bg_set( 0 ) ;
 	fog_init( 0 ) ;
 	light_set( 0 ) ;
 	nfInit( 0 ) ;
@@ -244,120 +244,120 @@ static void groove_edit01( void )
 {
 	Uint16 sw ;
 
-	switch( Sys->routine_1 ){
+	switch( Sys->r_no_4 ){
 	case 0:
-		Sys->routine_1 ++ ;
-		Sys->timer0 = 30 ;
-		fade_set( -1, Sys->timer0, 0 ) ;
-		Sys->timer3 = 0 ;
+		Sys->r_no_4 ++ ;
+		Sys->cnt_0 = 30 ;
+		screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_IN ) ;
+		Sys->cnt_3 = 0 ;
 		gr_menu_set00() ;
 		break ;
 	case 1:
-		Sys->timer0 -- ;
-		if( Sys->timer0 > 0 ) break ;
-		Sys->routine_1 ++ ;
-		Sys->timer0 = 0 ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 > 0 ) break ;
+		Sys->r_no_4 ++ ;
+		Sys->cnt_0 = 0 ;
 	case 2:
-		if( menu_cancel() ){
-			if( Sys->routine_2 != 3 ){
-				menu_se_cancel( 0 ) ;
-				Sys->routine_2 = 3 ;
+		if( shot_ng_ck_no_snd() ){
+			if( Sys->r_no_5 != 3 ){
+				cs_snd_can( 0 ) ;
+				Sys->r_no_5 = 3 ;
 			}
-		} else if( menu_decide_se() ){
-			switch( Sys->routine_2 ){
+		} else if( shot_ok_ck() ){
+			switch( Sys->r_no_5 ){
 			case 0:
 			case 1:
 			case 2:
 				gr_menu_set01() ;
-				Sys->routine_1 = 3 ;
-				Sys->timer0 = 8 ;
+				Sys->r_no_4 = 3 ;
+				Sys->cnt_0 = 8 ;
 				return ;
 				break ;
 			case 3:
-				Sys->timer0 = 1 ;
-				Sys->routine_1 = 8 ;
+				Sys->cnt_0 = 1 ;
+				Sys->r_no_4 = 8 ;
 				return ;
 			}
-		} else if( !Sys->timer0 ){
-			sw = menu_sw() ;
+		} else if( !Sys->cnt_0 ){
+			sw = op_swdata() ;
 			if( sw & ( KEY_UP | KEY_DOWN ) ){
-				Sys->timer0 = 8 ;
-				menu_se_cursor( 0 ) ;
-				if( sw & KEY_UP ) Sys->routine_2 -- ;
-				if( sw & KEY_DOWN ) Sys->routine_2 ++ ;
-				Sys->routine_2 = ( Sys->routine_2 + 4 ) % 4 ;
+				Sys->cnt_0 = 8 ;
+				cs_snd_cur( 0 ) ;
+				if( sw & KEY_UP ) Sys->r_no_5 -- ;
+				if( sw & KEY_DOWN ) Sys->r_no_5 ++ ;
+				Sys->r_no_5 = ( Sys->r_no_5 + 4 ) % 4 ;
 			}
-		} else Sys->timer0 -- ;
+		} else Sys->cnt_0 -- ;
 		break ;
 	case 3:
-		if( menu_cancel_se() ){
-			Sys->routine_1 = 2 ;
+		if( shot_ng_ck() ){
+			Sys->r_no_4 = 2 ;
 			return ;
 		}
-		if( menu_decide_se() ){
-			if( Sys->routine_2 == 1 ){
-				if( ( edit_point[0] > 4000 || edit_point[1] > 4000 ) && !OPTION_OPEN( point_free ) ) Sys->routine_1 = 5 ;
-				else if( Sys->routine_3 != edit_no ){
-					Sys->routine_1 = 4 ;
+		if( shot_ok_ck() ){
+			if( Sys->r_no_5 == 1 ){
+				if( ( ge_money[0] > 4000 || ge_money[1] > 4000 ) && !OPTION_OPEN( point_free ) ) Sys->r_no_4 = 5 ;
+				else if( Sys->r_no_6 != mc_id ){
+					Sys->r_no_4 = 4 ;
 					edit_yes = 1 ;
-				} else Sys->routine_1 = 6 ;
-			} else Sys->routine_1 = 6 ;
-		} else if( !Sys->timer0 ){
-			sw = menu_sw() ;
+				} else Sys->r_no_4 = 6 ;
+			} else Sys->r_no_4 = 6 ;
+		} else if( !Sys->cnt_0 ){
+			sw = op_swdata() ;
 			if( sw & ( KEY_UP | KEY_DOWN ) ){
-				Sys->timer0 = 8 ;
-				menu_se_cursor( 0 ) ;
-				if( sw & KEY_UP ) edit_no -- ;
-				if( sw & KEY_DOWN ) edit_no ++ ;
-				edit_no &= 1 ;
+				Sys->cnt_0 = 8 ;
+				cs_snd_cur( 0 ) ;
+				if( sw & KEY_UP ) mc_id -- ;
+				if( sw & KEY_DOWN ) mc_id ++ ;
+				mc_id &= 1 ;
 			}
-		} else Sys->timer0 -- ;
+		} else Sys->cnt_0 -- ;
 		break ;
 	case 4:
-		if( menu_decide_se() ){
-			if( edit_yes ) Sys->routine_1 = 2 ;
-			else Sys->routine_1 = 6 ;
-		} else if( menu_cancel() ){
-			menu_se_cancel( 0 ) ;
-			Sys->routine_1 = 2 ;
+		if( shot_ok_ck() ){
+			if( edit_yes ) Sys->r_no_4 = 2 ;
+			else Sys->r_no_4 = 6 ;
+		} else if( shot_ng_ck_no_snd() ){
+			cs_snd_can( 0 ) ;
+			Sys->r_no_4 = 2 ;
 		} else {
-			sw = menu_sw() ;
+			sw = op_swdata() ;
 			if( 0 ) sw = 6 ;	/* left out of the build */
 			if( sw & ( KEY_LEFT | KEY_RIGHT ) ){
-				menu_se_cursor( 0 ) ;
+				cs_snd_cur( 0 ) ;
 				if( sw & KEY_LEFT ) edit_yes -- ;
 				if( sw & KEY_RIGHT ) edit_yes ++ ;
 				edit_yes &= 1 ;
 			}
 		}
 		ge_warning_disp( edit_msg[3] ) ;
-		yes_no_disp( edit_yes, 292 ) ;
+		yes_no_disp_yu( edit_yes, 292 ) ;
 		break ;
 	case 5:
-		if( menu_decide() || menu_cancel() ){
-			menu_se_cancel( 0 ) ;
-			Sys->routine_1 = 2 ;
+		if( shot_ok_ck_no_snd() || shot_ng_ck_no_snd() ){
+			cs_snd_can( 0 ) ;
+			Sys->r_no_4 = 2 ;
 		}
 		ge_warning_disp( edit_msg[1] ) ;
 		break ;
 	case 7:
-		Sys->timer0 -- ;
-		if( Sys->timer0 > 0 ) break ;
-		Sys->timer3 = 1 ;
-		Sys->routine_0 = 2 ;
-		Sys->routine_1 = 0 ;
-		Sys->timer1 = 0 ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 > 0 ) break ;
+		Sys->cnt_3 = 1 ;
+		Sys->r_no_3 = 2 ;
+		Sys->r_no_4 = 0 ;
+		Sys->cnt_1 = 0 ;
 		break ;
 	case 6:
-		Sys->routine_1 ++ ;
-		Sys->timer0 = 21 ;
-		fade_set( -1, 20, 1 ) ;
+		Sys->r_no_4 ++ ;
+		Sys->cnt_0 = 21 ;
+		screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 		break ;
 	case 8:
-		Sys->timer0 -- ;
-		if( Sys->timer0 > 0 ) break ;
-		Sys->routine_0 = 3 ;
-		Sys->routine_1 = 0 ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 > 0 ) break ;
+		Sys->r_no_3 = 3 ;
+		Sys->r_no_4 = 0 ;
 		break ;
 	}
 }
@@ -367,7 +367,7 @@ static void groove_edit02( void )
 {
 	static void ( *edit_mode_jmp[] )( void ) = { mode_edit, mode_save, mode_load } ;
 
-	edit_mode_jmp[Sys->routine_2]() ;
+	edit_mode_jmp[Sys->r_no_5]() ;
 }
 
 /* the edit's pages */
@@ -375,24 +375,24 @@ static void mode_edit( void )
 {
 	static void ( *edit_page_jmp[] )( void ) = {
 		mode_edit_0000, mode_edit_0001, mode_edit_0002, mode_edit_0003, mode_edit_0004, mode_edit_0005,
-		mode_edit_0006, mode_edit_0007, mode_edit_0008, edit_page_end,
+		mode_edit_0006, mode_edit_0007, mode_edit_0008, mode_edit_0009,
 	} ;
 
-	edit_page_jmp[Sys->routine_1]() ;
+	edit_page_jmp[Sys->r_no_4]() ;
 }
 
 /* the gauges' page */
 static void mode_edit_0000( void )
 {
-	Sys->routine_3 = edit_no ;
-	if( Sys->timer1 ) Sys->timer1 -- ;
+	Sys->r_no_6 = mc_id ;
+	if( Sys->cnt_1 ) Sys->cnt_1 -- ;
 	else {
-		Sys->routine_1 ++ ;
-		Sys->timer1 = 21 ;
-		fade_set( -1, Sys->timer1, 0 ) ;
-		Sys->timer3 = 0 ;
-		if( edit_gauge[edit_no] < 0 ) edit_gauge[edit_no] = 6 ;
-		edit_cursor = 0 ;
+		Sys->r_no_4 ++ ;
+		Sys->cnt_1 = 21 ;
+		screen_fade_set( -1, Sys->cnt_1, SCREEN_FADE_IN ) ;
+		Sys->cnt_3 = 0 ;
+		if( ge_gauge[mc_id] < 0 ) ge_gauge[mc_id] = 6 ;
+		ge_no = 0 ;
 		gr_menu_set02() ;
 	}
 }
@@ -402,100 +402,100 @@ static void mode_edit_0001( void )
 	Uint16 sw ;
 
 	ge_mes_disp( 0 ) ;
-	if( Sys->timer1 ){
-		Sys->timer1 -- ;
+	if( Sys->cnt_1 ){
+		Sys->cnt_1 -- ;
 		return ;
 	}
-	if( menu_cancel() ){
-		if( edit_cursor == edit_gauge[edit_no] ){
-			menu_se_cancel( 0 ) ;
-			edit_point[edit_no] -= gauge_cost[edit_cursor] ;
-			edit_point_ck() ;
-			edit_gauge[edit_no] = 6 ;
+	if( shot_ng_ck_no_snd() ){
+		if( ge_no == ge_gauge[mc_id] ){
+			cs_snd_can( 0 ) ;
+			ge_money[mc_id] -= gauge_cost[ge_no] ;
+			groove_money_limit_ck() ;
+			ge_gauge[mc_id] = 6 ;
 			return ;
 		}
-		if( edit_cursor == 7 ) return ;
-		edit_cursor = 7 ;
-		menu_se_cancel( 0 ) ;
+		if( ge_no == 7 ) return ;
+		ge_no = 7 ;
+		cs_snd_can( 0 ) ;
 		return ;
 	}
-	if( menu_decide_se() ){
-		switch( edit_cursor ){
+	if( shot_ok_ck() ){
+		switch( ge_no ){
 		case 7:
-			edit_ret = Sys->routine_1 ;
-			Sys->routine_1 = 6 ;
+			old_ge_r_no = Sys->r_no_4 ;
+			Sys->r_no_4 = 6 ;
 			break ;
 		case 8:
-			Sys->routine_1 = 4 ;
-			Sys->timer1 = 21 ;
-			fade_set( -1, 20, 1 ) ;
+			Sys->r_no_4 = 4 ;
+			Sys->cnt_1 = 21 ;
+			screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		case 9:
-			Sys->routine_1 = 2 ;
-			Sys->timer1 = 21 ;
-			fade_set( -1, 20, 1 ) ;
+			Sys->r_no_4 = 2 ;
+			Sys->cnt_1 = 21 ;
+			screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		default:
-			if( ( edit_flag = possibility_buy_goods( 0, 0 ) ) ) edit_gauge[edit_no] = edit_cursor ;
+			if( ( ge_buyable = possibility_buy_goods( 0, 0 ) ) ) ge_gauge[mc_id] = ge_no ;
 			break ;
 		}
 		return ;
 	}
-	if( !Sys->timer0 ){
-		sw = menu_sw() ;
+	if( !Sys->cnt_0 ){
+		sw = op_swdata() ;
 		if( sw & ( KEY_UP | KEY_DOWN ) ){
-			if( edit_cursor > 7 ) return ;
-			Sys->timer0 = 8 ;
-			menu_se_cursor( 0 ) ;
-			if( sw & KEY_UP ) edit_cursor -- ;
-			if( sw & KEY_DOWN ) edit_cursor ++ ;
-			edit_cursor = ( edit_cursor + 8 ) % 8 ;
-			edit_flag = 1 ;
+			if( ge_no > 7 ) return ;
+			Sys->cnt_0 = 8 ;
+			cs_snd_cur( 0 ) ;
+			if( sw & KEY_UP ) ge_no -- ;
+			if( sw & KEY_DOWN ) ge_no ++ ;
+			ge_no = ( ge_no + 8 ) % 8 ;
+			ge_buyable = 1 ;
 		} else if( sw & KEY_LEFT ){
-			switch( edit_cursor ){
+			switch( ge_no ){
 			case 7:
-				menu_se_chg( 0 ) ;
-				edit_cursor = 8 ;
+				cs_snd_cur2( 0 ) ;
+				ge_no = 8 ;
 				break ;
 			case 8:
-				menu_se_chg( 0 ) ;
-				edit_cursor = 9 ;
+				cs_snd_cur2( 0 ) ;
+				ge_no = 9 ;
 				break ;
 			case 9:
-				menu_se_chg( 0 ) ;
-				edit_cursor = 7 ;
+				cs_snd_cur2( 0 ) ;
+				ge_no = 7 ;
 				break ;
 			}
 		} else if( sw & KEY_RIGHT ){
-			switch( edit_cursor ){
+			switch( ge_no ){
 			case 7:
-				menu_se_chg( 0 ) ;
-				edit_cursor = 9 ;
+				cs_snd_cur2( 0 ) ;
+				ge_no = 9 ;
 				break ;
 			case 8:
-				menu_se_chg( 0 ) ;
-				edit_cursor = 7 ;
+				cs_snd_cur2( 0 ) ;
+				ge_no = 7 ;
 				break ;
 			case 9:
-				menu_se_chg( 0 ) ;
-				edit_cursor = 8 ;
+				cs_snd_cur2( 0 ) ;
+				ge_no = 8 ;
 				break ;
 			}
 		}
-	} else Sys->timer0 -- ;
+	} else Sys->cnt_0 -- ;
 }
 
 /* the system's page */
 static void mode_edit_0002( void )
 {
-	if( Sys->timer1 ){
-		Sys->timer1 -- ;
+	if( Sys->cnt_1 ){
+		Sys->cnt_1 -- ;
 		return ;
 	}
-	Sys->routine_1 ++ ;
-	Sys->timer1 = 21 ;
-	fade_set( -1, Sys->timer1, 0 ) ;
-	edit_cursor = 0 ;
+	Sys->r_no_4 ++ ;
+	Sys->cnt_1 = 21 ;
+	screen_fade_set( -1, Sys->cnt_1, SCREEN_FADE_IN ) ;
+	ge_no = 0 ;
 	gr_menu_set03() ;
 }
 
@@ -504,110 +504,110 @@ static void mode_edit_0003( void )
 	Uint16 sw ;
 
 	ge_mes_disp( 1 ) ;
-	if( Sys->timer1 ){
-		Sys->timer1 -- ;
+	if( Sys->cnt_1 ){
+		Sys->cnt_1 -- ;
 		return ;
 	}
-	if( menu_cancel() ){
-		if( edit_cursor == 6 ) return ;
-		edit_cursor = 6 ;
-		menu_se_cancel( 0 ) ;
+	if( shot_ng_ck_no_snd() ){
+		if( ge_no == 6 ) return ;
+		ge_no = 6 ;
+		cs_snd_can( 0 ) ;
 		return ;
 	}
-	if( menu_decide() ){
-		switch( edit_cursor ){
+	if( shot_ok_ck_no_snd() ){
+		switch( ge_no ){
 		case 6:
-			menu_se_decide( 0 ) ;
-			edit_ret = Sys->routine_1 ;
-			Sys->routine_1 = 6 ;
+			cs_snd_ok( 0 ) ;
+			old_ge_r_no = Sys->r_no_4 ;
+			Sys->r_no_4 = 6 ;
 			break ;
 		case 7:
-			menu_se_decide( 0 ) ;
-			Sys->routine_1 = 0 ;
-			Sys->timer1 = 21 ;
-			fade_set( -1, 20, 1 ) ;
+			cs_snd_ok( 0 ) ;
+			Sys->r_no_4 = 0 ;
+			Sys->cnt_1 = 21 ;
+			screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		case 8:
-			menu_se_decide( 0 ) ;
-			Sys->routine_1 = 4 ;
-			Sys->timer1 = 21 ;
-			fade_set( -1, 20, 1 ) ;
+			cs_snd_ok( 0 ) ;
+			Sys->r_no_4 = 4 ;
+			Sys->cnt_1 = 21 ;
+			screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		default:
-			if( edit_system[edit_no][edit_cursor] ){
-				if( ( edit_flag = possibility_buy_goods( 1, -1 ) ) ) edit_system[edit_no][edit_cursor] -- ;
+			if( ge_sys0_buff[mc_id][ge_no] ){
+				if( ( ge_buyable = possibility_buy_goods( 1, -1 ) ) ) ge_sys0_buff[mc_id][ge_no] -- ;
 			} else {
-				if( ( edit_flag = possibility_buy_goods( 1, 1 ) ) ) edit_system[edit_no][edit_cursor] ++ ;
+				if( ( ge_buyable = possibility_buy_goods( 1, 1 ) ) ) ge_sys0_buff[mc_id][ge_no] ++ ;
 			}
-			edit_system[edit_no][edit_cursor] &= 1 ;
+			ge_sys0_buff[mc_id][ge_no] &= 1 ;
 			break ;
 		}
 		return ;
 	}
-	if( !Sys->timer0 ){
-		sw = menu_sw() ;
+	if( !Sys->cnt_0 ){
+		sw = op_swdata() ;
 		if( sw & ( KEY_UP | KEY_DOWN ) ){
-			if( edit_cursor > 6 ) return ;
-			Sys->timer0 = 8 ;
-			menu_se_cursor( 0 ) ;
-			if( sw & KEY_UP ) edit_cursor -- ;
-			if( sw & KEY_DOWN ) edit_cursor ++ ;
-			edit_cursor = ( edit_cursor + 7 ) % 7 ;
-			edit_flag = 1 ;
+			if( ge_no > 6 ) return ;
+			Sys->cnt_0 = 8 ;
+			cs_snd_cur( 0 ) ;
+			if( sw & KEY_UP ) ge_no -- ;
+			if( sw & KEY_DOWN ) ge_no ++ ;
+			ge_no = ( ge_no + 7 ) % 7 ;
+			ge_buyable = 1 ;
 		} else if( sw & ( KEY_LEFT | KEY_RIGHT ) ){
-			if( edit_cursor >= 6 ){
+			if( ge_no >= 6 ){
 				if( sw & KEY_LEFT ){
-					menu_se_chg( 0 ) ;
-					switch( edit_cursor ){
+					cs_snd_cur2( 0 ) ;
+					switch( ge_no ){
 					case 6:
-						edit_cursor = 7 ;
+						ge_no = 7 ;
 						break ;
 					case 7:
-						edit_cursor = 8 ;
+						ge_no = 8 ;
 						break ;
 					case 8:
-						edit_cursor = 6 ;
+						ge_no = 6 ;
 						break ;
 					}
 				} else if( sw & KEY_RIGHT ){
-					menu_se_chg( 0 ) ;
-					switch( edit_cursor ){
+					cs_snd_cur2( 0 ) ;
+					switch( ge_no ){
 					case 6:
-						edit_cursor = 8 ;
+						ge_no = 8 ;
 						break ;
 					case 7:
-						edit_cursor = 6 ;
+						ge_no = 6 ;
 						break ;
 					case 8:
-						edit_cursor = 7 ;
+						ge_no = 7 ;
 						break ;
 					}
 				}
 			} else {
 				if( sw & KEY_LEFT ){
-					if( ( edit_flag = possibility_buy_goods( 1, -1 ) ) ) edit_system[edit_no][edit_cursor] -- ;
+					if( ( ge_buyable = possibility_buy_goods( 1, -1 ) ) ) ge_sys0_buff[mc_id][ge_no] -- ;
 				}
 				if( sw & KEY_RIGHT ){
-					if( ( edit_flag = possibility_buy_goods( 1, 1 ) ) ) edit_system[edit_no][edit_cursor] ++ ;
+					if( ( ge_buyable = possibility_buy_goods( 1, 1 ) ) ) ge_sys0_buff[mc_id][ge_no] ++ ;
 				}
-				edit_system[edit_no][edit_cursor] &= 1 ;
+				ge_sys0_buff[mc_id][ge_no] &= 1 ;
 			}
 		}
-	} else Sys->timer0 -- ;
+	} else Sys->cnt_0 -- ;
 }
 
 /* the sub system's page */
 static void mode_edit_0004( void )
 {
-	if( Sys->timer1 ){
-		Sys->timer1 -- ;
+	if( Sys->cnt_1 ){
+		Sys->cnt_1 -- ;
 		return ;
 	}
-	Sys->routine_1 ++ ;
-	Sys->timer1 = 21 ;
-	fade_set( -1, Sys->timer1, 0 ) ;
-	Sys->timer3 = 0 ;
-	edit_cursor = 0 ;
+	Sys->r_no_4 ++ ;
+	Sys->cnt_1 = 21 ;
+	screen_fade_set( -1, Sys->cnt_1, SCREEN_FADE_IN ) ;
+	Sys->cnt_3 = 0 ;
+	ge_no = 0 ;
 	gr_menu_set04() ;
 }
 
@@ -616,140 +616,140 @@ static void mode_edit_0005( void )
 	Uint16 sw ;
 
 	ge_mes_disp( 2 ) ;
-	if( Sys->timer1 ){
-		Sys->timer1 -- ;
+	if( Sys->cnt_1 ){
+		Sys->cnt_1 -- ;
 		return ;
 	}
-	if( menu_cancel() ){
-		if( edit_cursor != 10 ){
-			menu_se_cancel( 0 ) ;
-			edit_cursor = 10 ;
+	if( shot_ng_ck_no_snd() ){
+		if( ge_no != 10 ){
+			cs_snd_can( 0 ) ;
+			ge_no = 10 ;
 		}
 		return ;
 	}
-	if( menu_decide() ){
-		switch( edit_cursor ){
+	if( shot_ok_ck_no_snd() ){
+		switch( ge_no ){
 		case 10:
-			menu_se_decide( 0 ) ;
-			edit_ret = Sys->routine_1 ;
-			Sys->routine_1 = 6 ;
+			cs_snd_ok( 0 ) ;
+			old_ge_r_no = Sys->r_no_4 ;
+			Sys->r_no_4 = 6 ;
 			break ;
 		case 11:
-			menu_se_decide( 0 ) ;
-			Sys->routine_1 = 2 ;
-			Sys->timer1 = 21 ;
-			fade_set( -1, 20, 1 ) ;
+			cs_snd_ok( 0 ) ;
+			Sys->r_no_4 = 2 ;
+			Sys->cnt_1 = 21 ;
+			screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		case 12:
-			menu_se_decide( 0 ) ;
-			Sys->routine_1 = 0 ;
-			Sys->timer1 = 21 ;
-			fade_set( -1, 20, 1 ) ;
+			cs_snd_ok( 0 ) ;
+			Sys->r_no_4 = 0 ;
+			Sys->cnt_1 = 21 ;
+			screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		default:
-			if( edit_sub[edit_no][edit_cursor] ){
-				if( ( edit_flag = possibility_buy_goods( 2, -1 ) ) ) edit_sub[edit_no][edit_cursor] -- ;
+			if( ge_sys1_buff[mc_id][ge_no] ){
+				if( ( ge_buyable = possibility_buy_goods( 2, -1 ) ) ) ge_sys1_buff[mc_id][ge_no] -- ;
 			} else {
-				if( ( edit_flag = possibility_buy_goods( 2, 1 ) ) ) edit_sub[edit_no][edit_cursor] ++ ;
+				if( ( ge_buyable = possibility_buy_goods( 2, 1 ) ) ) ge_sys1_buff[mc_id][ge_no] ++ ;
 			}
-			edit_sub[edit_no][edit_cursor] &= 1 ;
+			ge_sys1_buff[mc_id][ge_no] &= 1 ;
 			subsystem_check() ;
 			break ;
 		}
 		return ;
 	}
-	if( !Sys->timer0 ){
-		sw = menu_sw() ;
+	if( !Sys->cnt_0 ){
+		sw = op_swdata() ;
 		if( sw & ( KEY_UP | KEY_DOWN ) ){
-			if( edit_cursor > 10 ) return ;
-			Sys->timer0 = 8 ;
-			menu_se_cursor( 0 ) ;
-			if( sw & KEY_UP ) edit_cursor -- ;
-			if( sw & KEY_DOWN ) edit_cursor ++ ;
-			edit_cursor = ( edit_cursor + 11 ) % 11 ;
-			edit_flag = 1 ;
+			if( ge_no > 10 ) return ;
+			Sys->cnt_0 = 8 ;
+			cs_snd_cur( 0 ) ;
+			if( sw & KEY_UP ) ge_no -- ;
+			if( sw & KEY_DOWN ) ge_no ++ ;
+			ge_no = ( ge_no + 11 ) % 11 ;
+			ge_buyable = 1 ;
 		} else if( sw & ( KEY_LEFT | KEY_RIGHT ) ){
-			if( edit_cursor >= 10 ){
+			if( ge_no >= 10 ){
 				if( sw & KEY_LEFT ){
-					menu_se_chg( 0 ) ;
-					switch( edit_cursor ){
+					cs_snd_cur2( 0 ) ;
+					switch( ge_no ){
 					case 10:
-						edit_cursor = 11 ;
+						ge_no = 11 ;
 						break ;
 					case 11:
-						edit_cursor = 12 ;
+						ge_no = 12 ;
 						break ;
 					case 12:
-						edit_cursor = 10 ;
+						ge_no = 10 ;
 						break ;
 					}
 				} else if( sw & KEY_RIGHT ){
-					menu_se_chg( 0 ) ;
-					switch( edit_cursor ){
+					cs_snd_cur2( 0 ) ;
+					switch( ge_no ){
 					case 10:
-						edit_cursor = 12 ;
+						ge_no = 12 ;
 						break ;
 					case 11:
-						edit_cursor = 10 ;
+						ge_no = 10 ;
 						break ;
 					case 12:
-						edit_cursor = 11 ;
+						ge_no = 11 ;
 						break ;
 					}
 				}
 				return ;
 			}
 			if( sw & KEY_LEFT ){
-				if( ( edit_flag = possibility_buy_goods( 2, -1 ) ) ) edit_sub[edit_no][edit_cursor] -- ;
+				if( ( ge_buyable = possibility_buy_goods( 2, -1 ) ) ) ge_sys1_buff[mc_id][ge_no] -- ;
 			}
 			if( sw & KEY_RIGHT ){
-				if( ( edit_flag = possibility_buy_goods( 2, 1 ) ) ) edit_sub[edit_no][edit_cursor] ++ ;
+				if( ( ge_buyable = possibility_buy_goods( 2, 1 ) ) ) ge_sys1_buff[mc_id][ge_no] ++ ;
 			}
-			edit_sub[edit_no][edit_cursor] &= 1 ;
+			ge_sys1_buff[mc_id][ge_no] &= 1 ;
 			subsystem_check() ;
 		}
-	} else Sys->timer0 -- ;
+	} else Sys->cnt_0 -- ;
 }
 
 /* the step and the run, and the roll and the dodge, can't both be had: the other one is let go */
 static void subsystem_check( void )
 {
-	switch( edit_cursor ){
+	switch( ge_no ){
 	case 0:
-		if( !edit_sub[edit_no][0] && !edit_sub[edit_no][1] ){
-			edit_sub[edit_no][1] = 1 ;
-			edit_point[edit_no] -= sub_cost[1] ;
+		if( !ge_sys1_buff[mc_id][0] && !ge_sys1_buff[mc_id][1] ){
+			ge_sys1_buff[mc_id][1] = 1 ;
+			ge_money[mc_id] -= sub_cost[1] ;
 		}
 		break ;
 	case 1:
-		if( !edit_sub[edit_no][0] && !edit_sub[edit_no][1] ){
-			edit_sub[edit_no][0] = 1 ;
-			edit_point[edit_no] -= sub_cost[0] ;
+		if( !ge_sys1_buff[mc_id][0] && !ge_sys1_buff[mc_id][1] ){
+			ge_sys1_buff[mc_id][0] = 1 ;
+			ge_money[mc_id] -= sub_cost[0] ;
 		}
 		break ;
 	case 2:
-		if( !edit_sub[edit_no][2] && !edit_sub[edit_no][3] ){
-			edit_sub[edit_no][3] = 1 ;
-			edit_point[edit_no] -= sub_cost[3] ;
+		if( !ge_sys1_buff[mc_id][2] && !ge_sys1_buff[mc_id][3] ){
+			ge_sys1_buff[mc_id][3] = 1 ;
+			ge_money[mc_id] -= sub_cost[3] ;
 		}
 		break ;
 	case 3:
-		if( !edit_sub[edit_no][2] && !edit_sub[edit_no][3] ){
-			edit_sub[edit_no][2] = 1 ;
-			edit_point[edit_no] -= sub_cost[2] ;
+		if( !ge_sys1_buff[mc_id][2] && !ge_sys1_buff[mc_id][3] ){
+			ge_sys1_buff[mc_id][2] = 1 ;
+			ge_money[mc_id] -= sub_cost[2] ;
 		}
 		break ;
 	}
-	edit_point_ck() ;
+	groove_money_limit_ck() ;
 }
 
 /* back to the menu: warned first when the points are over the network game's limit */
 static void mode_edit_0006( void )
 {
-	if( edit_point[edit_no] > 4000 ){
+	if( ge_money[mc_id] > 4000 ){
 		edit_yes = 1 ;
-		Sys->routine_1 = 7 ;
-	} else Sys->routine_1 = 8 ;
+		Sys->r_no_4 = 7 ;
+	} else Sys->r_no_4 = 8 ;
 }
 
 static void mode_edit_0007( void )
@@ -758,31 +758,31 @@ static void mode_edit_0007( void )
 	char **msg ;
 
 	font_scale_set( 1.0f ) ;
-	if( edit_groove[edit_no].point_free ){
-		if( menu_decide_se() ){
-			if( edit_yes ) Sys->routine_1 = edit_ret ;
-			else Sys->routine_1 = 8 ;
+	if( CS_Groove_Work[mc_id].point_free ){
+		if( shot_ok_ck() ){
+			if( edit_yes ) Sys->r_no_4 = old_ge_r_no ;
+			else Sys->r_no_4 = 8 ;
 		} else {
 			Uint16 sw ;
 
-			sw = menu_sw() ;
+			sw = op_swdata() ;
 			if( sw & ( KEY_LEFT | KEY_RIGHT ) ){
 				if( sw & KEY_LEFT ) edit_yes -- ;
 				if( sw & KEY_RIGHT ) edit_yes ++ ;
 				edit_yes &= 1 ;
 			}
 		}
-		yes_no_disp( edit_yes, 298 ) ;
+		yes_no_disp_yu( edit_yes, 298 ) ;
 		msg = edit_msg[0] ;
 	} else {
 		msg = edit_msg[1] ;
-		if( menu_decide() || menu_cancel() ) Sys->routine_1 = edit_ret ;
+		if( shot_ok_ck_no_snd() || shot_ng_ck_no_snd() ) Sys->r_no_4 = old_ge_r_no ;
 	}
 	ge_warning_disp( msg ) ;
 }
 
 /* the warnings' window */
-static void edit_win_set( void )
+static void ge_window_set( void )
 {
 	VEC3 pos ;
 	VEC2 cen ;
@@ -792,7 +792,7 @@ static void edit_win_set( void )
 	pos.z = 9.7f ;
 	cen.x = 320.0f ;
 	cen.y = 240.0f ;
-	home_win_disp( pos, cen ) ;
+	spr_window_set( pos, cen ) ;
 }
 
 /* a warning's three lines, each centred */
@@ -808,57 +808,57 @@ static void ge_warning_disp( char **msg )
 	font_print( 320 - ( int )strlen( str ) / 2 * 10, 208.0f, 9.7f, str ) ;
 	strcpy( str, msg[2] ) ;
 	font_print( 320 - ( int )strlen( str ) / 2 * 10, 236.0f, 9.7f, str ) ;
-	edit_win_set() ;
+	ge_window_set() ;
 }
 
 /* the pages left for the menu */
 static void mode_edit_0008( void )
 {
-	Sys->routine_1 ++ ;
-	Sys->timer1 = 21 ;
-	fade_set( -1, 20, 1 ) ;
+	Sys->r_no_4 ++ ;
+	Sys->cnt_1 = 21 ;
+	screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 }
 
-static void edit_page_end( void )
+static void mode_edit_0009( void )
 {
-	Sys->timer1 -- ;
-	if( Sys->timer1 > 0 ) return ;
-	Sys->routine_0 = 1 ;
-	Sys->timer3 = 1 ;
-	Sys->routine_1 = 0 ;
+	Sys->cnt_1 -- ;
+	if( Sys->cnt_1 > 0 ) return ;
+	Sys->r_no_3 = 1 ;
+	Sys->cnt_3 = 1 ;
+	Sys->r_no_4 = 0 ;
 }
 
 /* a groove saved to the memory card */
 static void mode_save( void )
 {
-	switch( Sys->routine_1 ){
+	switch( Sys->r_no_4 ){
 	case 0:
-		Sys->routine_1 ++ ;
-		if( Sys->routine_3 != edit_no ){
-			edit_copy( edit_no, edit_no + 2 ) ;
-			edit_put_one( Sys->routine_3, edit_no ) ;
-		} else restore_groove_work( edit_no ) ;
+		Sys->r_no_4 ++ ;
+		if( Sys->r_no_6 != mc_id ){
+			copy_buff_to_buff( mc_id, mc_id + 2 ) ;
+			restore_groove_work2( Sys->r_no_6, mc_id ) ;
+		} else restore_groove_work( mc_id ) ;
 		memory_card_move_init() ;
 		break ;
 	case 1:
 		if( !memory_card_move( CARD_GROOVE | CARD_SAVE ) ) break ;
 		else {
-			Sys->routine_1 ++ ;
-			if( card_w.result > 0 ){
-				copy_groove_work( edit_no ) ;
-				edit_old[edit_no] = edit_groove[edit_no] ;
-			} else if( Sys->routine_3 != edit_no ) edit_copy( edit_no + 2, edit_no ) ;
+			Sys->r_no_4 ++ ;
+			if( mc_w.result > 0 ){
+				copy_groove_work( mc_id ) ;
+				edit_old[mc_id] = CS_Groove_Work[mc_id] ;
+			} else if( Sys->r_no_6 != mc_id ) copy_buff_to_buff( mc_id + 2, mc_id ) ;
 			break ;
 		}
 	case 2:
-		Sys->routine_1 ++ ;
+		Sys->r_no_4 ++ ;
 		groove_edit00_sub() ;
 		break ;
 	case 3:
 		if( LoadBusyCheck() ) break ;
 		else {
-			Sys->routine_0 = 1 ;
-			Sys->routine_1 = 0 ;
+			Sys->r_no_3 = 1 ;
+			Sys->r_no_4 = 0 ;
 			edit_back = 0 ;
 			break ;
 		}
@@ -868,30 +868,30 @@ static void mode_save( void )
 /* a groove loaded from the memory card */
 static void mode_load( void )
 {
-	switch( Sys->routine_1 ){
+	switch( Sys->r_no_4 ){
 	case 0:
-		Sys->routine_1 ++ ;
+		Sys->r_no_4 ++ ;
 		memory_card_move_init() ;
 	case 1:
 		if( !memory_card_move( CARD_GROOVE | CARD_LOAD ) ) break ;
 		else {
-			Sys->routine_1 ++ ;
-			if( card_w.result > 0 ){
-				copy_groove_work( edit_no ) ;
-				edit_old[edit_no] = edit_groove[edit_no] ;
+			Sys->r_no_4 ++ ;
+			if( mc_w.result > 0 ){
+				copy_groove_work( mc_id ) ;
+				edit_old[mc_id] = CS_Groove_Work[mc_id] ;
 			}
 			break ;
 		}
 	case 2:
-		Sys->routine_1 ++ ;
+		Sys->r_no_4 ++ ;
 		groove_edit00_sub() ;
 		break ;
 	case 3:
 		if( LoadBusyCheck() ) break ;
 		else {
-			Sys->routine_1 ++ ;
-			Sys->routine_0 = 1 ;
-			Sys->routine_1 = 0 ;
+			Sys->r_no_4 ++ ;
+			Sys->r_no_3 = 1 ;
+			Sys->r_no_4 = 0 ;
 			edit_back = 0 ;
 			break ;
 		}
@@ -906,228 +906,228 @@ static void groove_edit03( void )
 	Sint8 i ;
 	Uint16 sw ;
 
-	switch( Sys->routine_1 ){
+	switch( Sys->r_no_4 ){
 	case 0:
 		for( flag = 0, i = 0 ; i < 2 ; i ++ ){
-			if( edit_groove[i].gauge != edit_old[i].gauge ){
+			if( CS_Groove_Work[i].gauge != edit_old[i].gauge ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].block != edit_old[i].block ){
+			if( CS_Groove_Work[i].block != edit_old[i].block ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].just != edit_old[i].just ){
+			if( CS_Groove_Work[i].just != edit_old[i].just ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].chain != edit_old[i].chain ){
+			if( CS_Groove_Work[i].chain != edit_old[i].chain ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].air_chain != edit_old[i].air_chain ){
+			if( CS_Groove_Work[i].air_chain != edit_old[i].air_chain ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].sp_cancel != edit_old[i].sp_cancel ){
+			if( CS_Groove_Work[i].sp_cancel != edit_old[i].sp_cancel ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].nm_cancel != edit_old[i].nm_cancel ){
+			if( CS_Groove_Work[i].nm_cancel != edit_old[i].nm_cancel ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].step != edit_old[i].step ){
+			if( CS_Groove_Work[i].step != edit_old[i].step ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].run != edit_old[i].run ){
+			if( CS_Groove_Work[i].run != edit_old[i].run ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].roll != edit_old[i].roll ){
+			if( CS_Groove_Work[i].roll != edit_old[i].roll ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].dodge != edit_old[i].dodge ){
+			if( CS_Groove_Work[i].dodge != edit_old[i].dodge ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].gc_attack != edit_old[i].gc_attack ){
+			if( CS_Groove_Work[i].gc_attack != edit_old[i].gc_attack ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].gc_move != edit_old[i].gc_move ){
+			if( CS_Groove_Work[i].gc_move != edit_old[i].gc_move ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].air_guard != edit_old[i].air_guard ){
+			if( CS_Groove_Work[i].air_guard != edit_old[i].air_guard ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].small_jump != edit_old[i].small_jump ){
+			if( CS_Groove_Work[i].small_jump != edit_old[i].small_jump ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].late_up != edit_old[i].late_up ){
+			if( CS_Groove_Work[i].late_up != edit_old[i].late_up ){
 				flag = 1 ;
 				break ;
 			}
-			if( edit_groove[i].down_recover != edit_old[i].down_recover ){
+			if( CS_Groove_Work[i].down_recover != edit_old[i].down_recover ){
 				flag = 1 ;
 				break ;
 			}
 		}
 		if( flag ){
-			Sys->routine_1 ++ ;
+			Sys->r_no_4 ++ ;
 			edit_yes = 1 ;
 			if( 0 ) edit_yes = 1 ;	/* left out of the build */
 			if( 0 ) edit_yes = 2 ;	/* left out of the build */
-		} else Sys->routine_1 = 2 ;
+		} else Sys->r_no_4 = 2 ;
 		break ;
 	case 1:
 		font_scale_set( 1.0f ) ;
-		if( menu_decide_se() ){
+		if( shot_ok_ck() ){
 			if( edit_yes ){
-				Sys->routine_0 = 1 ;
-				Sys->routine_1 = 2 ;
-				Sys->timer0 = 0 ;
-			} else Sys->routine_1 ++ ;
+				Sys->r_no_3 = 1 ;
+				Sys->r_no_4 = 2 ;
+				Sys->cnt_0 = 0 ;
+			} else Sys->r_no_4 ++ ;
 		} else {
-			sw = menu_sw() ;
+			sw = op_swdata() ;
 			if( sw & ( KEY_LEFT | KEY_RIGHT ) ){
 				if( sw & KEY_LEFT ) edit_yes -- ;
 				if( sw & KEY_RIGHT ) edit_yes ++ ;
 				edit_yes &= 1 ;
 			}
 		}
-		yes_no_disp( edit_yes, 298 ) ;
+		yes_no_disp_yu( edit_yes, 298 ) ;
 		ge_warning_disp( edit_msg[2] ) ;
 		break ;
 	case 2:
-		Sys->routine_0 = 4 ;
-		Sys->timer0 = 60 ;
-		Sys->routine_1 = 0 ;
+		Sys->r_no_3 = 4 ;
+		Sys->cnt_0 = 60 ;
+		Sys->r_no_4 = 0 ;
 		break ;
 	}
 }
 
 static void groove_edit04( void )
 {
-	if( Sys->timer0 == 31 ){
-		fade_set( -1, 30, 1 ) ;
-		Sys->routine_0 = 5 ;
+	if( Sys->cnt_0 == 31 ){
+		screen_fade_set( -1, 30, SCREEN_FADE_OUT ) ;
+		Sys->r_no_3 = 5 ;
 	}
-	Sys->timer0 -- ;
+	Sys->cnt_0 -- ;
 }
 
 /* back to the mode menu */
 static void groove_edit05( void )
 {
-	Sys->timer0 -- ;
-	if( Sys->timer0 > 0 ) return ;
-	Sys->task_step = 0 ;
+	Sys->cnt_0 -- ;
+	if( Sys->cnt_0 > 0 ) return ;
+	Sys->r_no_1 = 0 ;
 	Work_chain_init( 5 ) ;
 	restore_groove_work( 2 ) ;
-	home_menu_return() ;
+	demo_exit_sub() ;
 }
 
 /* a groove read into the edit */
-static void edit_get( Sint8 no )
+static void copy_gr_sub( Sint8 no )
 {
-	edit_gauge[no] = edit_groove[no].gauge ;
-	edit_point[no] = edit_groove[no].point ;
-	edit_system[no][0] = edit_groove[no].block ^ 1 ;
-	edit_system[no][1] = edit_groove[no].just ^ 1 ;
-	edit_system[no][2] = edit_groove[no].chain ^ 1 ;
-	edit_system[no][3] = edit_groove[no].air_chain ^ 1 ;
-	edit_system[no][4] = edit_groove[no].sp_cancel ^ 1 ;
-	edit_system[no][5] = edit_groove[no].nm_cancel ^ 1 ;
-	edit_system[no][6] = edit_groove[no].gauge ;
-	edit_sub[no][0] = edit_groove[no].step ^ 1 ;
-	edit_sub[no][1] = edit_groove[no].run ^ 1 ;
-	edit_sub[no][2] = edit_groove[no].roll ^ 1 ;
-	edit_sub[no][3] = edit_groove[no].dodge ^ 1 ;
-	edit_sub[no][4] = edit_groove[no].gc_attack ^ 1 ;
-	edit_sub[no][5] = edit_groove[no].gc_move ^ 1 ;
-	edit_sub[no][6] = edit_groove[no].air_guard ^ 1 ;
-	edit_sub[no][7] = edit_groove[no].small_jump ^ 1 ;
-	edit_sub[no][8] = edit_groove[no].late_up ^ 1 ;
-	edit_sub[no][9] = edit_groove[no].down_recover ^ 1 ;
-	if( option_w.point_free ) edit_groove[no].point_free = 1 ;
-	else edit_groove[no].point_free = 0 ;
+	ge_gauge[no] = CS_Groove_Work[no].gauge ;
+	ge_money[no] = CS_Groove_Work[no].point ;
+	ge_sys0_buff[no][0] = CS_Groove_Work[no].block ^ 1 ;
+	ge_sys0_buff[no][1] = CS_Groove_Work[no].just ^ 1 ;
+	ge_sys0_buff[no][2] = CS_Groove_Work[no].chain ^ 1 ;
+	ge_sys0_buff[no][3] = CS_Groove_Work[no].air_chain ^ 1 ;
+	ge_sys0_buff[no][4] = CS_Groove_Work[no].sp_cancel ^ 1 ;
+	ge_sys0_buff[no][5] = CS_Groove_Work[no].nm_cancel ^ 1 ;
+	ge_sys0_buff[no][6] = CS_Groove_Work[no].gauge ;
+	ge_sys1_buff[no][0] = CS_Groove_Work[no].step ^ 1 ;
+	ge_sys1_buff[no][1] = CS_Groove_Work[no].run ^ 1 ;
+	ge_sys1_buff[no][2] = CS_Groove_Work[no].roll ^ 1 ;
+	ge_sys1_buff[no][3] = CS_Groove_Work[no].dodge ^ 1 ;
+	ge_sys1_buff[no][4] = CS_Groove_Work[no].gc_attack ^ 1 ;
+	ge_sys1_buff[no][5] = CS_Groove_Work[no].gc_move ^ 1 ;
+	ge_sys1_buff[no][6] = CS_Groove_Work[no].air_guard ^ 1 ;
+	ge_sys1_buff[no][7] = CS_Groove_Work[no].small_jump ^ 1 ;
+	ge_sys1_buff[no][8] = CS_Groove_Work[no].late_up ^ 1 ;
+	ge_sys1_buff[no][9] = CS_Groove_Work[no].down_recover ^ 1 ;
+	if( CS_Option_Work.point_free ) CS_Groove_Work[no].point_free = 1 ;
+	else CS_Groove_Work[no].point_free = 0 ;
 }
 
 /* a groove, or with 2 both */
 static void copy_groove_work( Sint8 no )
 {
-	edit_flag = 1 ;
+	ge_buyable = 1 ;
 	switch( no ){
 	case 0:
 	case 1:
-		edit_get( no ) ;
+		copy_gr_sub( no ) ;
 		break ;
 	case 2:
-		edit_get( 0 ) ;
-		edit_get( 1 ) ;
+		copy_gr_sub( 0 ) ;
+		copy_gr_sub( 1 ) ;
 		break ;
 	}
 }
 
 /* the edit written back to a groove */
-static void edit_put( Sint8 from, Sint8 to )
+static void restore_gr_sub( Sint8 from, Sint8 to )
 {
-	edit_groove[to].gauge = edit_gauge[from] ;
-	edit_groove[to].point = edit_point[from] ;
-	edit_groove[to].block = edit_system[from][0] ^ 1 ;
-	edit_groove[to].just = edit_system[from][1] ^ 1 ;
-	edit_groove[to].chain = edit_system[from][2] ^ 1 ;
-	edit_groove[to].air_chain = edit_system[from][3] ^ 1 ;
-	edit_groove[to].sp_cancel = edit_system[from][4] ^ 1 ;
-	edit_groove[to].nm_cancel = edit_system[from][5] ^ 1 ;
-	edit_groove[to].step = edit_sub[from][0] ^ 1 ;
-	edit_groove[to].run = edit_sub[from][1] ^ 1 ;
-	edit_groove[to].roll = edit_sub[from][2] ^ 1 ;
-	edit_groove[to].dodge = edit_sub[from][3] ^ 1 ;
-	edit_groove[to].gc_attack = edit_sub[from][4] ^ 1 ;
-	edit_groove[to].gc_move = edit_sub[from][5] ^ 1 ;
-	edit_groove[to].air_guard = edit_sub[from][6] ^ 1 ;
-	edit_groove[to].small_jump = edit_sub[from][7] ^ 1 ;
-	edit_groove[to].late_up = edit_sub[from][8] ^ 1 ;
-	edit_groove[to].down_recover = edit_sub[from][9] ^ 1 ;
-	if( option_w.point_free ) edit_groove[to].point_free = 1 ;
-	else edit_groove[to].point_free = 0 ;
+	CS_Groove_Work[to].gauge = ge_gauge[from] ;
+	CS_Groove_Work[to].point = ge_money[from] ;
+	CS_Groove_Work[to].block = ge_sys0_buff[from][0] ^ 1 ;
+	CS_Groove_Work[to].just = ge_sys0_buff[from][1] ^ 1 ;
+	CS_Groove_Work[to].chain = ge_sys0_buff[from][2] ^ 1 ;
+	CS_Groove_Work[to].air_chain = ge_sys0_buff[from][3] ^ 1 ;
+	CS_Groove_Work[to].sp_cancel = ge_sys0_buff[from][4] ^ 1 ;
+	CS_Groove_Work[to].nm_cancel = ge_sys0_buff[from][5] ^ 1 ;
+	CS_Groove_Work[to].step = ge_sys1_buff[from][0] ^ 1 ;
+	CS_Groove_Work[to].run = ge_sys1_buff[from][1] ^ 1 ;
+	CS_Groove_Work[to].roll = ge_sys1_buff[from][2] ^ 1 ;
+	CS_Groove_Work[to].dodge = ge_sys1_buff[from][3] ^ 1 ;
+	CS_Groove_Work[to].gc_attack = ge_sys1_buff[from][4] ^ 1 ;
+	CS_Groove_Work[to].gc_move = ge_sys1_buff[from][5] ^ 1 ;
+	CS_Groove_Work[to].air_guard = ge_sys1_buff[from][6] ^ 1 ;
+	CS_Groove_Work[to].small_jump = ge_sys1_buff[from][7] ^ 1 ;
+	CS_Groove_Work[to].late_up = ge_sys1_buff[from][8] ^ 1 ;
+	CS_Groove_Work[to].down_recover = ge_sys1_buff[from][9] ^ 1 ;
+	if( CS_Option_Work.point_free ) CS_Groove_Work[to].point_free = 1 ;
+	else CS_Groove_Work[to].point_free = 0 ;
 }
 
 /* a groove's edit written back, or with 2 both */
 static void restore_groove_work( Sint8 no )
 {
-	edit_flag = 1 ;
+	ge_buyable = 1 ;
 	switch( no ){
 	case 0:
 	case 1:
-		edit_put( no, no ) ;
+		restore_gr_sub( no, no ) ;
 		break ;
 	case 2:
-		edit_put( 0, 0 ) ;
-		edit_put( 1, 1 ) ;
+		restore_gr_sub( 0, 0 ) ;
+		restore_gr_sub( 1, 1 ) ;
 		break ;
 	}
 }
 
-static void edit_put_one( Sint16 from, Sint8 to )
+static void restore_groove_work2( Sint16 from, Sint8 to )
 {
-	edit_flag = 1 ;
-	edit_put( from, to ) ;
+	ge_buyable = 1 ;
+	restore_gr_sub( from, to ) ;
 }
 
 /* a groove's abilities copied to another's */
-static void edit_copy( Sint8 from, Sint8 to )
+static void copy_buff_to_buff( Sint8 from, Sint8 to )
 {
 	int i ;
 
-	for( i = 0 ; i < 7 ; i ++ ) edit_system[to][i] = edit_system[from][i] ;
-	for( i = 0 ; i < 10 ; i ++ ) edit_sub[to][i] = edit_sub[from][i] ;
+	for( i = 0 ; i < 7 ; i ++ ) ge_sys0_buff[to][i] = ge_sys0_buff[from][i] ;
+	for( i = 0 ; i < 10 ; i ++ ) ge_sys1_buff[to][i] = ge_sys1_buff[from][i] ;
 }
 
 /* the choice the cursor is on bought, or let go, on a page: 1 if done */
@@ -1139,53 +1139,53 @@ static Sint8 possibility_buy_goods( Sint8 page, Sint8 dir )
 	Sint8 done ;
 
 	done = 0 ;
-	cost = &edit_cost[page][edit_cursor] ;
+	cost = &edit_cost[page][ge_no] ;
 	switch( page ){
 	case 0:
-		flag = edit_cursor ;
+		flag = ge_no ;
 		break ;
 	case 1:
-		flag = edit_system[edit_no][edit_cursor] + dir ;
+		flag = ge_sys0_buff[mc_id][ge_no] + dir ;
 		flag &= 1 ;
 		break ;
 	case 2:
-		flag = edit_sub[edit_no][edit_cursor] + dir ;
+		flag = ge_sys1_buff[mc_id][ge_no] + dir ;
 		flag &= 1 ;
 		break ;
 	}
-	point = edit_point[edit_no] + *cost ;
+	point = ge_money[mc_id] + *cost ;
 	if( !page ){
-		if( edit_cursor == edit_gauge[edit_no] ){
-			edit_point[edit_no] -= gauge_cost[edit_gauge[edit_no]] ;
-			edit_gauge[edit_no] = 6 ;
+		if( ge_no == ge_gauge[mc_id] ){
+			ge_money[mc_id] -= gauge_cost[ge_gauge[mc_id]] ;
+			ge_gauge[mc_id] = 6 ;
 		} else {
-			edit_point[edit_no] = point ;
-			if( edit_gauge[edit_no] >= 0 ) edit_point[edit_no] -= gauge_cost[edit_gauge[edit_no]] ;
+			ge_money[mc_id] = point ;
+			if( ge_gauge[mc_id] >= 0 ) ge_money[mc_id] -= gauge_cost[ge_gauge[mc_id]] ;
 			done = 1 ;
 		}
 	} else {
-		if( !flag ) edit_point[edit_no] = point ;
-		else edit_point[edit_no] -= *cost ;
+		if( !flag ) ge_money[mc_id] = point ;
+		else ge_money[mc_id] -= *cost ;
 		done = 1 ;
 		if( 0 ) done = 1 ;	/* left out of the build */
 	}
 	if( done ){
-		if( page ) menu_se_chg( 0 ) ;
-		else menu_se_decide( 0 ) ;
+		if( page ) cs_snd_cur2( 0 ) ;
+		else cs_snd_ok( 0 ) ;
 	}
-	edit_point_ck() ;
+	groove_money_limit_ck() ;
 	return done ;
 }
 
 /* the points kept from 0 to 29999 */
-static void edit_point_ck( void )
+static void groove_money_limit_ck( void )
 {
-	if( edit_point[edit_no] > 30000 ) edit_point[edit_no] = 29999 ;
-	else if( edit_point[edit_no] < 0 ) edit_point[edit_no] = 0 ;
+	if( ge_money[mc_id] > 30000 ) ge_money[mc_id] = 29999 ;
+	else if( ge_money[mc_id] < 0 ) ge_money[mc_id] = 0 ;
 }
 
 /* 1 when a groove's points let it be used in a network game */
-int groove_net_ck( EDIT_GROOVE *gr )
+int ex_usable_check( EDIT_GROOVE *gr )
 {
 	if( gr->point > 4000 ) return 0 ;
 	return 1 ;
@@ -1194,7 +1194,7 @@ int groove_net_ck( EDIT_GROOVE *gr )
 /****************************************************************/
 /*			The edit's works									*/
 /****************************************************************/
-void edit_obj_main( PLAYER_WORK *w )
+void gr_edit_move( PLAYER_WORK *w )
 {
 	static void ( *edit_obj_jmp[] )( PLAYER_WORK *w ) = {
 		ge_model_000, ge_model_001, ge_model_002, ge_model_003, ge_model_004, ge_model_005, ge_model_006, ge_model_007,
@@ -1211,9 +1211,9 @@ void ge_model_000( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1:
-		opt_obj_end_ck( w ) ;
+		op_dead_check( w ) ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1227,24 +1227,24 @@ void ge_model_001( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = Sys->routine_2 ;
-		if( MENU_WK( w )->item == Sys->routine_2 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = Sys->r_no_5 ;
+		if( MENU_WK( w )->item == Sys->r_no_5 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( MENU_WK( w )->no == Sys->routine_2 ) break ;
+		if( op_dead_check( w ) ) break ;
+		if( MENU_WK( w )->no == Sys->r_no_5 ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->no = Sys->routine_2 ;
+		MENU_WK( w )->no = Sys->r_no_5 ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		if( MENU_WK( w )->item == Sys->routine_2 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == Sys->r_no_5 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1260,24 +1260,24 @@ void ge_model_002( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = Sys->routine_2 ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = Sys->r_no_5 ;
 		w->pos.x = 0.0f ;
-		w->pos.y = pos_y[Sys->routine_2] ;
+		w->pos.y = pos_y[Sys->r_no_5] ;
 		w->pos.z = 0.0f ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( MENU_WK( w )->no == Sys->routine_2 ) break ;
+		if( op_dead_check( w ) ) break ;
+		if( MENU_WK( w )->no == Sys->r_no_5 ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->no = Sys->routine_2 ;
+		MENU_WK( w )->no = Sys->r_no_5 ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		w->pos.y = pos_y[Sys->routine_2] ;
+		w->pos.y = pos_y[Sys->r_no_5] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1293,8 +1293,8 @@ void ge_model_003( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_ROT_X | OBJ_ROT_Y ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_ROT_X | OBJ_ROT_Y ;
 		w->rot.x = 360.0f ;
 		w->rot.y = 360.0f ;
 		w->timer0 = 10 ;
@@ -1304,13 +1304,13 @@ void ge_model_003( PLAYER_WORK *w )
 		w->pos.y = 30.0f ;
 		w->pos.z = 150.0f ;
 		w->spd.x = -70.0f ;
-		w->spd.y = pos_y[Sys->routine_2] ;
+		w->spd.y = pos_y[Sys->r_no_5] ;
 		w->spd.z = -100.0f ;
 		w->spd.x = ( w->spd.x - w->pos.x ) / w->timer0 ;
 		w->spd.y = ( w->spd.y - w->pos.y ) / w->timer0 ;
 		w->spd.z = ( w->spd.z - w->pos.z ) / w->timer0 ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 < 0 ){
 			w->routine_0 ++ ;
@@ -1326,12 +1326,12 @@ void ge_model_003( PLAYER_WORK *w )
 		w->pos.z = w->pos.z + w->spd.z ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer1 += 4 ;
 		if( w->timer1 > 360 ) w->timer1 = 0 ;
 		w->rot.x = w->timer1 * 2 ;
 		w->rot.y = w->timer1 ;
-		w->pos.y = pos_y[Sys->routine_2] ;
+		w->pos.y = pos_y[Sys->r_no_5] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1342,9 +1342,9 @@ void ge_model_003( PLAYER_WORK *w )
 /* 1, with the work ended, once the menu has left the choice of groove */
 static int ex_sel_dead_check( PLAYER_WORK *w )
 {
-	if( Sys->routine_1 != 3 ){
+	if( Sys->r_no_4 != 3 ){
 		w->routine_0 = 99 ;
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 		return 1 ;
 	}
 	return 0 ;
@@ -1356,24 +1356,24 @@ void ge_model_004( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = edit_no ;
-		if( MENU_WK( w )->item == edit_no ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = mc_id ;
+		if( MENU_WK( w )->item == mc_id ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 	case 1:
 		if( ex_sel_dead_check( w ) ) break ;
-		if( MENU_WK( w )->no == edit_no ) break ;
+		if( MENU_WK( w )->no == mc_id ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->no = edit_no ;
+		MENU_WK( w )->no = mc_id ;
 		break ;
 	case 2:
 		if( ex_sel_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		if( MENU_WK( w )->item == edit_no ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == mc_id ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1389,22 +1389,22 @@ void ge_model_005( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = edit_no ;
-		w->pos.y = pos_y[edit_no] ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = mc_id ;
+		w->pos.y = pos_y[mc_id] ;
 	case 1:
 		if( ex_sel_dead_check( w ) ) break ;
-		if( MENU_WK( w )->no == edit_no ) break ;
+		if( MENU_WK( w )->no == mc_id ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->no = edit_no ;
+		MENU_WK( w )->no = mc_id ;
 		break ;
 	case 2:
 		if( ex_sel_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		w->pos.y = pos_y[edit_no] ;
+		w->pos.y = pos_y[mc_id] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1420,8 +1420,8 @@ void ge_model_006( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_ROT_X | OBJ_ROT_Y ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_ROT_X | OBJ_ROT_Y ;
 		w->rot.x = 360.0f ;
 		w->rot.y = 360.0f ;
 		w->timer0 = 10 ;
@@ -1431,7 +1431,7 @@ void ge_model_006( PLAYER_WORK *w )
 		w->pos.y = 30.0f ;
 		w->pos.z = 150.0f ;
 		w->spd.x = -6.5f ;
-		w->spd.y = pos_y[edit_no] ;
+		w->spd.y = pos_y[mc_id] ;
 		w->spd.z = -13.0f ;
 		w->spd.x = ( w->spd.x - w->pos.x ) / w->timer0 ;
 		w->spd.y = ( w->spd.y - w->pos.y ) / w->timer0 ;
@@ -1458,7 +1458,7 @@ void ge_model_006( PLAYER_WORK *w )
 		if( w->timer1 > 360 ) w->timer1 = 0 ;
 		w->rot.x = w->timer1 * 2 ;
 		w->rot.y = w->timer1 ;
-		w->pos.y = pos_y[edit_no] ;
+		w->pos.y = pos_y[mc_id] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1472,7 +1472,7 @@ void ge_model_007( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1:
 		ex_sel_dead_check( w ) ;
 		break ;
@@ -1485,10 +1485,10 @@ void ge_model_007( PLAYER_WORK *w )
 /* 1, with the work ended, once the menu is done or has gone to one of the page's ends, the steps rate_gx and rate_gy */
 static int edit_dead_check( PLAYER_WORK *w )
 {
-	if( opt_obj_end_ck( w ) ) return 1 ;
-	if( Sys->routine_1 == ( Sint8 )w->rate_gx || Sys->routine_1 == ( Sint8 )w->rate_gy ){	/* steps, Sint8 like routine_1 */
+	if( op_dead_check( w ) ) return 1 ;
+	if( Sys->r_no_4 == ( Sint8 )w->rate_gx || Sys->r_no_4 == ( Sint8 )w->rate_gy ){	/* steps, Sint8 like r_no_4 */
 		w->routine_0 = 99 ;
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 		return 1 ;
 	}
 	return 0 ;
@@ -1500,7 +1500,7 @@ void ge_model_008( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1:
 		edit_dead_check( w ) ;
 		break ;
@@ -1516,25 +1516,25 @@ void ge_model_009( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = edit_cursor ;
-		w->obj_flag |= OBJ_SCALE | OBJ_TRNSL ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = ge_no ;
+		w->draw_type |= OBJ_SCALE | OBJ_TRNSL ;
 		w->scale.x = 1.0f ;
 		w->col.a = 1.0f ;
 		w->rate_y = 0 ;
-		if( !w->timer2 ) w->scale.y = 0.95f ;
+		if( !w->utimer ) w->scale.y = 0.95f ;
 		else w->scale.y = 1.0f ;
 		w->scale.z = 1.0f ;
 		ge_model_009_sub( w ) ;
 	case 1:
 		if( edit_dead_check( w ) ) break ;
-		if( MENU_WK( w )->no != edit_cursor ){
+		if( MENU_WK( w )->no != ge_no ){
 			w->routine_0 ++ ;
 			w->timer0 = 6 ;
-			MENU_WK( w )->no = edit_cursor ;
+			MENU_WK( w )->no = ge_no ;
 			break ;
 		}
-		edit_obj_9_blink( w ) ;
+		ge_model_009_flash( w ) ;
 		break ;
 	case 2:
 		if( edit_dead_check( w ) ) break ;
@@ -1569,7 +1569,7 @@ static void ge_model_009_sub( PLAYER_WORK *w )
 	} ;
 	Sint8 n ;
 
-	if( edit_cursor >= page_max[w->timer2] ) n = edit_cursor - page_max[w->timer2] + 1 ;
+	if( ge_no >= ge_018_ge[w->utimer] ) n = ge_no - ge_018_ge[w->utimer] + 1 ;
 	else n = 0 ;
 	if( n ){
 		if( w->rate_x != 17 ){
@@ -1586,7 +1586,7 @@ static void ge_model_009_sub( PLAYER_WORK *w )
 		}
 		w->pos.z = 0.0f ;
 	} else {
-		switch( w->timer2 ){
+		switch( w->utimer ){
 		case 0:
 		case 1:
 			if( w->rate_x != 23 ){
@@ -1606,23 +1606,23 @@ static void ge_model_009_sub( PLAYER_WORK *w )
 			break ;
 		}
 		w->scale.x = 1.0f ;
-		if( !w->timer2 ) w->scale.y = 0.95f ;
+		if( !w->utimer ) w->scale.y = 0.95f ;
 		else w->scale.y = 1.0f ;
 		w->col.a = 1.0f ;
 	}
-	w->pos.x = pos_tbl[w->timer2][edit_cursor].x ;
-	w->pos.y = pos_tbl[w->timer2][edit_cursor].y ;
+	w->pos.x = pos_tbl[w->utimer][ge_no].x ;
+	w->pos.y = pos_tbl[w->utimer][ge_no].y ;
 }
 
 /* the cursor flashed while on the moves: slowly once its page is chosen */
-static void edit_obj_9_blink( PLAYER_WORK *w )
+static void ge_model_009_flash( PLAYER_WORK *w )
 {
 	static Sint8 sel_step[4] = { 1, 3, 5, 0 } ;
 	int time ;
 
-	if( edit_cursor >= page_max[w->timer2] ){
+	if( ge_no >= ge_018_ge[w->utimer] ){
 		w->rate_y ++ ;
-		if( Sys->routine_1 != sel_step[w->timer2] ) time = 10 ;
+		if( Sys->r_no_4 != sel_step[w->utimer] ) time = 10 ;
 		else time = 30 ;
 		if( w->rate_y < time ) w->col.a = nlSin( DEG_ANG( 180.0f / time * w->rate_y ) ) ;
 		else w->rate_y = 0 ;
@@ -1644,16 +1644,16 @@ void ge_model_010( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_ROT_X | OBJ_ROT_Y ;
-		switch( w->timer2 ){
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_ROT_X | OBJ_ROT_Y ;
+		switch( w->utimer ){
 		case 0:
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_SCALE ;
 			s = 0.95f ;
 			w->scale.y = w->scale.x = s ;
 			break ;
 		case 1:
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_SCALE ;
 			s = 0.8f ;
 			w->scale.y = w->scale.x = s ;
 			break ;
@@ -1670,9 +1670,9 @@ void ge_model_010( PLAYER_WORK *w )
 		w->pos.x = 50.0f ;
 		w->pos.y = 30.0f ;
 		w->pos.z = 150.0f ;
-		w->spd.x = to_tbl[w->timer2][0] ;
-		w->spd.y = y_tbl[w->timer2][edit_cursor] ;
-		w->spd.z = to_tbl[w->timer2][1] ;
+		w->spd.x = to_tbl[w->utimer][0] ;
+		w->spd.y = y_tbl[w->utimer][ge_no] ;
+		w->spd.z = to_tbl[w->utimer][1] ;
 		w->spd.x = ( w->spd.x - w->pos.x ) / w->timer0 ;
 		w->spd.y = ( w->spd.y - w->pos.y ) / w->timer0 ;
 		w->spd.z = ( w->spd.z - w->pos.z ) / w->timer0 ;
@@ -1697,7 +1697,7 @@ void ge_model_010( PLAYER_WORK *w )
 		if( w->timer1 > 360 ) w->timer1 = 0 ;
 		w->rot.x = w->timer1 * 2 ;
 		w->rot.y = w->timer1 ;
-		w->pos.y = y_tbl[w->timer2][edit_cursor] ;
+		w->pos.y = y_tbl[w->utimer][ge_no] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1711,12 +1711,12 @@ void ge_model_011( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = edit_cursor ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = ge_no ;
 		w->routine_1 = 0 ;
-		if( MENU_WK( w )->item == edit_cursor ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
-		switch( w->timer2 ){
+		if( MENU_WK( w )->item == ge_no ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
+		switch( w->utimer ){
 		case 0:
 			if( MENU_WK( w )->item == 9 ) w->pos.x = 8.54f ;
 			break ;
@@ -1729,18 +1729,18 @@ void ge_model_011( PLAYER_WORK *w )
 		}
 	case 1:
 		if( edit_dead_check( w ) ) break ;
-		if( MENU_WK( w )->no != edit_cursor ){
+		if( MENU_WK( w )->no != ge_no ){
 			w->routine_0 ++ ;
 			w->timer0 = 6 ;
-			MENU_WK( w )->no = edit_cursor ;
+			MENU_WK( w )->no = ge_no ;
 			break ;
 		}
-		if( !w->timer2 ){
-			if( MENU_WK( w )->item == edit_cursor ){
-				if( edit_gauge[edit_no] == MENU_WK( w )->item ) obj_col_blink( w ) ;
-				else w->col = menu_col_tbl[7] ;
-			} else if( edit_gauge[edit_no] == MENU_WK( w )->item ) w->col = menu_col_tbl[8] ;
-			else w->col = menu_col_tbl[5] ;
+		if( !w->utimer ){
+			if( MENU_WK( w )->item == ge_no ){
+				if( ge_gauge[mc_id] == MENU_WK( w )->item ) op_item_flash_sub( w ) ;
+				else w->col = op_argb_tbl[7] ;
+			} else if( ge_gauge[mc_id] == MENU_WK( w )->item ) w->col = op_argb_tbl[8] ;
+			else w->col = op_argb_tbl[5] ;
 		}
 		break ;
 	case 2:
@@ -1748,14 +1748,14 @@ void ge_model_011( PLAYER_WORK *w )
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		if( !w->timer2 ){
-			if( MENU_WK( w )->item == edit_cursor ){
-				if( edit_gauge[edit_no] == MENU_WK( w )->item ) obj_col_blink( w ) ;
-				else w->col = menu_col_tbl[7] ;
-			} else if( edit_gauge[edit_no] == MENU_WK( w )->item ) w->col = menu_col_tbl[8] ;
-			else w->col = menu_col_tbl[5] ;
-		} else if( MENU_WK( w )->item == edit_cursor ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( !w->utimer ){
+			if( MENU_WK( w )->item == ge_no ){
+				if( ge_gauge[mc_id] == MENU_WK( w )->item ) op_item_flash_sub( w ) ;
+				else w->col = op_argb_tbl[7] ;
+			} else if( ge_gauge[mc_id] == MENU_WK( w )->item ) w->col = op_argb_tbl[8] ;
+			else w->col = op_argb_tbl[5] ;
+		} else if( MENU_WK( w )->item == ge_no ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1764,13 +1764,13 @@ void ge_model_011( PLAYER_WORK *w )
 }
 
 /* a system ability's on or off (unk_00) for its choice (item): lit under the cursor, and as had */
-static void edit_obj_system_col( PLAYER_WORK *w )
+static void ge_model_012_sub( PLAYER_WORK *w )
 {
-	if( MENU_WK( w )->item == edit_cursor ){
-		if( edit_system[edit_no][edit_cursor] == MENU_WK( w )->no ) obj_col_blink( w ) ;
-		else w->col = menu_col_tbl[7] ;
-	} else if( edit_system[edit_no][MENU_WK( w )->item] == MENU_WK( w )->no ) w->col = menu_col_tbl[8] ;
-	else w->col = menu_col_tbl[5] ;
+	if( MENU_WK( w )->item == ge_no ){
+		if( ge_sys0_buff[mc_id][ge_no] == MENU_WK( w )->no ) op_item_flash_sub( w ) ;
+		else w->col = op_argb_tbl[7] ;
+	} else if( ge_sys0_buff[mc_id][MENU_WK( w )->item] == MENU_WK( w )->no ) w->col = op_argb_tbl[8] ;
+	else w->col = op_argb_tbl[5] ;
 }
 
 void ge_model_012( PLAYER_WORK *w )
@@ -1778,19 +1778,19 @@ void ge_model_012( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->sub = edit_cursor ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->sub = ge_no ;
 		w->routine_1 = 0 ;
 		w->timer1 = 0 ;
 	case 1:
 		if( edit_dead_check( w ) ) break ;
-		if( ( Sint8 )MENU_WK( w )->sub != edit_cursor ){	/* the cursor it last saw */
+		if( ( Sint8 )MENU_WK( w )->sub != ge_no ){	/* the cursor it last saw */
 			w->routine_0 ++ ;
 			w->timer0 = 6 ;
-			MENU_WK( w )->sub = edit_cursor ;
+			MENU_WK( w )->sub = ge_no ;
 			break ;
 		}
-		edit_obj_system_col( w ) ;
+		ge_model_012_sub( w ) ;
 		break ;
 	case 2:
 		if( edit_dead_check( w ) ) break ;
@@ -1798,7 +1798,7 @@ void ge_model_012( PLAYER_WORK *w )
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
 		w->routine_1 = 0 ;
-		edit_obj_system_col( w ) ;
+		ge_model_012_sub( w ) ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1807,13 +1807,13 @@ void ge_model_012( PLAYER_WORK *w )
 }
 
 /* a sub system ability's on or off, the same */
-static void edit_obj_sub_col( PLAYER_WORK *w )
+static void ge_model_013_sub( PLAYER_WORK *w )
 {
-	if( MENU_WK( w )->item == edit_cursor ){
-		if( edit_sub[edit_no][edit_cursor] == MENU_WK( w )->no ) obj_col_blink( w ) ;
-		else w->col = menu_col_tbl[7] ;
-	} else if( edit_sub[edit_no][MENU_WK( w )->item] == MENU_WK( w )->no ) w->col = menu_col_tbl[8] ;
-	else w->col = menu_col_tbl[5] ;
+	if( MENU_WK( w )->item == ge_no ){
+		if( ge_sys1_buff[mc_id][ge_no] == MENU_WK( w )->no ) op_item_flash_sub( w ) ;
+		else w->col = op_argb_tbl[7] ;
+	} else if( ge_sys1_buff[mc_id][MENU_WK( w )->item] == MENU_WK( w )->no ) w->col = op_argb_tbl[8] ;
+	else w->col = op_argb_tbl[5] ;
 }
 
 void ge_model_013( PLAYER_WORK *w )
@@ -1821,19 +1821,19 @@ void ge_model_013( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->sub = edit_cursor ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->sub = ge_no ;
 		w->routine_1 = 0 ;
 		w->timer1 = 0 ;
 	case 1:
 		if( edit_dead_check( w ) ) break ;
-		if( ( Sint8 )MENU_WK( w )->sub != edit_cursor ){	/* the cursor it last saw */
+		if( ( Sint8 )MENU_WK( w )->sub != ge_no ){	/* the cursor it last saw */
 			w->routine_0 ++ ;
 			w->timer0 = 6 ;
-			MENU_WK( w )->sub = edit_cursor ;
+			MENU_WK( w )->sub = ge_no ;
 			break ;
 		}
-		edit_obj_sub_col( w ) ;
+		ge_model_013_sub( w ) ;
 		break ;
 	case 2:
 		if( edit_dead_check( w ) ) break ;
@@ -1841,7 +1841,7 @@ void ge_model_013( PLAYER_WORK *w )
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
 		w->routine_1 = 0 ;
-		edit_obj_sub_col( w ) ;
+		ge_model_013_sub( w ) ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1855,15 +1855,15 @@ void ge_model_014( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->sub = edit_cursor ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->sub = ge_no ;
+		w->draw_type |= OBJ_SCALE ;
 		w->scale.x = 1.0f ;
 		w->scale.y = 0.0f ;
 		w->scale.z = 1.0f ;
 	case 1:
 		if( edit_dead_check( w ) ) break ;
-		if( edit_sub[edit_no][MENU_WK( w )->item] ) break ;
+		if( ge_sys1_buff[mc_id][MENU_WK( w )->item] ) break ;
 		else {
 			w->routine_0 ++ ;
 			w->timer0 = 10 ;
@@ -1881,7 +1881,7 @@ void ge_model_014( PLAYER_WORK *w )
 		break ;
 	case 3:
 		if( edit_dead_check( w ) ) break ;
-		if( edit_sub[edit_no][MENU_WK( w )->item] ){
+		if( ge_sys1_buff[mc_id][MENU_WK( w )->item] ){
 			w->routine_0 ++ ;
 			w->timer0 = 10 ;
 			w->spd.y = -1.0f / w->timer0 ;
@@ -1908,26 +1908,26 @@ void ge_model_015( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = edit_cursor ;
-		if( MENU_WK( w )->item == edit_cursor ) w->col = menu_col_tbl[7] ;
-		else if( edit_gauge[edit_no] == MENU_WK( w )->item ) w->col = menu_col_tbl[13] ;
-		else w->col = menu_col_tbl[5] ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = ge_no ;
+		if( MENU_WK( w )->item == ge_no ) w->col = op_argb_tbl[7] ;
+		else if( ge_gauge[mc_id] == MENU_WK( w )->item ) w->col = op_argb_tbl[13] ;
+		else w->col = op_argb_tbl[5] ;
 	case 1:
 		if( edit_dead_check( w ) ) break ;
-		if( MENU_WK( w )->no == edit_cursor ) break ;
+		if( MENU_WK( w )->no == ge_no ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->no = edit_cursor ;
+		MENU_WK( w )->no = ge_no ;
 		break ;
 	case 2:
 		if( edit_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		if( MENU_WK( w )->item == edit_cursor ) w->col = menu_col_tbl[7] ;
-		else if( edit_gauge[edit_no] == MENU_WK( w )->item ) w->col = menu_col_tbl[13] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == ge_no ) w->col = op_argb_tbl[7] ;
+		else if( ge_gauge[mc_id] == MENU_WK( w )->item ) w->col = op_argb_tbl[13] ;
+		else w->col = op_argb_tbl[5] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -1941,17 +1941,17 @@ void ge_model_016( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 0 ;
-		MENU_WK( w )->no = edit_cursor ;
-		if( MENU_WK( w )->item == edit_cursor ) w->disp_flag = 1 ;
-		else w->disp_flag = 0 ;
+		w->in_screen = 0 ;
+		MENU_WK( w )->no = ge_no ;
+		if( MENU_WK( w )->item == ge_no ) w->in_screen = 1 ;
+		else w->in_screen = 0 ;
 		w->timer1 = 0 ;
 	case 1:
 		if( edit_dead_check( w ) ) break ;
-		if( MENU_WK( w )->no != edit_cursor ){
+		if( MENU_WK( w )->no != ge_no ){
 			w->routine_0 ++ ;
 			w->timer0 = 6 ;
-			MENU_WK( w )->no = edit_cursor ;
+			MENU_WK( w )->no = ge_no ;
 		}
 		if( MENU_WK( w )->type == 17 ) ge_model_017_sub( w ) ;
 		break ;
@@ -1960,8 +1960,8 @@ void ge_model_016( PLAYER_WORK *w )
 		w->timer0 -- ;
 		if( w->timer0 <= 0 ){
 			w->routine_0 = 1 ;
-			if( MENU_WK( w )->item == edit_cursor ) w->disp_flag = 1 ;
-			else w->disp_flag = 0 ;
+			if( MENU_WK( w )->item == ge_no ) w->in_screen = 1 ;
+			else w->in_screen = 0 ;
 		}
 		if( MENU_WK( w )->type == 17 ) ge_model_017_sub( w ) ;
 		break ;
@@ -1979,7 +1979,7 @@ static void ge_model_017_sub( PLAYER_WORK *w )
 
 	if( ++ w->timer1 >= 48 ) w->timer1 = 0 ;
 	else {
-		no = key_get( anim_tbl, 48, w->timer1, 6 ) ;
+		no = stg_mdlmove_calc( anim_tbl, 48, w->timer1, 6 ) ;
 		w->obj_no = no = no + w->rate_x ;
 		w->obj = scene_head->obj[no] ;
 	}
@@ -1991,11 +1991,11 @@ void ge_model_018( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1:
 		if( edit_dead_check( w ) ) break ;
-		if( edit_cursor >= page_max[w->timer2] ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( ge_no >= ge_018_ge[w->utimer] ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -2013,28 +2013,28 @@ void ge_model_019( PLAYER_WORK *w )
 	case 0:
 		w->routine_0 ++ ;
 		w->routine_3 = 1 ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_TRNSL ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_TRNSL ;
 		w->spd.x = w->pos.x ;
 	case 1:
 		if( edit_dead_check( w ) ) break ;
-		max = page_max[w->timer2] ;
-		if( edit_cursor >= max ){
+		max = ge_018_ge[w->utimer] ;
+		if( ge_no >= max ){
 			a = w->col.a ;
-			w->col = menu_col_tbl[7] ;
+			w->col = op_argb_tbl[7] ;
 			w->col.a = a ;
 			if( w->rate_x == 18 ){
-				if( edit_cursor == max + 1 ) w->routine_3 = 0 ;
+				if( ge_no == max + 1 ) w->routine_3 = 0 ;
 				else w->routine_3 = 1 ;
-			} else if( edit_cursor == max + 2 ) w->routine_3 = 0 ;
+			} else if( ge_no == max + 2 ) w->routine_3 = 0 ;
 			else w->routine_3 = 1 ;
 		} else {
 			a = w->col.a ;
-			w->col = menu_col_tbl[5] ;
+			w->col = op_argb_tbl[5] ;
 			w->col.a = a ;
 			w->routine_3 = 1 ;
 		}
-		obj_slide_x( w, w->rate_x - 18 ) ;
+		arrow_flash_move2( w, w->rate_x - 18 ) ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -2051,12 +2051,12 @@ void ge_model_020( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->acc = w->pos ;
 		w->pos.x = 12.0f ;
 		w->timer0 = 30 ;
 		dm09_sp_calc_us( &w->spd, &w->acc, dm09_dist_calc( w->pos, w->acc ), w->timer0 ) ;
-		edit_obj_20_col( w ) ;
+		ge_model_020_sub( w ) ;
 	case 1:
 		if( edit_dead_check( w ) ) break ;
 		w->timer0 -- ;
@@ -2068,15 +2068,15 @@ void ge_model_020( PLAYER_WORK *w )
 		break ;
 	case 2:
 		if( edit_dead_check( w ) ) break ;
-		edit_obj_20_col( w ) ;
+		ge_model_020_sub( w ) ;
 		font_scale_set( 1.2f ) ;
 		font_col_set( FONT_GREY ) ;
 		y = 334.0f ;
 		font_print( 470.0f, y, 11.0f, "/" ) ;
 		sprintf( str, "%4d", 4000 ) ;
 		font_print( 490.0f, y, 11.0f, str ) ;
-		sprintf( str, "%4d", edit_point[edit_no] ) ;
-		if( edit_point[edit_no] > 4000 ) font_col_set( FONT_RED ) ;
+		sprintf( str, "%4d", ge_money[mc_id] ) ;
+		if( ge_money[mc_id] > 4000 ) font_col_set( FONT_RED ) ;
 		font_print( 410.0f, y, 11.0f, str ) ;
 		break ;
 	case 99:
@@ -2085,7 +2085,7 @@ void ge_model_020( PLAYER_WORK *w )
 	}
 }
 
-static void edit_obj_20_col( PLAYER_WORK *w )
+static void ge_model_020_sub( PLAYER_WORK *w )
 {
 	w->col.r = 1.0f ;
 	w->col.g = 0.784f ;
@@ -2101,26 +2101,26 @@ static void ge_mes_disp( Sint8 page )
 
 	font_col_set( FONT_WHITE ) ;
 	font_scale_set( 1.0f ) ;
-	help = edit_help[page][edit_cursor] ;
+	help = edit_help[page][ge_no] ;
 	strcpy( str, *help ) ;
 	font_print( 320 - ( int )strlen( str ) / 2 * 10, 368.0f, 11.91f, str ) ;
-	switch( Sys->routine_1 ){
+	switch( Sys->r_no_4 ){
 	case 1:
-		if( edit_cursor >= 7 ) return ;
+		if( ge_no >= 7 ) return ;
 		kind = 0 ;
 		break ;
 	case 3:
-		if( edit_cursor >= 6 ) return ;
+		if( ge_no >= 6 ) return ;
 		kind = 1 ;
 		break ;
 	case 5:
-		if( edit_cursor >= 10 ) return ;
+		if( ge_no >= 10 ) return ;
 		kind = 2 ;
 		break ;
 	default:
 		return ;
 	}
-	sprintf( str, "%4d", edit_cost[kind][edit_cursor] ) ;
+	sprintf( str, "%4d", edit_cost[kind][ge_no] ) ;
 	font_print( 280 - ( int )strlen( str ) / 2 * 10, 396.0f, 11.91f, str ) ;
 	font_print( 280 - ( int )strlen( str ) / 2 * 10, 396.0f, 11.91f, "     Points" ) ;
 }
@@ -2143,9 +2143,9 @@ static void gr_menu_set00( void )
 	int i ;
 
 	for( i = 0 ; i < sizeof( obj_tbl ) / sizeof( obj_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->in_screen = 0 ;
 		w->rate_x = obj_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
@@ -2153,18 +2153,18 @@ static void gr_menu_set00( void )
 		if( w->rate_x == 2 ) w->pos = edit_pos[5] ;
 		else w->pos = edit_pos[0] ;
 		w->rot = edit_pos[1] ;
-		w->col = menu_col_tbl[obj_tbl[i].col] ;
-		w->obj_flag |= OBJ_POS | OBJ_FADE ;
-		if( w->col.a != 1.0f ) w->obj_flag |= OBJ_TRNSL ;
+		w->col = op_argb_tbl[obj_tbl[i].col] ;
+		w->draw_type |= OBJ_POS | OBJ_FADE ;
+		if( w->col.a != 1.0f ) w->draw_type |= OBJ_TRNSL ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 		MENU_WK( w )->item = 0 ;
 	}
 	for( i = 0 ; i < sizeof( menu_tbl ) / sizeof( menu_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = menu_tbl[i].model ;
 		MENU_WK( w )->item = menu_tbl[i].no ;
 		w->obj_no = w->rate_x ;
@@ -2172,8 +2172,8 @@ static void gr_menu_set00( void )
 		MENU_WK( w )->type = 1 ;
 		w->pos = edit_pos[0] ;
 		w->rot = edit_pos[1] ;
-		if( MENU_WK( w )->item == Sys->routine_2 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == Sys->r_no_5 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 	}
@@ -2202,26 +2202,26 @@ void gr_menu_set01( void )
 	int i ;
 
 	for( i = 0 ; i < sizeof( mode_tbl ) / sizeof( mode_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->in_screen = 0 ;
 		w->rate_x = mode_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->type = mode_tbl[i].kind ;
 		w->pos = edit_pos[mode_tbl[i].pos] ;
 		w->rot = edit_pos[1] ;
-		w->col = menu_col_tbl[mode_tbl[i].col] ;
-		w->obj_flag |= OBJ_POS | OBJ_FADE ;
+		w->col = op_argb_tbl[mode_tbl[i].col] ;
+		w->draw_type |= OBJ_POS | OBJ_FADE ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 		MENU_WK( w )->item = 0 ;
 	}
 	for( i = 0 ; i < sizeof( mode_menu_tbl ) / sizeof( mode_menu_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = mode_menu_tbl[i].model ;
 		MENU_WK( w )->item = mode_menu_tbl[i].no ;
 		w->obj_no = w->rate_x ;
@@ -2229,8 +2229,8 @@ void gr_menu_set01( void )
 		MENU_WK( w )->type = 4 ;
 		w->pos = edit_pos[0] ;
 		w->rot = edit_pos[1] ;
-		if( MENU_WK( w )->item == Sys->routine_2 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == Sys->r_no_5 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 	}
@@ -2269,9 +2269,9 @@ void gr_menu_set02( void )
 	int i ;
 
 	for( i = 0 ; i < sizeof( gauge_tbl ) / sizeof( gauge_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->in_screen = 0 ;
 		w->rate_x = gauge_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
@@ -2294,20 +2294,20 @@ void gr_menu_set02( void )
 			break ;
 		}
 		w->rot = edit_pos[1] ;
-		w->col = menu_col_tbl[gauge_tbl[i].col] ;
-		w->obj_flag |= OBJ_POS | OBJ_FADE ;
-		if( w->col.a != 1.0f ) w->obj_flag |= OBJ_TRNSL ;
+		w->col = op_argb_tbl[gauge_tbl[i].col] ;
+		w->draw_type |= OBJ_POS | OBJ_FADE ;
+		if( w->col.a != 1.0f ) w->draw_type |= OBJ_TRNSL ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
-		w->timer2 = 0 ;
+		w->utimer = 0 ;
 		w->rate_gx = 3 ;
 		w->rate_gy = 5 ;
 	}
 	for( i = 0 ; i < sizeof( gauge_menu_tbl ) / sizeof( gauge_menu_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = gauge_menu_tbl[i].model ;
 		MENU_WK( w )->item = gauge_menu_tbl[i].no ;
 		w->obj_no = w->rate_x ;
@@ -2315,19 +2315,19 @@ void gr_menu_set02( void )
 		MENU_WK( w )->type = 11 ;
 		w->pos = edit_pos[0] ;
 		w->rot = edit_pos[1] ;
-		if( MENU_WK( w )->item == edit_gauge[edit_no] ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == ge_gauge[mc_id] ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
-		w->timer2 = 0 ;
+		w->utimer = 0 ;
 		w->rate_gx = 3 ;
 		w->rate_gy = 5 ;
 	}
 	for( i = 0 ; i < sizeof( gauge_part_tbl ) / sizeof( gauge_part_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = gauge_part_tbl[i].model ;
 		MENU_WK( w )->item = gauge_part_tbl[i].no ;
 		MENU_WK( w )->type = gauge_part_tbl[i].kind ;
@@ -2354,11 +2354,11 @@ void gr_menu_set02( void )
 			break ;
 		}
 		w->rot = edit_pos[1] ;
-		if( MENU_WK( w )->item == edit_gauge[edit_no] ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == ge_gauge[mc_id] ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
-		w->timer2 = 0 ;
+		w->utimer = 0 ;
 		w->rate_gx = 3 ;
 		w->rate_gy = 5 ;
 	}
@@ -2400,9 +2400,9 @@ void gr_menu_set03( void )
 	int i ;
 
 	for( i = 0 ; i < sizeof( system_tbl ) / sizeof( system_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->in_screen = 0 ;
 		w->rate_x = system_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
@@ -2425,20 +2425,20 @@ void gr_menu_set03( void )
 			break ;
 		}
 		w->rot = edit_pos[1] ;
-		w->col = menu_col_tbl[system_tbl[i].col] ;
-		w->obj_flag |= OBJ_POS | OBJ_FADE ;
-		if( w->col.a != 1.0f ) w->obj_flag |= OBJ_TRNSL ;
+		w->col = op_argb_tbl[system_tbl[i].col] ;
+		w->draw_type |= OBJ_POS | OBJ_FADE ;
+		if( w->col.a != 1.0f ) w->draw_type |= OBJ_TRNSL ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
-		w->timer2 = 1 ;
+		w->utimer = 1 ;
 		w->rate_gx = 1 ;
 		w->rate_gy = 5 ;
 	}
 	for( i = 0 ; i < sizeof( system_menu_tbl ) / sizeof( system_menu_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = system_menu_tbl[i].model ;
 		MENU_WK( w )->item = system_menu_tbl[i].no ;
 		w->obj_no = w->rate_x ;
@@ -2446,19 +2446,19 @@ void gr_menu_set03( void )
 		MENU_WK( w )->type = 11 ;
 		w->pos = edit_pos[0] ;
 		w->rot = edit_pos[1] ;
-		if( MENU_WK( w )->item == 0 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == 0 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
-		w->timer2 = 1 ;
+		w->utimer = 1 ;
 		w->rate_gx = 1 ;
 		w->rate_gy = 5 ;
 	}
 	for( i = 0 ; i < sizeof( system_mark_tbl ) / sizeof( system_mark_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = system_mark_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
@@ -2469,11 +2469,11 @@ void gr_menu_set03( void )
 		w->pos.y = system_mark_y[i] ;
 		w->pos.z = 0.0f ;
 		w->rot = edit_pos[1] ;
-		if( MENU_WK( w )->item == 0 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == 0 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
-		w->timer2 = 1 ;
+		w->utimer = 1 ;
 		w->rate_gx = 1 ;
 		w->rate_gy = 5 ;
 	}
@@ -2531,9 +2531,9 @@ void gr_menu_set04( void )
 	int i ;
 
 	for( i = 0 ; i < sizeof( sub_tbl ) / sizeof( sub_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->in_screen = 0 ;
 		w->rate_x = sub_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
@@ -2559,20 +2559,20 @@ void gr_menu_set04( void )
 			break ;
 		}
 		w->rot = edit_pos[1] ;
-		w->col = menu_col_tbl[sub_tbl[i].col] ;
-		w->obj_flag |= OBJ_POS | OBJ_FADE ;
-		if( w->col.a != 1.0f ) w->obj_flag |= OBJ_TRNSL ;
+		w->col = op_argb_tbl[sub_tbl[i].col] ;
+		w->draw_type |= OBJ_POS | OBJ_FADE ;
+		if( w->col.a != 1.0f ) w->draw_type |= OBJ_TRNSL ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
-		w->timer2 = 2 ;
+		w->utimer = 2 ;
 		w->rate_gx = 1 ;
 		w->rate_gy = 3 ;
 	}
 	for( i = 0 ; i < sizeof( sub_menu_tbl ) / sizeof( sub_menu_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = sub_menu_tbl[i].model ;
 		MENU_WK( w )->item = sub_menu_tbl[i].no ;
 		w->obj_no = w->rate_x ;
@@ -2580,19 +2580,19 @@ void gr_menu_set04( void )
 		MENU_WK( w )->type = 11 ;
 		w->pos = edit_pos[0] ;
 		w->rot = edit_pos[1] ;
-		if( MENU_WK( w )->item == 0 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == 0 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
-		w->timer2 = 2 ;
+		w->utimer = 2 ;
 		w->rate_gx = 1 ;
 		w->rate_gy = 3 ;
 	}
 	for( i = 0 ; i < sizeof( sub_mark_tbl ) / sizeof( sub_mark_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = sub_mark_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
@@ -2603,19 +2603,19 @@ void gr_menu_set04( void )
 		w->pos.y = sub_mark_y[i] ;
 		w->pos.z = 0.0f ;
 		w->rot = edit_pos[1] ;
-		if( MENU_WK( w )->item == 0 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == 0 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
-		w->timer2 = 2 ;
+		w->utimer = 2 ;
 		w->rate_gx = 1 ;
 		w->rate_gy = 3 ;
 	}
 	for( i = 0 ; i < sizeof( sub_move_tbl ) / sizeof( sub_move_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = edit_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = gr_edit_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = sub_move_tbl[i].model ;
 		MENU_WK( w )->item = sub_move_tbl[i].no ;
 		w->obj_no = w->rate_x ;
@@ -2625,10 +2625,10 @@ void gr_menu_set04( void )
 		w->pos.y = sub_move_pos[i].y ;
 		w->pos.z = -39.24f ;
 		w->rot = edit_pos[1] ;
-		w->col = menu_col_tbl[0] ;
+		w->col = op_argb_tbl[0] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
-		w->timer2 = 2 ;
+		w->utimer = 2 ;
 		w->rate_gx = 1 ;
 		w->rate_gy = 3 ;
 	}

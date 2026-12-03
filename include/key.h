@@ -1,6 +1,6 @@
 /* The stick and buttons, as a side's switch words (SW_WORK) hold them: jamma_read turns the I/O
-   board's bits into these, and pad_read a Dreamcast pad's. A fighter's words (pl_sw, rl_sw and
-   atck_sw) have left and right turned by its facing (pl_sw_set): KEY_FORWARD is toward the
+   board's bits into these, and pad_read a Dreamcast pad's. A fighter's words (pl_sw_buff, pl_sp_buff and
+   atck_sw) have left and right turned by its facing (pl_lever_set): KEY_FORWARD is toward the
    opponent, KEY_BACK away. */
 #ifndef KEY_H
 #define KEY_H

@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	move_timer ;	/* 3c4: the frames left of a dive or a slide */
 	Uint8	move_cnt ;	/* 3c5: the frames of a dive or a slide so far */
@@ -13,6 +13,6 @@ typedef struct {
 	Uint8	dust_flag ;	/* 3c8: set once a dive's first dust is out */
 	Uint8	follow_flag ;	/* 3c9: the follow-up asked for during moves 4 and 5 */
 } PL1A_LOCAL ;
-#define	PL1A_LW( w )	( ( PL1A_LOCAL * )( w )->tlocal )
+#define	PL1A_LW( w )	( ( PL1A_LOCAL * )( w )->local_work )
 
 #endif

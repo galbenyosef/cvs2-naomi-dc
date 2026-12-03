@@ -17,7 +17,7 @@ static void shl32_move( PLAYER_WORK *ew ) ;
 static void shl32_00( PLAYER_WORK *ew ) ;
 static void move_0000( PLAYER_WORK *ew ) ;
 static void move_0001( PLAYER_WORK *ew ) ;
-static void shl32_01( PLAYER_WORK *ew ) ;
+static void type_1000( PLAYER_WORK *ew ) ;
 static void move_1000( PLAYER_WORK *ew ) ;
 static void type_2000( PLAYER_WORK *ew ) ;
 static void move_2000( PLAYER_WORK *ew ) ;
@@ -35,7 +35,7 @@ static void type_7000( PLAYER_WORK *ew ) ;
 static void move_7000( PLAYER_WORK *ew ) ;
 static void move_7001( PLAYER_WORK *ew ) ;
 static void pl20_eff_die( PLAYER_WORK *ew ) ;
-static void shl32_free( PLAYER_WORK *ew ) ;
+static void pl20_eff_erase( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
 /*			An effect of his, of kind type						*/
@@ -45,26 +45,26 @@ PLAYER_WORK *pl20_eff_set( PLAYER_WORK *w, Sint8 type, Sint8 no )
 	PLAYER_WORK *ew ;
 	PL_CHAR_HEAD *hd ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = pl20_eff_main ;
-		ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = pl20_eff_main ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 0 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 0 ;
 		ew->type = type ;
-		ew->sub_type = no ;
+		ew->type0 = no ;
 		ew->be_flag = 1 ;
-		ew->prio = w->prio ;
-		ew->sub_prio = -1 ;
-		hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-		EF32_WK( ew )->tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+		ew->obj_prio = w->obj_prio ;
+		ew->prio_level = -1 ;
+		hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+		EF32_WK( ew )->tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	}
 	return ew ;
 }
 
 /*==============================================================*/
 /*			Drawn at his size and colour; its steps wait while	*/
-/*			the opponent's sa_stop_flag is set					*/
+/*			the opponent's pl_special_req is set					*/
 /*==============================================================*/
 static void pl20_eff_main( PLAYER_WORK *ew )
 {
@@ -72,10 +72,10 @@ static void pl20_eff_main( PLAYER_WORK *ew )
 		shl32_init,
 		shl32_move,
 		pl20_eff_die,
-		shl32_free
+		pl20_eff_erase
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
@@ -85,22 +85,22 @@ static void pl20_eff_main( PLAYER_WORK *ew )
 	ew->scale.y = w->scale.y ;
 	ew->scale.z = w->scale.z ;
 	ew->col = w->col ;
-	ew->obj_flag = w->obj_flag ;
-	if( em->sa_stop_flag == 0 ) tbl[ew->routine_0]( ew ) ;
+	ew->draw_type = w->draw_type ;
+	if( em->pl_special_req == 0 ) tbl[ew->routine_0]( ew ) ;
 }
 
 /* his data and colours, then its kind's first step */
 static void shl32_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = 0 ;
-	ew->disp_flag = 1 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 5 ;
+	ew->table_bin = w->table_bin ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = 0 ;
+	ew->in_screen = 1 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 5 ;
 	shl32_move( ew ) ;
 }
 
@@ -108,7 +108,7 @@ static void shl32_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		shl32_00,
-		shl32_01,
+		type_1000,
 		type_2000,
 		type_3000,
 		type_4000,
@@ -126,25 +126,25 @@ static void shl32_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void shl32_00( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_0000_jp[] )( PLAYER_WORK *ew ) = {
 		move_0000,
 		move_0001,
 		pl20_eff_die,
-		shl32_free
+		pl20_eff_erase
 	} ;
 
-	tbl[ew->routine_1]( ew ) ;
+	type_0000_jp[ew->routine_1]( ew ) ;
 }
 
 /* picture 0, 70 behind him and 87 up, by his size */
 static void move_0000( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_1 ++ ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
-	if( ew->rl_flag ) ew->xyz.x.w.h -= ( Sint16 )-( w->scale.x * 70.0f ) ;
+	if( ew->chr_dir ) ew->xyz.x.w.h -= ( Sint16 )-( w->scale.x * 70.0f ) ;
 	else ew->xyz.x.w.h += ( Sint16 )-( w->scale.x * 70.0f ) ;
 	ew->xyz.y.w.h += ( Sint16 )( w->scale.y * 87.0f ) ;
 	ew->rate_x = 0x10000 ;
@@ -157,14 +157,14 @@ static void move_0000( PLAYER_WORK *ew )
 /* falling till it reaches the floor, then still */
 static void move_0001( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_2 ){
 	case 0 :
 		pl_rate_dir( ew ) ;
-		if( ew->xyz.y.w.h <= w->ground_y ){
+		if( ew->xyz.y.w.h <= w->land_pos ){
 			ew->routine_2 ++ ;
-			ew->xyz.y.w.h = w->ground_y ;
+			ew->xyz.y.w.h = w->land_pos ;
 			ew->timer0 = 16 ;
 		}
 		if( ew->cg_type == 0 ) ef_char_move( ew ) ;
@@ -175,27 +175,27 @@ static void move_0001( PLAYER_WORK *ew )
 	}
 }
 
-static void shl32_01( PLAYER_WORK *ew )
+static void type_1000( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_1000_jp[] )( PLAYER_WORK *ew ) = {
 		move_1000,
 		move_0001,
 		pl20_eff_die,
-		shl32_free
+		pl20_eff_erase
 	} ;
 
-	tbl[ew->routine_1]( ew ) ;
+	type_1000_jp[ew->routine_1]( ew ) ;
 }
 
 /* picture 1, 70 before him and 87 up, by his size */
 static void move_1000( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_1 ++ ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
-	if( ew->rl_flag ) ew->xyz.x.w.h -= ( Sint16 )( w->scale.x * 70.0f ) ;
+	if( ew->chr_dir ) ew->xyz.x.w.h -= ( Sint16 )( w->scale.x * 70.0f ) ;
 	else ew->xyz.x.w.h += ( Sint16 )( w->scale.x * 70.0f ) ;
 	ew->xyz.y.w.h += ( Sint16 )( w->scale.y * 87.0f ) ;
 	ew->rate_x = -0x10000 ;
@@ -211,28 +211,28 @@ static void move_1000( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type_2000( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_2000_jp[] )( PLAYER_WORK *ew ) = {
 		move_2000,
 		move_2001,
 		pl20_eff_die,
-		shl32_free
+		pl20_eff_erase
 	} ;
 
-	tbl[ew->routine_1]( ew ) ;
+	type_2000_jp[ew->routine_1]( ew ) ;
 }
 
 static void move_2000( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_1 ++ ;
-	ew->rl_flag = w->rl_flag ;
-	ew->xyz.x.w.h = scr_work.center_x.w.h ;
+	ew->chr_dir = w->chr_dir ;
+	ew->xyz.x.w.h = scroll_work.center_x.w.h ;
 	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	if( ew->rl_flag ) ew->xyz.x.w.h += ( Sint16 )( w->scale.x * 8.0f ) ;
+	if( ew->chr_dir ) ew->xyz.x.w.h += ( Sint16 )( w->scale.x * 8.0f ) ;
 	else ew->xyz.x.w.h -= ( Sint16 )( w->scale.x * 8.0f ) ;
-	ew->size_top = ew->size_bottom = 64 ;
-	ew->size_right = ew->size_left = 64 ;
+	ew->range_u = ew->range_d = 64 ;
+	ew->range_l = ew->range_r = 64 ;
 	ef_char_set( ew, EF32_WK( ew )->tbl, 2 ) ;
 }
 
@@ -240,7 +240,7 @@ static void move_2000( PLAYER_WORK *ew )
    screen */
 static void move_2001( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Sint16 x ;
 
 	switch( ew->routine_2 ){
@@ -273,34 +273,34 @@ static void move_2001( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type_3000( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_3000_jp[] )( PLAYER_WORK *ew ) = {
 		move_3000,
 		move_3001,
 		pl20_eff_die,
-		shl32_free
+		pl20_eff_erase
 	} ;
 
-	tbl[ew->routine_1]( ew ) ;
+	type_3000_jp[ew->routine_1]( ew ) ;
 }
 
 static void move_3000( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_1 ++ ;
-	ew->rl_flag = w->rl_flag ;
-	ew->xyz.x.w.h = scr_work.center_x.w.h ;
+	ew->chr_dir = w->chr_dir ;
+	ew->xyz.x.w.h = scroll_work.center_x.w.h ;
 	ew->xyz.y.w.h = w->xyz.y.w.h ;
-	if( ew->rl_flag ) ew->xyz.x.w.h -= ( Sint16 )( w->scale.x * 70.0f ) ;
+	if( ew->chr_dir ) ew->xyz.x.w.h -= ( Sint16 )( w->scale.x * 70.0f ) ;
 	else ew->xyz.x.w.h += ( Sint16 )( w->scale.x * 70.0f ) ;
-	ew->size_top = ew->size_bottom = 64 ;
-	ew->size_right = ew->size_left = 64 ;
+	ew->range_u = ew->range_d = 64 ;
+	ew->range_l = ew->range_r = 64 ;
 	ef_char_set( ew, EF32_WK( ew )->tbl, 3 ) ;
 }
 
 static void move_3001( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Sint16 x ;
 
 	switch( ew->routine_2 ){
@@ -330,25 +330,25 @@ static void move_3001( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type_4000( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_4000_jp[] )( PLAYER_WORK *ew ) = {
 		move_4000,
 		move_4001,
 		pl20_eff_die,
-		shl32_free
+		pl20_eff_erase
 	} ;
 
-	tbl[ew->routine_1]( ew ) ;
+	type_4000_jp[ew->routine_1]( ew ) ;
 }
 
 static void move_4000( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_1 ++ ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->ground_y ;
-	if( ew->rl_flag ) ew->xyz.x.w.h -= ( Sint16 )( w->scale.x * 48.0f ) ;
+	ew->xyz.y.w.h = w->land_pos ;
+	if( ew->chr_dir ) ew->xyz.x.w.h -= ( Sint16 )( w->scale.x * 48.0f ) ;
 	else ew->xyz.x.w.h += ( Sint16 )( w->scale.x * 48.0f ) ;
 	ew->rate_y = 0 ;
 	ew->rate_gy = 0x3000 ;
@@ -370,48 +370,48 @@ static void move_4001( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type_5000( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_5000_jp[] )( PLAYER_WORK *ew ) = {
 		move_5000,
 		move_5001,
 		pl20_eff_die,
-		shl32_free
+		pl20_eff_erase
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	tbl[ew->routine_1]( ew ) ;
-	ew->prio = w->prio ;
-	if( EF32_WK( ew )->cg_type_keep != 4 ) ew->sub_prio = -1 ;
-	else ew->sub_prio = 1 ;
+	type_5000_jp[ew->routine_1]( ew ) ;
+	ew->obj_prio = w->obj_prio ;
+	if( EF32_WK( ew )->cg_type_keep != 4 ) ew->prio_level = -1 ;
+	else ew->prio_level = 1 ;
 }
 
 /* his picture 4, unseen at first */
 static void move_5000( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	ew->routine_1 ++ ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	ef_char_set( ew, tbl, 4 ) ;
 	EF32_WK( ew )->cg_type_keep = 0 ;
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 }
 
 /* shown from his frame's cg_prm, for 120 frames at most of his move 8 */
 static void move_5001( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_2 ){
 	case 0 :
 		if( w->cg_prm == 0 ) break ;
 		ew->routine_2 ++ ;
 		ew->timer0 = 120 ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		ef_char_move( ew ) ;
 		if( w->cg_prm >= 0 && w->routine_2 == 8 ){
@@ -434,22 +434,22 @@ static void move_5001( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type_7000( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type_7000_jp[] )( PLAYER_WORK *ew ) = {
 		move_7000,
 		move_7001,
 		pl20_eff_die,
-		shl32_free
+		pl20_eff_erase
 	} ;
 
-	tbl[ew->routine_1]( ew ) ;
+	type_7000_jp[ew->routine_1]( ew ) ;
 }
 
 static void move_7000( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_1 ++ ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
 	EF32_WK( ew )->cg_type_keep = 0 ;
 	ew->timer0 = 0 ;
@@ -458,17 +458,17 @@ static void move_7000( PLAYER_WORK *ew )
 
 static void move_7001( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Sint8 end = 0 ;
 
 	if( w->rate_x < 0 || w->routine_2 != 8 ) end = 1 ;
 	else {
-		if( w->rl_flag ) ew->xyz.x.w.h = w->xyz.x.w.h - ( Sint16 )( w->scale.x * 80.0f ) ;
+		if( w->chr_dir ) ew->xyz.x.w.h = w->xyz.x.w.h - ( Sint16 )( w->scale.x * 80.0f ) ;
 		else ew->xyz.x.w.h = w->xyz.x.w.h + ( Sint16 )( w->scale.x * 80.0f ) ;
 		ef_char_move( ew ) ;
 		ew->timer0 ++ ;
 		ew->timer0 &= 1 ;
-		ew->disp_flag = ew->timer0 ;
+		ew->in_screen = ew->timer0 ;
 	}
 	if( end ) ew->routine_0 ++ ;
 }
@@ -476,10 +476,10 @@ static void move_7001( PLAYER_WORK *ew )
 static void pl20_eff_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 }
 
-static void shl32_free( PLAYER_WORK *ew )
+static void pl20_eff_erase( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }

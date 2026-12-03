@@ -14,14 +14,14 @@ void fog_init( int no )
 	int n ;
 
 	n = fog_no_tbl[no] ;
-	fog_work.no = n ;
+	fog_work.fog_type = n ;
 	if( n != -1 ){
-		fog_work.on = 1 ;
-		fog_work.density = fog_density_tbl[n] ;
-		fog_work.len = fog_len_tbl[n] ;
-		fog_work.col = ( fog_col_tbl[n][0] << 16 ) | ( fog_col_tbl[n][1] << 8 ) | fog_col_tbl[n][2] ;
+		fog_work.scrn_flag = 1 ;
+		fog_work.fdensity = fog_density_tbl[n] ;
+		fog_work.fogi = fog_len_tbl[n] ;
+		fog_work.fcol = ( fog_col_tbl[n][0] << 16 ) | ( fog_col_tbl[n][1] << 8 ) | fog_col_tbl[n][2] ;
 	}
-	else fog_work.on = 0 ;
+	else fog_work.scrn_flag = 0 ;
 	fog_table_set() ;
 	fog_disp() ;
 }
@@ -29,18 +29,18 @@ void fog_init( int no )
 /****************************************************************/
 /*			Does nothing										*/
 /****************************************************************/
-void dbg_disp( void )
+void fog_move( void )
 {
 }
 
 /****************************************************************/
 /*			The stage's fog										*/
 /****************************************************************/
-void stg_fog_set( void )
+void fog_set_stage( void )
 {
 	int no ;
 
-	no = stage_no ;
-	if( stage_no == 4 && Sys->round_no >= 1 ) no = 11 ;
+	no = stage_type ;
+	if( stage_type == 4 && Sys->round >= 1 ) no = 11 ;
 	fog_init( no + 8 ) ;
 }

@@ -9,6 +9,6 @@ typedef union {
 		Uint8	counter_flag ;	/* 3c5: set when his counter super combo has caught an attack */
 	} f ;
 } PL23_LOCAL ;
-#define	PL23_LW( w )	( ( PL23_LOCAL * )&( w )->tlocal[0] )
+#define	PL23_LW( w )	( ( PL23_LOCAL * )&( w )->local_work[0] )
 
 #endif

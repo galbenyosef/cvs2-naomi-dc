@@ -5,32 +5,32 @@
 #include "ef_char.h"
 
 static void pshl2f_move( PLAYER_WORK *ew ) ;
-static void grenade_main( PLAYER_WORK *ew ) ;
-static void grenade_init( PLAYER_WORK *ew ) ;
-static void grenade_move( PLAYER_WORK *ew ) ;
-static void grenade_hit( PLAYER_WORK *ew ) ;
+static void pshl2f0_move( PLAYER_WORK *ew ) ;
+static void pshl2f0_int( PLAYER_WORK *ew ) ;
+static void pshl2f0_mov( PLAYER_WORK *ew ) ;
+static void pshl2f0_die( PLAYER_WORK *ew ) ;
 static void pshl2f0_die0( PLAYER_WORK *ew ) ;
 static void pshl2f0_die1( PLAYER_WORK *ew ) ;
 static void pshl2f0_die2( PLAYER_WORK *ew ) ;
 static void pshl2f0_ers( PLAYER_WORK *ew ) ;
 static void pshl2f1_move( PLAYER_WORK *ew ) ;
+static void pshl2f1_int( PLAYER_WORK *ew ) ;
 static void pshl2f1_mov( PLAYER_WORK *ew ) ;
-static void mine_move( PLAYER_WORK *ew ) ;
 static void pshl2f1_free00( PLAYER_WORK *ew ) ;
 static void pshl2f1_free01( PLAYER_WORK *ew ) ;
 static void pshl2f1_free02( PLAYER_WORK *ew ) ;
 static void pshl2f1_die( PLAYER_WORK *ew ) ;
 static void pshl2f1_ers( PLAYER_WORK *ew ) ;
 static void pshl2f2_move( PLAYER_WORK *ew ) ;
+static void pshl2f2_int( PLAYER_WORK *ew ) ;
 static void pshl2f2_mov( PLAYER_WORK *ew ) ;
-static void blast_move( PLAYER_WORK *ew ) ;
-static void blast_hit( PLAYER_WORK *ew ) ;
-static void blast_free( PLAYER_WORK *ew ) ;
-static void rolento_init( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 flag ) ;
-static void rolento_char_set( PLAYER_WORK *ew, Uint32 no ) ;
-static void rolento_move( PLAYER_WORK *ew ) ;
+static void pshl2f2_die( PLAYER_WORK *ew ) ;
+static void pshl2f2_ers( PLAYER_WORK *ew ) ;
+static void pshl2f_init_comn( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 flag ) ;
+static void pshl2f_char_set( PLAYER_WORK *ew, Uint32 no ) ;
+static void pshl2f_rate_sub( PLAYER_WORK *ew ) ;
 static int pshl2f_pl_atck_ck( PLAYER_WORK *ew ) ;
-static void rolento_routine_set( PLAYER_WORK *ew, Sint8 r0, Sint8 r1, Sint8 r2, Sint8 r3 ) ;
+static void pshl2f_routine( PLAYER_WORK *ew, Sint8 r0, Sint8 r1, Sint8 r2, Sint8 r3 ) ;
 
 /****************************************************************/
 /*			A shot of Rolento's set, by its type and kind, one	*/
@@ -41,23 +41,23 @@ PLAYER_WORK *pshl2f_set( PLAYER_WORK *w, Uint8 type, Uint8 no )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_hitck( 0, W_SHOT, 0 ) ) ){
+	if( ( ew = Pull_hitck( NULL, W_SHOT, 0 ) ) ){
 		ew->be_flag = 1 ;
-		ew->work_func = pshl2f_move ;
-		ew->master_w = w ;
+		ew->jmp_addr = pshl2f_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 1 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 1 ;
 		ew->type = type ;
-		ew->sub_type = no ;
+		ew->type0 = no ;
 		ew->atck_level = w->atck_level ;
 		ew->dm_rate = w->dm_rate ;
 		ew->master_id = w->master_id ;
-		ew->orig_combo_timer = w->orig_combo_timer ;
-		w->shot_out_cnt ++ ;
-		ew->prio = 2 ;
+		ew->oricom_flag = w->oricom_flag ;
+		w->pl_shl_cnt ++ ;
+		ew->obj_prio = 2 ;
 	}
-	w->shot_w = ew ;
+	w->pl_shl_adrs = ew ;
 	return ew ;
 }
 
@@ -67,26 +67,26 @@ PLAYER_WORK *pshl2f_set( PLAYER_WORK *w, Uint8 type, Uint8 no )
 /*==============================================================*/
 static void pshl2f_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		grenade_main,
+	static void ( *pshl2f_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+		pshl2f0_move,
 		pshl2f1_move,
 		pshl2f2_move
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( w->pl_type != ew->pl_type ) Push_hitck( ew ) ;
-	else tbl[ew->type]( ew ) ;
+	else pshl2f_move_jmp_tbl[ew->type]( ew ) ;
 }
 
 /*==============================================================*/
 /*			A grenade, by step									*/
 /*==============================================================*/
-static void grenade_main( PLAYER_WORK *ew )
+static void pshl2f0_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		grenade_init,
-		grenade_move,
-		grenade_hit,
+		pshl2f0_int,
+		pshl2f0_mov,
+		pshl2f0_die,
 		pshl2f0_ers
 	} ;
 
@@ -94,11 +94,11 @@ static void grenade_main( PLAYER_WORK *ew )
 }
 
 /*--------------------------------------------------------------*/
-/*			At his hand by its kind (sub_type), its speeds		*/
+/*			At his hand by its kind (type0), its speeds		*/
 /*			by its kind; the offsets its setter left in			*/
 /*			rate_x and rate_y kept in timer0 and timer1			*/
 /*--------------------------------------------------------------*/
-static void grenade_init( PLAYER_WORK *ew )
+static void pshl2f0_int( PLAYER_WORK *ew )
 {
 	static Sint16 pos_tbl[7 * 2] = {	/* x and y, by kind */
 		30, 45,
@@ -127,30 +127,30 @@ static void grenade_init( PLAYER_WORK *ew )
 		0, 0x97e00, -0x50000, -0x7e00,
 		0x30000, -0x30000, -0x30000, 0
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Sint8 i ;
 
-	rolento_init( ew, w, 0 ) ;
+	pshl2f_init_comn( ew, w, 0 ) ;
 	ew->timer0 = ew->rate_x >> 16 ;
 	ew->timer1 = ew->rate_y >> 16 ;
-	ew->vitality = ew->vital_old = 0 ;
+	ew->damage_new = ew->damage_old = 0 ;
 	pshl_tbl_set( ew, 0 ) ;
-	i = ew->sub_type * 4 ;
-	rolento_char_set( ew, char_tbl[i + 1] ) ;
+	i = ew->type0 * 4 ;
+	pshl2f_char_set( ew, char_tbl[i + 1] ) ;
 	ew->rate_x = spd_tbl[i ++] ;
 	ew->rate_y = spd_tbl[i ++] ;
 	ew->rate_gx = spd_tbl[i ++] ;
 	ew->rate_gy = spd_tbl[i] ;
-	if( ew->rl_flag == 0 ){
+	if( ew->chr_dir == 0 ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
 	}
 	ew->xyz = w->xyz ;
-	i = ew->sub_type * 2 ;
-	if( !ew->rl_flag ) ew->xyz.x.w.h -= pos_tbl[i ++] ;
+	i = ew->type0 * 2 ;
+	if( !ew->chr_dir ) ew->xyz.x.w.h -= pos_tbl[i ++] ;
 	else ew->xyz.x.w.h += pos_tbl[i ++] ;
 	ew->xyz.y.w.h += pos_tbl[i] ;
-	grenade_move( ew ) ;
+	pshl2f0_mov( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -160,30 +160,30 @@ static void grenade_init( PLAYER_WORK *ew )
 /*			frame says (the kinds from 3 on); gone once off		*/
 /*			the screen											*/
 /*--------------------------------------------------------------*/
-static void grenade_move( PLAYER_WORK *ew )
+static void pshl2f0_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	if( pshl_hit_stop_ck( ew ) ) return ;
-	if( !pl_sa_freeze_ck() && !Sys->pl_stop ){
+	if( !special_req_ck() && !Sys->slow_busy_flag ){
 		if( pshl2f_pl_atck_ck( ew ) ){
-			rolento_routine_set( ew, 2, 0, 0, 0 ) ;
-			if( ew->sub_type == 6 && em->pl_type == PL_HIBIKI ) CpSnd_wk_vo_Req( ew, 36 ) ;
+			pshl2f_routine( ew, 2, 0, 0, 0 ) ;
+			if( ew->type0 == 6 && em->pl_type == PL_HIBIKI ) CpSnd_wk_vo_Req( ew, 36 ) ;
 		}
-		if( ew->sub_type >= 3 && ew->cg_type ){
+		if( ew->type0 >= 3 && ew->cg_type ){
 			ew->cg_type = 0 ;
-			if( !ew->rl_flag ) ew->xyz.x.w.h = em->xyz.x.w.h + ew->timer0 ;
+			if( !ew->chr_dir ) ew->xyz.x.w.h = em->xyz.x.w.h + ew->timer0 ;
 			else ew->xyz.x.w.h = em->xyz.x.w.h - ew->timer0 ;
 			ew->xyz.y.w.h += ew->timer1 ;
 		}
 		ew->xyz.x.l += ew->rate_x ;
 		ew->xyz.y.l += ew->rate_y ;
 		ew->rate_y += ew->rate_gy ;
-		if( ew->xyz.y.w.h < w->ground_y ){
-			ew->xyz.y.w.h = w->ground_y ;
+		if( ew->xyz.y.w.h < w->land_pos ){
+			ew->xyz.y.w.h = w->land_pos ;
 			ew->xyz.y.w.l = 0 ;
-			rolento_routine_set( ew, 2, 0, 0, 0 ) ;
+			pshl2f_routine( ew, 2, 0, 0, 0 ) ;
 			CpSnd_wk_vo_Req( ew, 45 ) ;
 		}
 		shell_char_move( ew ) ;
@@ -198,16 +198,16 @@ static void grenade_move( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Its burst, by step, shown every other frame			*/
 /*==============================================================*/
-static void grenade_hit( PLAYER_WORK *ew )
+static void pshl2f0_die( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pshl2f0_die_tbl[] )( PLAYER_WORK *ew ) = {
 		pshl2f0_die0,
 		pshl2f0_die1,
 		pshl2f0_die2
 	} ;
 
-	tbl[ew->routine_1]( ew ) ;
-	ew->disp_flag ^= 1 ;
+	pshl2f0_die_tbl[ew->routine_1]( ew ) ;
+	ew->in_screen ^= 1 ;
 }
 
 /*--------------------------------------------------------------*/
@@ -216,15 +216,15 @@ static void grenade_hit( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void pshl2f0_die0( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_1 ++ ;
-	w->shot_w = 0 ;
-	if( ew->att_hit_ok != 0 && ew->att_hit_ok != -2 ) rolento_routine_set( ew, 3, 0, 0, 0 ) ;
+	w->pl_shl_adrs = 0 ;
+	if( ew->hit_flag != 0 && ew->hit_flag != -2 ) pshl2f_routine( ew, 3, 0, 0, 0 ) ;
 	else {
 		ew->rate_y = 0xa0000 ;
 		ew->rate_gy = -0x10000 ;
-		rolento_char_set( ew, 3 ) ;
+		pshl2f_char_set( ew, 3 ) ;
 	}
 }
 
@@ -233,13 +233,13 @@ static void pshl2f0_die0( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void pshl2f0_die1( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->xyz.y.l += ew->rate_y ;
 	ew->rate_y += ew->rate_gy ;
-	if( ew->xyz.y.w.h < w->ground_y ){
+	if( ew->xyz.y.w.h < w->land_pos ){
 		ew->routine_1 ++ ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
 		ew->rate_y = 0x20000 ;
 		ew->rate_gy = -0x4000 ;
@@ -252,13 +252,13 @@ static void pshl2f0_die1( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void pshl2f0_die2( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->xyz.y.l += ew->rate_y ;
 	ew->rate_y += ew->rate_gy ;
-	if( ew->xyz.y.w.h < w->ground_y ){
-		rolento_routine_set( ew, 3, 0, 0, 0 ) ;
-		ew->xyz.y.w.h = w->ground_y ;
+	if( ew->xyz.y.w.h < w->land_pos ){
+		pshl2f_routine( ew, 3, 0, 0, 0 ) ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
 	}
 	shell_char_move( ew ) ;
@@ -270,29 +270,29 @@ static void pshl2f0_die2( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void pshl2f0_ers( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	if( -- w->shot_out_cnt == 0 ) w->shot_w = 0 ;
+	if( -- w->pl_shl_cnt == 0 ) w->pl_shl_adrs = 0 ;
 	Push_hitck( ew ) ;
 }
 
 /*==============================================================*/
-/*			A mine, by step; gone at once while Sys's finish_timer	*/
-/*			is -1												*/
+/*			A mine, by step; gone at once while Sys's			*/
+/*			akebono_timer is -1									*/
 /*==============================================================*/
 static void pshl2f1_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+		pshl2f1_int,
 		pshl2f1_mov,
-		mine_move,
 		pshl2f1_die,
 		pshl2f1_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	if( Sys->finish_timer == -1 ){
-		w->shot_w = 0 ;
-		w->shot_out_cnt -- ;
+	if( Sys->akebono_timer == -1 ){
+		w->pl_shl_adrs = 0 ;
+		w->pl_shl_cnt -- ;
 		Push_hitck( ew ) ;
 		return ;
 	}
@@ -302,38 +302,38 @@ static void pshl2f1_move( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			At him, thrown up and ahead							*/
 /*--------------------------------------------------------------*/
-static void pshl2f1_mov( PLAYER_WORK *ew )
+static void pshl2f1_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	rolento_init( ew, w, 0 ) ;
-	ew->vitality = ew->vital_old = 0 ;
+	pshl2f_init_comn( ew, w, 0 ) ;
+	ew->damage_new = ew->damage_old = 0 ;
 	pshl_tbl_set( ew, 1 ) ;
 	ew->xyz = w->xyz ;
 	ew->jump_flag = 0 ;
 	ew->rate_y = 0x100000 ;
 	ew->rate_gy = -0x18000 ;
 	ew->rate_gx = 0 ;
-	ew->rate_x = ew->rl_flag == 0 ? -0x12000 : 0x12000 ;
+	ew->rate_x = ew->chr_dir == 0 ? -0x12000 : 0x12000 ;
 	ew->xyz.y.w.h ++ ;
-	rolento_char_set( ew, 4 ) ;
-	mine_move( ew ) ;
+	pshl2f_char_set( ew, 4 ) ;
+	pshl2f1_mov( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			By step, held while the screen stops; gone once		*/
 /*			off the screen										*/
 /*--------------------------------------------------------------*/
-static void mine_move( PLAYER_WORK *ew )
+static void pshl2f1_mov( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pshl2f1_mov_jmp[] )( PLAYER_WORK *ew ) = {
 		pshl2f1_free00,
 		pshl2f1_free01,
 		pshl2f1_free02
 	} ;
 
 	if( pshl_hit_stop_ck( ew ) ) return ;
-	if( !pl_sa_freeze_ck() && !Sys->pl_stop ) tbl[ew->routine_2]( ew ) ;
+	if( !special_req_ck() && !Sys->slow_busy_flag ) pshl2f1_mov_jmp[ew->routine_2]( ew ) ;
 	if( !screen_lr_ck( ew ) ){
 		ew->routine_0 ++ ;
 		ew->be_flag = 2 ;
@@ -345,16 +345,16 @@ static void mine_move( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void pshl2f1_free00( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	rolento_move( ew ) ;
-	if( ew->xyz.y.w.h < w->ground_y ){
+	pshl2f_rate_sub( ew ) ;
+	if( ew->xyz.y.w.h < w->land_pos ){
 		ew->routine_2 ++ ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
 		ew->rate_y = 0 ;
 		ew->rate_gy = 0 ;
-		rolento_char_set( ew, 5 ) ;
+		pshl2f_char_set( ew, 5 ) ;
 	}
 	else shell_char_move( ew ) ;
 }
@@ -365,13 +365,13 @@ static void pshl2f1_free00( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 static void pshl2f1_free01( PLAYER_WORK *ew )
 {
-	rolento_move( ew ) ;
+	pshl2f_rate_sub( ew ) ;
 	if( ew->cg_end_flag < 0 ){
 		ew->routine_2 ++ ;
-		shl47_spark_set( ew ) ;
+		pshl2f1_exp0_pull( ew ) ;
 		pshl2f1_exp1_pull( ew ) ;
 		pshl2f1_exp1_pull( ew ) ;
-		rolento_char_set( ew, ew->atck_level + 12 ) ;
+		pshl2f_char_set( ew, ew->atck_level + 12 ) ;
 	}
 	else shell_char_move( ew ) ;
 }
@@ -383,7 +383,7 @@ static void pshl2f1_free02( PLAYER_WORK *ew )
 {
 	if( ew->cg_end_flag < 0 ){
 		ew->be_flag = 2 ;
-		rolento_routine_set( ew, 2, 0, 0, 0 ) ;
+		pshl2f_routine( ew, 2, 0, 0, 0 ) ;
 	}
 	else shell_char_move( ew ) ;
 }
@@ -393,20 +393,20 @@ static void pshl2f1_free02( PLAYER_WORK *ew )
 /*==============================================================*/
 static void pshl2f1_die( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	rolento_routine_set( ew, 3, 0, 0, 0 ) ;
+	pshl2f_routine( ew, 3, 0, 0, 0 ) ;
 	ew->be_flag = 2 ;
-	w->shot_w = 0 ;
-	w->shot_out_cnt -- ;
+	w->pl_shl_adrs = 0 ;
+	w->pl_shl_cnt -- ;
 }
 
 /*--------------------------------------------------------------*/
 static void pshl2f1_ers( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	if( w->shot_w == ew ) w->shot_w = 0 ;
+	if( w->pl_shl_adrs == ew ) w->pl_shl_adrs = 0 ;
 	Push_hitck( ew ) ;
 }
 
@@ -414,17 +414,17 @@ static void pshl2f1_ers( PLAYER_WORK *ew )
 /*			A blow's spark 16 up from a work of his, with its	*/
 /*			sound												*/
 /****************************************************************/
-void shl47_spark_set( register PLAYER_WORK *ew )
+void pshl2f1_exp0_pull( register PLAYER_WORK *ew )
 {
 #ifdef CVS2_REV2
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 #endif
 	ef_bomb_set( ew, 0, 16 ) ;
 	CpSnd_cw_vo_Req( ew, 81 ) ;
 #ifdef CVS2_REV2
-	Vib_req( em->char_side, 4 ) ;	/* the other fighter's pad shakes */
+	Vib_req( em->pl_no, 4 ) ;	/* the other fighter's pad shakes */
 #endif
 }
 
@@ -460,21 +460,21 @@ void pshl2f1_exp1_pull( register PLAYER_WORK *ew )
 
 /*==============================================================*/
 /*			A blast's hit, by step; gone at once while Sys's	*/
-/*			unk_11c is -1										*/
+/*			akebono_timer is -1									*/
 /*==============================================================*/
 static void pshl2f2_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+		pshl2f2_int,
 		pshl2f2_mov,
-		blast_move,
-		blast_hit,
-		blast_free
+		pshl2f2_die,
+		pshl2f2_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	if( Sys->finish_timer == -1 ){
-		w->shot_w = 0 ;
-		w->shot_out_cnt -- ;
+	if( Sys->akebono_timer == -1 ){
+		w->pl_shl_adrs = 0 ;
+		w->pl_shl_cnt -- ;
 		Push_hitck( ew ) ;
 		return ;
 	}
@@ -484,32 +484,32 @@ static void pshl2f2_move( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			At him												*/
 /*--------------------------------------------------------------*/
-static void pshl2f2_mov( PLAYER_WORK *ew )
+static void pshl2f2_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	rolento_init( ew, w, 0 ) ;
-	ew->vitality = ew->vital_old = 0 ;
+	pshl2f_init_comn( ew, w, 0 ) ;
+	ew->damage_new = ew->damage_old = 0 ;
 	pshl_tbl_set( ew, 2 ) ;
 	ew->xyz = w->xyz ;
 	ew->jump_flag = 0 ;
-	rolento_char_set( ew, 16 ) ;
-	blast_move( ew ) ;
+	pshl2f_char_set( ew, 16 ) ;
+	pshl2f2_mov( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			At the effect that set it (its unk_14) while that	*/
 /*			is in its step 3, till its animation ends			*/
 /*--------------------------------------------------------------*/
-static void blast_move( PLAYER_WORK *ew )
+static void pshl2f2_mov( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *ef = ew->ef_w ;
 
 	if( pshl_hit_stop_ck( ew ) ) return ;
 	if( ef->routine_1 != 3 ) return ;
 	ew->xyz = ef->xyz ;
-	if( pl_sa_freeze_ck() ) return ;
-	if( Sys->pl_stop ) return ;
+	if( special_req_ck() ) return ;
+	if( Sys->slow_busy_flag ) return ;
 	shell_char_move( ew ) ;
 	if( ew->cg_end_flag < 0 ){
 		ew->be_flag = 2 ;
@@ -520,21 +520,21 @@ static void blast_move( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Its hit: no longer his shot_w						*/
 /*==============================================================*/
-static void blast_hit( PLAYER_WORK *ew )
+static void pshl2f2_die( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
 	ew->be_flag = 2 ;
-	w->shot_w = 0 ;
+	w->pl_shl_adrs = 0 ;
 }
 
 /*--------------------------------------------------------------*/
-static void blast_free( PLAYER_WORK *ew )
+static void pshl2f2_ers( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	if( -- w->shot_out_cnt == 0 ) w->shot_w = 0 ;
+	if( -- w->pl_shl_cnt == 0 ) w->pl_shl_adrs = 0 ;
 	Push_hitck( ew ) ;
 }
 
@@ -542,45 +542,45 @@ static void blast_free( PLAYER_WORK *ew )
 /*			A shot's first step: his data, the boxes flag says	*/
 /*			(1, 2 and 4), his colours and facing, at full size	*/
 /*--------------------------------------------------------------*/
-static void rolento_init( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 flag )
+static void pshl2f_init_comn( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 flag )
 {
 	ew->routine_0 ++ ;
 	ew->routine_1 = 0 ;
-	ew->disp_flag = 1 ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->in_screen = 1 ;
+	ew->table_bin = w->table_bin ;
 	ew->shell_vs_refrect = ( flag & 1 ) >> 0 ;
 	ew->baigaeshi_ok = ( flag & 2 ) >> 1 ;
 	ew->repel_ok = ( flag & 4 ) >> 2 ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
-	ew->obj_flag = 0 ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
+	ew->draw_type = 0 ;
 	ew->col.a = ew->col.r = ew->col.g = ew->col.b = 1.0f ;
 	ew->scale.x = ew->scale.y = ew->scale.z = 1.0f ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 5 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 5 ;
 }
 
 /*--------------------------------------------------------------*/
 /*			A picture of his shots' set							*/
 /*--------------------------------------------------------------*/
-static void rolento_char_set( PLAYER_WORK *ew, Uint32 no )
+static void pshl2f_char_set( PLAYER_WORK *ew, Uint32 no )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->shot_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->shot_tbl + w->table_bin->bin_tbl ) ;
 	shell_char_set( ew, tbl, no ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			On by its speeds, and its speeds by their changes	*/
 /*--------------------------------------------------------------*/
-static void rolento_move( PLAYER_WORK *ew )
+static void pshl2f_rate_sub( PLAYER_WORK *ew )
 {
 	ew->xyz.x.l += ew->rate_x ;
 	ew->rate_x += ew->rate_gx ;
@@ -598,17 +598,17 @@ static int pshl2f_pl_atck_ck( PLAYER_WORK *ew )
 	HIT_BOX *at ;
 	HIT_DATA *hd ;
 
-	em = ew->master_id == 0 ? &pl_work[1] : &pl_work[0] ;
-	if( em->cg_adrs->atck_no ){
-		at = &ew->body_box_tbl0[ew->frame_box->body_box0] ;
-		hd = &em->hit_data_tbl[em->cg_adrs->atck_no] ;
+	em = ew->master_id == 0 ? &player_work[1] : &player_work[0] ;
+	if( em->code_ptr->atck_no ){
+		at = &ew->head_tbl_ptr[ew->pat_tbl_ptr->head] ;
+		hd = &em->atck_tbl_ptr[em->code_ptr->atck_no] ;
 		if( hit_range_ck( ew, em, at, &hd->box ) == 1 ) return 1 ;
 	}
 	return 0 ;
 }
 
 /*--------------------------------------------------------------*/
-static void rolento_routine_set( PLAYER_WORK *ew, Sint8 r0, Sint8 r1, Sint8 r2, Sint8 r3 )
+static void pshl2f_routine( PLAYER_WORK *ew, Sint8 r0, Sint8 r1, Sint8 r2, Sint8 r3 )
 {
 	ew->routine_0 = r0 ;
 	ew->routine_1 = r1 ;

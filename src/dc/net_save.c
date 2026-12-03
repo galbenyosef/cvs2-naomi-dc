@@ -8,26 +8,25 @@
 
 extern PLAYER_WORK *tk_eff_set( Uint8 kind, Sint16 no, void ( *func )( PLAYER_WORK *w ) ) ;	/* this module declared the kind unsigned */
 extern void tk_eff_dummy( PLAYER_WORK *w ) ;
-extern void net_blink_init( PLAYER_WORK *w ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
-extern Sint8 net_sel_move( Uint8 *p, Uint8 a, int b ) ;	/* a choice moved by the keys */
+extern void netInit_Cursor( PLAYER_WORK *w ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
+extern Sint8 tk_lever_ck( Uint8 *p, Uint8 a, int b ) ;	/* a choice moved by the keys */
 extern void tk_bg_set( void ) ;
-extern Sint16 net_trg_ck( int key ) ;
+extern Sint16 tk_sw_on_ck( int key ) ;
 extern void Sound_Heart_SYSTEM( int a, int b ) ;
-extern void net_mdm_mark_set( void ) ;
+extern void net_time_disp( void ) ;
 extern Sint32 Task_bar_ck( void ) ;
 extern void nwDispStr_Html( Float x, Float y, Float z, char *str ) ;
-extern void net_scr_reset( Uint8 flag ) ;
-extern void net_gauge_close( void ) ;
+extern void nwReload_LobbyChar( Uint8 flag ) ;
+extern void nwErase_ProgressBar( void ) ;
 extern Sint32 replay_save_move( void ) ;	/* the last match's replay saved: nonzero once done */
 extern void nwReq_DownLoadData( Uint8 no ) ;
-extern void fade_set( int col, int time, int out ) ;
-extern void file_data_set( int kind, void *data ) ;
+extern void download_data_set( int kind, void *data ) ;
 extern char *strstr( const char *s1, const char *s2 ) ;
 
-extern Sint8 net_call_ok ;
-extern Uint8 *net_file_p ;	/* the file's bytes, as they are checked or sent */
+extern Sint8 Hear_Come_Enable ;
+extern Uint8 *download_ptr ;	/* the file's bytes, as they are checked or sent */
 extern Uint8 net_file_cnt ;	/* the files to take */
 extern char net_file_line[3][768] ;	/* their lines */
 extern char net_file_name[3][128] ;	/* and their names */
@@ -36,7 +35,7 @@ extern Uint32 net_file_sum ;	/* its sum */
 extern Uint8 net_disp_set ;	/* set when a step chose this frame's drawing */
 extern Uint8 net_wk_moved ;	/* set when a step moved the works itself */
 extern Uint8 net_card_busy ;
-extern Uint8 net_mes_decided ;
+extern Uint8 dialog_signal ;
 
 Float net_save_dummy[4] = { 0.0f, 0.0f, 0.0f, 0.0f } ;	/* not read */
 Float net_file_lines_pos[6] = { 104.0f, 115.0f, 104.0f, 229.0f, 104.0f, 343.0f } ;	/* the files' lines */
@@ -55,16 +54,16 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 		Set_DownLoadChar( file ) ;
 		break ;
 	case 1 :
-		net_call_ok = 1 ;
+		Hear_Come_Enable = 1 ;
 		if( !Task_bar_ck() ){
-			net_sel_move( &file->sel_no, net_file_cnt, SEL_UD_STOP ) ;
-			if( net_trg_ck( 0x1010 ) ){
+			tk_lever_ck( &file->sel_no, net_file_cnt, SEL_UD_STOP ) ;
+			if( tk_sw_on_ck( 0x1010 ) ){
 				file->routine_0 ++ ;
 				file->mes_no = 1 ;
 				file->timer = 16 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			}
-			else if( net_trg_ck( KEY_MK ) ){
+			else if( tk_sw_on_ck( KEY_MK ) ){
 				if( file->sel_no != net_file_cnt ){
 					file->sel_no = net_file_cnt ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
@@ -86,7 +85,7 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 		switch( file->routine_1 ){
 		case 0 :
 			file->routine_1 ++ ;
-			net_call_ok = 0 ;
+			Hear_Come_Enable = 0 ;
 			file->yes_no = 1 ;
 			file->timer = 32 ;
 			tk_disp_dialog2( 4, &file->yes_no ) ;
@@ -96,18 +95,18 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 			if( file->timer < 0 ) file->routine_1 ++ ;
 			break ;
 		case 2 :
-			net_sel_move( &file->yes_no, 1, SEL_UD_STOP ) ;
-			if( net_trg_ck( 0x1010 ) ){
-				net_mes_decided = 1 ;
+			tk_lever_ck( &file->yes_no, 1, SEL_UD_STOP ) ;
+			if( tk_sw_on_ck( 0x1010 ) ){
+				dialog_signal = 1 ;
 				file->routine_1 ++ ;
 				file->timer = 16 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			}
-			else if( net_trg_ck( KEY_MK ) ){
+			else if( tk_sw_on_ck( KEY_MK ) ){
 				file->routine_0 = 1 ;
 				file->routine_1 = 0 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-				net_mes_answer( 4 ) ;
+				tk_erase_dialog( 4 ) ;
 			}
 			break ;
 		case 3 :
@@ -115,7 +114,7 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 			if( file->timer < 0 ){
 				file->routine_1 ++ ;
 				file->timer = 12 ;
-				net_mes_answer( 4 ) ;
+				tk_erase_dialog( 4 ) ;
 			}
 			break ;
 		case 4 :
@@ -155,8 +154,8 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 			if( file->timer >= 0 ) break ;
 			file->routine_1 ++ ;
 			file->timer = 12 ;
-			net_mes_answer( 6 ) ;
-			net_gauge_close() ;
+			tk_erase_dialog( 6 ) ;
+			nwErase_ProgressBar() ;
 			break ;
 		case 4 :
 			file->timer -- ;
@@ -164,7 +163,7 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 				if( !net_file_sum_ck( NET_FILE_BUFF ) || file->file_err ){
 					file->routine_0 ++ ;
 					file->routine_1 = 0 ;
-					net_call_ok = 1 ;
+					Hear_Come_Enable = 1 ;
 				}
 				else {
 					file->routine_0 = 6 ;
@@ -186,7 +185,7 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 			if( file->timer < 0 ){
 				file->routine_1 ++ ;
 				file->timer = 12 ;
-				net_mes_answer( 9 ) ;
+				tk_erase_dialog( 9 ) ;
 			}
 			break ;
 		case 2 :
@@ -209,7 +208,7 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 			if( file->timer < 0 ){
 				file->routine_1 ++ ;
 				file->timer = 12 ;
-				net_mes_answer( 13 ) ;
+				tk_erase_dialog( 13 ) ;
 			}
 			break ;
 		case 2 :
@@ -224,13 +223,13 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 		switch( file->routine_1 ){
 		case 0 :
 			file->routine_1 ++ ;
-			Sys->routine_2 = 0 ;
+			Sys->r_no_5 = 0 ;
 			memory_card_move_init() ;
 			if( strstr( net_file_name[file->sel_no], ".SYS" ) ) file->mode = 0 ;
 			else file->mode = 1 ;
 			file->timer = 20 ;
-			fade_set( -1, 20, 1 ) ;
-			file_data_set( file->mode, NET_FILE_BUFF ) ;
+			screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
+			download_data_set( file->mode, NET_FILE_BUFF ) ;
 			break ;
 		case 1 :
 			file->timer -- ;
@@ -242,7 +241,7 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 				net_card_busy = 1 ;
 				if( !memory_card_move( CARD_SYS | CARD_SAVE ) ){
 					net_disp_set = 1 ;
-					SysTransSet( scene_disp_c ) ;
+					GameTransSet( scene_disp_c ) ;
 					return -1 ;
 				}
 			}
@@ -253,17 +252,17 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 				if( !replay_save_move() ) return -1 ;
 			}
 			file->routine_1 ++ ;
-			net_scr_reset( 1 ) ;
+			nwReload_LobbyChar( 1 ) ;
 			Set_DownLoadChar( file ) ;
 			file->timer = 20 ;
-			fade_set( -1, 20, 0 ) ;
+			screen_fade_set( -1, 20, SCREEN_FADE_IN ) ;
 			break ;
 		case 3 :
 			file->timer -- ;
 			if( file->timer >= 0 ) break ;
 			file->routine_0 = 1 ;
 			file->routine_1 = 0 ;
-			net_call_ok = 1 ;
+			Hear_Come_Enable = 1 ;
 			break ;
 		}
 		break ;
@@ -290,8 +289,8 @@ void Set_DownLoadChar( NET_FILE *file )
 	for( i = 0 ; i < 3 ; i ++ ){
 		if( net_file_cnt <= i ){
 			w = tk_eff_set( 1, 28, tk_eff_dummy ) ;
-			w->disp_flag = 1 ;
-			w->obj_flag |= OBJ_SCALE ;
+			w->in_screen = 1 ;
+			w->draw_type |= OBJ_SCALE ;
 			w->pos.x = 0.0f ;
 			w->pos.y = pos_tbl[i] ;
 			w->pos.z = 1.5f ;
@@ -299,7 +298,7 @@ void Set_DownLoadChar( NET_FILE *file )
 			w->scale.y = 1.0f ;
 		}
 	}
-	net_mdm_mark_set() ;
+	net_time_disp() ;
 }
 
 /* the file's sum checked: 1 when it is right */
@@ -308,11 +307,11 @@ Sint32 net_file_sum_ck( Uint8 *p )
 	Uint32 sum ;
 	Uint32 i ;
 
-	net_file_p = p ;
+	download_ptr = p ;
 	sum = 0 ;
 	for( i = 0 ; i < net_file_size ; i ++ ){
-		sum += *net_file_p ;
-		net_file_p ++ ;
+		sum += *download_ptr ;
+		download_ptr ++ ;
 	}
 	if( net_file_sum == sum ) return 1 ;
 	return 0 ;
@@ -333,37 +332,37 @@ void net_file_cursor( PLAYER_WORK *w )
 	NET_FILE *file = ( NET_FILE * )w->ef_w ;
 
 	if( w->type && file->sel_no == net_file_cnt ){
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->pos.x = 140.0f ;
 		w->pos.y = pos_tbl[3] ;
 		w->scale.x = 1.0f ;
 		w->scale.y = pos_tbl[4] ;
 	}
 	else if( !w->type && file->sel_no < net_file_cnt ){
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->pos.x = 0.0f ;
 		w->pos.y = pos_tbl[file->sel_no] ;
 	}
-	else w->disp_flag = 0 ;
+	else w->in_screen = 0 ;
 	switch( w->routine_1 ){
 	case 0 :
 		w->routine_1 ++ ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		w->scale.x = 1.0f ;
 		w->scale.y = 1.0f ;
 		w->scale.z = 1.0f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
 	case 2 :
 		if( file->mes_no ){
 			w->routine_1 = 3 ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
-		else net_blink( w ) ;
+		else tk_bright_sub( w ) ;
 		break ;
 	case 3 :
 		if( !file->mes_no ) w->routine_1 = 0 ;
-		else net_flash( w ) ;
+		else tk_kettei_sub( w ) ;
 		break ;
 	}
 }

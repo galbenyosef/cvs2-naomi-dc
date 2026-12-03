@@ -1,5 +1,5 @@
 /* Kim Kaphwan (fighter 21): the boxes and attacks, PL15_HIT.BIN on the Dreamcast. PL_ADRS's
-   data_adrs points here, at its head (PL_DATA_HEAD).
+   bin_hit points here, at its head (PL_DATA_HEAD).
 
    pl15_frame_act_tbl  four bytes a frame picks by its act (FRAME_ACT)
    pl15_frame_box_tbl  the frames' boxes (FRAME_BOX), a row for each frame's hit: the numbers of

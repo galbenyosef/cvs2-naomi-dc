@@ -6,22 +6,22 @@
 #include "shinobi.h"
 #include "key.h"
 
-extern void net_sel_move_kbd( Uint8 *p, int a, int b ) ;	/* a choice moved by the keys */
+extern void tk_lever_ck3( Uint8 *p, int a, int b ) ;	/* a choice moved by the keys */
 extern Sint16 tk_sw_OK_ck( void ) ;
-extern Sint16 net_cancel_ck( void ) ;
+extern Sint16 tk_sw_CANCEL_ck( void ) ;
 extern void tk_bg_set( void ) ;
-extern Sint16 net_trg_ck( int key ) ;
-extern void net_wk_kill( void ) ;
+extern Sint16 tk_sw_on_ck( int key ) ;
+extern void Dcon_Work_Init( void ) ;
 extern void Sound_Heart_SYSTEM( int a, int b ) ;
-extern void kb_open( int a, int b, Uint8 *str, int c, int d ) ;	/* a text typed on the keyboard */
-extern Sint32 kb_main( void ) ;	/* and typed a frame: 1 done, -1 left */
-extern void net_blink_init( PLAYER_WORK *w ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
+extern void kb_input_init( int a, int b, Uint8 *str, int c, int d ) ;	/* a text typed on the keyboard */
+extern Sint32 kb_input_sub( void ) ;	/* and typed a frame: 1 done, -1 left */
+extern void netInit_Cursor( PLAYER_WORK *w ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
 extern void tk_eff_release( PLAYER_WORK *w ) ;
 
-extern Uint8 net_mes_decided ;
-extern NET_USER net_user_wk ;	/* the player's details */
+extern Uint8 dialog_signal ;
+extern NET_USER user_prof ;	/* the player's details */
 extern void *memset( void *s, int c, unsigned long n ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
 extern char *strchr( const char *s, int c ) ;
@@ -170,10 +170,10 @@ char net_user_num_text[4] ;	/* the age as it is entered */
 void net_user_obj_set( NET_FILE *file ) ;
 void net_user_menu( NET_FILE *file ) ;
 void net_user_fade( NET_FILE *file ) ;
-Sint32 net_str_num( char *str ) ;
+Sint32 str2money( char *str ) ;
 void check_kinsi( char *str ) ;
 void net_user_sel_disp( PLAYER_WORK *w ) ;
-void net_user_cursor( PLAYER_WORK *w ) ;
+static void tk_eff_cursor1_mv( PLAYER_WORK *w ) ;
 void tk_effd_mv( PLAYER_WORK *w ) ;
 void tk_eff_cursor5_mv( PLAYER_WORK *w ) ;
 void entry_disp_dataN( Sint8 no ) ;
@@ -187,15 +187,15 @@ void net_user_obj_set( NET_FILE *file )
 	PLAYER_WORK *w ;
 
 	file->routine_0 ++ ;
-	net_wk_kill() ;
+	Dcon_Work_Init() ;
 	tk_bg_set() ;
 	if( !file->mode ){
 		w = tk_eff_set( 0, 14, net_user_sel_disp ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
-		w->char_side = 0 ;	/* char_side: here the work's own number */
+		w->pl_no = 0 ;	/* char_side: here the work's own number */
 		w = tk_eff_set( 0, 31, net_user_sel_disp ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
-		w->char_side = 0 ;
+		w->pl_no = 0 ;
 		w->pos.x = 68.77f ;
 		w->pos.y = -0.5f ;
 		w->pos.z = 0.1f ;
@@ -203,10 +203,10 @@ void net_user_obj_set( NET_FILE *file )
 	else {
 		w = tk_eff_set( 0, 17, net_user_sel_disp ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
-		w->char_side = 0 ;
+		w->pl_no = 0 ;
 		w = tk_eff_set( 0, 33, net_user_sel_disp ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
-		w->char_side = 0 ;
+		w->pl_no = 0 ;
 		w->pos.x = 68.77f ;
 		w->pos.y = -0.5f ;
 		w->pos.z = 0.1f ;
@@ -214,10 +214,10 @@ void net_user_obj_set( NET_FILE *file )
 	if( !file->mode ){
 		w = tk_eff_set( 0, 15, net_user_sel_disp ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
-		w->char_side = 1 ;
+		w->pl_no = 1 ;
 		w = tk_eff_set( 0, 32, net_user_sel_disp ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
-		w->char_side = 1 ;
+		w->pl_no = 1 ;
 		w->pos.x = -87.0f ;
 		w->pos.y = 1.25f ;
 		w->pos.z = 0.1f ;
@@ -225,17 +225,17 @@ void net_user_obj_set( NET_FILE *file )
 	else {
 		w = tk_eff_set( 0, 18, net_user_sel_disp ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
-		w->char_side = 1 ;
+		w->pl_no = 1 ;
 		w = tk_eff_set( 0, 34, net_user_sel_disp ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
-		w->char_side = 1 ;
+		w->pl_no = 1 ;
 		w->pos.x = -109.5f ;
 		w->pos.y = 1.25f ;
 		w->pos.z = 0.1f ;
 	}
-	w = tk_eff_set( 0, 27, net_user_cursor ) ;
+	w = tk_eff_set( 0, 27, tk_eff_cursor1_mv ) ;
 	w->ef_w = ( PLAYER_WORK * )file ;
-	fade_set( -1, 60, 0 ) ;
+	screen_fade_set( -1, 60, SCREEN_FADE_IN ) ;
 }
 
 /* the menu run: an entry chosen and typed, its page turned, the answer asked and given */
@@ -261,7 +261,7 @@ void net_user_menu( NET_FILE *file )
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 				return ;
 			}
-			if( net_cancel_ck() ){
+			if( tk_sw_CANCEL_ck() ){
 				Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 				if( !file->list_no ){
 					file->routine_3 = 1 ;
@@ -290,32 +290,32 @@ void net_user_menu( NET_FILE *file )
 		switch( file->sel_no ){
 		case 0 :
 			file->routine_1 = 3 ;
-			kb_open( 0, 0, ( Uint8 * )net_user_wk.tel, 11, 4 ) ;
-			kb_main() ;
+			kb_input_init( 0, 0, ( Uint8 * )user_prof.tel, 11, 4 ) ;
+			kb_input_sub() ;
 			break ;
 		case 1 :
 			file->routine_1 = 3 ;
-			kb_open( 0, 0, ( Uint8 * )net_user_wk.name, 62, 0 ) ;
-			kb_main() ;
+			kb_input_init( 0, 0, ( Uint8 * )user_prof.name, 62, 0 ) ;
+			kb_input_sub() ;
 			break ;
 		case 2 :
 			file->routine_1 = 3 ;
-			n = net_str_num( net_user_num_text ) ;
+			n = str2money( net_user_num_text ) ;
 			memset( net_user_num_text, 0, 4 ) ;
 			if( n >= 10 ) sprintf( net_user_num_text, "%2d", n ) ;
 			else sprintf( net_user_num_text, "%1d", n ) ;
-			kb_open( 0, 0, ( Uint8 * )net_user_num_text, 2, 4 ) ;
-			kb_main() ;
+			kb_input_init( 0, 0, ( Uint8 * )net_user_num_text, 2, 4 ) ;
+			kb_input_sub() ;
 			break ;
 		case 3 :
 			file->routine_1 = 3 ;
-			kb_open( 0, 0, ( Uint8 * )net_user_wk.zip_code, 7, 4 ) ;
-			kb_main() ;
+			kb_input_init( 0, 0, ( Uint8 * )user_prof.zip_code, 7, 4 ) ;
+			kb_input_sub() ;
 			break ;
 		case 4 :
 			file->routine_1 = 3 ;
-			kb_open( 0, 0, ( Uint8 * )net_user_wk.address, 110, 0 ) ;
-			kb_main() ;
+			kb_input_init( 0, 0, ( Uint8 * )user_prof.address, 110, 0 ) ;
+			kb_input_sub() ;
 			break ;
 		case 5 :
 			if( net_user_filled() == 1 ){
@@ -329,18 +329,18 @@ void net_user_menu( NET_FILE *file )
 			break ;
 		case 6 :
 			file->routine_1 = 3 ;
-			kb_open( 0, 0, ( Uint8 * )net_user_wk.note, 32, 0 ) ;
-			kb_main() ;
+			kb_input_init( 0, 0, ( Uint8 * )user_prof.note, 32, 0 ) ;
+			kb_input_sub() ;
 			break ;
 		case 7 :
 			file->routine_1 = 3 ;
-			kb_open( 0, 0, ( Uint8 * )net_user_wk.mail, 127, 1 ) ;
-			kb_main() ;
+			kb_input_init( 0, 0, ( Uint8 * )user_prof.mail, 127, 1 ) ;
+			kb_input_sub() ;
 			break ;
 		case 8 :
 			file->routine_1 = 3 ;
-			kb_open( 0, 0, ( Uint8 * )net_user_wk.tel2, 11, 4 ) ;
-			kb_main() ;
+			kb_input_init( 0, 0, ( Uint8 * )user_prof.tel2, 11, 4 ) ;
+			kb_input_sub() ;
 			break ;
 		case 9 :
 			file->routine_1 = 4 ;
@@ -364,14 +364,14 @@ void net_user_menu( NET_FILE *file )
 		file->list_no &= 1 ;
 		break ;
 	case 3 :
-		n = kb_main() ;
+		n = kb_input_sub() ;
 		if( n == 1 ){
 			switch( file->sel_no ){
 			case 2 :
-				net_user_wk.age = net_str_num( net_user_num_text ) ;
+				user_prof.age = str2money( net_user_num_text ) ;
 				memset( net_user_num_text, 0, 4 ) ;
-				if( net_user_wk.age >= 10 ) sprintf( net_user_num_text, "%2d", net_user_wk.age ) ;
-				else sprintf( net_user_num_text, "%1d", net_user_wk.age ) ;
+				if( user_prof.age >= 10 ) sprintf( net_user_num_text, "%2d", user_prof.age ) ;
+				else sprintf( net_user_num_text, "%1d", user_prof.age ) ;
 				break ;
 			case 7 :
 				net_mail_ck() ;
@@ -387,8 +387,8 @@ void net_user_menu( NET_FILE *file )
 			case 11 :
 				break ;
 			case 3 :
-				len = strlen( net_user_wk.zip_code ) ;
-				for( i = len ; i < 10 ; i ++ ) net_user_wk.zip_code[i] = 0 ;
+				len = strlen( user_prof.zip_code ) ;
+				for( i = len ; i < 10 ; i ++ ) user_prof.zip_code[i] = 0 ;
 				break ;
 			}
 			file->routine_1 = 0 ;
@@ -403,7 +403,7 @@ void net_user_menu( NET_FILE *file )
 		switch( file->routine_2 ){
 		case 0 :
 			file->routine_2 ++ ;
-			file->ans_no = net_user_wk.no_want ;
+			file->ans_no = user_prof.no_want ;
 			file->disp_page = 0 ;
 			w = tk_eff_set( 0, 22, tk_effd_mv ) ;
 			w->ef_w = ( PLAYER_WORK * )file ;
@@ -418,7 +418,7 @@ void net_user_menu( NET_FILE *file )
 			w->pos.z = 0.75f ;
 			break ;
 		case 1 :
-			net_sel_move_kbd( &file->ans_no, 1, SEL_UD_STOP ) ;
+			tk_lever_ck3( &file->ans_no, 1, SEL_UD_STOP ) ;
 			if( tk_sw_OK_ck() ){
 				file->routine_2 ++ ;
 				file->disp_page = 1 ;
@@ -432,7 +432,7 @@ void net_user_menu( NET_FILE *file )
 				file->routine_1 = 0 ;
 				file->routine_2 = 0 ;
 				file->disp_page = 2 ;
-				net_user_wk.no_want = file->ans_no ;
+				user_prof.no_want = file->ans_no ;
 			}
 			break ;
 		}
@@ -446,10 +446,10 @@ void net_user_menu( NET_FILE *file )
 			break ;
 		case 1 :
 			file->timer -- ;
-			if( file->timer < 0 || ( file->timer < 240 && net_trg_ck( 0x1010 ) ) ){
+			if( file->timer < 0 || ( file->timer < 240 && tk_sw_on_ck( 0x1010 ) ) ){
 				file->routine_2 ++ ;
 				file->timer = 12 ;
-				net_mes_answer( 1 ) ;
+				tk_erase_dialog( 1 ) ;
 			}
 			break ;
 		case 2 :
@@ -474,17 +474,17 @@ void net_user_menu( NET_FILE *file )
 			if( file->timer < 0 ) file->routine_2 ++ ;
 			break ;
 		case 2 :
-			net_sel_move_kbd( &file->yes_no, 1, SEL_UD_STOP ) ;
+			tk_lever_ck3( &file->yes_no, 1, SEL_UD_STOP ) ;
 			if( tk_sw_OK_ck() ){
-				net_mes_decided = 1 ;
+				dialog_signal = 1 ;
 				file->routine_2 ++ ;
 				file->timer = 16 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			}
-			else if( net_cancel_ck() ){
+			else if( tk_sw_CANCEL_ck() ){
 				file->routine_1 = 0 ;
 				file->routine_2 = 0 ;
-				net_mes_answer( 2 ) ;
+				tk_erase_dialog( 2 ) ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 			}
 			break ;
@@ -493,7 +493,7 @@ void net_user_menu( NET_FILE *file )
 			if( file->timer < 0 ){
 				file->routine_2 ++ ;
 				file->timer = 12 ;
-				net_mes_answer( 2 ) ;
+				tk_erase_dialog( 2 ) ;
 			}
 			break ;
 		case 4 :
@@ -522,7 +522,7 @@ void net_user_fade( NET_FILE *file )
 	case 0 :
 		file->routine_1 ++ ;
 		file->timer = 40 ;
-		fade_set( -1, 40, 1 ) ;
+		screen_fade_set( -1, 40, SCREEN_FADE_OUT ) ;
 	case 1 :
 		if( -- file->timer ) break ;
 		file->routine_0 ++ ;
@@ -531,7 +531,7 @@ void net_user_fade( NET_FILE *file )
 }
 
 /* the player's details edited: 1 changed, 0 left as they were, -1 until then */
-Sint16 net_user_edit( NET_FILE *file )
+Sint16 netEnter_UserInfomarion( NET_FILE *file )
 {
 	switch( file->routine_0 ){
 	case 0 :
@@ -550,7 +550,7 @@ Sint16 net_user_edit( NET_FILE *file )
 }
 
 /* x to the power n */
-Sint32 net_pow( Sint32 x, Sint32 n )
+Sint32 CpPow( Sint32 x, Sint32 n )
 {
 	Sint32 v ;
 	Sint32 i ;
@@ -563,7 +563,7 @@ Sint32 net_pow( Sint32 x, Sint32 n )
 }
 
 /* the number a text holds, its spaces read as 0 and its commas skipped: -1 for anything else */
-Sint32 net_str_num( char *str )
+Sint32 str2money( char *str )
 {
 	register Sint32 len ;
 	register Sint32 place ;
@@ -585,7 +585,7 @@ Sint32 net_str_num( char *str )
 			if( c > '9' ) goto err ;
 		}
 		c -= '0' ;
-		if( place ) c *= net_pow( 10, place ) ;
+		if( place ) c *= CpPow( 10, place ) ;
 		n = n + c ;
 		place ++ ;
 	}
@@ -595,7 +595,7 @@ err :
 }
 
 /* a text copied, at most max - 1 bytes, not splitting a letter of two bytes */
-void net_str_copy( char *dst, char *src, Sint32 max )
+void disp_buff_copy( char *dst, char *src, Sint32 max )
 {
 	Sint32 i = 0 ;
 
@@ -614,14 +614,14 @@ end :
 }
 
 /* a text cleared if it starts with a full-width space, or else its words covered up */
-void net_str_clean( char *str, int size )
+void check_kinsoku( char *str, int size )
 {
 	if( *( Uint16 * )str == 0x4081 ) memset( str, 0, size ) ;	/* its first letter, both bytes */
 	else check_kinsi( str ) ;
 }
 
 /* 1 if a text holds more than full-width spaces, its words covered up; 0 if it is blank */
-Sint32 net_str_ck( char *str )
+Sint32 check_chat_kinsoku( char *str )
 {
 	Sint32 len ;
 	Sint32 i ;
@@ -700,24 +700,24 @@ void net_user_sel_disp( PLAYER_WORK *w )
 	case 0 :
 		w->routine_0 ++ ;
 	}
-	if( w->char_side == file->list_no ){
-		w->disp_flag = 1 ;
+	if( w->pl_no == file->list_no ){
+		w->in_screen = 1 ;
 		entry_disp_dataN( file->list_no ) ;
 	}
-	else w->disp_flag = 0 ;
+	else w->in_screen = 0 ;
 }
 
 /* the cursor on the menu's entry */
-void net_user_cursor( PLAYER_WORK *w )
+static void tk_eff_cursor1_mv( PLAYER_WORK *w )
 {
 	NET_FILE *file = ( NET_FILE * )w->ef_w ;
 
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		w->pos.z = 0.05f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
 		w->pos.x = net_user_cur_x[file->sel_no] ;
 		w->pos.y = net_user_cur_y[file->sel_no] ;
@@ -726,16 +726,16 @@ void net_user_cursor( PLAYER_WORK *w )
 		else w->scale.y = 1.0f ;
 		if( file->mes_no == 1 ){
 			w->routine_0 ++ ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
-		else net_blink( w ) ;
+		else tk_bright_sub( w ) ;
 		break ;
 	case 2 :
 		if( file->mes_no == 2 ){
 			w->routine_0 = 0 ;
 			file->mes_no = 0 ;
 		}
-		net_flash( w ) ;
+		tk_kettei_sub( w ) ;
 		break ;
 	}
 }
@@ -762,24 +762,24 @@ void tk_eff_cursor5_mv( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->pos.x = 150.0f ;
 		w->pos.z = 0.75f ;
 		w->scale.x = 0.7f ;
 		if( 0 ) w->scale.x = 0.7f ;	/* left out of the build */
 		w->scale.y = 1.0f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
 		if( !file->ans_no ) w->pos.y = -60.0f ;
 		else w->pos.y = -130.0f ;
-		if( !file->disp_page ) net_blink( w ) ;
+		if( !file->disp_page ) tk_bright_sub( w ) ;
 		else {
 			w->routine_0 ++ ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
 		break ;
 	case 2 :
-		net_flash( w ) ;
+		tk_kettei_sub( w ) ;
 		if( file->disp_page == 2 ) tk_eff_release( w ) ;
 		break ;
 	}
@@ -792,39 +792,39 @@ void entry_disp_dataN( Sint8 no )
 
 	font_col_set( FONT_GREY ) ;
 	if( !no ){
-		font_print( net_user_text_x[0], net_user_text_y[0], 858.0f, net_user_wk.tel ) ;
-		if( ( Sint32 )strlen( net_user_wk.name ) >= 24 ){
-			net_str_copy( str, net_user_wk.name, 24 ) ;
+		font_print( net_user_text_x[0], net_user_text_y[0], 858.0f, user_prof.tel ) ;
+		if( ( Sint32 )strlen( user_prof.name ) >= 24 ){
+			disp_buff_copy( str, user_prof.name, 24 ) ;
 			font_print( net_user_text_x[1], net_user_text_y[1], 858.0f, str ) ;
 		}
-		else font_print( net_user_text_x[1], net_user_text_y[1], 858.0f, net_user_wk.name ) ;
+		else font_print( net_user_text_x[1], net_user_text_y[1], 858.0f, user_prof.name ) ;
 		if( ( Sint32 )strlen( net_user_num_text ) > 1 ) font_print( net_user_text_x[2], net_user_text_y[2], 858.0f, net_user_num_text ) ;
 		else font_print( net_user_text_x[2] + 12.0f, net_user_text_y[2], 858.0f, net_user_num_text ) ;
-		strncpy( str, net_user_wk.zip_code, 3 ) ;
+		strncpy( str, user_prof.zip_code, 3 ) ;
 		str[3] = 0 ;
 		font_print( net_user_text_x[3], net_user_text_y[3], 858.0f, str ) ;
-		strncpy( str, &net_user_wk.zip_code[3], 4 ) ;
+		strncpy( str, &user_prof.zip_code[3], 4 ) ;
 		str[4] = 0 ;
 		font_print( 200.0f, net_user_text_y[3], 858.0f, str ) ;
-		if( ( Sint32 )strlen( net_user_wk.address ) >= 44 ){
-			net_str_copy( str, net_user_wk.address, 44 ) ;
+		if( ( Sint32 )strlen( user_prof.address ) >= 44 ){
+			disp_buff_copy( str, user_prof.address, 44 ) ;
 			font_print( net_user_text_x[4], net_user_text_y[4], 858.0f, str ) ;
 		}
-		else font_print( net_user_text_x[4], net_user_text_y[4], 858.0f, net_user_wk.address ) ;
+		else font_print( net_user_text_x[4], net_user_text_y[4], 858.0f, user_prof.address ) ;
 	}
 	else {
-		if( ( Sint32 )strlen( net_user_wk.note ) >= 16 ){
-			net_str_copy( str, net_user_wk.note, 16 ) ;
+		if( ( Sint32 )strlen( user_prof.note ) >= 16 ){
+			disp_buff_copy( str, user_prof.note, 16 ) ;
 			font_print( net_user_text_x[6], net_user_text_y[6], 858.0f, str ) ;
 		}
-		else font_print( net_user_text_x[6], net_user_text_y[6], 858.0f, net_user_wk.note ) ;
-		if( ( Sint32 )strlen( net_user_wk.mail ) >= 26 ){
-			net_str_copy( str, net_user_wk.mail, 26 ) ;
+		else font_print( net_user_text_x[6], net_user_text_y[6], 858.0f, user_prof.note ) ;
+		if( ( Sint32 )strlen( user_prof.mail ) >= 26 ){
+			disp_buff_copy( str, user_prof.mail, 26 ) ;
 			font_print( net_user_text_x[7], net_user_text_y[7], 858.0f, str ) ;
 		}
-		else font_print( net_user_text_x[7], net_user_text_y[7], 858.0f, net_user_wk.mail ) ;
-		font_print( net_user_text_x[8], net_user_text_y[8], 858.0f, net_user_wk.tel2 ) ;
-		if( !net_user_wk.no_want ) font_print( net_user_text_x[9], net_user_text_y[9], 858.0f, net_want_mes ) ;
+		else font_print( net_user_text_x[7], net_user_text_y[7], 858.0f, user_prof.mail ) ;
+		font_print( net_user_text_x[8], net_user_text_y[8], 858.0f, user_prof.tel2 ) ;
+		if( !user_prof.no_want ) font_print( net_user_text_x[9], net_user_text_y[9], 858.0f, net_want_mes ) ;
 		else font_print( net_user_text_x[9], net_user_text_y[9], 858.0f, net_no_want_mes ) ;
 	}
 }
@@ -835,19 +835,19 @@ Sint32 net_user_cursor_move( Uint8 no )
 
 	Uint8 dir = 0 ;
 
-	if( net_trg_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP ){
+	if( tk_sw_on_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP ){
 		dir = 1 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 	}
-	else if( net_trg_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN ){
+	else if( tk_sw_on_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN ){
 		dir = 2 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 	}
-	else if( net_trg_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
+	else if( tk_sw_on_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
 		dir = 3 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 	}
-	else if( net_trg_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
+	else if( tk_sw_on_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
 		dir = 4 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 	}
@@ -865,8 +865,8 @@ Sint32 net_user_cursor_move( Uint8 no )
 /* 1 once the entries that must be are filled in */
 Sint32 net_user_filled( void )
 {
-	if( net_user_wk.tel[0] != '\0' && net_user_wk.name[0] != '\0' && net_user_wk.zip_code[0] != '\0'
-	 && net_user_wk.address[0] != '\0' && net_user_wk.age != 0 ) return 1 ;
+	if( user_prof.tel[0] != '\0' && user_prof.name[0] != '\0' && user_prof.zip_code[0] != '\0'
+	 && user_prof.address[0] != '\0' && user_prof.age != 0 ) return 1 ;
 	return 0 ;
 }
 
@@ -896,24 +896,24 @@ Sint32 net_mail_bad( char *src )
 /* the mail address cleared if it is not one */
 void net_mail_ck( void )
 {
-	if( net_mail_bad( net_user_wk.mail ) ){
-		memset( net_user_wk.mail, 0, sizeof( net_user_wk.mail ) ) ;
+	if( net_mail_bad( user_prof.mail ) ){
+		memset( user_prof.mail, 0, sizeof( user_prof.mail ) ) ;
 		Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 	}
 }
 
 /* the player's details cleared */
-void net_user_clear( void )
+void nwInit_UserProfile( void )
 {
-	memset( net_user_wk.tel, 0, sizeof( net_user_wk.tel ) ) ;
-	memset( net_user_wk.tel2, 0, sizeof( net_user_wk.tel2 ) ) ;
-	memset( net_user_wk.mail, 0, sizeof( net_user_wk.mail ) ) ;
-	memset( net_user_wk.name, 0, sizeof( net_user_wk.name ) ) ;
-	memset( net_user_wk.note, 0, sizeof( net_user_wk.note ) ) ;
-	memset( net_user_wk.zip_code, 0, sizeof( net_user_wk.zip_code ) ) ;
-	memset( net_user_wk.address, 0, sizeof( net_user_wk.address ) ) ;
+	memset( user_prof.tel, 0, sizeof( user_prof.tel ) ) ;
+	memset( user_prof.tel2, 0, sizeof( user_prof.tel2 ) ) ;
+	memset( user_prof.mail, 0, sizeof( user_prof.mail ) ) ;
+	memset( user_prof.name, 0, sizeof( user_prof.name ) ) ;
+	memset( user_prof.note, 0, sizeof( user_prof.note ) ) ;
+	memset( user_prof.zip_code, 0, sizeof( user_prof.zip_code ) ) ;
+	memset( user_prof.address, 0, sizeof( user_prof.address ) ) ;
 	memset( net_user_num_text, 0, 4 ) ;
-	net_user_wk.age = 0 ;
-	net_user_wk.no_want = 0 ;
-	sprintf( net_user_num_text, "%1d", net_user_wk.age ) ;
+	user_prof.age = 0 ;
+	user_prof.no_want = 0 ;
+	sprintf( net_user_num_text, "%1d", user_prof.age ) ;
 }

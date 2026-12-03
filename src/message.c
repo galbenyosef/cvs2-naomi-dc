@@ -90,38 +90,38 @@ void mes_font_end( void )
 /*			A line in the polygon font at depth pz; type 0 is	*/
 /*			the system font's									*/
 /****************************************************************/
-void FontPut( const MES_WORK *mw, Float pz )
+void FontPut( const MES_WORK *tbl, Float pz )
 {
 	NLVERTEX03 vt[4] ;
 	NLVERTEX03 *vp ;
 	Float tu[2], tv[2] ;
 	Uint8 buf[48] ;
 	const MES_FONT *mf ;
-	const Uint32 *tbl ;
-	const char *s ;
+	const Uint32 *color ;
+	const char *ptr ;
 	Uint8 *p ;
-	Uint8 c ;
+	Uint8 ch ;
 	Uint8 n ;
 	int sx, sy ;
 	int dx, dy ;
 	int w ;
 	Float x, y, z, u, v, step ;
 
-	if( !mw->type ){
-		mes_puts( mw ) ;
+	if( !tbl->type ){
+		mes_puts( tbl ) ;
 		return ;
 	}
 	nlDispStripCoordMode( 0 ) ;
-	s = mw->str ;
-	mf = &mes_font_tbl[mw->type] ;
-	tbl = mes_col_tbl ;
+	ptr = tbl->str ;
+	mf = &mes_font_tbl[tbl->type] ;
+	color = mes_col_tbl ;
 	vp = vt ;
-	x = mw->x ;
-	y = mw->y ;
+	x = tbl->x ;
+	y = tbl->y ;
 	z = pz ;
 #ifdef TARGET_DC
-	x = adjust_x + x ;
-	y = adjust_y + y ;
+	x = CS_Adjust_X + x ;
+	y = CS_Adjust_Y + y ;
 #endif
 	vp[0].x = x ;
 	vp[2].x = x ;
@@ -132,27 +132,27 @@ void FontPut( const MES_WORK *mw, Float pz )
 	y += mf->size ;
 	vp[3].y = vp[2].y = y ;
 	vp[3].z = vp[2].z = vp[1].z = vp[0].z = z ;
-	vp[0].col = tbl[mf->col[0]] ;
-	vp[1].col = tbl[mf->col[1]] ;
-	vp[2].col = tbl[mf->col[2]] ;
-	vp[3].col = tbl[mf->col[3]] ;
-	while( c = *s ){
-		if( c == '^' ){
-			s ++ ;
-			c = *s + 60 ;
-			if( *s == 'Z' ) c = 92 ;
-			if( *s == 'Y' ) c = 94 ;
+	vp[0].col = color[mf->col[0]] ;
+	vp[1].col = color[mf->col[1]] ;
+	vp[2].col = color[mf->col[2]] ;
+	vp[3].col = color[mf->col[3]] ;
+	while( ch = *ptr ){
+		if( ch == '^' ){
+			ptr ++ ;
+			ch = *ptr + 60 ;
+			if( *ptr == 'Z' ) ch = 92 ;
+			if( *ptr == 'Y' ) ch = 94 ;
 		}
-		if( c < 0x90 ){
+		if( ch < 0x90 ){
 			/***** a letter *****/
-			c -= 32 ;
-			u = ( c & 15 ) / 16.0f ;
+			ch -= 32 ;
+			u = ( ch & 15 ) / 16.0f ;
 			vp[0].u = u ;
 			vp[2].u = u ;
 			u += 1.0f / 16.0f ;
 			vp[1].u = u ;
 			vp[3].u = u ;
-			v = 1.0f - ( c >> 4 ) / 16.0f ;
+			v = 1.0f - ( ch >> 4 ) / 16.0f ;
 			if( mf->low == 1 ) v += -0.4375f ;
 			vp[0].v = v ;
 			vp[1].v = v ;
@@ -166,18 +166,18 @@ void FontPut( const MES_WORK *mw, Float pz )
 			vp[2].x = vp[2].x + step ;
 			vp[3].x = vp[3].x + step ;
 		}
-		else if( c >= 0xfe ){
-			/***** words in the sprite font, 0xfe's smaller *****/
-			s ++ ;
+		else if( ch >= 0xfe ){
+			/***** words in the sprite font, 0xfe'ptr smaller *****/
+			ptr ++ ;
 			p = buf ;
 			while( 1 ){
-				*p = *s ;
+				*p = *ptr ;
 				if( *p == 0 || *p >= 0xfe ) break ;
 				p ++ ;
-				s ++ ;
+				ptr ++ ;
 			}
 			*p = 0 ;
-			if( c == 0xff ){
+			if( ch == 0xff ){
 				dx = 4 ;
 				dy = -3 ;
 				w = ( int )strlen( ( char * )buf ) * 20 / 2 + 4 ;
@@ -189,15 +189,15 @@ void FontPut( const MES_WORK *mw, Float pz )
 				w = ( int )strlen( ( char * )buf ) * 10 / 2 + 4 ;
 			}
 #ifdef TARGET_DC
-			/* font_print moves the words by the screen's place again */
-			sx = vp[0].x - adjust_x + dx ;
-			sy = vp[0].y - adjust_y + dy ;
+			/* font_print moves the words by the screen'ptr place again */
+			sx = vp[0].x - CS_Adjust_X + dx ;
+			sy = vp[0].y - CS_Adjust_Y + dy ;
 #else
 			sx = vp[0].x + dx ;
 			sy = vp[0].y + dy ;
 #endif
 			font_print( sx, sy, 0.9f, ( char * )buf ) ;
-			if( c == 0xfe ) font_zoom_set( 1.0f, 1.0f ) ;
+			if( ch == 0xfe ) font_zoom_set( 1.0f, 1.0f ) ;
 			vp[0].x = vp[0].x + w ;
 			vp[1].x = vp[1].x + w ;
 			vp[2].x = vp[2].x + w ;
@@ -205,12 +205,12 @@ void FontPut( const MES_WORK *mw, Float pz )
 		}
 		else {
 			/***** a mark of 24 dots, 0x20 and 0x40 its flips *****/
-			n = c & 15 ;
+			n = ch & 15 ;
 			tu[0] = n % 6 * 24 / 256.0f ;
 			tu[1] = tu[0] + 24 / 256.0f ;
 			tv[0] = 1.0f - ( n / 6 * 24 + 208 ) / 256.0f ;
 			tv[1] = tv[0] - 24 / 256.0f ;
-			if( c & 0x20 ){
+			if( ch & 0x20 ){
 				vp[0].u = vp[2].u = tu[1] ;
 				vp[1].u = vp[3].u = tu[0] ;
 			}
@@ -218,7 +218,7 @@ void FontPut( const MES_WORK *mw, Float pz )
 				vp[0].u = vp[2].u = tu[0] ;
 				vp[1].u = vp[3].u = tu[1] ;
 			}
-			if( c & 0x40 ){
+			if( ch & 0x40 ){
 				vp[0].v = vp[1].v = tv[1] ;
 				vp[2].v = vp[3].v = tv[0] ;
 			}
@@ -229,11 +229,11 @@ void FontPut( const MES_WORK *mw, Float pz )
 			vp[1].x = vp[3].x = vp[0].x + 32.0f ;
 			vp[0].y = vp[1].y = vp[0].y - 8.0f ;
 			vp[2].y = vp[3].y = vp[0].y + 32.0f ;
-			if( c == 0x99 || c == 0x9a ){
-				vp[0].col = tbl[mf->col[0] + 4] ;
-				vp[1].col = tbl[mf->col[1] + 4] ;
-				vp[2].col = tbl[mf->col[2] + 4] ;
-				vp[3].col = tbl[mf->col[3] + 4] ;
+			if( ch == 0x99 || ch == 0x9a ){
+				vp[0].col = color[mf->col[0] + 4] ;
+				vp[1].col = color[mf->col[1] + 4] ;
+				vp[2].col = color[mf->col[2] + 4] ;
+				vp[3].col = color[mf->col[3] + 4] ;
 			}
 			nlSetFilterMode( 1 ) ;
 			nlDispStripTexTrnsl( 4, vp, 0 ) ;
@@ -242,12 +242,12 @@ void FontPut( const MES_WORK *mw, Float pz )
 			vp[1].x = vp[3].x = vp[0].x + mf->size ;
 			vp[0].y = vp[1].y = vp[0].y + 8.0f ;
 			vp[2].y = vp[3].y = vp[0].y + mf->size ;
-			vp[0].col = tbl[mf->col[0]] ;
-			vp[1].col = tbl[mf->col[1]] ;
-			vp[2].col = tbl[mf->col[2]] ;
-			vp[3].col = tbl[mf->col[3]] ;
+			vp[0].col = color[mf->col[0]] ;
+			vp[1].col = color[mf->col[1]] ;
+			vp[2].col = color[mf->col[2]] ;
+			vp[3].col = color[mf->col[3]] ;
 		}
-		s ++ ;
+		ptr ++ ;
 	}
 }
 

@@ -1,4 +1,4 @@
-/* Stage 3's models: the ones that turn with the stage (SCR_WORK's stg_rot), the lights that glow as
+/* Stage 3's models: the ones that turn with the stage (SCR_WORK's ang_timer0), the lights that glow as
    it turns past them, the ones that run through their models faster as the stage speeds up, and
    one that flashes while a fighter's team is shown. */
 #include "system.h"
@@ -19,13 +19,13 @@ static void st03_06_move( PLAYER_WORK *ew ) ;
 /****************************************************************/
 void st03_wk_move( PLAYER_WORK *ew )
 {
-	static void ( *stg3_ef_tbl[7] )( PLAYER_WORK *ew ) = {
+	static void ( *st03_wk_jmp_tbl[7] )( PLAYER_WORK *ew ) = {
 		st03_00_move, st03_01_move, st03_02_move, st03_03_move, st03_04_move, st03_05_move, st03_06_move,
 	} ;
 
-	ew->disp_flag = 1 ;
-	/* a stage effect's bytes: type its routine (stg3_ef_tbl), sub_no its first model; dir and sub_type its routine's own */
-	stg3_ef_tbl[ew->type]( ew ) ;
+	ew->in_screen = 1 ;
+	/* a stage effect's bytes: type its routine (st03_wk_jmp_tbl), id its first model; dir and type0 its routine's own */
+	st03_wk_jmp_tbl[ew->type]( ew ) ;
 }
 
 /* kind 2's light, by dir % 4: the angles of the stage's turn, in degrees from where it starts to
@@ -59,7 +59,7 @@ static void st03_00_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st03_01_move( PLAYER_WORK *ew )
 {
-	ew->rot.x = ew->acc.x + scr_work.stg_rot * 0.1f ;
+	ew->rot.x = ew->acc.x + scroll_work.ang_timer0 * 0.1f ;
 }
 
 /*==============================================================*/
@@ -73,8 +73,8 @@ static void st03_02_move( PLAYER_WORK *ew )
 	Float r, g, b ;
 	Sint16 now ;
 
-	ew->obj_flag = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z | OBJ_FADE ;
-	ew->scroll_u = scr_work.stg_rot * 0.1f ;
+	ew->draw_type = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z | OBJ_FADE ;
+	ew->scroll_u = scroll_work.ang_timer0 * 0.1f ;
 	ew->rot.x = ew->acc.x + ew->scroll_u ;
 	t = stg3_time[ew->dir % 4] ;
 	now = ( ( Sint16 )ew->scroll_u - t[0] + 360 ) % 360 ;
@@ -105,8 +105,8 @@ static void st03_02_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st03_03_move( PLAYER_WORK *ew )
 {
-	ew->obj_flag = OBJ_POS | OBJ_ROT_Y | OBJ_ROT_Z ;
-	ew->rot.y = -( scr_work.stg_rot * ( 1.0f / 60.0f ) ) ;
+	ew->draw_type = OBJ_POS | OBJ_ROT_Y | OBJ_ROT_Z ;
+	ew->rot.y = -( scroll_work.ang_timer0 * ( 1.0f / 60.0f ) ) ;
 }
 
 /*==============================================================*/
@@ -117,12 +117,12 @@ static void st03_04_move( PLAYER_WORK *ew )
 {
 	int wait ;
 
-	wait = 14 - scr_work.stg_cnt ;	/* the frames each model shows, fewer as the stage turns faster */
+	wait = 14 - scroll_work.timer1 ;	/* the frames each model shows, fewer as the stage turns faster */
 	if( ++ ew->timer0 >= wait ){
 		ew->timer0 = 0 ;
 		if( ++ ew->timer1 >= ew->dir ) ew->timer1 = 0 ;
-		ew->obj_no = ew->sub_no + ew->timer1 ;
-		ew->obj = stage_head->obj[ew->sub_no + ew->timer1] ;
+		ew->obj_no = ew->id + ew->timer1 ;
+		ew->obj = stage_head->obj[ew->id + ew->timer1] ;
 	}
 }
 
@@ -133,12 +133,12 @@ static void st03_05_move( PLAYER_WORK *ew )
 {
 	int wait ;
 
-	wait = 14 - scr_work.stg_cnt ;
+	wait = 14 - scroll_work.timer1 ;
 	if( ++ ew->timer0 >= wait ){
 		ew->timer0 = 0 ;
 		if( ++ ew->timer1 >= 6 ) ew->timer1 = 0 ;
-		ew->obj_no = ew->sub_no + stg3_no5[ew->timer1] ;
-		ew->obj = stage_head->obj[ew->sub_no + stg3_no5[ew->timer1]] ;
+		ew->obj_no = ew->id + stg3_no5[ew->timer1] ;
+		ew->obj = stage_head->obj[ew->id + stg3_no5[ew->timer1]] ;
 	}
 }
 
@@ -152,34 +152,34 @@ static void st03_06_move( PLAYER_WORK *ew )
 	Sint32 lit ;
 	int wait ;
 
-	ew->xyz.x.w.h = ew->spd.x + ( ( Float )scr_work.center_x.w.h - ( Float )scr_work.scr_left ) / 20.0f ;
-	ew->disp_flag = 0 ;
-	if( Sys->finish_timer ) return ;
+	ew->xyz.x.w.h = ew->spd.x + ( ( Float )scroll_work.center_x.w.h - ( Float )scroll_work.limit_l ) / 20.0f ;
+	ew->in_screen = 0 ;
+	if( Sys->akebono_timer ) return ;
 	lit = 0 ;
-	if( Sys->finish_type ){
-		if( pl_work[0].sa_stop_flag ){
-			if( pl_work[0].snk_groove ) return ;
+	if( Sys->akebono_type ){
+		if( player_work[0].pl_special_req ){
+			if( player_work[0].snk_groove ) return ;
 			lit = 1 ;
 		}
-		if( pl_work[1].sa_stop_flag ){
-			if( pl_work[1].snk_groove ) return ;
+		if( player_work[1].pl_special_req ){
+			if( player_work[1].snk_groove ) return ;
 			lit = 1 ;
 		}
 	}
-	ew->disp_flag = 1 ;
-	ew->obj_flag = OBJ_POS ;
+	ew->in_screen = 1 ;
+	ew->draw_type = OBJ_POS ;
 	if( lit ){
-		ew->obj_flag |= OBJ_FADE ;
+		ew->draw_type |= OBJ_FADE ;
 		ew->col.r = 1.0f ;
 		ew->col.g = 0.0f ;
 		ew->col.b = 1.0f ;
 		return ;
 	}
-	wait = 14 - scr_work.stg_cnt ;
+	wait = 14 - scroll_work.timer1 ;
 	if( ++ ew->timer0 >= wait ){
 		ew->timer0 = 0 ;
 		if( ++ ew->timer1 >= ew->dir ) ew->timer1 = 0 ;
-		ew->obj_no = ew->sub_no + ew->timer1 ;
-		ew->obj = stage_head->obj[ew->sub_no + ew->timer1] ;
+		ew->obj_no = ew->id + ew->timer1 ;
+		ew->obj = stage_head->obj[ew->id + ew->timer1] ;
 	}
 }

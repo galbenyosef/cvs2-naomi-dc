@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	storm_end_flag ;	/* 3c4: set as the Raging Storm's last part starts */
 	Uint8	rave_cnt ;	/* 3c5: the Deadly Rave's blows so far */
@@ -13,6 +13,6 @@ typedef struct {
 	Uint8	step_no ;	/* 3c8: the step of an entrance or a throw */
 	Uint8	storm_hit_cnt ;	/* 3c9: the Raging Storm's hits still to come */
 } PL16_LOCAL ;
-#define	PL16_LW( w )	( ( PL16_LOCAL * )( w )->tlocal )
+#define	PL16_LW( w )	( ( PL16_LOCAL * )( w )->local_work )
 
 #endif

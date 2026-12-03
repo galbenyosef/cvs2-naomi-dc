@@ -7,6 +7,11 @@ round stops at its first game frame where a fighter, the clock or the random num
   python -I tools/fcreplay/fcstat.py SCRDDIR OUTDIR [--match=N] [--exe=cvs2.exe] [--lag=2] [--j=4]
       [--write=FILE]   the (first) match's script written to FILE, the executable's addresses in it, and not run:
                        a replay to watch (FCR_NM: the executable's nm; FCR_BUILD: its build, with us.o)
+      [--trace=FILE [--rollback=N]]  no run: the (first) match compared with a trace made elsewhere (a netplay
+                       pair's side); --rollback: a side that showed frames from a guess at the other's input,
+                       whose differences must end within N game frames: a longer run that ends in the round is
+                       "back in step" (a long guess, as in a mash on a bad line: the netplay checksums say whether
+                       the sides agreed), one still differing at the round's end "lasting"
 CVS2_DECOMP: the decomp (build/cvs2us.map, symbols_us.txt, include/, roms/ with gdl-0008.chd); FCR_BUILD: the
 port's build (the fcr one, -DCVS2_FMAC=OFF, as Flycast Dojo rounds). Fightcade plays the US disc, GDL-0008, and
 so does the port here (its us.o); FCR_VERSION=0007a plays the first disc instead (made-up replays).
@@ -24,20 +29,21 @@ DECOMP = os.environ.get("CVS2_DECOMP", os.path.dirname(ROOT))
 BUILD = os.environ.get("FCR_BUILD", os.path.join(ROOT, "build-fcr"))
 US = os.environ.get("FCR_VERSION", "0008") == "0008"
 PLW, SIDES = 0x5CC, 2           # a side's team plays in its one PLAYER_WORK
-TEAM = (0x520, 0x534)           # team_pl_type .. stage_cnt: the select's choices
-DUMP = [("pl_work", PLW * SIDES), ("sys_work", 0x200), ("sw_work", 0x28), ("rnd_hi", 4)]
+TEAM = (0x520, 0x534)           # team_pl_type .. my_stage_num: the select's choices
+DUMP = [("player_work", PLW * SIDES), ("SystemWork", 0x200), ("Psw", 0x28), ("Krnd1", 4)]
 KEYS = [("start", 0x8000), ("up", 0x0001), ("down", 0x0002), ("left", 0x0004), ("right", 0x0008), ("lk", 0x0010),
         ("mk", 0x0020), ("hk", 0x0040), ("lp", 0x0100), ("mp", 0x0200), ("hp", 0x0400), ("service", 0x4000)]
 # not the fight: the select's and the arcade's records, and the matrices (drawn only, made with the
 # host's float)
-IGNORE = {"score", "gp_point", "cont_gp_point", "rank", "best_rank", "score_rank", "win_rank", "name_flag",
-          "vs_record", "route_no", "com_team_no", "stage_cnt", "obj_mtx"}
+IGNORE = {"score", "gp_point", "cont_gp_point", "rank", "pl_disp_rank", "pl_sc_rank", "pl_vs_rank", "ne_dec_flag",
+          "vs_record", "stage_tbl_type", "cpu_tbl_type", "my_stage_num", "obj_mtx"}
 # the rest of the game's work that a round runs on, copied in as it starts
-GLOBALS = ["cam_work", "fog_work", "stage_no", "work_buff", "free_top", "free_end", "work_top", "work_end", "work_cnt",
-           "free_cnt", "shot_buff", "shot_free_top", "shot_free_end", "shot_top", "shot_end", "shot_cnt",
-           "shot_free_cnt", "pl_col_timer", "pl_col_w", "disp_prio_cnt", "hit_st0", "hit_st1", "back_color_no"]
+GLOBALS = ["cam_w", "fog_work", "stage_type", "work_buff", "free_top", "free_end", "Work_chain_top",
+           "Work_chain_end", "Work_chain_ctr", "free_cnt", "shot_buff", "shot_free_top", "shot_free_end",
+           "Hitck_chain_top", "Hitck_chain_end", "shot_cnt", "shot_free_cnt", "palette_timer", "plt_ctr_work",
+           "Trans_stk_ctr", "hit_st0", "hit_st1", "bg_type"]
 SYS_WORK = 0x200
-POOLS = ["work_buff", "shot_buff", "pl_work"]
+POOLS = ["work_buff", "shot_buff", "player_work"]
 
 
 def holders(r):
@@ -46,7 +52,7 @@ def holders(r):
     pools = [(SYMS.addr(n), SYMS.addr(n) + SYMS.size(n)) for n in POOLS]
     out = []
     for a, n in SYMS.arcade:
-        if n in GLOBALS or n in ("pl_work", "sys_work", "sw_work", "rnd_hi") or a >= syms.FILES:
+        if n in GLOBALS or n in ("player_work", "SystemWork", "Psw", "Krnd1") or a >= syms.FILES:
             continue
         size = SYMS.size(n)
         if size > 0x4000:
@@ -95,7 +101,7 @@ def keys(now):
 
 
 def steps(r, sw):
-    """task_no .. routine_1 of sys_work"""
+    """r_no_0 .. r_no_4 of SystemWork"""
     return tuple(r.u(sw + i, 1) for i in range(5))
 
 
@@ -111,14 +117,14 @@ class Match:
 
 def read_matches(scrd_dir, want=None):
     """Each match (a run of rounds within one fight scene) and its rounds: from the frame the round's works
-    are made (routine_1 2, before body_sync) each game frame (sys_work's vblank count moved) until the
+    are made (r_no_4 2, before body_sync) each game frame (SystemWork's vblank count moved) until the
     round's next step (body_exit, 7) or the scene's end."""
-    ns = dict((n, SYMS.addr(n)) for n in ("pl_work", "sys_work", "sw_work", "rnd_hi", "stage_no"))
+    ns = dict((n, SYMS.addr(n)) for n in ("player_work", "SystemWork", "Psw", "Krnd1", "stage_type"))
     matches, match, rnd, last, i = [], None, None, None, 0
     for path in sorted(glob.glob(os.path.join(scrd_dir, "game_*.scrd")), key=lambda p: int(re.findall(r"\d+", p)[-1])):
         for head, ram in scrd.frames(path):
             r = scrd.Ram(ram)
-            st = steps(r, ns["sys_work"])
+            st = steps(r, ns["SystemWork"])
             fight = st[0] == 2 and st[2] == 2 and st[3] == 2
             if rnd is not None and (not fight or st[4] == 7):
                 match.rounds.append(rnd)
@@ -129,14 +135,14 @@ def read_matches(scrd_dir, want=None):
                 match = None
             if fight and match is None:
                 match = Match(0)
-            vbl = r.u(ns["sys_work"] + 0x18)
+            vbl = r.u(ns["SystemWork"] + 0x18)
             if fight and st[4] == 2 and rnd is None and (not match.rounds or match.rounds[-1].start != i):
                 rnd = Round(i)
                 last = None
                 if match.team is None:
-                    match.team = r.get(ns["pl_work"] + TEAM[0], TEAM[1] - TEAM[0]), \
-                        r.get(ns["pl_work"] + PLW + TEAM[0], TEAM[1] - TEAM[0])
-                    match.stage = r.u(ns["stage_no"], 1)
+                    match.team = r.get(ns["player_work"] + TEAM[0], TEAM[1] - TEAM[0]), \
+                        r.get(ns["player_work"] + PLW + TEAM[0], TEAM[1] - TEAM[0])
+                    match.stage = r.u(ns["stage_type"], 1)
             if rnd is not None and vbl != last:
                 last = vbl
                 d = {name: r.get(ns[name], size) for name, size in DUMP}
@@ -175,32 +181,34 @@ def word_pokes(name, raw, port):
 def select(match):
     """Power on, two coins and both players' starts; light punch tapped through the select with the random
     numbers held, Flycast's teams, grooves and stage kept from the fight scene's start until its fights."""
-    s = ["# power on to the attract", "wait sys_work+0 1 1", "frames 120", "coin", "frames 20", "coin", "frames 20",
-         "keep rnd_hi 2 0xc301", "hold 4 start -", "frames 30", "hold 4 - start",
-         "# the select: tap until the fight scene", "until sys_work+2 1 2 lp lp", "keep stage_no 1 %d" % match.stage]
+    s = ["# power on to the attract", "wait SystemWork+0 1 1", "frames 120", "coin", "frames 20", "coin", "frames 20",
+         "keep Krnd1 2 0xc301", "hold 4 start -", "frames 30", "hold 4 - start",
+         "# the select: tap until the fight scene", "until SystemWork+2 1 2 lp lp",
+         "keep stage_type 1 %d" % match.stage]
     for side in range(SIDES):
         raw = match.team[side]
         for at in range(0, len(raw) - 3, 4):
-            s.append("keep pl_work+0x%x 4 0x%x" % (side * PLW + TEAM[0] + at, struct.unpack_from("<I", raw, at)[0]))
-    s += ["# the versus screen: on to the fights", "until sys_work+0 4 0x02020102 lp lp", "unkeep"]
+            s.append("keep player_work+0x%x 4 0x%x" % (side * PLW + TEAM[0] + at, struct.unpack_from("<I", raw, at)[0]))
+    s += ["# the versus screen: on to the fights", "until SystemWork+0 4 0x02020102 lp lp", "unkeep"]
     return s
 
 
 def sw_now(d, side):
-    return struct.unpack_from("<H", d["sw_work"], side * 0x14)[0]
+    return struct.unpack_from("<H", d["Psw"], side * 0x14)[0]
 
 
 def script(match, lag):
     s = ["# match %d: %d rounds" % (match.n, len(match.rounds))] + select(match)
     for k, rnd in enumerate(match.rounds):
         first = rnd.frames[0]
-        s += ["# round %d: Flycast's work as its works are made" % k, "until sys_work+1 4 0x02020201 - -"]
+        s += ["# round %d: Flycast's work as its works are made" % k, "until SystemWork+1 4 0x02020201 - -"]
         for side in range(SIDES):
-            p, _ = word_pokes("pl_work", first["pl_work"][side * PLW:(side + 1) * PLW], SYMS.port["pl_work"] + side * PLW)
+            p, _ = word_pokes("player_work", first["player_work"][side * PLW:(side + 1) * PLW],
+                              SYMS.port["player_work"] + side * PLW)
             s += p
-        p, _ = word_pokes("sys_work", first["sys_work"], SYMS.port["sys_work"])
+        p, _ = word_pokes("SystemWork", first["SystemWork"], SYMS.port["SystemWork"])
         s += p
-        p, _ = word_pokes("sw_work", first["sw_work"], SYMS.port["sw_work"])
+        p, _ = word_pokes("Psw", first["Psw"], SYMS.port["Psw"])
         s += p
         unknown = 0
         for g, raw in first["globals"].items():
@@ -209,7 +217,7 @@ def script(match, lag):
             unknown += u
         if unknown:
             s.append("# %d pointers the port has no place for" % unknown)
-        s += ["poke rnd_hi 4 0x%x" % struct.unpack_from("<I", first["rnd_hi"])[0], "trace on"]
+        s += ["poke Krnd1 4 0x%x" % struct.unpack_from("<I", first["Krnd1"])[0], "trace on"]
         sw = [(sw_now(d, 0), sw_now(d, 1)) for d in rnd.frames]
         s.append("now %s %s" % tuple(keys(k) for k in sw[min(1, len(sw) - 1)]))
         for g in range(len(sw) - 1):
@@ -220,7 +228,8 @@ def script(match, lag):
     return "\n".join(s) + "\n"
 
 
-NAMES = ["pl_work", "sys_work", "sw_work", "rnd_hi", "stage_no"]     # the names a script uses
+NAMES = ["player_work", "SystemWork", "Psw", "Krnd1", "stage_type"]     # the names a script uses
+PL_CHECKS = []      # the fighters' fields compared (main)
 
 
 def run_port(text, out, exe):
@@ -272,29 +281,52 @@ def same(f, x, y):
     return len(x) % 4 == 0 and f[0] % 4 == 0
 
 
-def compare(rnd, port):
-    """The round's first game frame where it differs: (frame, [(what, port, flycast)]), or None."""
-    checks = [(p, f) for p in range(SIDES) for f in PL_FIELDS if f[2] not in IGNORE]
+def check(rnd, port, t):
+    """What differs at the round's game frame t + 1: [(what, port, flycast)], or None."""
+    a, b = port[t], rnd.frames[t + 1]
+    for name, at, n in (("game_timer", 0x1C, 4), ("stage_timer", 0x120, 4)):
+        if a["SystemWork"][at:at + n] != b["SystemWork"][at:at + n]:
+            return [(name, str(struct.unpack_from("<i", a["SystemWork"], at)[0]),
+                     str(struct.unpack_from("<i", b["SystemWork"], at)[0]))]
+    if a["Krnd1"][:2] != b["Krnd1"][:2]:
+        return [("random", a["Krnd1"][:2].hex(), b["Krnd1"][:2].hex())]
+    if [sw_now(a, s) for s in range(2)] != [sw_now(b, s) for s in range(2)]:
+        return [("Psw.new", "%04x %04x" % (sw_now(a, 0), sw_now(a, 1)), "%04x %04x" % (sw_now(b, 0), sw_now(b, 1)))]
+    diffs = []
+    for p, f in PL_CHECKS:
+        x = a["player_work"][p * PLW + f[0]:p * PLW + f[0] + f[1]]
+        y = b["player_work"][p * PLW + f[0]:p * PLW + f[0] + f[1]]
+        if not same(f, x, y):
+            diffs.append(("pl%d.%s" % (p, f[2]), show(f, x), show(f, y)))
+    return diffs or None
+
+
+def compare(rnd, port, window=None):
+    """The round's first game frame where it differs: (frame, [(what, port, flycast)]), or None. With a window
+    (a rollback side's trace, frames shown from a guess at the other side's input): the first frame of a run of
+    differing frames longer than the window still differing at the round's end, or None; and the frames that
+    differed, the longest run, and the runs longer than the window that ended in the round (first frame, length,
+    what differed first)."""
+    run, first, bad, most, long_runs = 0, None, 0, 0, []
     for t in range(min(len(port), len(rnd.frames) - 1)):
-        a, b = port[t], rnd.frames[t + 1]
-        for name, at, n in (("game_timer", 0x1C, 4), ("play_timer", 0x120, 4)):
-            if a["sys_work"][at:at + n] != b["sys_work"][at:at + n]:
-                return t + 1, [(name, str(struct.unpack_from("<i", a["sys_work"], at)[0]),
-                                str(struct.unpack_from("<i", b["sys_work"], at)[0]))]
-        if a["rnd_hi"][:2] != b["rnd_hi"][:2]:
-            return t + 1, [("random", a["rnd_hi"][:2].hex(), b["rnd_hi"][:2].hex())]
-        if [sw_now(a, s) for s in range(2)] != [sw_now(b, s) for s in range(2)]:
-            return t + 1, [("sw_work.now", "%04x %04x" % (sw_now(a, 0), sw_now(a, 1)),
-                            "%04x %04x" % (sw_now(b, 0), sw_now(b, 1)))]
-        diffs = []
-        for p, f in checks:
-            x = a["pl_work"][p * PLW + f[0]:p * PLW + f[0] + f[1]]
-            y = b["pl_work"][p * PLW + f[0]:p * PLW + f[0] + f[1]]
-            if not same(f, x, y):
-                diffs.append(("pl%d.%s" % (p, f[2]), show(f, x), show(f, y)))
-        if diffs:
-            return t + 1, diffs
-    return None
+        d = check(rnd, port, t)
+        if window is None:
+            if d:
+                return t + 1, d
+            continue
+        if d:
+            bad += 1
+            run, first = run + 1, first if run else (t + 1, d)
+            most = max(most, run)
+        else:
+            if run > window:
+                long_runs.append((first[0], run, first[1]))
+            run = 0
+    if window is None:
+        return None
+    if run > window:
+        return first[0], first[1], bad, most, long_runs
+    return None, None, bad, most, long_runs
 
 
 def main():
@@ -306,9 +338,36 @@ def main():
     global SYMS
     SYMS = syms.Symbols(DECOMP, exe, os.path.join(os.path.dirname(exe), "us.o" if US else "arc.o"), US)
     matches = read_matches(scrd_dir, int(opts["match"]) if "match" in opts else None)
+    PL_CHECKS[:] = [(p, f) for p in range(SIDES) for f in PL_FIELDS if f[2] not in IGNORE]
     if "write" in opts:
         head = ["sym %s 0x%X" % (n, SYMS.port[n]) for n in NAMES]
         open(opts["write"], "w", newline="\n").write("\n".join(head) + "\n" + script(matches[0], lag))
+        return
+    if "trace" in opts:
+        match, port, at = matches[0], port_frames(opts["trace"]), 0
+        window = int(opts["rollback"]) if "rollback" in opts else None
+        for k, rnd in enumerate(match.rounds):
+            n = len(rnd.frames) - 1
+            mine = port[at:at + n]
+            at += n
+            res = compare(rnd, mine, window)
+            head = "match %d round %d" % (match.n, k)
+            if window is not None:
+                back = "; back in step after %s" % ", ".join("%d from game frame %d" % (r[1], r[0]) for r in res[4])
+                print("%s: %d of %d game frames differ, shown from a guess (most %d in a row); %s" % (
+                    head, res[2], len(mine), res[3], ("lasting from game frame %d" % res[0]) if res[0] is not None
+                    else back[2:] if res[4] else "no lasting difference"))
+                for r in res[4][:3]:
+                    print("\n".join("  (from %d) %s: port %s flycast %s" % ((r[0],) + d) for d in r[2][:4]))
+                res = None if res[0] is None else res[:2]
+            if res is None:
+                if window is None:
+                    print("%s: %s for %d game frames" % (head, "same" if len(mine) >= n else "port stopped early",
+                                                         len(mine)))
+            else:
+                if window is None:
+                    print("%s: differs at game frame %d" % (head, res[0]))
+                print("\n".join("  %s: port %s flycast %s" % d for d in res[1][:30]))
         return
 
     def one(match):

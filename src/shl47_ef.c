@@ -50,9 +50,9 @@ static void type02_mv01( PLAYER_WORK *ew ) ;
 static void type02_mv02( PLAYER_WORK *ew ) ;
 static void type03_move( PLAYER_WORK *ew ) ;
 static void type03_int( PLAYER_WORK *ew ) ;
-static void shl47_03_move( PLAYER_WORK *ew ) ;
+static void type03_mov( PLAYER_WORK *ew ) ;
 static void type03_mv00( PLAYER_WORK *ew ) ;
-static void shl47_03_move1( PLAYER_WORK *ew ) ;
+static void type03_mv01( PLAYER_WORK *ew ) ;
 static void type04_move( PLAYER_WORK *ew ) ;
 static void type04_int( PLAYER_WORK *ew ) ;
 static void type04_mov( PLAYER_WORK *ew ) ;
@@ -83,13 +83,13 @@ static void pls2f_rate_sub( PLAYER_WORK *ew ) ;
 static void free_move( PLAYER_WORK *ew ) ;
 static void free_int( PLAYER_WORK *ew ) ;
 static void free_mov( PLAYER_WORK *ew ) ;
-static void shl47_part_die( PLAYER_WORK *ew ) ;
+static void efct_die( PLAYER_WORK *ew ) ;
 static void free_char_set( PLAYER_WORK *ew ) ;
 static void ef2f_fire_move( PLAYER_WORK *ew ) ;
 static void ef2f_fire_int( PLAYER_WORK *ew ) ;
 static void ef2f_fire_mov( PLAYER_WORK *ew ) ;
 static void ef2f_fire_die( PLAYER_WORK *ew ) ;
-static void shl47_puff_pos( PLAYER_WORK *ew ) ;
+static void ef2f_fire_sub_ini( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
 /*			The dust of his dash, every eighth frame or at its	*/
@@ -100,20 +100,20 @@ PLAYER_WORK *pl2f_wire_efct( PLAYER_WORK *w, Uint8 end )
 	PLAYER_WORK *ew ;
 
 	PL2F_LW( w )->ef_cnt ++ ;
-	if( end == 0 && ( PL2F_LW( w )->ef_cnt & 7 ) ) return 0 ;
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
+	if( end == 0 && ( PL2F_LW( w )->ef_cnt & 7 ) ) return NULL ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
 		ew->be_flag = 1 ;
-		ew->work_func = pls2f_move ;
+		ew->jmp_addr = pls2f_move ;
 		ew->type = 1 ;
 		ew->dir = end == 0 ? 78 : 75 ;
 		ew->xyz.x.l = w->xyz.x.l + PL2F_LW( w )->dash_x ;
-		ew->xyz.y.w.h = w->ground_y ;
-		ew->master_w = w ;
+		ew->xyz.y.w.h = w->land_pos ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 1 ;
-		ew->prio = 5 ;
-		ew->sub_prio = w->sub_prio + 1 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 1 ;
+		ew->obj_prio = 5 ;
+		ew->prio_level = w->prio_level + 1 ;
 	}
 	return ew ;
 }
@@ -127,26 +127,26 @@ PLAYER_WORK *pls2f_set( PLAYER_WORK *w, Uint8 type, Uint8 no )
 
 	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
 		ew->be_flag = 1 ;
-		ew->work_func = pls2f_move ;
+		ew->jmp_addr = pls2f_move ;
 		ew->type = type ;
-		ew->sub_type = no ;
-		ew->master_w = w ;
+		ew->type0 = no ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 1 ;
-		ew->prio = 2 ;
-		ew->sub_prio = w->sub_prio - 1 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 1 ;
+		ew->obj_prio = 2 ;
+		ew->prio_level = w->prio_level - 1 ;
 	}
 	return ew ;
 }
 
 /*==============================================================*/
 /*			Gone with his work; the steps wait while the		*/
-/*			opponent's sa_stop_flag is set						*/
+/*			opponent's pl_special_req is set						*/
 /*==============================================================*/
 static void pls2f_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pls2f_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type00_move,
 		type01_move,
 		type02_move,
@@ -156,11 +156,11 @@ static void pls2f_move( PLAYER_WORK *ew )
 		type06_move,
 		type07_move
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	if( ew->pl_type != w->pl_type ) Push_work( ew ) ;
-	else if( em->sa_stop_flag == 0 ) tbl[ew->type]( ew ) ;
+	else if( em->pl_special_req == 0 ) pls2f_jmp_tbl[ew->type]( ew ) ;
 }
 
 /*==============================================================*/
@@ -170,48 +170,48 @@ static void pls2f_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type00_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type00_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type00_int,
 		type00_mov,
 		pls2f_die,
 		pls2f_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	ew->prio = 2 ;
-	ew->sub_prio = w->sub_prio + 1 ;
-	tbl[ew->routine_0]( ew ) ;
+	ew->obj_prio = 2 ;
+	ew->prio_level = w->prio_level + 1 ;
+	type00_move_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 static void type00_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	SCR_WORK *sw = &scr_work ;
+	PLAYER_WORK *w = ew->master_add ;
+	SCR_WORK *sw = &scroll_work ;
 	Sint16 x, lim ;
 
 	pls2f_init_comn( ew, w ) ;
 	ew->dir = 0 ;
 	pls2f_char_set( ew, 86 ) ;
-	if( w->rl_flag == 0 ){
+	if( w->chr_dir == 0 ){
 		x = w->xyz.x.w.h - 64 ;
-		lim = sw->scr_left - 160 ;
+		lim = sw->limit_l - 160 ;
 		if( x <= lim ) x = lim ;
 	}
 	else {
 		x = w->xyz.x.w.h + 64 ;
-		lim = sw->scr_right + 160 ;
+		lim = sw->limit_r + 160 ;
 		if( x >= lim ) x = lim ;
 	}
 	ew->xyz.x.w.h = x ;
-	ew->xyz.y.w.h = w->ground_y + 240 ;
+	ew->xyz.y.w.h = w->land_pos + 240 ;
 }
 
 static void type00_mov( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type00_mv_jmp[] )( PLAYER_WORK *ew ) = {
 		type00_mv00,
 		pls2f_mv_com00
 	} ;
@@ -221,12 +221,12 @@ static void type00_mov( PLAYER_WORK *ew )
 		ew->be_flag = 2 ;
 		return ;
 	}
-	tbl[ew->routine_1]( ew ) ;
+	type00_mv_jmp[ew->routine_1]( ew ) ;
 }
 
 static void type00_mv00( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( PL2F_LW( w )->slam_flag == 1 ){
 		ew->routine_1 ++ ;
@@ -240,25 +240,25 @@ static void type00_mv00( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type01_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type01_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type01_int,
 		type01_mov,
 		pls2f_die,
 		pls2f_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	ew->prio = 5 ;
-	ew->sub_prio = w->sub_prio + 1 ;
-	tbl[ew->routine_0]( ew ) ;
+	ew->obj_prio = 5 ;
+	ew->prio_level = w->prio_level + 1 ;
+	type01_move_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 static void type01_int( PLAYER_WORK *ew )
 {
-	pls2f_init_comn( ew, ew->master_w ) ;
+	pls2f_init_comn( ew, ew->master_add ) ;
 	pls2f_char_set( ew, ew->dir ) ;
 }
 
@@ -278,34 +278,34 @@ static void type01_mov( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type02_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type02_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type02_int,
 		type02_mov,
 		pls2f_die,
 		pls2f_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	ew->prio = 2 ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	tbl[ew->routine_0]( ew ) ;
-	ew->col_no = w->col_no ;
-	if( PL2F_LW( w )->ef_col_flag == 1 ) ew->col_no += 2 ;
+	ew->obj_prio = 2 ;
+	ew->prio_level = w->prio_level - 1 ;
+	type02_move_jmp_tbl[ew->routine_0]( ew ) ;
+	ew->obj_color = w->obj_color ;
+	if( PL2F_LW( w )->ef_col_flag == 1 ) ew->obj_color += 2 ;
 }
 
 static void type02_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	pls2f_init_comn( ew, w ) ;
 	ew->dir = 0 ;
-	if( w->rl_flag == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - 51 ;
+	if( w->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - 51 ;
 	else ew->xyz.x.w.h = w->xyz.x.w.h + 51 ;
-	ew->xyz.y.w.h = w->ground_y + 59 ;
+	ew->xyz.y.w.h = w->land_pos + 59 ;
 	ew->rate_x = ( em->xyz.x.l - w->xyz.x.l ) >> 6 ;
 	ew->rate_gx = 0 ;
 	ew->rate_y = 0x30000 ;
@@ -315,7 +315,7 @@ static void type02_int( PLAYER_WORK *ew )
 
 static void type02_mov( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type02_mv_jmp[] )( PLAYER_WORK *ew ) = {
 		type02_mv00,
 		type02_mv01,
 		type02_mv02
@@ -326,18 +326,18 @@ static void type02_mov( PLAYER_WORK *ew )
 		ew->be_flag = 2 ;
 		return ;
 	}
-	tbl[ew->routine_1]( ew ) ;
+	type02_mv_jmp[ew->routine_1]( ew ) ;
 }
 
 static void type02_mv00( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	pls2f_rate_sub( ew ) ;
-	if( ew->xyz.y.w.h < w->ground_y ){
+	if( ew->xyz.y.w.h < w->land_pos ){
 		ew->routine_1 ++ ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
 		ew->rate_x = ( em->xyz.x.l - w->xyz.x.l ) >> 6 ;
 		ew->rate_y = 0x40000 ;
@@ -348,13 +348,13 @@ static void type02_mv00( PLAYER_WORK *ew )
 
 static void type02_mv01( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	pls2f_rate_sub( ew ) ;
-	if( ew->xyz.y.w.h < w->ground_y ){
+	if( ew->xyz.y.w.h < w->land_pos ){
 		ew->routine_1 ++ ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
 		ew->rate_x = ( em->xyz.x.l - w->xyz.x.l ) >> 7 ;
 		ew->rate_y = 0x20000 ;
@@ -365,14 +365,14 @@ static void type02_mv01( PLAYER_WORK *ew )
 
 static void type02_mv02( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	pls2f_rate_sub( ew ) ;
-	if( ew->xyz.y.w.h < w->ground_y ){
+	if( ew->xyz.y.w.h < w->land_pos ){
 		ew->routine_0 ++ ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
-		shl47_spark_set( ew ) ;
+		pshl2f1_exp0_pull( ew ) ;
 		pshl2f1_exp1_pull( ew ) ;
 		pshl2f1_exp1_pull( ew ) ;
 	}
@@ -385,37 +385,37 @@ static void type02_mv02( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type03_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type03_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type03_int,
-		shl47_03_move,
+		type03_mov,
 		pls2f_die,
 		pls2f_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	ew->prio = 2 ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	tbl[ew->routine_0]( ew ) ;
+	ew->obj_prio = 2 ;
+	ew->prio_level = w->prio_level - 1 ;
+	type03_move_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 static void type03_int( PLAYER_WORK *ew )
 {
-	pls2f_init_comn( ew, ew->master_w ) ;
+	pls2f_init_comn( ew, ew->master_add ) ;
 	pls2f_char_set( ew, ew->dir ) ;
 }
 
-static void shl47_03_move( PLAYER_WORK *ew )
+static void type03_mov( PLAYER_WORK *ew )
 {
 	if( ew->routine_1 == 0 ) type03_mv00( ew ) ;
-	else shl47_03_move1( ew ) ;
+	else type03_mv01( ew ) ;
 }
 
 static void type03_mv00( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( w->cg_end_flag < 0 ){
 		ew->routine_1 ++ ;
@@ -425,7 +425,7 @@ static void type03_mv00( PLAYER_WORK *ew )
 	else ef_char_move( ew ) ;
 }
 
-static void shl47_03_move1( PLAYER_WORK *ew )
+static void type03_mv01( PLAYER_WORK *ew )
 {
 	ef_char_move( ew ) ;
 }
@@ -435,25 +435,25 @@ static void shl47_03_move1( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type04_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type04_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type04_int,
 		type04_mov,
 		pls2f_die,
 		pls2f_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	ew->prio = 2 ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	tbl[ew->routine_0]( ew ) ;
+	ew->obj_prio = 2 ;
+	ew->prio_level = w->prio_level - 1 ;
+	type04_move_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 static void type04_int( PLAYER_WORK *ew )
 {
-	pls2f_init_comn( ew, ew->master_w ) ;
+	pls2f_init_comn( ew, ew->master_add ) ;
 	pls2f_char_set( ew, ew->dir ) ;
 }
 
@@ -463,28 +463,28 @@ static void type04_mov( PLAYER_WORK *ew )
 }
 
 /*==============================================================*/
-/*			Kind 5: picture 83 to 85 (by sub_type) at the		*/
+/*			Kind 5: picture 83 to 85 (by type0) at the		*/
 /*			opponent's place his frame holds, sparking as it	*/
 /*			goes; flung off at a speed picked at random			*/
 /*==============================================================*/
 static void type05_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type05_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type05_int,
 		type05_mov,
 		pls2f_die,
 		pls2f_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	ew->prio = 2 ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	tbl[ew->routine_0]( ew ) ;
-	ew->col_no = w->col_no ;
-	if( PL2F_LW( w )->ef_col_flag == 1 ) ew->col_no += 2 ;
+	ew->obj_prio = 2 ;
+	ew->prio_level = w->prio_level - 1 ;
+	type05_move_jmp_tbl[ew->routine_0]( ew ) ;
+	ew->obj_color = w->obj_color ;
+	if( PL2F_LW( w )->ef_col_flag == 1 ) ew->obj_color += 2 ;
 }
 
 static void type05_int( PLAYER_WORK *ew )
@@ -493,17 +493,17 @@ static void type05_int( PLAYER_WORK *ew )
 		{ 0, 0 }, { -0x70000, -0x20000 }, { -0x110000, -0x30000 }
 	} ;
 	static Uint8 no[] = { 83, 84, 85 } ;
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	pls2f_init_comn( ew, w ) ;
-	ew->disp_flag = 0 ;
-	ew->xyz.x.w.h = em->xyz.x.w.h + ( em->rl_flag ? -8 : 8 ) ;
+	ew->in_screen = 0 ;
+	ew->xyz.x.w.h = em->xyz.x.w.h + ( em->chr_dir ? -8 : 8 ) ;
 	ew->xyz.y.w.h = em->xyz.y.w.h + 79 ;
-	ew->dir = no[ew->sub_type] ;
+	ew->dir = no[ew->type0] ;
 	pls2f_char_set( ew, ew->dir ) ;
-	ew->rate_x = spd[ew->sub_type][0] ;
-	ew->rate_y = spd[ew->sub_type][1] ;
+	ew->rate_x = spd[ew->type0][0] ;
+	ew->rate_y = spd[ew->type0][1] ;
 	ew->rate_gx = 0 ;
 	ew->rate_gy = 0 ;
 	ew->timer0 = 40 ;
@@ -511,7 +511,7 @@ static void type05_int( PLAYER_WORK *ew )
 
 static void type05_mov( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type05_mv_jmp[] )( PLAYER_WORK *ew ) = {
 		type05_mv00,
 		type05_mv01,
 		type05_mv02,
@@ -520,15 +520,15 @@ static void type05_mov( PLAYER_WORK *ew )
 
 	if( screen_lr_ck( ew ) == 0 ) ew->routine_0 ++ ;
 	else {
-		ew->disp_flag = 1 ;
-		tbl[ew->routine_1]( ew ) ;
+		ew->in_screen = 1 ;
+		type05_mv_jmp[ew->routine_1]( ew ) ;
 	}
 }
 
 static void type05_mv00( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 	Sint16 x ;
 
 	if( -- ew->timer0 < 0 ){
@@ -540,10 +540,10 @@ static void type05_mv00( PLAYER_WORK *ew )
 			return ;
 		}
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		x = ( Rnd() & 63 ) - 32 ;
 		ef_bomb_set( ew, x, ( Rnd() & 63 ) - 32 ) ;
-		if( ew->sub_type == 0 ) pl_explose_sd( em ) ;
+		if( ew->type0 == 0 ) pl_explose_sd( em ) ;
 		return ;
 	}
 	if( w->routine_1 == 3 ){
@@ -574,21 +574,21 @@ static void type05_mv02( PLAYER_WORK *ew )
 /* at the opponent, by the place his frame holds him at */
 static void type05_pos_set( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *em ;
 	PL_DATA_HEAD *hd ;
 	Sint32 *tbl ;
 	CATCH_POS *cp ;
 	Sint16 x ;
 
-	em = w->em_w ;
-	hd = ( PL_DATA_HEAD * )w->pl_adrs->data_adrs ;
-	tbl = ( Sint32 * )( hd->catch_pos_tbl + w->pl_adrs->data_adrs ) ;
-	cp = ( CATCH_POS * )( tbl[em->pl_type] + w->pl_adrs->data_adrs ) ;
-	cp += w->cg_adrs->catch_pos ;
-	ew->rl_flag = em->rl_flag ;
+	em = w->vs_player ;
+	hd = ( PL_DATA_HEAD * )w->table_bin->bin_hit ;
+	tbl = ( Sint32 * )( hd->catch_pos_tbl + w->table_bin->bin_hit ) ;
+	cp = ( CATCH_POS * )( tbl[em->pl_type] + w->table_bin->bin_hit ) ;
+	cp += w->code_ptr->catch_no ;
+	ew->chr_dir = em->chr_dir ;
 	x = ( Sint16 )( ew->rate_x >> 16 ) + cp->x ;
-	if( ew->rl_flag != 0 ) x = -x ;
+	if( ew->chr_dir != 0 ) x = -x ;
 	ew->xyz.x.w.h = em->xyz.x.w.h + x ;
 	ew->xyz.y.w.h = em->xyz.y.w.h + cp->y + ( Sint16 )( ew->rate_y >> 16 ) ;
 }
@@ -613,34 +613,34 @@ static void type05_rate_set( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Kind 6: picture 79 thrown toward the opponent,		*/
 /*			bouncing twice, then a blow's spark and a sound;	*/
-/*			gone at once once Sys->finish_timer is -1				*/
+/*			gone at once once Sys->akebono_timer is -1				*/
 /*==============================================================*/
 static void type06_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type06_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type06_int,
 		type06_mov,
 		pls2f_die,
 		pls2f_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	ew->prio = 2 ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	if( Sys->finish_timer == -1 ){
+	ew->obj_prio = 2 ;
+	ew->prio_level = w->prio_level - 1 ;
+	if( Sys->akebono_timer == -1 ){
 		Push_work( ew ) ;
 		return ;
 	}
-	tbl[ew->routine_0]( ew ) ;
+	type06_move_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 static void type06_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	pls2f_init_comn( ew, w ) ;
 	ew->dir = 0 ;
@@ -649,14 +649,14 @@ static void type06_int( PLAYER_WORK *ew )
 	ew->rate_gx = 0 ;
 	ew->rate_y = 0x30000 ;
 	ew->rate_gy = -0xa000 ;
-	if( w->rl_flag == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - 51 ;
+	if( w->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - 51 ;
 	else ew->xyz.x.w.h = w->xyz.x.w.h + 51 ;
-	ew->xyz.y.w.h = w->ground_y + 59 ;
+	ew->xyz.y.w.h = w->land_pos + 59 ;
 }
 
 static void type06_mov( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type06_mv_jmp[] )( PLAYER_WORK *ew ) = {
 		type06_mv00,
 		type06_mv01,
 		type06_mv02,
@@ -668,18 +668,18 @@ static void type06_mov( PLAYER_WORK *ew )
 		ew->be_flag = 2 ;
 		return ;
 	}
-	if( pl_sa_freeze_ck() == 0 ) tbl[ew->routine_1]( ew ) ;
+	if( special_req_ck() == 0 ) type06_mv_jmp[ew->routine_1]( ew ) ;
 }
 
 static void type06_mv00( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	pls2f_rate_sub( ew ) ;
-	if( ew->xyz.y.w.h < w->ground_y ){
+	if( ew->xyz.y.w.h < w->land_pos ){
 		ew->routine_1 ++ ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
 		ew->rate_x = ( em->xyz.x.l - w->xyz.x.l ) >> 7 ;
 		ew->rate_y = 0x40000 ;
@@ -690,13 +690,13 @@ static void type06_mv00( PLAYER_WORK *ew )
 
 static void type06_mv01( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	pls2f_rate_sub( ew ) ;
-	if( ew->xyz.y.w.h < w->ground_y ){
+	if( ew->xyz.y.w.h < w->land_pos ){
 		ew->routine_1 ++ ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
 		ew->rate_x = ( em->xyz.x.l - w->xyz.x.l ) >> 8 ;
 		ew->rate_y = 0x20000 ;
@@ -707,12 +707,12 @@ static void type06_mv01( PLAYER_WORK *ew )
 
 static void type06_mv02( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	pls2f_rate_sub( ew ) ;
-	if( ew->xyz.y.w.h < w->ground_y ){
+	if( ew->xyz.y.w.h < w->land_pos ){
 		ew->routine_1 ++ ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
 		CpSnd_cw_vo_Req( ew, 81 ) ;
 		ew->timer0 = 8 ;
@@ -723,7 +723,7 @@ static void type06_mv02( PLAYER_WORK *ew )
 
 static void type06_mv03( PLAYER_WORK *ew )
 {
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 	if( -- ew->timer0 <= 0 ){
 		ew->routine_0 ++ ;
 		ew->routine_1 = 0 ;
@@ -736,27 +736,27 @@ static void type06_mv03( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type07_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type07_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type07_int,
 		type07_mov,
 		pls2f_die,
 		pls2f_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	ew->prio = 2 ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	tbl[ew->routine_0]( ew ) ;
-	ew->col_no = w->col_no ;
-	if( PL2F_LW( w )->ef_col_flag == 1 ) ew->col_no += 2 ;
+	ew->obj_prio = 2 ;
+	ew->prio_level = w->prio_level - 1 ;
+	type07_move_jmp_tbl[ew->routine_0]( ew ) ;
+	ew->obj_color = w->obj_color ;
+	if( PL2F_LW( w )->ef_col_flag == 1 ) ew->obj_color += 2 ;
 }
 
 static void type07_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	pls2f_init_comn( ew, w ) ;
 	ew->dir = 0 ;
@@ -765,14 +765,14 @@ static void type07_int( PLAYER_WORK *ew )
 	ew->rate_gx = 0 ;
 	ew->rate_y = 0x60000 ;
 	ew->rate_gy = -0xa000 ;
-	if( w->rl_flag == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - 51 ;
+	if( w->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h - 51 ;
 	else ew->xyz.x.w.h = w->xyz.x.w.h + 51 ;
-	ew->xyz.y.w.h = w->ground_y + 59 ;
+	ew->xyz.y.w.h = w->land_pos + 59 ;
 }
 
 static void type07_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( screen_lr_ck( ew ) == 0 ){
 		ew->routine_0 ++ ;
@@ -780,11 +780,11 @@ static void type07_mov( PLAYER_WORK *ew )
 		return ;
 	}
 	pls2f_rate_sub( ew ) ;
-	if( ew->xyz.y.w.h < w->ground_y ){
+	if( ew->xyz.y.w.h < w->land_pos ){
 		ew->routine_0 ++ ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
-		shl47_spark_set( ew ) ;
+		pshl2f1_exp0_pull( ew ) ;
 		pshl2f1_exp1_pull( ew ) ;
 		pshl2f1_exp1_pull( ew ) ;
 	}
@@ -810,12 +810,12 @@ static void pls2f_ers( PLAYER_WORK *ew )
 /* picture no of his effects' pictures */
 static void pls2f_char_set( PLAYER_WORK *ew, int no )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	ef_char_set( ew, tbl, no ) ;
 }
 
@@ -823,18 +823,18 @@ static void pls2f_char_set( PLAYER_WORK *ew, int no )
 static void pls2f_init_comn( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_0 ++ ;
-	ew->disp_flag = 1 ;
-	ew->pl_adrs = w->pl_adrs ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
-	ew->obj_flag = w->obj_flag ;
+	ew->in_screen = 1 ;
+	ew->table_bin = w->table_bin ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 5 ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 5 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
 }
 
 /* run on, and ended with its animation */
@@ -861,11 +861,11 @@ PLAYER_WORK *efct2f_set( PLAYER_WORK *w )
 	PLAYER_WORK *ew ;
 
 	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = free_move ;
-		ew->master_w = w ;
+		ew->jmp_addr = free_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 1 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 1 ;
 		ew->be_flag = 1 ;
 	}
 	return ew ;
@@ -873,30 +873,30 @@ PLAYER_WORK *efct2f_set( PLAYER_WORK *w )
 
 /*==============================================================*/
 /*			Drawn as he is, just behind him; its step waits		*/
-/*			while the opponent's sa_stop_flag is set			*/
+/*			while the opponent's pl_special_req is set			*/
 /*==============================================================*/
 static void free_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *free_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		free_int,
 		free_mov,
-		shl47_part_die,
+		efct_die,
 		pls2f_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
-	ew->prio = w->prio ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	ew->obj_flag = w->obj_flag ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = w->prio_level - 1 ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	if( em->sa_stop_flag == 0 ) tbl[ew->routine_0]( ew ) ;
+	if( em->pl_special_req == 0 ) free_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 static void free_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	pls2f_init_comn( ew, w ) ;
 	free_char_set( ew ) ;
@@ -906,17 +906,17 @@ static void free_int( PLAYER_WORK *ew )
 /* following him; gone once his work is another fighter's */
 static void free_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ) Push_work( ew ) ;
 	else {
 		free_char_set( ew ) ;
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		ew->xyz = w->xyz ;
 	}
 }
 
-static void shl47_part_die( PLAYER_WORK *ew )
+static void efct_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
 	pls2f_ers( ew ) ;
@@ -926,22 +926,22 @@ static void shl47_part_die( PLAYER_WORK *ew )
    hidden for none */
 static void free_char_set( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
-	if( w->cg_adrs->back_char ){
-		ew->disp_flag = 1 ;
-		if( ew->dir == w->cg_adrs->back_char ) ef_char_move( ew ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
+	if( w->code_ptr->free_no ){
+		ew->in_screen = 1 ;
+		if( ew->dir == w->code_ptr->free_no ) ef_char_move( ew ) ;
 		else {
-			ew->dir = w->cg_adrs->back_char ;
-			ef_char_set( ew, tbl, w->cg_adrs->back_char ) ;
+			ew->dir = w->code_ptr->free_no ;
+			ef_char_set( ew, tbl, w->code_ptr->free_no ) ;
 		}
 	}
 	else {
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->dir = 0 ;
 	}
 }
@@ -963,32 +963,32 @@ void Rolent_fire_pull( PLAYER_WORK *w )
 
 	for( i = 0 ; i < 4 ; i ++ ){
 		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		ew->work_func = ef2f_fire_move ;
-		ew->master_w = w ;
+		ew->jmp_addr = ef2f_fire_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->obj_flag = OBJ_POS ;
-		ew->sub_no = i ;
+		ew->draw_type = OBJ_POS ;
+		ew->id = i ;
 		ew->unk_8d = 0 ;
 		ew->timer0 = 0 ;
 		ew->timer1 = 0 ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 1 ;
-		ew->prio = w->prio ;
-		ew->sub_prio = -1 ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 1 ;
+		ew->obj_prio = w->obj_prio ;
+		ew->prio_level = -1 ;
 	}
 	w->elem_disp = 1 ;
 }
 
 static void ef2f_fire_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *ef2f_fire_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		ef2f_fire_int,
 		ef2f_fire_mov,
 		ef2f_fire_die,
 		pls2f_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	ef2f_fire_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 /* its pictures and its tint */
@@ -996,46 +996,46 @@ static void ef2f_fire_int( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
 	ew->routine_1 = 0 ;
-	PUFF_WK( ew )->loop = *puff_data.no[ew->sub_no].loop ;
-	PUFF_WK( ew )->end = *puff_data.no[ew->sub_no].end ;
-	ew->rl_flag = 0 ;
-	shl47_puff_pos( ew ) ;
-	ew->obj_flag |= OBJ_FADE ;
+	PUFF_WK( ew )->loop = *puff_data.no[ew->id].loop ;
+	PUFF_WK( ew )->end = *puff_data.no[ew->id].end ;
+	ew->chr_dir = 0 ;
+	ef2f_fire_sub_ini( ew ) ;
+	ew->draw_type |= OBJ_FADE ;
 	ew->col.r = ( puff_data.col >> 16 & 0xff ) / 255.0f ;
 	ew->col.g = ( puff_data.col >> 8 & 0xff ) / 255.0f ;
 	ew->col.b = ( puff_data.col & 0xff ) / 255.0f ;
-	ew->obj_flag |= OBJ_SCALE ;
+	ew->draw_type |= OBJ_SCALE ;
 	ew->scale.x = 4.0f ;
 	ew->scale.y = 4.0f ;
 	ew->scale.z = 4.0f ;
-	ew->sub_type = PUFF_WK( ew )->loop ;
-	ew->obj_no = ew->sub_type ;
-	ew->obj = effect_head->obj[ew->sub_type] ;
-	ew->disp_flag = 1 ;
+	ew->type0 = PUFF_WK( ew )->loop ;
+	ew->obj_no = ew->type0 ;
+	ew->obj = effect_head->obj[ew->type0] ;
+	ew->in_screen = 1 ;
 }
 
 /* round the fighter while it is in the air and they are lit; then their last frames */
 static void ef2f_fire_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Sint32 no ;
 
 	if( w->jump_flag == 0 || w->elem_disp == 0 ){
 		w->elem_disp = 0 ;
-		shl47_puff_pos( ew ) ;
+		ef2f_fire_sub_ini( ew ) ;
 		no = PUFF_WK( ew )->end ;
 		ew->obj_no = ( Uint8 )no + ew->timer1 ;
 		ew->obj = effect_head->obj[( Uint8 )no + ew->timer1] ;
 		ew->timer1 ++ ;
 		if( ew->timer1 >= 8 ){
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			ew->routine_0 ++ ;
 		}
 	}
 	else {
 		ew->timer0 ++ ;
 		if( ew->timer0 >= 8 ) ew->timer0 = 0 ;
-		shl47_puff_pos( ew ) ;
+		ef2f_fire_sub_ini( ew ) ;
 		no = PUFF_WK( ew )->loop ;
 		ew->obj_no = ( Uint8 )no + ew->timer0 ;
 		ew->obj = effect_head->obj[( Uint8 )no + ew->timer0] ;
@@ -1044,23 +1044,23 @@ static void ef2f_fire_mov( PLAYER_WORK *ew )
 
 static void ef2f_fire_die( PLAYER_WORK *ew )
 {
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 	pls2f_ers( ew ) ;
 }
 
 /* at the fighter, by its frame's place for this puff */
-static void shl47_puff_pos( PLAYER_WORK *ew )
+static void ef2f_fire_sub_ini( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	Uint8 no = w->cg_adrs->ef_pos_no ;
-	PL_DATA_HEAD *hd = ( PL_DATA_HEAD * )w->pl_adrs->data_adrs ;
-	PUFF_SET *set = ( PUFF_SET * )( hd->ef_pos_tbl + w->pl_adrs->data_adrs ) ;
+	PLAYER_WORK *w = ew->master_add ;
+	Uint8 no = w->code_ptr->ef_pos_no ;
+	PL_DATA_HEAD *hd = ( PL_DATA_HEAD * )w->table_bin->bin_hit ;
+	PUFF_SET *set = ( PUFF_SET * )( hd->ef_pos_tbl + w->table_bin->bin_hit ) ;
 	Sint8 rl ;
 
 	set += no ;
-	ew->rl_flag = 0 ;
-	rl = ew->rl_flag == 0 ? 1 : -1 ;
+	ew->chr_dir = 0 ;
+	rl = ew->chr_dir == 0 ? 1 : -1 ;
 	ew->xyz = w->xyz ;
-	ew->xyz.x.w.h += set->pos[ew->sub_no].x * rl ;
-	ew->xyz.y.w.h += set->pos[ew->sub_no].y ;
+	ew->xyz.x.w.h += set->pos[ew->id].x * rl ;
+	ew->xyz.y.w.h += set->pos[ew->id].y ;
 }

@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	hadou_btn_flag ;	/* 3c4: set when the held Hadouken's button is pressed again */
 	Uint8	unk_3c5 ;
@@ -18,6 +18,6 @@ typedef struct {
 	Uint8	unk_3cd ;
 	Uint8	otoshi_punch_flag ;	/* 3ce: set once a punch is in the Sakura Otoshi */
 } PL0B_LOCAL ;
-#define	PL0B_LW( w )	( ( PL0B_LOCAL * )( w )->tlocal )
+#define	PL0B_LW( w )	( ( PL0B_LOCAL * )( w )->local_work )
 
 #endif

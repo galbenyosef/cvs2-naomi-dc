@@ -7,12 +7,12 @@ static PLAYER_WORK *free_set( PLAYER_WORK *w ) ;
 static PLAYER_WORK *efct_set( PLAYER_WORK *w ) ;
 static void free_move( PLAYER_WORK *ew ) ;
 static void efct_move( PLAYER_WORK *ew ) ;
-static void shl40_back_init( PLAYER_WORK *ew ) ;
-static void shl40_front_init( PLAYER_WORK *ew ) ;
+static void free_int( PLAYER_WORK *ew ) ;
+static void efct_int( PLAYER_WORK *ew ) ;
 static void free_mov( PLAYER_WORK *ew ) ;
 static void efct_mov( PLAYER_WORK *ew ) ;
-static void shl40_die( PLAYER_WORK *ew ) ;
-static void shl40_free( PLAYER_WORK *ew ) ;
+static void efct_die( PLAYER_WORK *ew ) ;
+static void efct_ers( PLAYER_WORK *ew ) ;
 static void free_char_set( PLAYER_WORK *ew ) ;
 static void efct_char_set( PLAYER_WORK *ew ) ;
 static void pls28_move( PLAYER_WORK *ew ) ;
@@ -24,7 +24,7 @@ static void type01_int( PLAYER_WORK *ew ) ;
 static void type01_mov( PLAYER_WORK *ew ) ;
 static void pls28_die( PLAYER_WORK *ew ) ;
 static void pls28_ers( PLAYER_WORK *ew ) ;
-static void shl40_char_set( PLAYER_WORK *ew, int no ) ;
+static void pls28_char_set( PLAYER_WORK *ew, int no ) ;
 
 /****************************************************************/
 /*			His parts set up when he comes in					*/
@@ -43,11 +43,11 @@ static PLAYER_WORK *free_set( PLAYER_WORK *w )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = free_move ;
-		ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = free_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->char_side ;
+		ew->pl_no = w->pl_no ;
 		ew->be_flag = 1 ;
 		ew->unk_8d = 0 ;
 	}
@@ -58,11 +58,11 @@ static PLAYER_WORK *efct_set( PLAYER_WORK *w )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = efct_move ;
-		ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = efct_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->char_side ;
+		ew->pl_no = w->pl_no ;
 		ew->be_flag = 1 ;
 		ew->unk_8d = 0 ;
 	}
@@ -75,89 +75,89 @@ static PLAYER_WORK *efct_set( PLAYER_WORK *w )
 /*==============================================================*/
 static void free_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		shl40_back_init,
+	static void ( *free_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+		free_int,
 		free_mov,
-		shl40_die,
-		shl40_free
+		efct_die,
+		efct_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->col = w->col ;
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->scale.x = w->scale.x ;
 	ew->scale.y = w->scale.y ;
 	ew->scale.z = w->scale.z ;
-	if( pl_sa_freeze_ck() == 0 ) tbl[ew->routine_0]( ew ) ;
+	if( special_req_ck() == 0 ) free_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 static void efct_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		shl40_front_init,
+	static void ( *efct_jmp_tbl[] )( PLAYER_WORK *ew ) = {
+		efct_int,
 		efct_mov,
-		shl40_die,
-		shl40_free
+		efct_die,
+		efct_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->col = w->col ;
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->scale.x = w->scale.x ;
 	ew->scale.y = w->scale.y ;
 	ew->scale.z = w->scale.z ;
-	if( pl_sa_freeze_ck() == 0 ) tbl[ew->routine_0]( ew ) ;
+	if( special_req_ck() == 0 ) efct_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 /*==============================================================*/
 /*			The first step: his data, picture, place and		*/
 /*			colours taken, 4 nearer than he is					*/
 /*==============================================================*/
-static void shl40_back_init( PLAYER_WORK *ew )
+static void free_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->table_bin = w->table_bin ;
 	ew->dir = 0 ;
 	free_char_set( ew ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
 	ew->xyz = w->xyz ;
 	ew->xyz.z.w.h -= 4 ;
-	ew->prio = w->prio ;
-	ew->sub_prio = 1 ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = 0 ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = 1 ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = 0 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
 }
 
-static void shl40_front_init( PLAYER_WORK *ew )
+static void efct_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->table_bin = w->table_bin ;
 	ew->dir = 0 ;
 	efct_char_set( ew ) ;
 	ew->spd.x = 0.0f ;
 	ew->spd.y = 0.0f ;
 	ew->xyz = w->xyz ;
 	ew->xyz.z.w.h -= 4 ;
-	ew->prio = w->prio ;
-	ew->sub_prio = -1 ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = 0 ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->obj_flag |= OBJ_FADE ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = -1 ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = 0 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->draw_type |= OBJ_FADE ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
 }
 
 /*==============================================================*/
@@ -166,40 +166,40 @@ static void shl40_front_init( PLAYER_WORK *ew )
 /*==============================================================*/
 static void free_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
 		return ;
 	}
 	free_char_set( ew ) ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
 }
 
 static void efct_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
 		return ;
 	}
 	efct_char_set( ew ) ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
 }
 
 /*==============================================================*/
 /*			The end												*/
 /*==============================================================*/
-static void shl40_die( PLAYER_WORK *ew )
+static void efct_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
-	shl40_free( ew ) ;
+	efct_ers( ew ) ;
 }
 
-static void shl40_free( PLAYER_WORK *ew )
+static void efct_ers( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }
@@ -211,44 +211,44 @@ static void shl40_free( PLAYER_WORK *ew )
 /*==============================================================*/
 static void free_char_set( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
-	if( w->cg_adrs->back_char ){
-		ew->disp_flag = 1 ;
-		if( ew->dir == w->cg_adrs->back_char ) ef_char_move( ew ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
+	if( w->code_ptr->free_no ){
+		ew->in_screen = 1 ;
+		if( ew->dir == w->code_ptr->free_no ) ef_char_move( ew ) ;
 		else {
-			ew->dir = w->cg_adrs->back_char ;
-			ef_char_set( ew, tbl, w->cg_adrs->back_char ) ;
+			ew->dir = w->code_ptr->free_no ;
+			ef_char_set( ew, tbl, w->code_ptr->free_no ) ;
 		}
 	}
 	else {
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->dir = 0 ;
 	}
 }
 
 static void efct_char_set( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
-	if( w->cg_adrs->front_char ){
-		ew->disp_flag = 1 ;
-		if( ew->dir == w->cg_adrs->front_char ) ef_char_move( ew ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
+	if( w->code_ptr->efct_no ){
+		ew->in_screen = 1 ;
+		if( ew->dir == w->code_ptr->efct_no ) ef_char_move( ew ) ;
 		else {
-			ew->dir = w->cg_adrs->front_char ;
-			ef_char_set( ew, tbl, w->cg_adrs->front_char ) ;
+			ew->dir = w->code_ptr->efct_no ;
+			ef_char_set( ew, tbl, w->code_ptr->efct_no ) ;
 		}
 	}
 	else {
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->dir = 0 ;
 	}
 }
@@ -260,14 +260,14 @@ PLAYER_WORK *pls28_set( PLAYER_WORK *w, Uint8 type )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
 		ew->be_flag = 1 ;
-		ew->work_func = pls28_move ;
-		ew->master_w = w ;
+		ew->jmp_addr = pls28_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->char_side ;
-		ew->spr_x1_flag = 0 ;
-		ew->prio = 2 ;
+		ew->pl_no = w->pl_no ;
+		ew->square_flag = 0 ;
+		ew->obj_prio = 2 ;
 		ew->type = type ;
 	}
 	return ew ;
@@ -276,20 +276,20 @@ PLAYER_WORK *pls28_set( PLAYER_WORK *w, Uint8 type )
 /* gone with his work; drawn just behind him, as he is */
 static void pls28_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pls28_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type00_move,
 		type01_move
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ) Push_work( ew ) ;
 	else {
-		ew->prio = 2 ;
-		ew->sub_prio = w->sub_prio - 1 ;
-		ew->obj_flag = w->obj_flag ;
+		ew->obj_prio = 2 ;
+		ew->prio_level = w->prio_level - 1 ;
+		ew->draw_type = w->draw_type ;
 		ew->col = w->col ;
 		ew->scale = w->scale ;
-		tbl[ew->type]( ew ) ;
+		pls28_jmp_tbl[ew->type]( ew ) ;
 	}
 }
 
@@ -300,45 +300,45 @@ static void pls28_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type00_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type00_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type00_int,
 		type00_mov,
 		pls28_die,
 		pls28_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	type00_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 static void type00_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
 	ew->routine_1 = 0 ;
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 	ew->dir = 0 ;
-	ew->pl_adrs = w->pl_adrs ;
-	shl40_char_set( ew, w->cg_prm ) ;
-	ew->rl_flag = w->rl_flag ;
+	ew->table_bin = w->table_bin ;
+	pls28_char_set( ew, w->cg_prm ) ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
-	if( ew->rl_flag == 0 ) ew->xyz.x.w.h += ( Sint16 )( w->scale.x * 64.0f ) ;
+	if( ew->chr_dir == 0 ) ew->xyz.x.w.h += ( Sint16 )( w->scale.x * 64.0f ) ;
 	else ew->xyz.x.w.h -= ( Sint16 )( w->scale.x * 64.0f ) ;
-	ew->col_no = w->col_no ;
-	ew->col_flag = 1 ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 5 ;
+	ew->obj_color = w->obj_color ;
+	ew->color_flag = 1 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 5 ;
 }
 
 static void type00_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( !ew->routine_1 ){
 		if( w->cg_prm ){
-			shl40_char_set( ew, w->cg_prm ) ;
+			pls28_char_set( ew, w->cg_prm ) ;
 			return ;
 		}
 		ew->routine_1 ++ ;
@@ -347,7 +347,7 @@ static void type00_mov( PLAYER_WORK *ew )
 		ew->rate_gx = 0 ;
 		ew->rate_y = 0x10000 ;
 		ew->rate_gy = -0x2000 ;
-		shl40_char_set( ew, 13 ) ;
+		pls28_char_set( ew, 13 ) ;
 		pl_rate_dir( ew ) ;
 		CpSnd_cw_vo_Req( ew, 63 ) ;
 	}
@@ -364,44 +364,44 @@ static void type00_mov( PLAYER_WORK *ew )
 /*==============================================================*/
 static void type01_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *type01_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type01_int,
 		type01_mov,
 		pls28_die,
 		pls28_ers
 	} ;
 
-	tbl[ew->routine_0]( ew ) ;
+	type01_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 static void type01_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
 	ew->routine_1 = 0 ;
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 	ew->dir = 0 ;
-	ew->pl_adrs = w->pl_adrs ;
-	shl40_char_set( ew, 14 ) ;
+	ew->table_bin = w->table_bin ;
+	pls28_char_set( ew, 14 ) ;
 	ew->xyz = w->xyz ;
 	ew->xyz.x.w.l = 0 ;
-	if( w->xyz.x.l > scr_work.center_x.l ){
-		ew->rl_flag = 1 ;
+	if( w->xyz.x.l > scroll_work.center_x.l ){
+		ew->chr_dir = 1 ;
 		ew->xyz.x.w.h -= 472 ;
 	}
 	else {
-		ew->rl_flag = 0 ;
+		ew->chr_dir = 0 ;
 		ew->xyz.x.w.h += 472 ;
 	}
-	ew->rate_x = ew->rl_flag == 0 ? -0x40000 : 0x40000 ;
+	ew->rate_x = ew->chr_dir == 0 ? -0x40000 : 0x40000 ;
 	ew->timer0 = 96 ;
-	ew->col_no = w->col_no ;
-	ew->col_flag = 1 ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 5 ;
+	ew->obj_color = w->obj_color ;
+	ew->color_flag = 1 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 5 ;
 }
 
 static void type01_mov( PLAYER_WORK *ew )
@@ -411,7 +411,7 @@ static void type01_mov( PLAYER_WORK *ew )
 		ew->xyz.x.l += ew->rate_x ;
 		if( -- ew->timer0 == 0 ){
 			ew->routine_1 ++ ;
-			shl40_char_set( ew, 15 ) ;
+			pls28_char_set( ew, 15 ) ;
 		}
 	}
 }
@@ -422,7 +422,7 @@ static void type01_mov( PLAYER_WORK *ew )
 static void pls28_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 }
 
 static void pls28_ers( PLAYER_WORK *ew )
@@ -431,13 +431,13 @@ static void pls28_ers( PLAYER_WORK *ew )
 }
 
 /* his picture no */
-static void shl40_char_set( PLAYER_WORK *ew, int no )
+static void pls28_char_set( PLAYER_WORK *ew, int no )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	ef_char_set( ew, tbl, no ) ;
 }

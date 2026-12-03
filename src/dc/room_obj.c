@@ -3,21 +3,21 @@
 #include "dc.h"
 #include "font.h"
 
-extern void net_wk_obj_set( PLAYER_WORK *w, Sint16 no ) ;	/* the model drawn */
-extern void net_blink_init( PLAYER_WORK *w ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
+extern void tk_eff_change( PLAYER_WORK *w, Sint16 no ) ;	/* the model drawn */
+extern void netInit_Cursor( PLAYER_WORK *w ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
 
 Uint8 net_panel_in ;	/* the panel is in */
 static Float net_panel_x ;	/* the panel's x */
-extern Uint8 net_routine_1 ;
+extern Uint8 COM_R_No_1 ;
 extern Sint8 net_cursor ;	/* the choice under the cursor */
 extern Sint8 net_panel_sel ;	/* the panel's choice */
-extern Uint8 net_sel_done ;
-extern Uint8 net_entry_state ;	/* the entry's state */
-extern Uint8 net_tour_entered ;
-extern Sint16 net_help_no ;	/* the help shown */
+extern Uint8 Shot_ptr ;
+extern Uint8 Tournament_status ;	/* the entry's state */
+extern Uint8 Tr_matching_chat ;
+extern Sint16 CHAT_LOG_VIEW ;	/* the help shown */
 extern Sint8 net_room_sel ;	/* the room chosen, on the page */
 extern Uint8 net_choice_done ;
 
@@ -38,9 +38,9 @@ void net_room_name_disp( PLAYER_WORK *w )
 
 	font_scale_set( 0.75f ) ;
 	font_col_set( FONT_WHITE ) ;
-	font_print( pos[0].x, pos[0].y, pos[0].z, net_room_list[net_room_sel].name ) ;
+	font_print( pos[0].x, pos[0].y, pos[0].z, RoomInfo[net_room_sel].name ) ;
 	font_col_set( FONT_YELLOW ) ;
-	sprintf( str, "%3d", net_room_list[net_room_sel].people ) ;
+	sprintf( str, "%3d", RoomInfo[net_room_sel].people ) ;
 	font_print( pos[1].x, pos[1].y, pos[1].z, str ) ;
 	font_col_set( FONT_WHITE ) ;
 	font_print( pos[2].x, pos[2].y, pos[2].z, "l" ) ;
@@ -53,42 +53,42 @@ void net_vs_room01_mv( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		w->scale.y = w->scale.z = 1.0f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
 		w->pos.x = net_room_cursor_pos[net_cursor][0] ;
 		w->pos.y = net_room_cursor_pos[net_cursor][1] ;
 		w->scale.x = net_room_cursor_pos[net_cursor][2] ;
-		if( net_sel_done ){
+		if( Shot_ptr ){
 			w->routine_0 ++ ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
-		else net_blink( w ) ;
+		else tk_bright_sub( w ) ;
 		break ;
 	case 2 :
-		net_flash( w ) ;
-		if( net_sel_done == 0 ){
+		tk_kettei_sub( w ) ;
+		if( Shot_ptr == 0 ){
 			w->routine_0 = 0 ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 		}
 		break ;
 	}
 }
 
 /* the panel, slid in on the lobby's menu and out again */
-void net_panel( PLAYER_WORK *w )
+void net_vs_room02_mv( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0 :
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 		w->routine_0 ++ ;
 		w->pos.x = -280.0f ;
 		w->pos.y = 0.0f ;
 	case 1 :
-		if( net_routine_1 == 3 ){
+		if( COM_R_No_1 == 3 ){
 			w->routine_0 ++ ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 		}
 		break ;
 	case 2 :
@@ -99,7 +99,7 @@ void net_panel( PLAYER_WORK *w )
 			w->routine_0 ++ ;
 		}
 	case 3 :
-		if( net_routine_1 == 11 ){
+		if( COM_R_No_1 == 11 ){
 			w->routine_0 = 4 ;
 			net_panel_in = 0 ;
 		}
@@ -111,8 +111,8 @@ void net_panel( PLAYER_WORK *w )
 			net_panel_in = 0 ;
 			w->routine_0 = 0 ;
 		}
-		if( net_routine_1 == 3 ){
-			w->disp_flag = 1 ;
+		if( COM_R_No_1 == 3 ){
+			w->in_screen = 1 ;
 			w->routine_0 = 2 ;
 		}
 		break ;
@@ -126,18 +126,18 @@ void net_vs_room03_mv( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_SCALE ;
-		w->disp_flag = 0 ;
+		w->draw_type |= OBJ_SCALE ;
+		w->in_screen = 0 ;
 		w->pos.x = net_panel_cursor_pos[net_panel_sel][0] ;
 		w->pos.y = net_panel_cursor_pos[net_panel_sel][1] ;
 		w->pos.z = 1.7f ;
 		w->scale.x = 0.8f ;
 		w->scale.y = 1.0f ;
 		w->scale.z = 1.0f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
 		if( net_panel_in == 1 ){
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 			w->routine_0 ++ ;
 			w->pos.x = *net_panel_cursor_pos[net_panel_sel] ;	/* the row's first, its x */
 		}
@@ -145,19 +145,19 @@ void net_vs_room03_mv( PLAYER_WORK *w )
 	case 2 :
 		if( net_choice_done ){
 			w->routine_0 ++ ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
 		else {
-			net_blink( w ) ;
+			tk_bright_sub( w ) ;
 			w->pos.x = net_panel_cursor_pos[net_panel_sel][0] ;
 			break ;
 		}
 		break ;
 	case 3 :
-		net_flash( w ) ;
+		tk_kettei_sub( w ) ;
 		if( net_panel_in == 0 ) w->routine_0 = 0 ;
 		else {
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 			w->pos.x = net_panel_cursor_pos[net_panel_sel][0] ;
 		}
 		break ;
@@ -170,7 +170,7 @@ void net_vs_room03_mv( PLAYER_WORK *w )
 }
 
 /* an arrow of the help, its model changed with the help shown */
-void net_help_arrow( PLAYER_WORK *w )
+void net_vs_room04_mv( PLAYER_WORK *w )
 {
 	Sint16 no ;
 
@@ -181,29 +181,29 @@ void net_help_arrow( PLAYER_WORK *w )
 		break ;
 	case 1 :
 		if( 0 ) ;	/* left out of the build */
-		if( net_tour_entered == 0 ){
-			w->disp_flag = 0 ;
+		if( Tr_matching_chat == 0 ){
+			w->in_screen = 0 ;
 			return ;
 		}
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		break ;
 	default :
 		return ;
 		break ;
 	}
-	if( net_help_no != w->char_side ){
-		if( 1 ) w->char_side = net_help_no ;	/* char_side: here the work's own number */
-		else w->char_side = net_help_no ;	/* left out of the build */
-		net_wk_obj_set( w, no - ( net_help_no ? 1 : 0 ) ) ;
+	if( CHAT_LOG_VIEW != w->pl_no ){
+		if( 1 ) w->pl_no = CHAT_LOG_VIEW ;	/* char_side: here the work's own number */
+		else w->pl_no = CHAT_LOG_VIEW ;	/* left out of the build */
+		tk_eff_change( w, no - ( CHAT_LOG_VIEW ? 1 : 0 ) ) ;
 	}
 }
 
 /* the mark of the entry, shown while it is made */
 void net_entry_mark( PLAYER_WORK *w )
 {
-	if( net_entry_state != 1 ){
-		w->disp_flag = 0 ;
+	if( Tournament_status != 1 ){
+		w->in_screen = 0 ;
 		w->routine_0 = 0 ;
 	}
-	else w->disp_flag = 1 ;
+	else w->in_screen = 1 ;
 }

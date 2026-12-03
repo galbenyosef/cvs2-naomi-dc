@@ -8,31 +8,32 @@ typedef struct SNDG2HANDLE SNDG2HANDLE ;
 extern void *memset( void *s, int c, unsigned long n ) ;
 extern void *memcpy( void *dst, const void *src, unsigned long n ) ;
 extern void mwRnaErrCallFunc( char *msg, ... ) ;
+/* the sound library's calls, with nlsnd.h's parameter types */
 extern void *nlsndStreamGetHdInfo( void *hd, Sint32 *size ) ;
 extern void nlsndStreamSetHdInfo( Sint16 stream, void *hd ) ;
-extern Uint32 nlsndStreamGetBufInfo( Sint16 stream, Sint32 side, Sint32 *size ) ;
-extern Sint32 nlsndStreamGetFreq( Sint16 stream ) ;
+extern Uint32 nlsndStreamGetBufInfo( Sint16 stream, Sint16 side, Sint32 *size ) ;
+extern Uint32 nlsndStreamGetFreq( Sint16 stream ) ;
 extern Sint32 nlsndStreamGetBitSize( Sint16 stream ) ;
 extern Sint32 nlsndStreamGetPlayPos( Sint16 stream ) ;
-extern Sint16 nlsndStreamOpen( Sint32 nch ) ;
+extern Sint16 nlsndStreamOpen( Sint16 type ) ;
 extern void nlsndStreamClose( Sint16 stream ) ;
 extern void nlsndStreamStart( Sint16 stream ) ;
 extern void nlsndStreamStop( Sint16 stream ) ;
 extern void nlsndStreamGenerateHdInfo( void *hd ) ;
-extern void nlsndStreamSetHdOctFns( void *hd, Sint32 oct, Sint32 fns ) ;
-extern void nlsndStreamSetHdChs( void *hd, Sint32 chs ) ;
-extern void nlsndStreamSetHdVol( void *hd, Sint32 ch, Sint32 vol ) ;
-extern void nlsndStreamSetHdPan( void *hd, Sint32 ch, Sint32 pan ) ;
-extern void nlsndStreamSetHdBitSize( void *hd, Sint32 bits ) ;
-extern void nlsndStreamSetHdFx( void *hd, Sint32 fxch, Sint32 fxlv ) ;
+extern void nlsndStreamSetHdOctFns( void *hd, Sint16 oct, Uint16 fns ) ;
+extern void nlsndStreamSetHdChs( void *hd, Sint16 chs ) ;
+extern void nlsndStreamSetHdVol( void *hd, Sint16 ch, Sint32 vol ) ;
+extern void nlsndStreamSetHdPan( void *hd, Sint16 ch, Sint32 pan ) ;
+extern void nlsndStreamSetHdBitSize( void *hd, Sint16 bits ) ;
+extern void nlsndStreamSetHdFx( void *hd, Sint16 fxch, Sint16 fxlv ) ;
 extern void nlsndStreamSetHdGain( void *hd, Sint32 gain ) ;
-extern Sint32 nlsndStreamGetParam( void *hd, Sint32 param, Sint32 ch ) ;
-extern void nlsndStreamChgVol( Sint16 stream, Sint32 ch, Sint32 vol ) ;
-extern void nlsndStreamChgPan( Sint16 stream, Sint32 ch, Sint32 pan ) ;
-extern void nlsndStreamTranspose( Sint16 stream, Sint32 oct ) ;
-extern void nlsndStreamDetune( Sint16 stream, Sint32 fns ) ;
-extern void nlsndStreamChgFx( Sint16 stream, Sint32 fxch, Sint32 fxlv ) ;
-extern void nlsndStreamChgFilter( Sint16 stream, Sint32 cutoff, Sint32 q ) ;
+extern Sint32 nlsndStreamGetParam( void *hd, Sint32 param, Sint16 ch ) ;
+extern void nlsndStreamChgVol( Sint16 stream, Sint16 ch, Sint16 vol ) ;
+extern void nlsndStreamChgPan( Sint16 stream, Sint16 ch, Sint16 pan ) ;
+extern void nlsndStreamTranspose( Sint16 stream, Sint16 oct ) ;
+extern void nlsndStreamDetune( Sint16 stream, Sint16 fns ) ;
+extern void nlsndStreamChgFx( Sint16 stream, Sint16 fxch, Sint16 fxlv ) ;
+extern void nlsndStreamChgFilter( Sint16 stream, Sint16 cutoff, Sint16 q ) ;
 extern SNDG2HANDLE *nlsndG2DmaHandleOpen( void ) ;
 extern Sint32 nlsndG2DmaHandleClose( SNDG2HANDLE *handle ) ;
 extern Sint32 nlsndG2DmaRequest( SNDG2HANDLE *handle, void *src, Uint32 dst, Sint32 size ) ;
@@ -413,7 +414,6 @@ void mwNmSetNumChan( MWSND mwsnd, Sint32 nch )
 	MWNM_OBJ *nm = mwsnd ;
 
 	nm->nch = nch ;
-	if( 0 ) nlsndStreamSetHdChs( nm->shd->hd, nm->nch ) ;	/* left out of the build */
 	nlsndStreamSetHdChs( nm->shd->hd, nch ) ;
 	return ;
 }
@@ -530,7 +530,6 @@ void mwNmSetPan( MWSND mwsnd, Sint32 ch, Sint32 pan )
 	} else {
 		p = pan ;
 	}
-	if( 0 ) nlsndStreamChgPan( nm->stm, ch, p ) ;	/* left out of the build */
 	if ( nm->play == 0 ) {
 		nlsndStreamSetHdPan( nm->shd->hd, ch, p ) ;
 	} else {
@@ -636,7 +635,6 @@ void mwlNmSetFilter( MWSND mwsnd, Sint32 cutoff, Sint32 q )
 	} else if ( q >= 31 ) {
 		q = 31 ;
 	}
-	if( 0 ) nlsndStreamChgFilter( nm->stm, cutoff, q ) ;	/* left out of the build */
 	nlsndStreamChgFilter( nm->stm, cutoff, q ) ;
 }
 

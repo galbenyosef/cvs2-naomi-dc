@@ -7,19 +7,19 @@
 #include "system.h"
 
 extern void tk_eff_release( PLAYER_WORK *w ) ;
-extern void net_blink_init( PLAYER_WORK *w ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
-extern void net_mdm_mark_set( void ) ;
+extern void netInit_Cursor( PLAYER_WORK *w ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
+extern void net_time_disp( void ) ;
 
-extern Sint16 net_mode_name_no[] ;	/* the works' pictures, by the network's mode */
+extern Sint16 rank_set_tbl[] ;	/* the works' pictures, by the network's mode */
 extern Uint8 net_my_rank_old ;
-extern Uint8 net_my_rank ;
+extern Uint8 USER_RANK ;
 
 const Float net_obj_dummy_0[2] = { -80.0f, -160.0f } ;	/* not read */
 
 /* the window of the name's choice, and its cursor */
-void net_name_win( PLAYER_WORK *w )
+void tk_eff_mv6( PLAYER_WORK *w )
 {
 	static const Float pos_tbl[4] = { -140.0f, -190.0f, 140.0f, -190.0f } ;
 	NET_FILE *file ;
@@ -28,42 +28,42 @@ void net_name_win( PLAYER_WORK *w )
 	switch( w->routine_1 ){
 	case 0 :
 		w->routine_1 ++ ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 		if( w->type == 0 ){
-			if( file->ans_no == 0 ) w->disp_flag = 1 ;
+			if( file->ans_no == 0 ) w->in_screen = 1 ;
 		}
 		else {
-			if( file->ans_no ) w->disp_flag = 1 ;
+			if( file->ans_no ) w->in_screen = 1 ;
 			w->pos.x = pos_tbl[file->sel_no * 2] ;
 			w->pos.y = pos_tbl[file->sel_no * 2 + 1] ;
 		}
 		if( file->mes_no == 1 ){
 			w->routine_1 = 2 ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
-		else net_blink( w ) ;
+		else tk_bright_sub( w ) ;
 		break ;
 	case 2 :
-		if( file->mes_no == 1 ) net_flash( w ) ;
+		if( file->mes_no == 1 ) tk_kettei_sub( w ) ;
 		else w->routine_1 = 0 ;
 		break ;
 	case 3 :
-		if( file->mes_no ) net_blink( w ) ;
+		if( file->mes_no ) tk_bright_sub( w ) ;
 		else w->routine_1 = 0 ;
 		break ;
 	}
 }
 
 /* a word faded in, held and faded out */
-void net_word_fade( PLAYER_WORK *w )
+void tk_rank_mark( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0 :
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_TRNSL ;
+		w->draw_type |= OBJ_TRNSL ;
 		w->timer0 = 0 ;
 		w->col.a = 0.0f ;
 		w->pos.z = 5.0f ;
@@ -85,7 +85,7 @@ void net_word_fade( PLAYER_WORK *w )
 	case 3 :
 		w->timer0 -- ;
 		if( w->timer0 < 0 ){
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 			w->routine_0 ++ ;
 		}
 		break ;
@@ -100,14 +100,14 @@ Float net_obj_dummy_1 = -9.0f ;	/* not read */
 Float net_mark_z = -8.0f ;	/* its depth */
 
 /* a mark shrunk into place after its wait */
-void net_mark_shrink( PLAYER_WORK *w )
+void tk_rank_mark2( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0 :
-		if( -- w->col_no ) break ;
-		w->disp_flag = 1 ;
+		if( -- w->obj_color ) break ;
+		w->in_screen = 1 ;
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_SCALE | OBJ_TRNSL ;
+		w->draw_type |= OBJ_SCALE | OBJ_TRNSL ;
 		w->timer0 = 0 ;
 		w->pos.z = net_mark_z ;
 		w->col.a = 1.0f ;
@@ -134,7 +134,7 @@ void net_logo_spin( PLAYER_WORK *w )
 	switch( w->routine_1 ){
 	case 0 :
 		w->routine_1 ++ ;
-		w->obj_flag |= OBJ_ROT_Z ;
+		w->draw_type |= OBJ_ROT_Z ;
 		w->acc.z = 3.0f ;
 	case 1 :
 		if( w->timer1 > 120 ) w->routine_1 ++ ;
@@ -154,14 +154,14 @@ void tk_rankup_eff( PLAYER_WORK *w )
 	w->timer1 ++ ;
 	switch( w->routine_0 ){
 	case 0 :
-		if( -- w->col_no ) break ;
+		if( -- w->obj_color ) break ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->routine_3 = 0 ;
 		w->routine_2 = 0 ;
 		w->routine_1 = 0 ;
 		w->dir = 0 ;
-		w->obj_flag = OBJ_POS | OBJ_SCALE ;
+		w->draw_type = OBJ_POS | OBJ_SCALE ;
 		w->scale.x = 2.5f ;
 		w->scale.y = 2.5f ;
 		w->pos.z = -9.0f ;
@@ -188,7 +188,7 @@ void tk_rankup_eff( PLAYER_WORK *w )
 		if( w->timer0 < 0 ){
 			w->routine_0 ++ ;
 			w->timer0 = 20 ;
-			w->obj_flag |= OBJ_TRNSL ;
+			w->draw_type |= OBJ_TRNSL ;
 			w->col.a = 1.0f ;
 		}
 		w->rot.z = w->rot.z + w->acc.z ;
@@ -221,15 +221,15 @@ void net_logo_piece( PLAYER_WORK *w )
 	} ;
 	PLAYER_WORK *logo ;
 
-	logo = w->master_w ;
+	logo = w->master_add ;
 	switch( w->routine_0 ){
 	case 0 :
-		w->col_no -- ;
-		if( w->col_no >= 0 ) break ;
+		w->obj_color -- ;
+		if( w->obj_color >= 0 ) break ;
 		w->timer0 -- ;
 		if( w->timer0 >= 0 ) break ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->col.a = 1.0f ;
 		break ;
 	case 1 :
@@ -281,44 +281,44 @@ void nwSetEff_RankUpDown( Uint8 flag )
 	PLAYER_WORK *logo ;
 	int i ;
 
-	w = tk_eff_set( 1, net_mode_name_no[net_my_rank_old], net_word_fade ) ;
-	w->col_no = net_logo_waits[0] ;
-	w->disp_flag = 0 ;
-	w->sub_type = 0 ;
-	w = tk_eff_set( 1, net_mode_name_no[net_my_rank], net_mark_shrink ) ;
-	w->col_no = net_logo_waits[1] ;
-	w->disp_flag = 0 ;
-	w->sub_type = 0 ;
+	w = tk_eff_set( 1, rank_set_tbl[net_my_rank_old], tk_rank_mark ) ;
+	w->obj_color = net_logo_waits[0] ;
+	w->in_screen = 0 ;
+	w->type0 = 0 ;
+	w = tk_eff_set( 1, rank_set_tbl[USER_RANK], tk_rank_mark2 ) ;
+	w->obj_color = net_logo_waits[1] ;
+	w->in_screen = 0 ;
+	w->type0 = 0 ;
 	logo = tk_eff_set( 1, flag + 106, tk_rankup_eff ) ;
-	logo->col_no = net_logo_waits[2] ;
-	logo->disp_flag = 0 ;
+	logo->obj_color = net_logo_waits[2] ;
+	logo->in_screen = 0 ;
 	for( i = 0 ; i < 7 ; i ++ ){
 		w = tk_eff_set( 1, 9, net_logo_piece ) ;
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 		/* a model's bytes: type its row of moves, dir the step it is in */
-		w->sub_no = 0 ;
+		w->id = 0 ;
 		w->dir = 0 ;
 		w->type = i ;
-		w->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
-		w->master_w = logo ;
+		w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
+		w->master_add = logo ;
 		w->timer0 = net_logo_pieces[i].timer0 ;
 		w->timer1 = net_logo_pieces[i].timer1 ;
-		w->col_no = net_logo_waits[3] ;
+		w->obj_color = net_logo_waits[3] ;
 		w->pos = net_logo_pieces[i].pos ;
 		w->scale = net_logo_pieces[i].scale ;
 	}
 	if( flag == 0 ) w = tk_eff_set( 1, 0xba, net_logo_piece ) ;
 	else w = tk_eff_set( 1, 42, net_logo_piece ) ;
-	w->disp_flag = 0 ;
-	w->sub_no = 0 ;
+	w->in_screen = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
 	w->type = i ;
-	w->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
-	w->master_w = logo ;
+	w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
+	w->master_add = logo ;
 	w->timer0 = net_logo_pieces[7].timer0 ;
 	w->timer1 = net_logo_pieces[7].timer1 ;
-	w->col_no = net_logo_waits[3] ;
+	w->obj_color = net_logo_waits[3] ;
 	w->pos = net_logo_pieces[7].pos ;
 	w->scale = net_logo_pieces[7].scale ;
-	net_mdm_mark_set() ;
+	net_time_disp() ;
 }

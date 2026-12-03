@@ -173,7 +173,8 @@ F1's FREE PLAY, or `freeplay = on`: games start with START, no coins. It takes e
 The country the board is set to, which the game's text and a few of its rules follow (the fighters' Japanese
 names and texts, or the US warning): `country = auto` (the default) follows the disc, GDL-0007A (MAME's `cvs2mf`)
 playing as Japan and GDL-0008 (`cvs2`) as the USA; `country = usa` or `japan` sets it for both, from the next
-start. Fightcade's board is a Japanese one, whichever disc. The game keeps its settings for one country, so a
+start. The board's other countries are there too: `export`, `korea` (the ASIA title screen, and a harder default
+difficulty) and `australia`, each playing with the English names and texts. Fightcade's board is a Japanese one, whichever disc. The game keeps its settings for one country, so a
 change of country resets the arcade's settings (the test program's) to that country's defaults, once.
 
 ### Unlock (`unlock`)
@@ -219,6 +220,77 @@ and the clock. It is off by default, and costs nothing while off. OSC.md, in the
 `console = yes` opens a console beside the game with what it reports: the data it found, the controllers,
 and why it stopped if it does. It is off by default. Started from a terminal, the game writes there anyway; to
 keep it in a file, `cvs2.exe > log.txt 2>&1` in cmd, or `.\cvs2.exe 2>&1 | Out-File log.txt` in PowerShell.
+
+## Netplay
+
+Two players over a LAN or the internet ([GekkoNet](https://github.com/HeatXD/GekkoNet)), each with their own
+player 1 controls, against a PC, a Linux machine or a MiSTer. Both need the same release and the data of the game the
+host plays (the arcade disc it chose, or the Dreamcast's). Both start from the game's own defaults, with no saves
+read or written, and the host's unlock, free play, country and clock. F1, F2 and F9 are off while playing; Escape
+leaves.
+
+Play only with people you trust. The game's code runs as the arcade's did, and while only the other side's inputs
+reach it, a relay (below) also keeps your address from them.
+
+**From the game:** F1, then **Netplay**:
+
+- **Host:** the game starts again and waits for the other player, showing your code. Ctrl+C (or Y on a pad)
+  copies it; send it to them. On the same network they don't need it.
+- **Join on this network:** joins the first game hosted on your network.
+- **Join with code or IP:** type or paste (Ctrl+V) the host's code, or an `IP:PORT`, then Enter. On a pad, A puts
+  the code together a character at a time with up and down. A code copied before opening the page is filled in.
+
+If a router keeps the joining side out, its screen shows a code of its own: the host pastes it into **Their code**
+on their screen, and each router then lets the other in.
+
+**From the command line** (a shortcut, a launcher or a chat bot's link; on Linux, the AppImage in place of `cvs2`):
+
+- `cvs2 --host` (or `--host PORT`) hosts.
+- `cvs2 --join CODE`, `cvs2 --join IP:PORT` or `cvs2 --join lan` joins.
+- `cvs2 cvs2://join/CODE` opens the Netplay page with the code filled in; the player presses Enter to join. A
+  `cvs2://` link handler can hand the game this.
+
+**In `cvs2.cfg`**, for a machine that should always host or join, and for the mode and the delay:
+
+- **On a LAN:** one side sets `net_host = 7000` in `cvs2.cfg` (or starts `cvs2 --host 7000`), the other
+  `net_join = lan`. The joining side finds the host on the network by itself.
+- **Over the internet, with a code:** the host shows a code such as `600010-302N4H-MASW94` once it has asked a
+  STUN server (`stun.l.google.com` unless `net_stun` names another) for its public address. The other player
+  sets `net_join = 600010-302N4H-MASW94`. If the host's router doesn't let them in, the joining side shows its own
+  code: the host enters it on its screen (or sets `net_peer =` that code and starts again, when its own code is
+  new), and each side's router then lets the other in. A code holds your public address and a key that is new
+  each time you host: only someone with it can join from the internet. Give it only to the player you mean to
+  play, and keep it off a stream. `net_stun = off` asks no server.
+- **Over the internet, by address:** the host forwards its UDP port on the router and sets `net_open = on`, which
+  lets anyone who finds the port join; the other player sets `net_join = 203.0.113.10:7000`. On a LAN or a VPN
+  (Radmin, Hamachi) an address needs neither.
+- **Through a relay, so that neither player sees the other's address:** the host sets `net_relay =` a relay's
+  address (`relay.example.org:7100`, someone's server running `cvs2-relay`). Its code is then the relay's, and the
+  other player joins it as any code. The relay also gets through routers that keep a direct game out.
+  To run one on a 64-bit Linux server, take `cvs2-relay-linux-x86_64` from the release page (one file that needs
+  nothing else), run it, and open UDP port 7100 and ports 40000-40999 to it (`--help` for other ports and limits).
+  The Windows and Linux packages carry one for their own systems too.
+
+Everything after the handshake is encrypted, with keys agreed for the session; a code's key goes into them, so only
+someone who has the code can join or listen in. If the two games ever go out of step (a different build, or a
+cheat changing one side's memory), the match stops and says so. When it ends, the screen says how often the other
+side's input stopped for a tenth of a second or more, the mark of a bad line or a lag switch.
+
+The feel:
+
+- **Rollback** (the default): `net_delay` frames of input delay, and up to `net_prediction` frames (8) played ahead
+  of the other side's input, then put right when it comes. `net_delay = auto` (the default) sets the delay from the
+  ping: 1 up to a one-way trip of about 45 ms, then a frame more for each 17 ms, up to 5.
+- **Delay-based** (`net_mode = delay`): each frame waits for the other side's input, never put right afterwards.
+  Its delay is at least what the ping needs.
+
+The two sides play the lower of their settings: if one plays delay-based, both do; the longer delay and the smaller
+prediction win; both run at the slower side's frame rate.
+
+**A LAN tournament:** wired, both sides delay-based with a frame of delay (`net_mode = delay`, `net_delay = 1`):
+on a wired LAN the inputs come within a few milliseconds, so nothing is ever put right, and a late packet holds both
+screens a frame rather than redrawing a moment that both players saw. `net_delay = 0` adds no latency to the
+board's own, but makes each frame wait for the other side's input.
 
 ## Sound
 

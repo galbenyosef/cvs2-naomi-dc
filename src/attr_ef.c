@@ -22,14 +22,14 @@ typedef struct ATTR_WORK {
 } ATTR_WORK ;
 #define ATTR_WK( w )	( ( ATTR_WORK * )&( w )->rate_x )
 
-static void attr_ef_main( PLAYER_WORK *ew ) ;
-static int attr_ck( PLAYER_WORK *w ) ;
-static void attr_0( PLAYER_WORK *ew ) ;
-static void attr_1( PLAYER_WORK *ew ) ;
-static void attr_2( PLAYER_WORK *ew ) ;
-static void attr_3( PLAYER_WORK *ew ) ;
-static void attr_col_reset( PLAYER_WORK *w ) ;
-static void attr_pos( PLAYER_WORK *ew ) ;
+static void ef_fire_move( PLAYER_WORK *ew ) ;
+static int status_check( PLAYER_WORK *w ) ;
+static void ef_fire_int( PLAYER_WORK *ew ) ;
+static void ef_fire_mov( PLAYER_WORK *ew ) ;
+static void ef_fire_die( PLAYER_WORK *ew ) ;
+static void ef_fire_ers( PLAYER_WORK *ew ) ;
+static void ef_fire_pl_die( PLAYER_WORK *w ) ;
+static void ef_fire_sub_ini( PLAYER_WORK *ew ) ;
 
 static Uint8 attr_no[7] = { 64, 72, 48, 56, 88, 96, 104 } ;
 static ATTR_NO attr_no0[4] = {
@@ -46,39 +46,39 @@ static ATTR_DATA attr_data[5] = {
 /****************************************************************/
 /*			The element's glow, once for each new element		*/
 /****************************************************************/
-void ef_fire_set( PLAYER_WORK *w, int no )
+void ef_fire_set( PLAYER_WORK *w, int type )
 {
 	PLAYER_WORK *ew ;
 	int i ;
 
-	if( attr_ck( w ) == -1 ) return ;
+	if( status_check( w ) == -1 ) return ;
 	for( i = 0 ; i < 4 ; i ++ ){
-		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ){
-			attr_col_reset( w ) ;
+		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ){
+			ef_fire_pl_die( w ) ;
 			return ;
 		}
-		ew->work_func = attr_ef_main ;
-		ew->master_w = w ;
+		ew->jmp_addr = ef_fire_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->obj_flag = OBJ_POS ;
-		/* an effect's bytes: sub_no its number in the set, sub_type the model its loop starts at */
-		ew->sub_no = i ;
+		ew->draw_type = OBJ_POS ;
+		/* an effect's bytes: id its number in the set, type0 the model its loop starts at */
+		ew->id = i ;
 		ew->unk_8d = 0 ;
 		ATTR_WK( ew )->no = w->elem_disp ;
 		ew->type = 0 ;
 		ew->timer0 = 0 ;
 		ew->timer1 = 0 ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 1 ;
-		ew->prio = w->prio ;
-		ew->sub_prio = -1 ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 1 ;
+		ew->obj_prio = w->obj_prio ;
+		ew->prio_level = -1 ;
 	}
 }
 
 /*==============================================================*/
 /*			-1 if the fighter already glows with this element	*/
 /*==============================================================*/
-static int attr_ck( PLAYER_WORK *w )
+static int status_check( PLAYER_WORK *w )
 {
 	if( w->elem_disp == 0 ){
 		w->elem_disp = w->dm_elem ;
@@ -93,9 +93,9 @@ static int attr_ck( PLAYER_WORK *w )
 /*==============================================================*/
 /*			Its routines									*/
 /*==============================================================*/
-static void attr_ef_main( PLAYER_WORK *ew )
+static void ef_fire_move( PLAYER_WORK *ew )
 {
-	static void ( *attr_tbl[4] )( PLAYER_WORK *ew ) = { attr_0, attr_1, attr_2, attr_3 } ;
+	static void ( *attr_tbl[4] )( PLAYER_WORK *ew ) = { ef_fire_int, ef_fire_mov, ef_fire_die, ef_fire_ers } ;
 
 	attr_tbl[ew->routine_0]( ew ) ;
 }
@@ -103,44 +103,44 @@ static void attr_ef_main( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Its pictures and its tint							*/
 /*==============================================================*/
-static void attr_0( PLAYER_WORK *ew )
+static void ef_fire_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
 	ew->routine_1 = 0 ;
-	ATTR_WK( ew )->loop = *attr_data[ATTR_WK( ew )->no].no[ew->sub_no].loop ;
-	ATTR_WK( ew )->end = *attr_data[ATTR_WK( ew )->no].no[ew->sub_no].end ;
-	ew->rl_flag = 0 ;
-	attr_pos( ew ) ;
-	ew->obj_flag |= OBJ_FADE ;
+	ATTR_WK( ew )->loop = *attr_data[ATTR_WK( ew )->no].no[ew->id].loop ;
+	ATTR_WK( ew )->end = *attr_data[ATTR_WK( ew )->no].no[ew->id].end ;
+	ew->chr_dir = 0 ;
+	ef_fire_sub_ini( ew ) ;
+	ew->draw_type |= OBJ_FADE ;
 	ew->col.r = ( attr_data[ATTR_WK( ew )->no].col >> 16 & 0xff ) / 255.0f ;
 	ew->col.g = ( attr_data[ATTR_WK( ew )->no].col >> 8 & 0xff ) / 255.0f ;
 	ew->col.b = ( attr_data[ATTR_WK( ew )->no].col & 0xff ) / 255.0f ;
-	ew->obj_flag |= OBJ_SCALE ;
+	ew->draw_type |= OBJ_SCALE ;
 	ew->scale.x = 4.0f ;
 	ew->scale.y = 4.0f ;
 	ew->scale.z = 4.0f ;
-	ew->sub_type = ATTR_WK( ew )->loop ;
-	ew->obj_no = ew->sub_type ;
-	ew->obj = effect_head->obj[ew->sub_type] ;
-	ew->prio = w->prio ;
-	ew->disp_flag = 1 ;
+	ew->type0 = ATTR_WK( ew )->loop ;
+	ew->obj_no = ew->type0 ;
+	ew->obj = effect_head->obj[ew->type0] ;
+	ew->obj_prio = w->obj_prio ;
+	ew->in_screen = 1 ;
 }
 
 /*==============================================================*/
 /*			Round the fighter while the element lasts; as it	*/
 /*			ends, its last frames							*/
 /*==============================================================*/
-static void attr_1( PLAYER_WORK *ew )
+static void ef_fire_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Sint32 no ;
 
 	if( w->routine_1 == 4 || w->routine_1 == 5 || w->routine_1 == 6 ){
 		w->elem_disp = 0 ;
-		attr_col_reset( w ) ;
-		ew->disp_flag = 0 ;
+		ef_fire_pl_die( w ) ;
+		ew->in_screen = 0 ;
 		ew->routine_0 ++ ;
 		return ;
 	}
@@ -148,29 +148,29 @@ static void attr_1( PLAYER_WORK *ew )
 		if( ATTR_WK( ew )->no != w->dm_elem ){
 			w->elem_disp = w->dm_elem ;
 			ATTR_WK( ew )->no = w->elem_disp ;
-			attr_col_reset( w ) ;
+			ef_fire_pl_die( w ) ;
 		}
-		attr_pos( ew ) ;
+		ef_fire_sub_ini( ew ) ;
 		no = ATTR_WK( ew )->end ;
 		ew->obj_no = ( Uint8 )no + ew->timer1 ;
 		ew->obj = effect_head->obj[( Uint8 )no + ew->timer1] ;
 		ew->timer1 ++ ;
 		if( ew->timer1 >= 8 ){
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			ew->routine_0 += 1 ;
 			return ;
 		}
 		return ;
 	}
 	if( w->elem_disp != ATTR_WK( ew )->no ){
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->routine_0 ++ ;
 		return ;
 	}
 	ew->timer0 ++ ;
 	if( ew->timer0 >= 8 ) ew->timer0 = 0 ;
-	ew->prio = w->prio ;
-	attr_pos( ew ) ;
+	ew->obj_prio = w->obj_prio ;
+	ef_fire_sub_ini( ew ) ;
 	no = ATTR_WK( ew )->loop ;
 	ew->obj_no = ( Uint8 )no + ew->timer0 ;
 	ew->obj = effect_head->obj[( Uint8 )no + ew->timer0] ;
@@ -179,20 +179,20 @@ static void attr_1( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			The fighter's own colour back						*/
 /*==============================================================*/
-static void attr_col_reset( PLAYER_WORK *w )
+static void ef_fire_pl_die( PLAYER_WORK *w )
 {
 	w->col.r = 1.0f ;
 	w->col.g = 1.0f ;
 	w->col.b = 1.0f ;
 }
 
-static void attr_2( PLAYER_WORK *ew )
+static void ef_fire_die( PLAYER_WORK *ew )
 {
-	ew->disp_flag = 0 ;
-	attr_3( ew ) ;
+	ew->in_screen = 0 ;
+	ef_fire_ers( ew ) ;
 }
 
-static void attr_3( PLAYER_WORK *ew )
+static void ef_fire_ers( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }
@@ -201,19 +201,19 @@ static void attr_3( PLAYER_WORK *ew )
 /*			At the fighter, by its frame's place for this		*/
 /*			picture, turned with it							*/
 /*==============================================================*/
-static void attr_pos( PLAYER_WORK *ew )
+static void ef_fire_sub_ini( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	Uint8 no = w->cg_adrs->ef_pos_no ;
-	PL_DATA_HEAD *hd = ( PL_DATA_HEAD * )w->pl_adrs->data_adrs ;
-	ATTR_SET *set = ( ATTR_SET * )( hd->ef_pos_tbl + w->pl_adrs->data_adrs ) ;
+	PLAYER_WORK *w = ew->master_add ;
+	Uint8 no = w->code_ptr->ef_pos_no ;
+	PL_DATA_HEAD *hd = ( PL_DATA_HEAD * )w->table_bin->bin_hit ;
+	ATTR_SET *set = ( ATTR_SET * )( hd->ef_pos_tbl + w->table_bin->bin_hit ) ;
 	Sint8 rl ;
 
 	set += no ;
-	ew->rl_flag = 0 ;
-	if( w->rl_flag == 0 ) rl = 1 ;
+	ew->chr_dir = 0 ;
+	if( w->chr_dir == 0 ) rl = 1 ;
 	else rl = -1 ;
 	ew->xyz = w->xyz ;
-	ew->xyz.x.w.h += set->pos[ew->sub_no].x * rl ;
-	ew->xyz.y.w.h += set->pos[ew->sub_no].y ;
+	ew->xyz.x.w.h += set->pos[ew->id].x * rl ;
+	ew->xyz.y.w.h += set->pos[ew->id].y ;
 }

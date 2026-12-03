@@ -22,7 +22,7 @@ const Uint8 pl_unused_tbl2[PL_MAX][6] = {
 } ;
 
 /* the shake by the hit stop's frames left */
-const Sint16 hit_quake_tbl[128] = {
+const Sint16 pl_yure_tbl[128] = {
 	0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0, 2, 0, 2, 0, 2,
 	0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2,
 	0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2,
@@ -207,7 +207,7 @@ const Sint32 dm_spd_tbl[145][4] = {
 	{ 0x180000, 0, 0x50000, -0x8000 },
 } ;
 
-/* an attack's damage by its power and the attacker's cpu_level */
+/* an attack's damage by its power and the attacker's pl_nando */
 const Uint8 dm_pow_tbl[128 * 32] = {
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -340,7 +340,7 @@ const Uint8 dm_pow_tbl[128 * 32] = {
 } ;
 
 /* the places the two sides start at */
-const XYZ pl_start_pos[2] = {
+const XYZ pl_init_pos_tbl[2] = {
 	{ -0x640000, 0, 0 },
 	{ 0x640000, 0, 0 },
 } ;
@@ -844,98 +844,98 @@ const Sint32 pl47_run_spd = 0x5a000 ;
 
 extern const Sint8 pl_guard_rec0[32], pl_guard_rec1[32], pl_guard_rec2[32] ;	/* chrdef.c */
 /* each character's routines the tables below hold */
-void pl00_atck( PLAYER_WORK *w ), pl00_sp_atck( PLAYER_WORK *w ), pl00_nage( PLAYER_WORK *w ),
+void pl00_atck( PLAYER_WORK *w ), pl00_special( PLAYER_WORK *w ), pl00_nage( PLAYER_WORK *w ),
 	pl00_win( PLAYER_WORK *w ), pl00_appear( PLAYER_WORK *w ), pl00_init( PLAYER_WORK *w ),
 	pl00_jatck_set( PLAYER_WORK *w ), pl00_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc00_ck( PLAYER_WORK *w ), em00_special_ck( PLAYER_WORK *w ) ;
-void pl01_atck( PLAYER_WORK *w ), pl01_sp_atck( PLAYER_WORK *w ), pl01_nage( PLAYER_WORK *w ),
+void pl01_atck( PLAYER_WORK *w ), pl01_special( PLAYER_WORK *w ), pl01_nage( PLAYER_WORK *w ),
 	pl01_win( PLAYER_WORK *w ), pl01_appear( PLAYER_WORK *w ), pl01_init( PLAYER_WORK *w ),
 	pl01_jatck_set( PLAYER_WORK *w ), pl01_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc01_ck( PLAYER_WORK *w ), em01_special_ck( PLAYER_WORK *w ) ;
-void pl02_atck( PLAYER_WORK *w ), pl02_sp_atck( PLAYER_WORK *w ), pl02_nage( PLAYER_WORK *w ),
+void pl02_atck( PLAYER_WORK *w ), pl02_special( PLAYER_WORK *w ), pl02_nage( PLAYER_WORK *w ),
 	pl02_win( PLAYER_WORK *w ), pl02_appear( PLAYER_WORK *w ), pl02_init( PLAYER_WORK *w ),
 	pl02_jatck_set( PLAYER_WORK *w ), pl02_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc02_ck( PLAYER_WORK *w ), em02_special_ck( PLAYER_WORK *w ) ;
-void pl03_atck( PLAYER_WORK *w ), pl03_sp_atck( PLAYER_WORK *w ), pl03_nage( PLAYER_WORK *w ),
+void pl03_atck( PLAYER_WORK *w ), pl03_special( PLAYER_WORK *w ), pl03_nage( PLAYER_WORK *w ),
 	pl03_win( PLAYER_WORK *w ), pl03_appear( PLAYER_WORK *w ), pl03_init( PLAYER_WORK *w ),
 	pl03_jatck_set( PLAYER_WORK *w ), pl03_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc03_ck( PLAYER_WORK *w ), em03_special_ck( PLAYER_WORK *w ) ;
-void pl04_atck( PLAYER_WORK *w ), pl04_sp_atck( PLAYER_WORK *w ), pl04_nage( PLAYER_WORK *w ),
+void pl04_atck( PLAYER_WORK *w ), pl04_special( PLAYER_WORK *w ), pl04_nage( PLAYER_WORK *w ),
 	pl04_win( PLAYER_WORK *w ), pl04_appear( PLAYER_WORK *w ), pl04_init( PLAYER_WORK *w ),
 	pl04_jatck_set( PLAYER_WORK *w ), pl04_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc04_ck( PLAYER_WORK *w ), em04_special_ck( PLAYER_WORK *w ) ;
-void pl05_atck( PLAYER_WORK *w ), pl05_sp_atck( PLAYER_WORK *w ), pl05_nage( PLAYER_WORK *w ),
+void pl05_atck( PLAYER_WORK *w ), pl05_special( PLAYER_WORK *w ), pl05_nage( PLAYER_WORK *w ),
 	pl05_win( PLAYER_WORK *w ), pl05_appear( PLAYER_WORK *w ), pl05_init( PLAYER_WORK *w ),
 	pl05_jatck_set( PLAYER_WORK *w ), pl05_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc05_ck( PLAYER_WORK *w ), em05_special_ck( PLAYER_WORK *w ) ;
-void pl06_atck( PLAYER_WORK *w ), pl06_sp_atck( PLAYER_WORK *w ), pl06_nage( PLAYER_WORK *w ),
+void pl06_atck( PLAYER_WORK *w ), pl06_special( PLAYER_WORK *w ), pl06_nage( PLAYER_WORK *w ),
 	pl06_win( PLAYER_WORK *w ), pl06_appear( PLAYER_WORK *w ), pl06_init( PLAYER_WORK *w ),
 	pl06_jatck_set( PLAYER_WORK *w ), pl06_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc06_ck( PLAYER_WORK *w ), em06_special_ck( PLAYER_WORK *w ) ;
-void pl07_atck( PLAYER_WORK *w ), pl07_special( PLAYER_WORK *w ), pl07_cpu_sp_atck( PLAYER_WORK *w ),
+void pl07_atck( PLAYER_WORK *w ), pl07_special( PLAYER_WORK *w ), em07_special( PLAYER_WORK *w ),
 	pl07_nage( PLAYER_WORK *w ), pl07_cpu_catch( PLAYER_WORK *w ), pl07_win( PLAYER_WORK *w ),
 	pl07_appear( PLAYER_WORK *w ), pl07_init( PLAYER_WORK *w ), pl07_jatck_set( PLAYER_WORK *w ),
 	pl07_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc07_ck( PLAYER_WORK *w ), em07_special_ck( PLAYER_WORK *w ) ;
-void pl08_atck( PLAYER_WORK *w ), pl08_sp_atck( PLAYER_WORK *w ), pl08_nage( PLAYER_WORK *w ),
+void pl08_atck( PLAYER_WORK *w ), pl08_special( PLAYER_WORK *w ), pl08_nage( PLAYER_WORK *w ),
 	pl08_win( PLAYER_WORK *w ), pl08_appear( PLAYER_WORK *w ), pl08_init( PLAYER_WORK *w ),
 	pl08_jatck_set( PLAYER_WORK *w ), pl08_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc08_ck( PLAYER_WORK *w ), em08_special_ck( PLAYER_WORK *w ) ;
-void pl09_atck( PLAYER_WORK *w ), pl09_sp_atck( PLAYER_WORK *w ), pl09_cpu_sp_atck( PLAYER_WORK *w ),
+void pl09_atck( PLAYER_WORK *w ), pl09_special( PLAYER_WORK *w ), em09_special( PLAYER_WORK *w ),
 	pl09_nage( PLAYER_WORK *w ), pl09_cpu_catch( PLAYER_WORK *w ), pl09_win( PLAYER_WORK *w ),
 	pl09_appear( PLAYER_WORK *w ), pl09_init( PLAYER_WORK *w ), pl09_jatck_set( PLAYER_WORK *w ),
 	pl09_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc09_ck( PLAYER_WORK *w ), em09_special_ck( PLAYER_WORK *w ) ;
-void pl0a_atck( PLAYER_WORK *w ), pl10_sp_atck( PLAYER_WORK *w ), pl0a_nage( PLAYER_WORK *w ),
+void pl0a_atck( PLAYER_WORK *w ), pl0a_special( PLAYER_WORK *w ), pl0a_nage( PLAYER_WORK *w ),
 	pl0a_win( PLAYER_WORK *w ), pl0a_appear( PLAYER_WORK *w ), pl0a_init( PLAYER_WORK *w ),
 	pl0a_jatck_set( PLAYER_WORK *w ), pl0a_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc0a_ck( PLAYER_WORK *w ), em0a_special_ck( PLAYER_WORK *w ) ;
-void pl0b_atck( PLAYER_WORK *w ), pl11_sp_atck( PLAYER_WORK *w ), pl11_cpu_sp_atck( PLAYER_WORK *w ),
+void pl0b_atck( PLAYER_WORK *w ), pl0b_special( PLAYER_WORK *w ), em0b_special( PLAYER_WORK *w ),
 	pl0b_nage( PLAYER_WORK *w ), pl0b_win( PLAYER_WORK *w ), pl0b_appear( PLAYER_WORK *w ),
 	pl0b_init( PLAYER_WORK *w ), pl0b_jatck_set( PLAYER_WORK *w ), pl0b_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc0b_ck( PLAYER_WORK *w ), em0b_special_ck( PLAYER_WORK *w ) ;
-void pl0c_atck( PLAYER_WORK *w ), pl0c_special( PLAYER_WORK *w ), pl12_cpu_sp_atck( PLAYER_WORK *w ),
-	pl0c_nage( PLAYER_WORK *w ), pl12_cpu_catch( PLAYER_WORK *w ), pl0c_win( PLAYER_WORK *w ),
+void pl0c_atck( PLAYER_WORK *w ), pl0c_special( PLAYER_WORK *w ), em0c_special( PLAYER_WORK *w ),
+	pl0c_nage( PLAYER_WORK *w ), pl0c_cpu_catch( PLAYER_WORK *w ), pl0c_win( PLAYER_WORK *w ),
 	pl0c_appear( PLAYER_WORK *w ), pl0c_init( PLAYER_WORK *w ), pl0c_jatck_set( PLAYER_WORK *w ),
 	pl0c_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc0c_ck( PLAYER_WORK *w ), em0c_special_ck( PLAYER_WORK *w ) ;
-void pl0d_atck( PLAYER_WORK *w ), pl13_sp_atck( PLAYER_WORK *w ), pl0d_nage( PLAYER_WORK *w ),
+void pl0d_atck( PLAYER_WORK *w ), pl0d_special( PLAYER_WORK *w ), pl0d_nage( PLAYER_WORK *w ),
 	pl0d_win( PLAYER_WORK *w ), pl0d_appear( PLAYER_WORK *w ), pl0d_init( PLAYER_WORK *w ),
 	pl0d_jatck_set( PLAYER_WORK *w ), pl0d_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc0d_ck( PLAYER_WORK *w ), em0d_special_ck( PLAYER_WORK *w ) ;
-void pl0e_atck( PLAYER_WORK *w ), pl0e_special( PLAYER_WORK *w ), pl14_cpu_sp_atck( PLAYER_WORK *w ),
+void pl0e_atck( PLAYER_WORK *w ), pl0e_special( PLAYER_WORK *w ), em0e_special( PLAYER_WORK *w ),
 	pl0e_nage( PLAYER_WORK *w ), pl0e_win( PLAYER_WORK *w ), pl0e_appear( PLAYER_WORK *w ),
 	pl0e_init( PLAYER_WORK *w ), pl0e_jatck_set( PLAYER_WORK *w ), pl0e_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc0e_ck( PLAYER_WORK *w ), em0e_special_ck( PLAYER_WORK *w ) ;
-void pl0f_atck( PLAYER_WORK *w ), pl15_sp_atck( PLAYER_WORK *w ), pl0f_nage( PLAYER_WORK *w ),
+void pl0f_atck( PLAYER_WORK *w ), pl0f_special( PLAYER_WORK *w ), pl0f_nage( PLAYER_WORK *w ),
 	pl0f_win( PLAYER_WORK *w ), pl0f_appear( PLAYER_WORK *w ), pl0f_init( PLAYER_WORK *w ),
 	pl0f_jatck_set( PLAYER_WORK *w ), pl0f_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc0f_ck( PLAYER_WORK *w ), em0f_special_ck( PLAYER_WORK *w ) ;
-void pl10_atck( PLAYER_WORK *w ), pl16_sp_atck( PLAYER_WORK *w ), pl10_nage( PLAYER_WORK *w ),
+void pl10_atck( PLAYER_WORK *w ), pl10_special( PLAYER_WORK *w ), pl10_nage( PLAYER_WORK *w ),
 	pl10_win( PLAYER_WORK *w ), pl10_appear( PLAYER_WORK *w ), pl10_init( PLAYER_WORK *w ),
 	pl10_jatck_set( PLAYER_WORK *w ), pl10_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc10_ck( PLAYER_WORK *w ), em10_special_ck( PLAYER_WORK *w ) ;
-void pl11_atck( PLAYER_WORK *w ), pl17_sp_atck( PLAYER_WORK *w ), pl11_nage( PLAYER_WORK *w ),
+void pl11_atck( PLAYER_WORK *w ), pl11_special( PLAYER_WORK *w ), pl11_nage( PLAYER_WORK *w ),
 	pl11_win( PLAYER_WORK *w ), pl11_appear( PLAYER_WORK *w ), pl11_init( PLAYER_WORK *w ),
 	pl11_jatck_set( PLAYER_WORK *w ), pl11_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc11_ck( PLAYER_WORK *w ), em11_special_ck( PLAYER_WORK *w ) ;
-void pl12_atck( PLAYER_WORK *w ), pl18_sp_atck( PLAYER_WORK *w ), pl12_nage( PLAYER_WORK *w ),
+void pl12_atck( PLAYER_WORK *w ), pl12_special( PLAYER_WORK *w ), pl12_nage( PLAYER_WORK *w ),
 	pl12_win( PLAYER_WORK *w ), pl12_appear( PLAYER_WORK *w ), pl12_init( PLAYER_WORK *w ),
 	pl12_jatck_set( PLAYER_WORK *w ), pl12_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc12_ck( PLAYER_WORK *w ), em12_special_ck( PLAYER_WORK *w ) ;
-void pl13_atck( PLAYER_WORK *w ), pl19_sp_atck( PLAYER_WORK *w ), pl19_cpu_sp_atck( PLAYER_WORK *w ),
+void pl13_atck( PLAYER_WORK *w ), pl13_special( PLAYER_WORK *w ), em13_special( PLAYER_WORK *w ),
 	pl13_nage( PLAYER_WORK *w ), pl13_win( PLAYER_WORK *w ), pl13_appear( PLAYER_WORK *w ),
 	pl13_init( PLAYER_WORK *w ), pl13_jatck_set( PLAYER_WORK *w ), pl13_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc13_ck( PLAYER_WORK *w ), em13_special_ck( PLAYER_WORK *w ) ;
-void pl14_atck( PLAYER_WORK *w ), pl20_sp_atck( PLAYER_WORK *w ), pl14_nage( PLAYER_WORK *w ),
+void pl14_atck( PLAYER_WORK *w ), pl14_special( PLAYER_WORK *w ), pl14_nage( PLAYER_WORK *w ),
 	pl14_win( PLAYER_WORK *w ), pl14_appear( PLAYER_WORK *w ), pl14_init( PLAYER_WORK *w ),
 	pl14_jatck_set( PLAYER_WORK *w ), pl14_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc14_ck( PLAYER_WORK *w ), em14_special_ck( PLAYER_WORK *w ) ;
-void pl15_atck( PLAYER_WORK *w ), pl21_sp_atck( PLAYER_WORK *w ), pl21_cpu_sp_atck( PLAYER_WORK *w ),
-	pl15_nage( PLAYER_WORK *w ), pl15_win( PLAYER_WORK *w ), pl21_appear( PLAYER_WORK *w ),
+void pl15_atck( PLAYER_WORK *w ), pl15_special( PLAYER_WORK *w ), em15_special( PLAYER_WORK *w ),
+	pl15_nage( PLAYER_WORK *w ), pl15_win( PLAYER_WORK *w ), pl15_appear( PLAYER_WORK *w ),
 	pl15_init( PLAYER_WORK *w ), pl15_jatck_set( PLAYER_WORK *w ), pl15_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc15_ck( PLAYER_WORK *w ), em15_special_ck( PLAYER_WORK *w ) ;
-void pl16_atck( PLAYER_WORK *w ), pl22_sp_atck( PLAYER_WORK *w ), pl16_nage( PLAYER_WORK *w ),
+void pl16_atck( PLAYER_WORK *w ), pl16_special( PLAYER_WORK *w ), pl16_nage( PLAYER_WORK *w ),
 	pl16_win( PLAYER_WORK *w ), pl16_appear( PLAYER_WORK *w ), pl16_init( PLAYER_WORK *w ),
 	pl16_jatck_set( PLAYER_WORK *w ), pl16_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc16_ck( PLAYER_WORK *w ), em16_special_ck( PLAYER_WORK *w ) ;
@@ -943,102 +943,102 @@ void pl17_atck( PLAYER_WORK *w ), pl17_special( PLAYER_WORK *w ), em17_special( 
 	pl17_nage( PLAYER_WORK *w ), pl17_win( PLAYER_WORK *w ), pl17_appear( PLAYER_WORK *w ),
 	pl17_init( PLAYER_WORK *w ), pl17_jatck_set( PLAYER_WORK *w ), pl17_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc17_ck( PLAYER_WORK *w ), em17_special_ck( PLAYER_WORK *w ) ;
-void pl18_atck( PLAYER_WORK *w ), pl24_sp_atck( PLAYER_WORK *w ), pl24_cpu_sp_atck( PLAYER_WORK *w ),
+void pl18_atck( PLAYER_WORK *w ), pl18_special( PLAYER_WORK *w ), em18_special( PLAYER_WORK *w ),
 	pl18_nage( PLAYER_WORK *w ), pl18_win( PLAYER_WORK *w ), pl18_appear( PLAYER_WORK *w ),
 	pl18_init( PLAYER_WORK *w ), pl18_jatck_set( PLAYER_WORK *w ), pl18_special_ck( PLAYER_WORK *w ),
 	pl18_command_clr( PLAYER_WORK *w ) ;
 int cmd_gc18_ck( PLAYER_WORK *w ), em18_special_ck( PLAYER_WORK *w ) ;
-void pl19_atck( PLAYER_WORK *w ), pl25_sp_atck( PLAYER_WORK *w ), pl19_nage( PLAYER_WORK *w ),
+void pl19_atck( PLAYER_WORK *w ), pl19_special( PLAYER_WORK *w ), pl19_nage( PLAYER_WORK *w ),
 	pl19_win( PLAYER_WORK *w ), pl19_appear( PLAYER_WORK *w ), pl19_init( PLAYER_WORK *w ),
 	pl19_jatck_set( PLAYER_WORK *w ), pl19_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc19_ck( PLAYER_WORK *w ), em19_special_ck( PLAYER_WORK *w ) ;
-void pl1a_atck( PLAYER_WORK *w ), pl26_sp_atck( PLAYER_WORK *w ), pl1a_nage( PLAYER_WORK *w ),
+void pl1a_atck( PLAYER_WORK *w ), pl1a_special( PLAYER_WORK *w ), pl1a_nage( PLAYER_WORK *w ),
 	pl1a_win( PLAYER_WORK *w ), pl1a_appear( PLAYER_WORK *w ), pl1a_init( PLAYER_WORK *w ),
 	pl1a_jatck_set( PLAYER_WORK *w ), pl1a_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc1a_ck( PLAYER_WORK *w ), em1a_special_ck( PLAYER_WORK *w ) ;
-void pl1b_atck( PLAYER_WORK *w ), pl27_sp_atck( PLAYER_WORK *w ), pl1b_nage( PLAYER_WORK *w ),
+void pl1b_atck( PLAYER_WORK *w ), pl1b_special( PLAYER_WORK *w ), pl1b_nage( PLAYER_WORK *w ),
 	pl1b_win( PLAYER_WORK *w ), pl1b_appear( PLAYER_WORK *w ), pl1b_init( PLAYER_WORK *w ),
 	pl1b_jatck_set( PLAYER_WORK *w ), pl1b_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc1b_ck( PLAYER_WORK *w ), em1b_special_ck( PLAYER_WORK *w ) ;
-void pl1c_atck( PLAYER_WORK *w ), pl28_sp_atck( PLAYER_WORK *w ), pl1c_nage( PLAYER_WORK *w ),
+void pl1c_atck( PLAYER_WORK *w ), pl1c_special( PLAYER_WORK *w ), pl1c_nage( PLAYER_WORK *w ),
 	pl1c_win( PLAYER_WORK *w ), pl1c_appear( PLAYER_WORK *w ), pl1c_init( PLAYER_WORK *w ),
 	pl1c_jatck_set( PLAYER_WORK *w ), pl1c_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc1c_ck( PLAYER_WORK *w ), em1c_special_ck( PLAYER_WORK *w ) ;
-void pl1d_atck( PLAYER_WORK *w ), pl29_sp_atck( PLAYER_WORK *w ), pl1d_nage( PLAYER_WORK *w ),
+void pl1d_atck( PLAYER_WORK *w ), pl1d_special( PLAYER_WORK *w ), pl1d_nage( PLAYER_WORK *w ),
 	pl1d_win( PLAYER_WORK *w ), pl1d_appear( PLAYER_WORK *w ), pl1d_init( PLAYER_WORK *w ),
 	pl1d_jatck_set( PLAYER_WORK *w ), pl1d_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc1d_ck( PLAYER_WORK *w ), em1d_special_ck( PLAYER_WORK *w ) ;
-void pl1e_atck( PLAYER_WORK *w ), pl30_sp_atck( PLAYER_WORK *w ), pl1e_nage( PLAYER_WORK *w ),
-	pl1e_win( PLAYER_WORK *w ), pl30_appear( PLAYER_WORK *w ), pl30_ef_set( PLAYER_WORK *w ),
+void pl1e_atck( PLAYER_WORK *w ), pl1e_special( PLAYER_WORK *w ), pl1e_nage( PLAYER_WORK *w ),
+	pl1e_win( PLAYER_WORK *w ), pl1e_appear( PLAYER_WORK *w ), pl1e_init( PLAYER_WORK *w ),
 	pl1e_jatck_set( PLAYER_WORK *w ), pl1e_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc1e_ck( PLAYER_WORK *w ), em1e_special_ck( PLAYER_WORK *w ) ;
-void pl1f_atck( PLAYER_WORK *w ), pl31_sp_atck( PLAYER_WORK *w ), pl1f_nage( PLAYER_WORK *w ),
+void pl1f_atck( PLAYER_WORK *w ), pl1f_special( PLAYER_WORK *w ), pl1f_nage( PLAYER_WORK *w ),
 	pl1f_win( PLAYER_WORK *w ), pl1f_appear( PLAYER_WORK *w ), pl1f_init( PLAYER_WORK *w ),
 	pl1f_jatck_set( PLAYER_WORK *w ), pl1f_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc1f_ck( PLAYER_WORK *w ), em1f_special_ck( PLAYER_WORK *w ) ;
-void pl20_atck( PLAYER_WORK *w ), pl20_special( PLAYER_WORK *w ), pl32_cpu_sp_atck( PLAYER_WORK *w ),
+void pl20_atck( PLAYER_WORK *w ), pl20_special( PLAYER_WORK *w ), em20_special( PLAYER_WORK *w ),
 	pl20_nage( PLAYER_WORK *w ), pl20_win( PLAYER_WORK *w ), pl20_appear( PLAYER_WORK *w ),
 	pl20_init( PLAYER_WORK *w ), pl20_jatck_set( PLAYER_WORK *w ), pl20_special_ck( PLAYER_WORK *w ),
 	pl20_command_clr( PLAYER_WORK *w ) ;
 int cmd_gc20_ck( PLAYER_WORK *w ), em20_special_ck( PLAYER_WORK *w ) ;
-void pl21_atck( PLAYER_WORK *w ), pl33_sp_atck( PLAYER_WORK *w ), pl21_nage( PLAYER_WORK *w ),
-	pl21_win( PLAYER_WORK *w ), pl33_appear( PLAYER_WORK *w ), pl21_init( PLAYER_WORK *w ),
+void pl21_atck( PLAYER_WORK *w ), pl21_special( PLAYER_WORK *w ), pl21_nage( PLAYER_WORK *w ),
+	pl21_win( PLAYER_WORK *w ), pl21_appear( PLAYER_WORK *w ), pl21_init( PLAYER_WORK *w ),
 	pl21_jatck_set( PLAYER_WORK *w ), pl21_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc21_ck( PLAYER_WORK *w ), em21_special_ck( PLAYER_WORK *w ) ;
-void pl22_atck( PLAYER_WORK *w ), pl34_sp_atck( PLAYER_WORK *w ), pl22_nage( PLAYER_WORK *w ),
-	pl22_win( PLAYER_WORK *w ), pl34_appear( PLAYER_WORK *w ), pl22_init( PLAYER_WORK *w ),
+void pl22_atck( PLAYER_WORK *w ), pl22_special( PLAYER_WORK *w ), pl22_nage( PLAYER_WORK *w ),
+	pl22_win( PLAYER_WORK *w ), pl22_appear( PLAYER_WORK *w ), pl22_init( PLAYER_WORK *w ),
 	pl22_jatck_set( PLAYER_WORK *w ), pl22_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc22_ck( PLAYER_WORK *w ), em22_special_ck( PLAYER_WORK *w ) ;
-void pl23_atck( PLAYER_WORK *w ), pl35_sp_atck( PLAYER_WORK *w ), pl23_nage( PLAYER_WORK *w ),
+void pl23_atck( PLAYER_WORK *w ), pl23_special( PLAYER_WORK *w ), pl23_nage( PLAYER_WORK *w ),
 	pl23_win( PLAYER_WORK *w ), pl23_appear( PLAYER_WORK *w ), pl23_init( PLAYER_WORK *w ),
 	pl23_jatck_set( PLAYER_WORK *w ), pl23_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc23_ck( PLAYER_WORK *w ), em23_special_ck( PLAYER_WORK *w ) ;
-void pl24_atck( PLAYER_WORK *w ), pl36_sp_atck( PLAYER_WORK *w ), pl24_nage( PLAYER_WORK *w ),
+void pl24_atck( PLAYER_WORK *w ), pl24_special( PLAYER_WORK *w ), pl24_nage( PLAYER_WORK *w ),
 	pl24_win( PLAYER_WORK *w ), pl24_appear( PLAYER_WORK *w ), pl24_init( PLAYER_WORK *w ),
 	pl24_jatck_set( PLAYER_WORK *w ), pl24_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc24_ck( PLAYER_WORK *w ), em24_special_ck( PLAYER_WORK *w ) ;
-void pl25_atck( PLAYER_WORK *w ), pl37_sp_atck( PLAYER_WORK *w ), pl25_nage( PLAYER_WORK *w ),
+void pl25_atck( PLAYER_WORK *w ), pl25_special( PLAYER_WORK *w ), pl25_nage( PLAYER_WORK *w ),
 	pl25_win( PLAYER_WORK *w ), pl25_appear( PLAYER_WORK *w ), pl25_init( PLAYER_WORK *w ),
 	pl25_jatck_set( PLAYER_WORK *w ), pl25_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc25_ck( PLAYER_WORK *w ), em25_special_ck( PLAYER_WORK *w ) ;
-void pl26_atck( PLAYER_WORK *w ), pl38_sp_atck( PLAYER_WORK *w ), pl26_nage( PLAYER_WORK *w ),
+void pl26_atck( PLAYER_WORK *w ), pl26_special( PLAYER_WORK *w ), pl26_nage( PLAYER_WORK *w ),
 	pl26_win( PLAYER_WORK *w ), pl26_appear( PLAYER_WORK *w ), pl26_init( PLAYER_WORK *w ),
 	pl26_jatck_set( PLAYER_WORK *w ), pl26_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc26_ck( PLAYER_WORK *w ), em26_special_ck( PLAYER_WORK *w ) ;
-void pl27_atck( PLAYER_WORK *w ), pl39_sp_atck( PLAYER_WORK *w ), pl27_nage( PLAYER_WORK *w ),
-	pl27_win( PLAYER_WORK *w ), pl39_appear( PLAYER_WORK *w ), pl27_init( PLAYER_WORK *w ),
+void pl27_atck( PLAYER_WORK *w ), pl27_special( PLAYER_WORK *w ), pl27_nage( PLAYER_WORK *w ),
+	pl27_win( PLAYER_WORK *w ), pl27_appear( PLAYER_WORK *w ), pl27_init( PLAYER_WORK *w ),
 	pl27_jatck_set( PLAYER_WORK *w ), pl27_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc27_ck( PLAYER_WORK *w ), em27_special_ck( PLAYER_WORK *w ) ;
-void pl28_atck( PLAYER_WORK *w ), pl40_sp_atck( PLAYER_WORK *w ), pl28_nage( PLAYER_WORK *w ),
-	pl28_win( PLAYER_WORK *w ), pl40_appear( PLAYER_WORK *w ), pl28_init( PLAYER_WORK *w ),
+void pl28_atck( PLAYER_WORK *w ), pl28_special( PLAYER_WORK *w ), pl28_nage( PLAYER_WORK *w ),
+	pl28_win( PLAYER_WORK *w ), pl28_appear( PLAYER_WORK *w ), pl28_init( PLAYER_WORK *w ),
 	pl28_jatck_set( PLAYER_WORK *w ), pl28_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc28_ck( PLAYER_WORK *w ), em28_special_ck( PLAYER_WORK *w ) ;
-void pl29_atck( PLAYER_WORK *w ), pl41_sp_atck( PLAYER_WORK *w ), pl29_nage( PLAYER_WORK *w ),
-	pl29_win( PLAYER_WORK *w ), pl41_appear( PLAYER_WORK *w ), pl29_init( PLAYER_WORK *w ),
+void pl29_atck( PLAYER_WORK *w ), pl29_special( PLAYER_WORK *w ), pl29_nage( PLAYER_WORK *w ),
+	pl29_win( PLAYER_WORK *w ), pl29_appear( PLAYER_WORK *w ), pl29_init( PLAYER_WORK *w ),
 	pl29_jatck_set( PLAYER_WORK *w ), pl29_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc29_ck( PLAYER_WORK *w ), em29_special_ck( PLAYER_WORK *w ) ;
-void pl2a_atck( PLAYER_WORK *w ), pl42_sp_atck( PLAYER_WORK *w ), pl2a_nage( PLAYER_WORK *w ),
+void pl2a_atck( PLAYER_WORK *w ), pl2a_special( PLAYER_WORK *w ), pl2a_nage( PLAYER_WORK *w ),
 	pl2a_win( PLAYER_WORK *w ), pl2a_appear( PLAYER_WORK *w ), pl2a_init( PLAYER_WORK *w ),
 	pl2a_jatck_set( PLAYER_WORK *w ), pl2a_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc2a_ck( PLAYER_WORK *w ), em2a_special_ck( PLAYER_WORK *w ) ;
-void pl2b_atck( PLAYER_WORK *w ), pl43_sp_atck( PLAYER_WORK *w ), pl2b_nage( PLAYER_WORK *w ),
+void pl2b_atck( PLAYER_WORK *w ), pl2b_special( PLAYER_WORK *w ), pl2b_nage( PLAYER_WORK *w ),
 	pl2b_win( PLAYER_WORK *w ), pl2b_appear( PLAYER_WORK *w ), pl2b_init( PLAYER_WORK *w ),
 	pl2b_jatck_set( PLAYER_WORK *w ), pl2b_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc2b_ck( PLAYER_WORK *w ), em2b_special_ck( PLAYER_WORK *w ) ;
-void pl2c_atck( PLAYER_WORK *w ), pl44_sp_atck( PLAYER_WORK *w ), pl2c_nage( PLAYER_WORK *w ),
+void pl2c_atck( PLAYER_WORK *w ), pl2c_special( PLAYER_WORK *w ), pl2c_nage( PLAYER_WORK *w ),
 	pl2c_win( PLAYER_WORK *w ), pl2c_appear( PLAYER_WORK *w ), pl2c_init( PLAYER_WORK *w ),
 	pl2c_jatck_set( PLAYER_WORK *w ), pl2c_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc2c_ck( PLAYER_WORK *w ), em2c_special_ck( PLAYER_WORK *w ) ;
-void pl2d_atck( PLAYER_WORK *w ), pl45_sp_atck( PLAYER_WORK *w ), pl2d_nage( PLAYER_WORK *w ),
+void pl2d_atck( PLAYER_WORK *w ), pl2d_special( PLAYER_WORK *w ), pl2d_nage( PLAYER_WORK *w ),
 	pl2d_win( PLAYER_WORK *w ), pl2d_appear( PLAYER_WORK *w ), pl2d_init( PLAYER_WORK *w ),
 	pl2d_jatck_set( PLAYER_WORK *w ), pl2d_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc2d_ck( PLAYER_WORK *w ), em2d_special_ck( PLAYER_WORK *w ) ;
-void pl2e_atck( PLAYER_WORK *w ), pl46_sp_atck( PLAYER_WORK *w ), pl2e_nage( PLAYER_WORK *w ),
+void pl2e_atck( PLAYER_WORK *w ), pl2e_special( PLAYER_WORK *w ), pl2e_nage( PLAYER_WORK *w ),
 	pl2e_win( PLAYER_WORK *w ), pl2e_appear( PLAYER_WORK *w ), pl2e_init( PLAYER_WORK *w ),
 	pl2e_jatck_set( PLAYER_WORK *w ), pl2e_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc2e_ck( PLAYER_WORK *w ), em2e_special_ck( PLAYER_WORK *w ) ;
-void pl2f_atck( PLAYER_WORK *w ), pl47_sp_atck( PLAYER_WORK *w ), pl2f_nage( PLAYER_WORK *w ),
-	pl2f_win( PLAYER_WORK *w ), pl47_timeover( PLAYER_WORK *w ), pl2f_appear( PLAYER_WORK *w ),
+void pl2f_atck( PLAYER_WORK *w ), pl2f_special( PLAYER_WORK *w ), pl2f_nage( PLAYER_WORK *w ),
+	pl2f_win( PLAYER_WORK *w ), pl2f_lost( PLAYER_WORK *w ), pl2f_appear( PLAYER_WORK *w ),
 	pl2f_init( PLAYER_WORK *w ), pl2f_jatck_set( PLAYER_WORK *w ), pl2f_special_ck( PLAYER_WORK *w ) ;
 int cmd_gc2f_ck( PLAYER_WORK *w ), em2f_special_ck( PLAYER_WORK *w ) ;
 /* by character: its guard gauge's recovery, the frames to the next point at each point */
@@ -1054,7 +1054,7 @@ const Sint8 *pl_guard_rec_tbl[PL_MAX] = {
 } ;
 /* by character: its attacks, special moves, the computer's special moves, throws, taunts, time over, entrance,
    own set-up, jumping attacks and commands read; the commands' works cleared */
-void ( *pl_atck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
+void ( *pl_mv05_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_atck, pl01_atck, pl02_atck, pl03_atck, pl04_atck, pl05_atck,
 	pl06_atck, pl07_atck, pl08_atck, pl09_atck, pl0a_atck, pl0b_atck,
 	pl0c_atck, pl0d_atck, pl0e_atck, pl0f_atck, pl10_atck, pl11_atck,
@@ -1065,16 +1065,16 @@ void ( *pl_atck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl2a_atck, pl2b_atck, pl2c_atck, pl2d_atck, pl2e_atck, pl2f_atck,
 } ;
 void ( *pl_sp_atck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
-	pl00_sp_atck, pl01_sp_atck, pl02_sp_atck, pl03_sp_atck, pl04_sp_atck, pl05_sp_atck,
-	pl06_sp_atck, pl07_special, pl08_sp_atck, pl09_sp_atck, pl10_sp_atck, pl11_sp_atck,
-	pl0c_special, pl13_sp_atck, pl0e_special, pl15_sp_atck, pl16_sp_atck, pl17_sp_atck,
-	pl18_sp_atck, pl19_sp_atck, pl20_sp_atck, pl21_sp_atck, pl22_sp_atck, pl17_special,
-	pl24_sp_atck, pl25_sp_atck, pl26_sp_atck, pl27_sp_atck, pl28_sp_atck, pl29_sp_atck,
-	pl30_sp_atck, pl31_sp_atck, pl20_special, pl33_sp_atck, pl34_sp_atck, pl35_sp_atck,
-	pl36_sp_atck, pl37_sp_atck, pl38_sp_atck, pl39_sp_atck, pl40_sp_atck, pl41_sp_atck,
-	pl42_sp_atck, pl43_sp_atck, pl44_sp_atck, pl45_sp_atck, pl46_sp_atck, pl47_sp_atck,
+	pl00_special, pl01_special, pl02_special, pl03_special, pl04_special, pl05_special,
+	pl06_special, pl07_special, pl08_special, pl09_special, pl0a_special, pl0b_special,
+	pl0c_special, pl0d_special, pl0e_special, pl0f_special, pl10_special, pl11_special,
+	pl12_special, pl13_special, pl14_special, pl15_special, pl16_special, pl17_special,
+	pl18_special, pl19_special, pl1a_special, pl1b_special, pl1c_special, pl1d_special,
+	pl1e_special, pl1f_special, pl20_special, pl21_special, pl22_special, pl23_special,
+	pl24_special, pl25_special, pl26_special, pl27_special, pl28_special, pl29_special,
+	pl2a_special, pl2b_special, pl2c_special, pl2d_special, pl2e_special, pl2f_special,
 } ;
-void ( *pl_catch_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
+void ( *pl_move2_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_nage, pl01_nage, pl02_nage, pl03_nage, pl04_nage, pl05_nage,
 	pl06_nage, pl07_nage, pl08_nage, pl09_nage, pl0a_nage, pl0b_nage,
 	pl0c_nage, pl0d_nage, pl0e_nage, pl0f_nage, pl10_nage, pl11_nage,
@@ -1084,7 +1084,7 @@ void ( *pl_catch_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl24_nage, pl25_nage, pl26_nage, pl27_nage, pl28_nage, pl29_nage,
 	pl2a_nage, pl2b_nage, pl2c_nage, pl2d_nage, pl2e_nage, pl2f_nage,
 } ;
-void ( *pl_t3_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
+void ( *pl_move4_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_win, pl01_win, pl02_win, pl03_win, pl04_win, pl05_win,
 	pl06_win, pl07_win, pl08_win, pl09_win, pl0a_win, pl0b_win,
 	pl0c_win, pl0d_win, pl0e_win, pl0f_win, pl10_win, pl11_win,
@@ -1094,24 +1094,24 @@ void ( *pl_t3_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl24_win, pl25_win, pl26_win, pl27_win, pl28_win, pl29_win,
 	pl2a_win, pl2b_win, pl2c_win, pl2d_win, pl2e_win, pl2f_win,
 } ;
-void ( *pl_timeover_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
-	timeover_com, timeover_com, timeover_com, timeover_com, timeover_com, timeover_com,
-	timeover_com, timeover_com, timeover_com, timeover_com, timeover_com, timeover_com,
-	timeover_com, timeover_com, timeover_com, timeover_com, timeover_com, timeover_com,
-	timeover_com, timeover_com, timeover_com, timeover_com, timeover_com, timeover_com,
-	timeover_com, timeover_com, timeover_com, timeover_com, timeover_com, timeover_com,
-	timeover_com, timeover_com, timeover_com, timeover_com, timeover_com, timeover_com,
-	timeover_com, timeover_com, timeover_com, timeover_com, timeover_com, timeover_com,
-	timeover_com, timeover_com, timeover_com, timeover_com, timeover_com, pl47_timeover,
+void ( *pl_move5_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
+	plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost,
+	plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost,
+	plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost,
+	plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost,
+	plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost,
+	plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost,
+	plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost,
+	plxx_lost, plxx_lost, plxx_lost, plxx_lost, plxx_lost, pl2f_lost,
 } ;
 void ( *pl_appear_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_appear, pl01_appear, pl02_appear, pl03_appear, pl04_appear, pl05_appear,
 	pl06_appear, pl07_appear, pl08_appear, pl09_appear, pl0a_appear, pl0b_appear,
 	pl0c_appear, pl0d_appear, pl0e_appear, pl0f_appear, pl10_appear, pl11_appear,
-	pl12_appear, pl13_appear, pl14_appear, pl21_appear, pl16_appear, pl17_appear,
+	pl12_appear, pl13_appear, pl14_appear, pl15_appear, pl16_appear, pl17_appear,
 	pl18_appear, pl19_appear, pl1a_appear, pl1b_appear, pl1c_appear, pl1d_appear,
-	pl30_appear, pl1f_appear, pl20_appear, pl33_appear, pl34_appear, pl23_appear,
-	pl24_appear, pl25_appear, pl26_appear, pl39_appear, pl40_appear, pl41_appear,
+	pl1e_appear, pl1f_appear, pl20_appear, pl21_appear, pl22_appear, pl23_appear,
+	pl24_appear, pl25_appear, pl26_appear, pl27_appear, pl28_appear, pl29_appear,
 	pl2a_appear, pl2b_appear, pl2c_appear, pl2d_appear, pl2e_appear, pl2f_appear,
 } ;
 void ( *pl_ef_set_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
@@ -1120,11 +1120,11 @@ void ( *pl_ef_set_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl0c_init, pl0d_init, pl0e_init, pl0f_init, pl10_init, pl11_init,
 	pl12_init, pl13_init, pl14_init, pl15_init, pl16_init, pl17_init,
 	pl18_init, pl19_init, pl1a_init, pl1b_init, pl1c_init, pl1d_init,
-	pl30_ef_set, pl1f_init, pl20_init, pl21_init, pl22_init, pl23_init,
+	pl1e_init, pl1f_init, pl20_init, pl21_init, pl22_init, pl23_init,
 	pl24_init, pl25_init, pl26_init, pl27_init, pl28_init, pl29_init,
 	pl2a_init, pl2b_init, pl2c_init, pl2d_init, pl2e_init, pl2f_init,
 } ;
-void ( *pl_jatck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
+void ( *pl_jatck_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_jatck_set, pl01_jatck_set, pl02_jatck_set, pl03_jatck_set, pl04_jatck_set, pl05_jatck_set,
 	pl06_jatck_set, pl07_jatck_set, pl08_jatck_set, pl09_jatck_set, pl0a_jatck_set, pl0b_jatck_set,
 	pl0c_jatck_set, pl0d_jatck_set, pl0e_jatck_set, pl0f_jatck_set, pl10_jatck_set, pl11_jatck_set,
@@ -1134,7 +1134,7 @@ void ( *pl_jatck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl24_jatck_set, pl25_jatck_set, pl26_jatck_set, pl27_jatck_set, pl28_jatck_set, pl29_jatck_set,
 	pl2a_jatck_set, pl2b_jatck_set, pl2c_jatck_set, pl2d_jatck_set, pl2e_jatck_set, pl2f_jatck_set,
 } ;
-void ( *pl_com_ck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
+void ( *pl_sp_ck_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl00_special_ck, pl01_special_ck, pl02_special_ck, pl03_special_ck, pl04_special_ck, pl05_special_ck,
 	pl06_special_ck, pl07_special_ck, pl08_special_ck, pl09_special_ck, pl0a_special_ck, pl0b_special_ck,
 	pl0c_special_ck, pl0d_special_ck, pl0e_special_ck, pl0f_special_ck, pl10_special_ck, pl11_special_ck,
@@ -1144,7 +1144,7 @@ void ( *pl_com_ck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl24_special_ck, pl25_special_ck, pl26_special_ck, pl27_special_ck, pl28_special_ck, pl29_special_ck,
 	pl2a_special_ck, pl2b_special_ck, pl2c_special_ck, pl2d_special_ck, pl2e_special_ck, pl2f_special_ck,
 } ;
-void ( *pl_com_clear_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
+void ( *pl_sp_clr_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	pl_command_clr, pl_command_clr, pl_command_clr, pl_command_clr, pl_command_clr, pl_command_clr,
 	pl_command_clr, pl_command_clr, pl_command_clr, pl_command_clr, pl_command_clr, pl_command_clr,
 	pl_command_clr, pl_command_clr, pl_command_clr, pl_command_clr, pl_command_clr, pl_command_clr,
@@ -1168,7 +1168,7 @@ int ( *pl_ex_ck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 } ;
 #endif
 /* the attacks the computer cancels into */
-int ( *cpu_sp_atck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
+int ( *em_sp_ck_jmp[PL_MAX] )( PLAYER_WORK *w ) = {
 	em00_special_ck, em01_special_ck, em02_special_ck, em03_special_ck, em04_special_ck, em05_special_ck,
 	em06_special_ck, em07_special_ck, em08_special_ck, em09_special_ck, em0a_special_ck, em0b_special_ck,
 	em0c_special_ck, em0d_special_ck, em0e_special_ck, em0f_special_ck, em10_special_ck, em11_special_ck,
@@ -1179,20 +1179,20 @@ int ( *cpu_sp_atck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
 	em2a_special_ck, em2b_special_ck, em2c_special_ck, em2d_special_ck, em2e_special_ck, em2f_special_ck,
 } ;
 void ( *pl_cpu_sp_atck_tbl[PL_MAX] )( PLAYER_WORK *w ) = {
-	pl00_sp_atck, pl01_sp_atck, pl02_sp_atck, pl03_sp_atck, pl04_sp_atck, pl05_sp_atck,
-	pl06_sp_atck, pl07_cpu_sp_atck, pl08_sp_atck, pl09_cpu_sp_atck, pl10_sp_atck, pl11_cpu_sp_atck,
-	pl12_cpu_sp_atck, pl13_sp_atck, pl14_cpu_sp_atck, pl15_sp_atck, pl16_sp_atck, pl17_sp_atck,
-	pl18_sp_atck, pl19_cpu_sp_atck, pl20_sp_atck, pl21_cpu_sp_atck, pl22_sp_atck, em17_special,
-	pl24_cpu_sp_atck, pl25_sp_atck, pl26_sp_atck, pl27_sp_atck, pl28_sp_atck, pl29_sp_atck,
-	pl30_sp_atck, pl31_sp_atck, pl32_cpu_sp_atck, pl33_sp_atck, pl34_sp_atck, pl35_sp_atck,
-	pl36_sp_atck, pl37_sp_atck, pl38_sp_atck, pl39_sp_atck, pl40_sp_atck, pl41_sp_atck,
-	pl42_sp_atck, pl43_sp_atck, pl44_sp_atck, pl45_sp_atck, pl46_sp_atck, pl47_sp_atck,
+	pl00_special, pl01_special, pl02_special, pl03_special, pl04_special, pl05_special,
+	pl06_special, em07_special, pl08_special, em09_special, pl0a_special, em0b_special,
+	em0c_special, pl0d_special, em0e_special, pl0f_special, pl10_special, pl11_special,
+	pl12_special, em13_special, pl14_special, em15_special, pl16_special, em17_special,
+	em18_special, pl19_special, pl1a_special, pl1b_special, pl1c_special, pl1d_special,
+	pl1e_special, pl1f_special, em20_special, pl21_special, pl22_special, pl23_special,
+	pl24_special, pl25_special, pl26_special, pl27_special, pl28_special, pl29_special,
+	pl2a_special, pl2b_special, pl2c_special, pl2d_special, pl2e_special, pl2f_special,
 } ;
 /* the computer's throws, which nothing reads */
 void ( *pl_cpu_catch_tbl[] )( PLAYER_WORK *w ) = {
 	pl00_nage, pl01_nage, pl02_nage, pl03_nage, pl04_nage, pl05_nage,
 	pl06_nage, pl07_cpu_catch, pl08_nage, pl09_cpu_catch, pl0a_nage, pl0b_nage,
-	pl12_cpu_catch, pl0d_nage, pl0e_nage, pl0f_nage, pl10_nage, pl11_nage,
+	pl0c_cpu_catch, pl0d_nage, pl0e_nage, pl0f_nage, pl10_nage, pl11_nage,
 	pl12_nage, pl13_nage, pl14_nage, pl15_nage, pl16_nage, pl17_nage,
 	pl18_nage, pl19_nage, pl1a_nage, pl1b_nage, pl1c_nage, pl1d_nage,
 	pl1e_nage, pl1f_nage, pl20_nage, pl21_nage, pl22_nage, pl23_nage,

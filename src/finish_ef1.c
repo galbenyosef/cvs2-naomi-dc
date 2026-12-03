@@ -1,4 +1,4 @@
-/* The finish of a round won by a hit worth over 50000 points (Sys->finish_type 1; akebono_pull makes
+/* The finish of a round won by a hit worth over 50000 points (Sys->akebono_type 1; akebono_pull makes
    it): a red glow that swells, a burst of nineteen shards, and the models that fly in turning. */
 #include "player.h"
 #include "finish.h"
@@ -8,7 +8,7 @@ typedef struct {
 	float	fade ;		/* 000: col.a's step down */
 } FINISH_EF1_LOCAL ;
 
-#define FINISH_EF1_WK( ew )	( ( FINISH_EF1_LOCAL * )&( ew )->pl_adrs )
+#define FINISH_EF1_WK( ew )	( ( FINISH_EF1_LOCAL * )&( ew )->table_bin )
 
 static void dm09_01_0000( PLAYER_WORK *ew ) ;
 static void dm09_01_0001( PLAYER_WORK *ew ) ;
@@ -27,14 +27,14 @@ static VEC3 finish_ef1_dir[] = {
 /****************************************************************/
 /*			A work of the finish, by its kind					*/
 /****************************************************************/
-static void finish_ef1_move( PLAYER_WORK *ew )
+static void dm09_01_move( PLAYER_WORK *ew )
 {
-	static void ( *finish_ef1_jmp[] )( PLAYER_WORK *ew ) = {
+	static void ( *dm09_01_move_jp[] )( PLAYER_WORK *ew ) = {
 		dm09_01_0000, dm09_01_0001, dm09_01_0002, dm09_01_0003,
 	} ;
 
-	/* an effect's bytes: type its routine (finish_ef1_jmp), sub_no its number in the set */
-	finish_ef1_jmp[ew->type]( ew ) ;
+	/* an effect's bytes: type its routine (dm09_01_move_jp), id its number in the set */
+	dm09_01_move_jp[ew->type]( ew ) ;
 }
 
 /* the glow: it swells and reddens, then holds */
@@ -43,8 +43,8 @@ static void dm09_01_0000( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0:
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
-		ew->obj_flag |= OBJ_FADE ;
+		ew->in_screen = 1 ;
+		ew->draw_type |= OBJ_FADE ;
 		ew->col.r = ew->col.g = ew->col.b = 0.0f ;
 		ew->timer0 = 100 ;
 		ew->timer1 = 160 ;
@@ -56,7 +56,7 @@ static void dm09_01_0000( PLAYER_WORK *ew )
 		ew->timer1 -- ;
 		if( ew->timer0 <= 0 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			CpSnd_cm_sd_Req( 107, 8 ) ;
 		} else {
 			ew->scale.z = ew->scale.z + ew->spd.z ;
@@ -67,7 +67,7 @@ static void dm09_01_0000( PLAYER_WORK *ew )
 		ew->timer1 -- ;
 		if( ew->timer1 <= 0 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		}
 		break ;
 	case 3:
@@ -84,7 +84,7 @@ static void dm09_01_0001( PLAYER_WORK *ew )
 		ew->timer0 -- ;
 		if( ew->timer0 <= 0 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 1 ;
+			ew->in_screen = 1 ;
 			ew->timer0 = 60 ;
 			ew->spd.z = ( ew->acc.z - ew->scale.z ) / ew->timer0 ;
 		}
@@ -93,7 +93,7 @@ static void dm09_01_0001( PLAYER_WORK *ew )
 		ew->timer0 -- ;
 		if( ew->timer0 <= 0 ){
 			ew->routine_0 ++ ;
-			ew->obj_flag |= OBJ_FADE ;
+			ew->draw_type |= OBJ_FADE ;
 			ew->col.r = 1.0f ;
 			ew->col.g = 1.0f ;
 			ew->col.b = 1.0f ;
@@ -107,7 +107,7 @@ static void dm09_01_0001( PLAYER_WORK *ew )
 		ew->timer1 -- ;
 		if( ew->timer1 <= 0 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		} else {
 			ew->col.r = ew->col.r - ew->spd.z ;
 			ew->col.g = ew->col.b = ew->col.r ;
@@ -125,7 +125,7 @@ static void dm09_01_0002( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0:
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->timer0 = 160 ;
 		ew->spd.x = ( ew->acc.x - ew->rot.x ) / ew->timer0 ;
 		ew->spd.z = ( ew->acc.z - ew->pos.z ) / ew->timer0 ;
@@ -135,7 +135,7 @@ static void dm09_01_0002( PLAYER_WORK *ew )
 		ew->timer0 -- ;
 		if( ew->timer0 <= 0 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		} else {
 			ew->rot.x = ew->rot.x + ew->spd.x ;
 			ew->pos.z = ew->pos.z + ew->spd.z ;
@@ -159,7 +159,7 @@ static void dm09_01_0003( PLAYER_WORK *ew )
 		ew->routine_0 ++ ;
 		ew->timer0 = 100 ;
 		ew->timer1 = 160 ;
-		ew->obj_flag |= OBJ_FADE ;
+		ew->draw_type |= OBJ_FADE ;
 		ew->col.r = ew->col.g = ew->col.b = 0.0f ;
 		ew->acc.x = 0.15f / ew->timer0 ;
 		break ;
@@ -168,8 +168,8 @@ static void dm09_01_0003( PLAYER_WORK *ew )
 		ew->timer1 -- ;
 		if( ew->timer0 <= 0 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 1 ;
-			ew->obj_flag |= OBJ_TRNSL ;
+			ew->in_screen = 1 ;
+			ew->draw_type |= OBJ_TRNSL ;
 			ew->col.r = 0.15f ;
 			ew->col.a = 1.0f ;
 			ew->timer0 = 90 - ew->timer1 ;
@@ -186,7 +186,7 @@ static void dm09_01_0003( PLAYER_WORK *ew )
 		ew->timer0 -- ;
 		if( ew->timer0 <= 0 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		} else {
 			ew->pos.x = ew->pos.x + ew->spd.x ;
 			ew->spd.x = ew->spd.x + ew->acc.x ;
@@ -211,19 +211,19 @@ void dm09_spko_set( void )
 	PLAYER_WORK *ew ;
 	Sint8 i ;
 
-	if( !Sys->country ) CpSnd_na_vo_Req( 134, 8 ) ;
+	if( !Sys->country_flag ) CpSnd_na_vo_Req( 134, 8 ) ;
 	else CpSnd_na_vo_Req( 133, 8 ) ;
 
 	/* the glow */
-	if( ( ew = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-	ew->work_func = finish_ef1_move ;
-	ew->disp_flag = 0 ;
+	if( ( ew = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+	ew->jmp_addr = dm09_01_move ;
+	ew->in_screen = 0 ;
 	ew->timer0 = 0 ;
 	ew->timer1 = 0 ;
 	ew->type = 0 ;
-	ew->sub_no = 0 ;
+	ew->id = 0 ;
 	ew->dir = 0 ;
-	ew->obj_flag = OBJ_POS | OBJ_SCALE ;
+	ew->draw_type = OBJ_POS | OBJ_SCALE ;
 	ew->scale.x = 1.0f ;
 	ew->scale.y = 1.0f ;
 	ew->pos.x = 0.0f ;
@@ -237,20 +237,20 @@ void dm09_spko_set( void )
 
 	/* the shards */
 	for( i = 0 ; i < 19 ; i ++ ){
-		if( ( ew = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		ew->work_func = finish_ef1_move ;
-		ew->disp_flag = 0 ;
+		if( ( ew = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = dm09_01_move ;
+		ew->in_screen = 0 ;
 		ew->timer0 = 0 ;
 		ew->timer1 = 0 ;
 		ew->dir = 0 ;
-		ew->obj_flag = OBJ_POS | OBJ_SCALE ;
+		ew->draw_type = OBJ_POS | OBJ_SCALE ;
 		ew->scale.x = 1.0f ;
 		ew->scale.y = 1.0f ;
 		ew->scale.z = 1.0f ;
 		ew->pos.x = 0.0f ;
 		ew->pos.y = 0.0f ;
 		ew->pos.z = -170.0f ;
-		ew->sub_no = i ;
+		ew->id = i ;
 		ew->type = 3 ;
 		ew->acc = finish_ef1_dir[i] ;
 		ew->rate_x = i + 30 ;
@@ -260,14 +260,14 @@ void dm09_spko_set( void )
 
 	/* the flash and the two models that fly in */
 	for( i = 0 ; i < 3 ; i ++ ){
-		if( ( ew = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		ew->work_func = finish_ef1_move ;
-		ew->disp_flag = 0 ;
+		if( ( ew = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = dm09_01_move ;
+		ew->in_screen = 0 ;
 		ew->timer0 = 0 ;
 		ew->timer1 = 0 ;
-		ew->sub_no = i ;
+		ew->id = i ;
 		ew->dir = 0 ;
-		ew->obj_flag = OBJ_POS | OBJ_SCALE ;
+		ew->draw_type = OBJ_POS | OBJ_SCALE ;
 		ew->scale.x = 1.0f ;
 		ew->scale.y = 1.0f ;
 		ew->pos.x = 0.0f ;
@@ -283,7 +283,7 @@ void dm09_spko_set( void )
 			break ;
 		case 1:
 			ew->pos.z = -1000.0f ;
-			ew->obj_flag |= OBJ_ROT_X ;
+			ew->draw_type |= OBJ_ROT_X ;
 			ew->rot.x = 0.0f ;
 			ew->scale.z = 1.0f ;
 			ew->type = 2 ;
@@ -295,7 +295,7 @@ void dm09_spko_set( void )
 			break ;
 		case 2:
 			ew->pos.z = -1000.0f ;
-			ew->obj_flag |= OBJ_ROT_X ;
+			ew->draw_type |= OBJ_ROT_X ;
 			ew->scale.z = 1.0f ;
 			ew->rot.x = 60.0f ;
 			ew->acc.x = -30.0f ;

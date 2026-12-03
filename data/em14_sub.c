@@ -1,5 +1,5 @@
 /* Morrigan (fighter 14): the computer's play, the scripts CMD_SUB runs and SUB_RETURN leaves. A
-   part of EM0E_DAT.BIN on the Dreamcast; PL_ADRS's cpu_sub_adrs points here.
+   part of EM0E_DAT.BIN on the Dreamcast; PL_ADRS's bin_eml points here.
 
    em14_sub_tbl  a script for each number CMD_SUB takes (em_readc)
    em14_sub_NN   a script, in cpu_cmd.h's commands: first what it does when the fighter gets up

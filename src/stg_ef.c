@@ -536,7 +536,7 @@ void stage_set_init( void )
 	const STG_EF *ef ;
 	PLAYER_WORK *ew ;
 	int i, cnt ;
-	int stage = stage_no ;
+	int stage = stage_type ;
 	SCR_WORK *sw ;
 	const VEC3 *pos, *rot ;
 
@@ -544,65 +544,65 @@ void stage_set_init( void )
 	ef = stg_ef_tbl[stage] ;
 	i = 0 ;
 	while( i < cnt ){
-		if( ( ew = Pull_work( 0, 7, 1 ) ) == 0 ) return ;
-		ew->work_func = stg_ef_main ;
-		/* an effect's bytes, from its row: sub_no its first model, type its routine in the stage's table, sub_type its number, dir its routine's own */
-		ew->sub_no = ef->no ;
+		if( ( ew = Pull_work( NULL, 7, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = stg_ef_main ;
+		/* an effect's bytes, from its row: id its first model, type its routine in the stage's table, type0 its number, dir its routine's own */
+		ew->id = ef->no ;
 		ew->obj_no = ef->no ;
 		ew->obj = stage_head->obj[ef->no] ;
 		ew->type = ef->kind ;
-		ew->sub_type = i ;
+		ew->type0 = i ;
 		ew->dir = ef->dir ;
-		ew->prio = ef->prio ;
+		ew->obj_prio = ef->prio ;
 		ew->timer0 = ef->timer ;
 		pos = stg_pos_tbl[stage] ;
 		ew->pos = ew->spd = pos[ef->pos] ;
-		if( ef->pos ) ew->obj_flag |= OBJ_POS ;
+		if( ef->pos ) ew->draw_type |= OBJ_POS ;
 		rot = stg_rot_tbl[stage] ;
 		ew->rot = ew->acc = rot[ef->rot] ;
-		if( ef->rot ) ew->obj_flag |= OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ;
+		if( ef->rot ) ew->draw_type |= OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ;
 		ef ++ ;
 		i ++ ;
 	}
-	sw = &scr_work ;
-	sw->stg_step = 0 ;
-	sw->stg_step1 = 0 ;
-	sw->stg_step2 = 0 ;
-	sw->stg_step3 = 0 ;
-	sw->stg_timer = 0 ;
-	sw->stg_cnt = 0 ;
-	sw->stg_timer2 = 0 ;
-	sw->stg_rot = 0.0f ;
+	sw = &scroll_work ;
+	sw->st_r_no_0 = 0 ;
+	sw->st_r_no_1 = 0 ;
+	sw->st_r_no_2 = 0 ;
+	sw->st_r_no_3 = 0 ;
+	sw->timer0 = 0 ;
+	sw->timer1 = 0 ;
+	sw->timer2 = 0 ;
+	sw->ang_timer0 = 0.0f ;
 }
 
 /****************************************************************/
 /*			The stage's frame: its work cleared, a frame's		*/
 /*			wait, then the stage's own							*/
 /****************************************************************/
-void stg_ef_move( void )
+void stage_set_move( void )
 {
 	static void ( *stg_move_tbl[11] )( SCR_WORK *sw ) = {
 		st00_move, st01_move, st02_move, st03_move, st04_move, st05_move,
 		st06_move, st07_move, st08_move, st09_move, st0a_move,
 	} ;
-	SCR_WORK *sw = &scr_work ;
+	SCR_WORK *sw = &scroll_work ;
 
-	switch( sw->stg_step ){
+	switch( sw->st_r_no_0 ){
 	case 0 :
-		sw->stg_step ++ ;
-		sw->stg_step1 = 0 ;
-		sw->stg_step2 = 0 ;
-		sw->stg_step3 = 0 ;
-		sw->stg_timer = 0 ;
-		sw->stg_cnt = 0 ;
-		sw->stg_timer2 = 0 ;
-		sw->stg_rot = 0.0f ;
+		sw->st_r_no_0 ++ ;
+		sw->st_r_no_1 = 0 ;
+		sw->st_r_no_2 = 0 ;
+		sw->st_r_no_3 = 0 ;
+		sw->timer0 = 0 ;
+		sw->timer1 = 0 ;
+		sw->timer2 = 0 ;
+		sw->ang_timer0 = 0.0f ;
 		break ;
 	case 1 :
-		sw->stg_step ++ ;
+		sw->st_r_no_0 ++ ;
 		break ;
 	case 2 :
-		stg_move_tbl[stage_no]( sw ) ;
+		stg_move_tbl[stage_type]( sw ) ;
 		break ;
 	}
 }
@@ -619,8 +619,8 @@ static void st00_move( SCR_WORK *sw )
 /*==============================================================*/
 static void st01_move( SCR_WORK *sw )
 {
-	sw->stg_rot = sw->stg_rot + 0.1318359375f ;
-	if( sw->stg_rot >= 360.0f ) sw->stg_rot = sw->stg_rot + -360.0f ;
+	sw->ang_timer0 = sw->ang_timer0 + 0.1318359375f ;
+	if( sw->ang_timer0 >= 360.0f ) sw->ang_timer0 = sw->ang_timer0 + -360.0f ;
 }
 
 /*==============================================================*/
@@ -636,17 +636,17 @@ static void st02_move( SCR_WORK *sw )
 /*==============================================================*/
 static void st03_move( SCR_WORK *sw )
 {
-	static Sint8 stg3_spd[32] = {
+	static Sint8 st03_mov_timer_tbl[32] = {
 		2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
 	} ;
 
-	if( ++ sw->stg_timer2 >= 90 ){
-		sw->stg_timer2 = 0 ;
-		if( ++ sw->stg_timer >= 32 ) sw->stg_timer = 0 ;
+	if( ++ sw->timer2 >= 90 ){
+		sw->timer2 = 0 ;
+		if( ++ sw->timer0 >= 32 ) sw->timer0 = 0 ;
 	}
-	sw->stg_cnt = stg3_spd[sw->stg_timer] ;
-	sw->stg_rot = sw->stg_rot + sw->stg_cnt ;
-	if( sw->stg_rot >= 21600.0f ) sw->stg_rot = sw->stg_rot + -21600.0f ;
+	sw->timer1 = st03_mov_timer_tbl[sw->timer0] ;
+	sw->ang_timer0 = sw->ang_timer0 + sw->timer1 ;
+	if( sw->ang_timer0 >= 21600.0f ) sw->ang_timer0 = sw->ang_timer0 + -21600.0f ;
 }
 
 /*==============================================================*/
@@ -661,16 +661,16 @@ static void st04_move( SCR_WORK *sw )
 /*==============================================================*/
 static void st05_move( SCR_WORK *sw )
 {
-	switch( sw->stg_step1 ){
+	switch( sw->st_r_no_1 ){
 	case 0 :
-		sw->stg_step1 ++ ;
-		sw->stg_timer = 1200 ;
+		sw->st_r_no_1 ++ ;
+		sw->timer0 = 1200 ;
 		break ;
 	case 1 :
-		sw->stg_timer -- ;
-		if( sw->stg_timer < 0 ){
-			sw->stg_step1 ++ ;
-			quake_set( 4 ) ;
+		sw->timer0 -- ;
+		if( sw->timer0 < 0 ){
+			sw->st_r_no_1 ++ ;
+			cam_shake_set( 4 ) ;
 		}
 		break ;
 	case 2 :
@@ -691,20 +691,20 @@ static void st06_move( SCR_WORK *sw )
 /*==============================================================*/
 static void st07_move( SCR_WORK *sw )
 {
-	switch( Sys->round_no ){
+	switch( Sys->round ){
 	case 0 :
 	case 1 :
-		switch( sw->stg_step1 ){
+		switch( sw->st_r_no_1 ){
 		case 0 :
-			if( -- sw->stg_timer != -600 ) break ;
-			sw->stg_step1 ++ ;
+			if( -- sw->timer0 != -600 ) break ;
+			sw->st_r_no_1 ++ ;
 		case 1 :
-			if( -- sw->stg_timer != -800 ) break ;
-			sw->stg_step1 ++ ;
+			if( -- sw->timer0 != -800 ) break ;
+			sw->st_r_no_1 ++ ;
 			break ;
 		case 2 :
-			if( -- sw->stg_timer != -1800 ) break ;
-			sw->stg_step1 ++ ;
+			if( -- sw->timer0 != -1800 ) break ;
+			sw->st_r_no_1 ++ ;
 			break ;
 		case 3 :
 			break ;
@@ -712,25 +712,25 @@ static void st07_move( SCR_WORK *sw )
 		break ;
 	case 2 :
 	default :
-		switch( sw->stg_step2 ){
+		switch( sw->st_r_no_2 ){
 		case 0 :
-			sw->stg_step2 ++ ;
-			sw->stg_step1 = 3 ;
-			sw->stg_timer = 0 ;
+			sw->st_r_no_2 ++ ;
+			sw->st_r_no_1 = 3 ;
+			sw->timer0 = 0 ;
 		case 1 :
-			if( ++ sw->stg_timer < 50 ) break ;
-			sw->stg_step2 ++ ;
+			if( ++ sw->timer0 < 50 ) break ;
+			sw->st_r_no_2 ++ ;
 		case 2 :
-			if( ++ sw->stg_timer < 90 ) break ;
-			sw->stg_step2 ++ ;
-			sw->stg_timer = 0 ;
-			sw->stg_cnt = 0 ;
+			if( ++ sw->timer0 < 90 ) break ;
+			sw->st_r_no_2 ++ ;
+			sw->timer0 = 0 ;
+			sw->timer1 = 0 ;
 			break ;
 		case 3 :
-			if( ++ sw->stg_timer >= 4 ){
-				sw->stg_timer = 0 ;
-				if( ++ sw->stg_cnt >= 12 ) sw->stg_step2 ++ ;
-				if( ( sw->stg_cnt & 3 ) == 0 ) CpSnd_st_vo_Req( 10 ) ;
+			if( ++ sw->timer0 >= 4 ){
+				sw->timer0 = 0 ;
+				if( ++ sw->timer1 >= 12 ) sw->st_r_no_2 ++ ;
+				if( ( sw->timer1 & 3 ) == 0 ) CpSnd_st_vo_Req( 10 ) ;
 			}
 			break ;
 		case 4 :
@@ -745,11 +745,11 @@ static void st07_move( SCR_WORK *sw )
 /*==============================================================*/
 static void st08_move( SCR_WORK *sw )
 {
-	if( ++ sw->stg_timer >= 360 ){
-		sw->stg_timer = 0 ;
-		sw->stg_step1 = 16 ;
+	if( ++ sw->timer0 >= 360 ){
+		sw->timer0 = 0 ;
+		sw->st_r_no_1 = 16 ;
 	}
-	if( sw->stg_step1 ) sw->stg_step1 -- ;
+	if( sw->st_r_no_1 ) sw->st_r_no_1 -- ;
 }
 
 /*==============================================================*/
@@ -760,15 +760,15 @@ static void st09_move( SCR_WORK *sw )
 {
 	Uint8 vol ;
 
-	if( ++ sw->stg_timer >= 360 ){
-		sw->stg_timer = 0 ;
-		sw->stg_step1 = 16 ;
+	if( ++ sw->timer0 >= 360 ){
+		sw->timer0 = 0 ;
+		sw->st_r_no_1 = 16 ;
 		CpSnd_st_vo_Req( ( Rnd() & 1 ) + 10 ) ;
 		vol = ( sw->center_x.w.h + 192 ) / 48 * 8 + 64 ;
 		if( vol & 0x80 ) vol = 127 ;
-		stg_se_vol_req( 0, 10, vol ) ;
+		CpSnd_st_vol_Req( 0, 10, vol ) ;
 	}
-	if( sw->stg_step1 ) sw->stg_step1 -- ;
+	if( sw->st_r_no_1 ) sw->st_r_no_1 -- ;
 }
 
 /*==============================================================*/
@@ -788,14 +788,14 @@ void stg_ef_main( PLAYER_WORK *ew )
 		st06_wk_move, st07_wk_move, st08_wk_move, st09_wk_move, st0a_wk_move,
 	} ;
 
-	stg_ef_main_tbl[stage_no]( ew ) ;
+	stg_ef_main_tbl[stage_type]( ew ) ;
 }
 
 /****************************************************************/
 /*			A value along keys spread evenly over time: at now,	*/
 /*			between the key it is in and the next				*/
 /****************************************************************/
-Float key_curve( Float *key, Sint32 time, Sint32 now, Sint32 keys )
+Float stg_tblmove_calc( Float *key, Sint32 time, Sint32 now, Sint32 keys )
 {
 	Sint32 len = time / keys ;
 	Sint32 no = now / len ;
@@ -806,7 +806,7 @@ Float key_curve( Float *key, Sint32 time, Sint32 now, Sint32 keys )
 /****************************************************************/
 /*			The same, the keys taken from the last				*/
 /****************************************************************/
-Float key_curve_r( Float *key, Sint32 time, Sint32 now, Sint32 keys )
+Float stg_tblrevs_calc( Float *key, Sint32 time, Sint32 now, Sint32 keys )
 {
 	Sint32 len = time / keys ;
 	Sint32 no = keys - now / len - 1 ;
@@ -819,7 +819,7 @@ Float key_curve_r( Float *key, Sint32 time, Sint32 now, Sint32 keys )
 /****************************************************************/
 /*			The key at now, of keys spread evenly over time		*/
 /****************************************************************/
-Sint16 key_get( Sint16 *key, Sint32 time, Sint32 now, Sint32 keys )
+Sint16 stg_mdlmove_calc( Sint16 *key, Sint32 time, Sint32 now, Sint32 keys )
 {
 	return key[now / ( time / keys ) % keys] ;
 }
@@ -828,7 +828,7 @@ Sint16 key_get( Sint16 *key, Sint32 time, Sint32 now, Sint32 keys )
 /*			The value at key x, along the line between two		*/
 /*			points (motion_float_liner's twin)						*/
 /****************************************************************/
-Float stg_line_get( TBL_POINT *tbl, int x, int n )
+Float stg_mtnmove_calc_l( TBL_POINT *tbl, int x, int n )
 {
 	Float ret, a ;
 	int i, j ;
@@ -848,12 +848,12 @@ Float stg_line_get( TBL_POINT *tbl, int x, int n )
 /*			The place in its stage's list of the stage's model	*/
 /*			no													*/
 /****************************************************************/
-Sint32 stg_pos_no( int no )
+Sint32 stg_get_initpos( int no )
 {
 	const STG_EF *ef ;
 	const STG_EF *tbl ;
 
-	tbl = stg_ef_tbl[stage_no] ;
+	tbl = stg_ef_tbl[stage_type] ;
 	ef = &tbl[no] ;
 	return ef->pos ;
 }

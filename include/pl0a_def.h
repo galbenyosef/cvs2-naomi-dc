@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	unk_3c4[0x3c8 - 0x3c4] ;
 #ifdef CVS2_REV2
@@ -19,6 +19,6 @@ typedef struct {
 	Uint8	turn_flag ;	/* 3d2: set once it has turned to the opponent on the way down */
 	Uint8	unk_3d3 ;
 } PL0A_LOCAL ;
-#define	PL0A_LW( w )	( ( PL0A_LOCAL * )( w )->tlocal )
+#define	PL0A_LW( w )	( ( PL0A_LOCAL * )( w )->local_work )
 
 #endif

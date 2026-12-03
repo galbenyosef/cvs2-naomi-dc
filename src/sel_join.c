@@ -5,17 +5,17 @@
 #include "scr.h"
 #include "player.h"
 
-void sel_join_set( void ) ;
-static void join_0( void ) ;
+void HereDemoMain( void ) ;
+static void here_demo00( void ) ;
 static void here_demo01( void ) ;
 static void here_demo02( void ) ;
 static void here_demo03( void ) ;
 static void here_demo05( void ) ;
 void CpuHereMain( void ) ;
-static void win_join_0( void ) ;
+static void cpu_here00( void ) ;
 static void cpu_here05( void ) ;
-static void join_ef_main( PLAYER_WORK *w ) ;
-static void join_ef_0( PLAYER_WORK *w ) ;
+static void here_work_move( PLAYER_WORK *w ) ;
+static void here_work_0000( PLAYER_WORK *w ) ;
 static void here_work_0001( PLAYER_WORK *w ) ;
 static void here_col_chg( PLAYER_WORK *w ) ;
 static void here_work_0002( PLAYER_WORK *w ) ;
@@ -35,22 +35,22 @@ static NLCOLOR join_col_tbl[4] = {
 	{ 0.0f, 1.0f, 1.0f, 1.0f },
 } ;
 
-void sel_join_set( void )
+void HereDemoMain( void )
 {
-	static void ( *join_jmp[] )( void ) = {
-		join_0, here_demo01, here_demo02, here_demo03, here_demo05,
+	static void ( *here_demo_jmp[] )( void ) = {
+		here_demo00, here_demo01, here_demo02, here_demo03, here_demo05,
 	} ;
 
-	tex_req_no = 0 ;
-	join_jmp[Sys->join_step]() ;
+	reload_flag = 0 ;
+	here_demo_jmp[Sys->here_r_no]() ;
 }
 
 /* the fight stopped, the sign set */
-static void join_0( void )
+static void here_demo00( void )
 {
-	Sys->join_step ++ ;
-	Sys->pl_stop = 1 ;
-	Sys->join_timer = 60 ;
+	Sys->here_r_no ++ ;
+	Sys->slow_busy_flag = 1 ;
+	Sys->here_timer = 60 ;
 	sound_all_off() ;
 #ifdef CVS2_REV2
 	load_init() ;
@@ -66,10 +66,10 @@ static void join_0( void )
 /* the fight's works cleared */
 static void here_demo01( void )
 {
-	if( -- Sys->join_timer == 0 ){
-		Sys->join_step ++ ;
-		Sys->join_timer = 62 ;
-		back_color_set( 0 ) ;
+	if( -- Sys->here_timer == 0 ){
+		Sys->here_r_no ++ ;
+		Sys->here_timer = 62 ;
+		bg_set( 0 ) ;
 		Work_chain_init( 0 ) ;
 		Work_chain_init( 1 ) ;
 		Work_chain_init( 2 ) ;
@@ -78,43 +78,43 @@ static void here_demo01( void )
 		Work_chain_init( 5 ) ;
 		Work_chain_init( 6 ) ;
 		Work_chain_init( 7 ) ;
-		shot_work_init() ;
+		Hitck_init() ;
 		Player_work_init( 0 ) ;
 		Player_work_init( 1 ) ;
-		disp_prio_init() ;
+		WorkStackClear() ;
 	}
 }
 
 static void here_demo02( void )
 {
-	if( -- Sys->join_timer == 0 ){
-		Sys->join_step ++ ;
-		Sys->join_timer = 10 ;
+	if( -- Sys->here_timer == 0 ){
+		Sys->here_r_no ++ ;
+		Sys->here_timer = 10 ;
 	}
 }
 
 static void here_demo03( void )
 {
-	if( -- Sys->join_timer == 0 ){
-		Sys->join_step = 4 ;
-		Sys->join_timer = 180 ;
+	if( -- Sys->here_timer == 0 ){
+		Sys->here_r_no = 4 ;
+		Sys->here_timer = 180 ;
 	}
 }
 
 /* the select next */
 static void here_demo05( void )
 {
-	if( -- Sys->join_timer == 0 ){
-		Sys->scene_no = 0 ;
-		Sys->routine_0 = 0 ;
-		Sys->routine_1 = 0 ;
-		Sys->routine_2 = 0 ;
-		Sys->routine_3 = 0 ;
-		Sys->exit_flag = 0 ;
-		Sys->join_step = 0 ;
-		Sys->join_flag = 0 ;
-		Sys->pl_stop = 0 ;
-		Sys->entry_stop = 1 ;
+	if( -- Sys->here_timer == 0 ){
+		Sys->r_no_2 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->r_no_4 = 0 ;
+		Sys->r_no_5 = 0 ;
+		Sys->r_no_6 = 0 ;
+		Sys->r_no_7 = 0 ;
+		Sys->here_r_no = 0 ;
+		Sys->here_busy_flag = 0 ;
+		Sys->slow_busy_flag = 0 ;
+		Sys->no_attend_flag = 1 ;
 		screen_init() ;
 	}
 }
@@ -123,20 +123,20 @@ static void here_demo05( void )
 void CpuHereMain( void )
 {
 	static void ( *win_join_jmp[] )( void ) = {
-		win_join_0, here_demo01, here_demo02, here_demo03, cpu_here05,
+		cpu_here00, here_demo01, here_demo02, here_demo03, cpu_here05,
 	} ;
 
-	tex_req_no = 0 ;
-	win_join_jmp[Sys->join_step]() ;
+	reload_flag = 0 ;
+	win_join_jmp[Sys->here_r_no]() ;
 	Work_move( 8 ) ;
-	SysTransSet( scene_disp_f ) ;
+	GameTransSet( scene_disp_f ) ;
 }
 
-static void win_join_0( void )
+static void cpu_here00( void )
 {
-	Sys->join_step ++ ;
-	Sys->pl_stop = 1 ;
-	Sys->join_timer = 60 ;
+	Sys->here_r_no ++ ;
+	Sys->slow_busy_flag = 1 ;
+	Sys->here_timer = 60 ;
 	sound_all_off() ;
 #ifdef TARGET_DC
 	bgm_load( BGM_HER2 ) ;
@@ -148,35 +148,35 @@ static void win_join_0( void )
 
 static void cpu_here05( void )
 {
-	if( -- Sys->join_timer == 0 ){
-		Sys->routine_1 = 4 ;
-		Sys->join_step = 0 ;
-		Sys->join_flag = 0 ;
-		Sys->pl_stop = 0 ;
-		Sys->entry_stop = 1 ;
+	if( -- Sys->here_timer == 0 ){
+		Sys->r_no_4 = 4 ;
+		Sys->here_r_no = 0 ;
+		Sys->here_busy_flag = 0 ;
+		Sys->slow_busy_flag = 0 ;
+		Sys->no_attend_flag = 1 ;
 		Work_init_all() ;
 		screen_init() ;
 	}
 }
 
 /* the sign's works, by their kind */
-static void join_ef_main( PLAYER_WORK *w )
+static void here_work_move( PLAYER_WORK *w )
 {
 	static void ( *join_ef_jmp[] )( PLAYER_WORK *w ) = {
-		join_ef_0, here_work_0001, here_work_0002,
+		here_work_0000, here_work_0001, here_work_0002,
 	} ;
 
-	/* a model's bytes: sub_no its routine (join_ef_jmp), type its number, dir the step its times are read at */
-	join_ef_jmp[w->sub_no]( w ) ;
+	/* a model's bytes: id its routine (join_ef_jmp), type its number, dir the step its times are read at */
+	join_ef_jmp[w->id]( w ) ;
 }
 
 /* the sign's back: faded in, then blinked while the fight's works are cleared */
-static void join_ef_0( PLAYER_WORK *w )
+static void here_work_0000( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->timer0 = 60 ;
 		w->spd.x = 0.99f / w->timer0 ;
 	case 1 :
@@ -184,22 +184,22 @@ static void join_ef_0( PLAYER_WORK *w )
 		if( w->timer0 <= 0 ){
 			w->routine_0 ++ ;
 			w->col.a = 0.99f ;
-			w->disp_flag = 1 ;
-			w->obj_flag = OBJ_FADE | OBJ_BOX ;
+			w->in_screen = 1 ;
+			w->draw_type = OBJ_FADE | OBJ_BOX ;
 			w->col.a = 1.0f ;
 		} else {
 			w->col.a = w->col.a + w->spd.x ;
 		}
 		break ;
 	case 2 :
-		if( Sys->join_step >= 3 ){
+		if( Sys->here_r_no >= 3 ){
 			w->routine_0 ++ ;
 			w->timer0 = 0 ;
 			w->timer1 = 2 ;
 		}
 		break ;
 	case 3 :
-		if( Sys->join_step != 3 ){
+		if( Sys->here_r_no != 3 ){
 			w->routine_0 ++ ;
 			w->col.r = 0.0f ;
 			w->col.g = 0.0f ;
@@ -229,9 +229,9 @@ static void here_work_0001( PLAYER_WORK *w )
 
 	switch( w->routine_0 ){
 	case 0 :
-		if( Sys->join_step < 2 ) break ;
+		if( Sys->here_r_no < 2 ) break ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->timer0 = w->timer1 = 0 ;
 		w->dir = 0 ;
 		w->routine_1 = 0 ;
@@ -257,7 +257,7 @@ static void here_work_0001( PLAYER_WORK *w )
 			w->dir ++ ;
 			if( w->dir >= 10 ){
 				w->routine_0 ++ ;
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				break ;
 			}
 			if( w->type >= 3 ) w->acc.z = ( join_l_tbl[w->dir] - w->pos.z ) / ( join_time_tbl[w->dir] - w->timer1 ) ;
@@ -311,12 +311,12 @@ static void here_work_0002( PLAYER_WORK *w )
 {
 	PLAYER_WORK *mw ;
 
-	mw = w->master_w ;
+	mw = w->master_add ;
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_TRNSL ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_TRNSL ;
 		w->col.a = 0.0f ;
 		w->timer0 = 2 ;
 		w->acc.x = 1.0f / w->timer0 ;
@@ -333,7 +333,7 @@ static void here_work_0002( PLAYER_WORK *w )
 		break ;
 	case 2 :
 		w->pos.z = mw->pos.z ;
-		w->disp_flag = mw->disp_flag ;
+		w->in_screen = mw->in_screen ;
 		break ;
 	}
 }
@@ -343,11 +343,11 @@ static void here_display_control_set( void )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 8, 1 ) ) == 0 ) return ;
-	ew->work_func = join_ef_main ;
-	ew->sub_no = 0 ;
-	ew->disp_flag = 0 ;
-	ew->obj_flag = OBJ_TRNSL | OBJ_FADE | OBJ_BOX ;
+	if( ( ew = Pull_work( NULL, 8, 1 ) ) == NULL ) return ;
+	ew->jmp_addr = here_work_move ;
+	ew->id = 0 ;
+	ew->in_screen = 0 ;
+	ew->draw_type = OBJ_TRNSL | OBJ_FADE | OBJ_BOX ;
 	ew->pos.z = 2.0f ;
 	ew->col.a = 0.0f ;
 	ew->col.r = 0.0f ;
@@ -364,13 +364,13 @@ static void here_come_set( PLAYER_WORK *mw )
 	Sint8 i ;
 
 	for( i = 0 ; i < 7 ; i ++ ){
-		if( ( ew = Pull_work( 0, 8, 1 ) ) == 0 ) return ;
-		ew->work_func = join_ef_main ;
-		ew->disp_flag = 0 ;
+		if( ( ew = Pull_work( NULL, 8, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = here_work_move ;
+		ew->in_screen = 0 ;
 		ew->type = 0 ;
-		ew->sub_no = 1 ;
+		ew->id = 1 ;
 		ew->dir = 0 ;
-		ew->obj_flag = OBJ_POS | OBJ_ROT_Y | OBJ_FADE ;
+		ew->draw_type = OBJ_POS | OBJ_ROT_Y | OBJ_FADE ;
 		ew->rate_x = i ;
 		ew->obj_no = ew->rate_x ;
 		ew->obj = join_head->obj[( Sint16 )ew->rate_x] ;
@@ -383,7 +383,7 @@ static void here_come_set( PLAYER_WORK *mw )
 		ew->spd.y = 0.0f ;
 		ew->rot.z = 0.0f ;
 		ew->col = join_col_tbl[0] ;
-		ew->master_w = mw ;
+		ew->master_add = mw ;
 	}
 }
 
@@ -392,13 +392,13 @@ static void here_flash_set( PLAYER_WORK *mw )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 8, 1 ) ) == 0 ) return ;
-	ew->work_func = join_ef_main ;
-	ew->disp_flag = 0 ;
+	if( ( ew = Pull_work( NULL, 8, 1 ) ) == NULL ) return ;
+	ew->jmp_addr = here_work_move ;
+	ew->in_screen = 0 ;
 	ew->type = 0 ;
-	ew->sub_no = 2 ;
+	ew->id = 2 ;
 	ew->dir = 0 ;
-	ew->obj_flag = OBJ_POS | OBJ_FADE ;
+	ew->draw_type = OBJ_POS | OBJ_FADE ;
 	ew->rate_x = 7 ;
 	ew->obj_no = ew->rate_x ;
 	ew->obj = join_head->obj[( Sint16 )ew->rate_x] ;
@@ -406,5 +406,5 @@ static void here_flash_set( PLAYER_WORK *mw )
 	ew->pos.y = 0.0f ;
 	ew->pos.z = 0.0f ;
 	ew->col = join_col_tbl[0] ;
-	ew->master_w = mw ;
+	ew->master_add = mw ;
 }

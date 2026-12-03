@@ -33,14 +33,14 @@ PLAYER_WORK *shl08_piece_set( PLAYER_WORK *w, Sint8 kind )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = piece_main ;
-		ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = piece_main ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 0 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 0 ;
 		ew->be_flag = 1 ;
-		ew->sub_no = w->pl_index ;
+		ew->id = w->pl_id ;
 		ew->type = kind ;
 	}
 	return ew ;
@@ -58,15 +58,15 @@ static void piece_main( PLAYER_WORK *ew )
 		pls08_die,
 		pls08_ers,
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->prio = w->prio ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	ew->obj_flag = w->obj_flag ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = w->prio_level - 1 ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
 	tbl[ew->routine_0]( ew ) ;
@@ -81,19 +81,19 @@ static void type00_int( PLAYER_WORK *ew )
 	Sint32 *tbl ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = ew->master_w->pl_adrs ;
+	ew->table_bin = ew->master_add->table_bin ;
 	ew->dir = 0 ;
-	tbl = ( Sint32 * )ew->master_w->pl_adrs->char_adrs ;
-	PIECE_WK( ew )->tbl = ( Sint32 * )( tbl[3] + ew->master_w->pl_adrs->char_adrs ) ;
-	ew->xyz = ew->master_w->xyz ;
-	ew->col_flag = 1 ;
-	ew->col_no = ew->master_w->col_no ;
-	ew->rl_flag = ew->master_w->rl_flag ;
-	ew->disp_flag = 1 ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
+	tbl = ( Sint32 * )ew->master_add->table_bin->bin_tbl ;
+	PIECE_WK( ew )->tbl = ( Sint32 * )( tbl[3] + ew->master_add->table_bin->bin_tbl ) ;
+	ew->xyz = ew->master_add->xyz ;
+	ew->color_flag = 1 ;
+	ew->obj_color = ew->master_add->obj_color ;
+	ew->chr_dir = ew->master_add->chr_dir ;
+	ew->in_screen = 1 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
 }
 
 /*==============================================================*/
@@ -143,13 +143,13 @@ static void piece_3( PLAYER_WORK *ew )
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->routine_1 ++ ;
-		ew->rl_flag = ew->master_w->rl_flag ;
+		ew->chr_dir = ew->master_add->chr_dir ;
 		PIECE_WK( ew )->unk_00 = 2 ;
 		ew->timer0 = 120 ;
-		if( ew->rl_flag ) ew->xyz.x.w.h = ew->master_w->xyz.x.w.h + ( Sint16 )( ew->master_w->scale.x * ofs ) ;
-		else ew->xyz.x.w.h = ew->master_w->xyz.x.w.h - ( Sint16 )( ew->master_w->scale.x * ofs ) ;
+		if( ew->chr_dir ) ew->xyz.x.w.h = ew->master_add->xyz.x.w.h + ( Sint16 )( ew->master_add->scale.x * ofs ) ;
+		else ew->xyz.x.w.h = ew->master_add->xyz.x.w.h - ( Sint16 )( ew->master_add->scale.x * ofs ) ;
 		no = Rnd() & 63 ;
-		ew->xyz.y.w.h = ( no + 96 ) * ew->master_w->scale.y ;
+		ew->xyz.y.w.h = ( no + 96 ) * ew->master_add->scale.y ;
 		ew->rate_gx = 0 ;
 		ew->rate_gy = -0x4000 ;
 		ew->timer1 = 3 ;
@@ -163,8 +163,8 @@ static void piece_3( PLAYER_WORK *ew )
 			break ;
 		}
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= ( Sint16 )( ew->master_w->scale.y * ofs ) ){
-			ew->xyz.y.w.h = ew->master_w->scale.y * ofs ;
+		if( ew->xyz.y.w.h <= ( Sint16 )( ew->master_add->scale.y * ofs ) ){
+			ew->xyz.y.w.h = ew->master_add->scale.y * ofs ;
 			ew->routine_1 ++ ;
 			ew->rate_y = -ew->rate_y ;
 			ew->rate_y /= 2 ;
@@ -178,8 +178,8 @@ static void piece_3( PLAYER_WORK *ew )
 			break ;
 		}
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= ( Sint16 )( ew->master_w->scale.y * ofs ) ){
-			ew->xyz.y.w.h = ew->master_w->scale.y * ofs ;
+		if( ew->xyz.y.w.h <= ( Sint16 )( ew->master_add->scale.y * ofs ) ){
+			ew->xyz.y.w.h = ew->master_add->scale.y * ofs ;
 			ew->timer1 -- ;
 			if( ew->timer1 < 0 ) ew->routine_0 ++ ;
 			else {
@@ -219,12 +219,12 @@ static void piece_4( PLAYER_WORK *ew )
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->routine_1 ++ ;
-		ew->rl_flag = ew->master_w->rl_flag ;
-		ew->xyz = ew->master_w->xyz ;
-		ew->xyz.y.w.h += ( int )( ew->master_w->scale.y * 72.0f ) ;
-		PIECE_WK( ew )->floor = piece_floor_tbl[ew->timer0] + ew->master_w->ground_y ;
+		ew->chr_dir = ew->master_add->chr_dir ;
+		ew->xyz = ew->master_add->xyz ;
+		ew->xyz.y.w.h += ( int )( ew->master_add->scale.y * 72.0f ) ;
+		PIECE_WK( ew )->floor = piece_floor_tbl[ew->timer0] + ew->master_add->land_pos ;
 		x = piece_x_tbl[ew->timer0] ;
-		ew->rate_x = x + ew->master_w->em_w->xyz.x.l - ew->xyz.x.l ;
+		ew->rate_x = x + ew->master_add->vs_player->xyz.x.l - ew->xyz.x.l ;
 		ew->rate_y = piece_y_tbl[ew->timer0] ;
 		ew->rate_gx = 0 ;
 		ew->rate_gy = -0x5800 ;
@@ -256,12 +256,12 @@ static void piece_5( PLAYER_WORK *ew )
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->routine_1 ++ ;
-		ew->rl_flag = ew->master_w->rl_flag ;
-		ew->xyz = ew->master_w->xyz ;
-		ew->xyz.y.w.h += ( int )( ew->master_w->scale.y * 72.0f ) ;
-		PIECE_WK( ew )->floor = piece_floor_tbl[ew->timer0] + ew->master_w->ground_y ;
+		ew->chr_dir = ew->master_add->chr_dir ;
+		ew->xyz = ew->master_add->xyz ;
+		ew->xyz.y.w.h += ( int )( ew->master_add->scale.y * 72.0f ) ;
+		PIECE_WK( ew )->floor = piece_floor_tbl[ew->timer0] + ew->master_add->land_pos ;
 		x = piece_x_tbl[ew->timer0] ;
-		ew->rate_x = x + ew->master_w->em_w->xyz.x.l - ew->xyz.x.l ;
+		ew->rate_x = x + ew->master_add->vs_player->xyz.x.l - ew->xyz.x.l ;
 		ew->rate_y = piece_y_tbl[ew->timer0] ;
 		ew->rate_gx = 0 ;
 		ew->rate_gy = -0x5800 ;
@@ -305,17 +305,17 @@ static void piece_10( PLAYER_WORK *ew )
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->routine_1 ++ ;
-		ew->xyz.x.l = ew->master_w->xyz.x.l ;
-		ew->xyz.y.w.h = ew->master_w->ground_y ;
+		ew->xyz.x.l = ew->master_add->xyz.x.l ;
+		ew->xyz.y.w.h = ew->master_add->land_pos ;
 		ew->xyz.y.w.l = 0 ;
-		ew->rl_flag = ew->master_w->rl_flag ;
+		ew->chr_dir = ew->master_add->chr_dir ;
 		PIECE_WK( ew )->unk_00 = 2 ;
-		ew->xyz.x.l += ( int )( piece_pos_tbl[ew->master_w->pl_index][ew->timer0] * ew->master_w->scale.x ) ;
-		ew->xyz.y.l += ( int )( piece_pos_tbl[ew->master_w->pl_index][ew->timer0 + 6] * ew->master_w->scale.y ) ;
+		ew->xyz.x.l += ( int )( piece_pos_tbl[ew->master_add->pl_id][ew->timer0] * ew->master_add->scale.x ) ;
+		ew->xyz.y.l += ( int )( piece_pos_tbl[ew->master_add->pl_id][ew->timer0 + 6] * ew->master_add->scale.y ) ;
 		ef_char_set( ew, PIECE_WK( ew )->tbl, piece_no_tbl[ew->timer0] ) ;
 		break ;
 	case 1 :
-		if( PL08_LW( ew->master_w )->claw_hit_flag ){
+		if( PL08_LW( ew->master_add )->claw_hit_flag ){
 			ew->routine_1 ++ ;
 			ew->rate_x = piece_spd_tbl[ew->timer1].x ;
 			ew->rate_y = piece_spd_tbl[ew->timer1].y ;
@@ -323,14 +323,14 @@ static void piece_10( PLAYER_WORK *ew )
 			ew->rate_gy = -0x5800 ;
 			n = Rnd() << 10 ;
 			n &= 0x1ffff ;
-			ew->xyz.y.l += ( int )( n * ew->master_w->scale.y ) ;
+			ew->xyz.y.l += ( int )( n * ew->master_add->scale.y ) ;
 			ew->timer1 = 2 ;
 		}
 		break ;
 	case 2 :
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= ew->master_w->ground_y ){
-			ew->xyz.y.w.h = ew->master_w->ground_y ;
+		if( ew->xyz.y.w.h <= ew->master_add->land_pos ){
+			ew->xyz.y.w.h = ew->master_add->land_pos ;
 			ew->xyz.y.w.l = 0 ;
 			ew->timer1 -- ;
 			if( ew->timer1 < 0 ) ew->routine_0 ++ ;
@@ -353,17 +353,17 @@ static void type01_int( PLAYER_WORK *ew )
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->routine_1 ++ ;
-		ew->rl_flag = ew->master_w->rl_flag ;
+		ew->chr_dir = ew->master_add->chr_dir ;
 		PIECE_WK( ew )->unk_00 = 4 ;
-		ew->xyz = ew->master_w->xyz ;
+		ew->xyz = ew->master_add->xyz ;
 		ef_char_set( ew, PIECE_WK( ew )->tbl, 136 ) ;
 		break ;
 	case 1 :
-		if( ew->master_w->cg_type ) ew->routine_1 ++ ;
+		if( ew->master_add->cg_type ) ew->routine_1 ++ ;
 	case 2 :
-		ew->rl_flag = ew->master_w->rl_flag ;
-		ew->xyz = ew->master_w->xyz ;
-		if( ew->master_w->cg_type >= 0 ) ew->routine_0 ++ ;
+		ew->chr_dir = ew->master_add->chr_dir ;
+		ew->xyz = ew->master_add->xyz ;
+		if( ew->master_add->cg_type >= 0 ) ew->routine_0 ++ ;
 		break ;
 	}
 }
@@ -379,12 +379,12 @@ static void piece_13( PLAYER_WORK *ew )
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->routine_1 ++ ;
-		ew->rl_flag = ew->master_w->rl_flag ;
+		ew->chr_dir = ew->master_add->chr_dir ;
 		PIECE_WK( ew )->unk_00 = 2 ;
 		ew->timer1 = Rnd() & 31 ;
 		x = ( Uint8 )Rnd() ;
-		ew->xyz.x.w.h = ew->master_w->xyz.x.w.h + ( Sint16 )( x * ew->master_w->scale.x ) ;
-		ew->xyz.y.w.h = ew->master_w->ground_y + ( Sint16 )( ew->master_w->scale.y * 232.0f ) ;
+		ew->xyz.x.w.h = ew->master_add->xyz.x.w.h + ( Sint16 )( x * ew->master_add->scale.x ) ;
+		ew->xyz.y.w.h = ew->master_add->land_pos + ( Sint16 )( ew->master_add->scale.y * 232.0f ) ;
 		ew->xyz.y.w.h = 0 ;		/* the height is put back to 0 at once */
 		ew->timer0 = 2 ;
 		ef_char_set( ew, PIECE_WK( ew )->tbl, 17 ) ;
@@ -407,9 +407,9 @@ static void piece_13( PLAYER_WORK *ew )
 			break ;
 		}
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= ew->master_w->ground_y ){
+		if( ew->xyz.y.w.h <= ew->master_add->land_pos ){
 			ew->routine_1 ++ ;
-			ew->xyz.y.w.h = ew->master_w->ground_y ;
+			ew->xyz.y.w.h = ew->master_add->land_pos ;
 			ew->xyz.y.w.l = 0 ;
 			ew->rate_y = -ew->rate_y ;
 			ew->rate_y /= 2 ;
@@ -423,11 +423,11 @@ static void piece_13( PLAYER_WORK *ew )
 			break ;
 		}
 		piece_spd( ew ) ;
-		if( ew->xyz.y.w.h <= ew->master_w->ground_y ){
+		if( ew->xyz.y.w.h <= ew->master_add->land_pos ){
 			ew->timer0 -- ;
 			if( ew->timer0 < 0 ) ew->routine_0 ++ ;
 			else {
-				ew->xyz.y.w.h = ew->master_w->ground_y ;
+				ew->xyz.y.w.h = ew->master_add->land_pos ;
 				ew->xyz.y.w.l = 0 ;
 				ew->rate_y = -ew->rate_y ;
 				ew->rate_y /= 2 ;
@@ -444,7 +444,7 @@ static void piece_13( PLAYER_WORK *ew )
 static void pls08_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 }
 static void pls08_ers( PLAYER_WORK *ew )
 {

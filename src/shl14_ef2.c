@@ -12,30 +12,30 @@ PLAYER_WORK *darkness_eff_set( PLAYER_WORK *w, PLAYER_WORK *pw, Uint8 type )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = darkness_eff_main ;
-		ew->master_w = pw ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = darkness_eff_main ;
+		ew->master_add = pw ;
 		ew->pl_type = pw->pl_type ;
-		ew->char_side = pw->pl_index ;
-		ew->spr_x1_flag = 1 ;
-		ew->prio = pw->prio ;
-		ew->sub_prio = pw->sub_prio - 1 ;
+		ew->pl_no = pw->pl_id ;
+		ew->square_flag = 1 ;
+		ew->obj_prio = pw->obj_prio ;
+		ew->prio_level = pw->prio_level - 1 ;
 		ew->ef_w = w ;
 		ew->type = type ;
-		ew->sub_no = pw->pl_index ;
+		ew->id = pw->pl_id ;
 		ew->be_flag = 1 ;
 		ew->xyz = w->xyz ;
-		ew->rl_flag = w->rl_flag ;
-		ew->pl_adrs = w->pl_adrs ;
+		ew->chr_dir = w->chr_dir ;
+		ew->table_bin = w->table_bin ;
 		ew->disp_ang = 0 ;
 		if( ew->type ){
 			ew->disp_ang = 0x8000 ;
 			ew->xyz.y.w.h += ( int )( ew->scale.y * 128.0f ) ;
 		}
-		ew->col_flag = 1 ;
-		ew->col_no = w->col_no ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 5 ;
+		ew->color_flag = 1 ;
+		ew->obj_color = w->obj_color ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 5 ;
 	}
 	return ew ;
 }
@@ -48,34 +48,34 @@ PLAYER_WORK *darkness_eff_set( PLAYER_WORK *w, PLAYER_WORK *pw, Uint8 type )
 static void darkness_eff_main( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *mw = ew->ef_w ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Sint32 *tbl ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->prio = w->prio ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	ew->obj_flag = w->obj_flag ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = w->prio_level - 1 ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	if( pl_sa_freeze_ck() ) return ;
+	if( special_req_ck() ) return ;
 	ew->xyz = mw->xyz ;
 	if( ew->type ) ew->xyz.y.w.h += ( int )( ew->scale.y * 128.0f ) ;
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
-		tbl = ( Sint32 * )ew->pl_adrs->char_adrs ;
-		tbl = ( Sint32 * )( tbl[3] + ew->pl_adrs->char_adrs ) ;
+		ew->in_screen = 1 ;
+		tbl = ( Sint32 * )ew->table_bin->bin_tbl ;
+		tbl = ( Sint32 * )( tbl[3] + ew->table_bin->bin_tbl ) ;
 		ef_char_set( ew, tbl, 6 ) ;
 		break ;
 	case 1 :
 		ef_char_move( ew ) ;
 		if( ew->cg_end_flag < 0 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		}
 		break ;
 	case 2 :

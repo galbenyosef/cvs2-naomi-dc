@@ -5,7 +5,7 @@
 0C021398 jamma_read
 0C021398 jamma_read system
 0C021680 jamma_key_get system
-0C021700 key_repeat
+0C021700 CS_key_repeat
 0C021756 VBlankInIrq
 0C021790 system_init
 0C021D14 test_sw_ck
@@ -31,9 +31,9 @@
 0C022880 conf_unk_get
 0C0228D8 sys_data_load
 0C022A24 file_load
-0C022A9C load_req
+0C022A9C LoadBinReq
 0C022AC0 LoadBusyCheck
-0C022AC6 load_req_ck
+0C022AC6 LoadBusyCheckOnce
 0C022B20 load_speed_set system
 0C022BC4 load_init
 0C022BD8 load_main
@@ -54,8 +54,8 @@
 0C02369C ad_demo_move0b opening
 0C0237F0 ad_demo_exit opening
 0C023864 ad_cam_set opening
-0C024490 cam_key_set opening
-0C0244F0 cam_key_move opening
+0C024490 cam_move_pos_tar_set opening
+0C0244F0 cam_move_pos_tar2 opening
 0C0246C4 ad_demo_set00
 0C02474A ad_demo_set01
 0C0247E8 ad_demo_set02
@@ -102,7 +102,7 @@
 0C02A5FA ad_item30_09 op3
 0C02A968 ad_item30_0a op3
 0C02AAD0 ad_item30_0b op3
-0C02AF18 op4_set0
+0C02AF18 ad_demo_set40
 0C02AF9E ad_item40 op4
 0C02AFB0 ad_item40_00 op4
 0C02AFE2 ad_item40_01 op4
@@ -114,7 +114,7 @@
 0C02C016 ad_item40_07 op4
 0C02C1EC ad_demo_set50
 0C02C272 ad_demo_set51
-0C02C2F8 op5_move op5
+0C02C2F8 ad_item50 op5
 0C02C30A ad_item50_00 op5
 0C02C40E ad_item50_01 op5
 0C02C778 ad_item50_02 op5
@@ -134,7 +134,7 @@
 0C02E1CC icache_inv
 0C02E1F0 ic_ret cache
 0C02E1F8 ic_run cache
-0C02E234 System_Init
+0C02E234 CS_System_Init
 0C02E27C Palette_Init
 0C02E2B4 Texture_Init
 0C02E330 vblank_func
@@ -269,7 +269,7 @@
 0C0330BA vms_lcd_put vms
 0C033138 vib_init
 0C03316C Vib_req
-0C03318E vib_stop
+0C03318E Vib_stop
 0C033210 vib_move
 0C033464 char_tex_load
 0C0334F8 char_init
@@ -323,42 +323,42 @@
 0C034D1C rtc_date_get
 0C034D50 tmr_micro_get
 0C034D60 rtc_time_get
-0C034DFC back_color_set
-0C034E30 stg_light_set
+0C034DFC bg_set
+0C034E30 light_set_stage
 0C034E78 stg_dummy
 0C034E8C fog_init
-0C034EE8 dbg_disp
-0C034EEC stg_fog_set
-0C034F3C sys_work_init
+0C034EE8 fog_move
+0C034EEC fog_set_stage
+0C034F3C System_Init
 0C034FDA System_Main
 0C035012 sys_task sys_task
 0C0350A8 task_init
 0C0350B8 task_init_rnd task_00
 0C0350C8 task_init_end task_00
-0C0350F0 task_attract
+0C0350F0 MainDemo
 0C035198 demo_init attract
 0C035270 demo_demo attract
-0C035276 attract_demo attract
+0C035276 demo_play attract
 0C0352D4 demo_play00 attract
-0C035502 attract_demo_move attract
-0C03559A attract_ranking attract
-0C0355AA attract_coin attract
+0C035502 demo_play01 attract
+0C03559A demo_rank attract
+0C0355AA demo_wait attract
 0C0355FC demo_wait00 attract
 0C035632 demo_wait01 attract
 0C03565E demo_spr_work_pull attract
-0C0356A0 attract_obj_move attract
+0C0356A0 demo_spr_work_move attract
 0C0356A4 copyright_disp
 0C03575C attract_disp
 0C035802 start_ck attract
-0C0358B0 game_start attract
-0C03599E credit_disp
+0C0358B0 GameEntrance attract
+0C03599E demo_credit_disp
 0C035A20 demo_insert_disp
 0C035C4C play_demo_work_set
-0C035D00 task_game
+0C035D00 MainGame
 0C035D24 game_root_init game
 0C035E8C game_root_main game
-0C035E9C game_start game
-0C035F54 game_select game
+0C035E9C initialize game
+0C035F54 select_main game
 0C035F5A game_main game
 0C035F60 continue_main game
 0C035F66 game_over_main game
@@ -366,26 +366,26 @@
 0C035F72 game_exit game
 0C036004 make_enemy_tbl game
 0C036010 make_enemy_tbl_sub game
-0C0363A0 com_member_ck game
+0C0363A0 same_em_check game
 0C036408 BossModeCk
 0C03644C net_msg_init
-0C036450 net_msg_ck
+0C036450 SerifuMove
 0C036454 net_msg_disp
 0C036458 scene_file_set
 0C03646A pl_data_load
-0C0364D8 pl_data_req
+0C0364D8 load_req_player
 0C03653A pl_data_copy
 0C03654A ask_file_load
 0C03654E country_file_load
 0C0365BE country_file_req
 0C0365E6 country_file2_load
 0C036612 country_file2_req
-0C03663A pl_file_no_get
+0C03663A demo_face_lr_check
 0C0366C0 load_player_face
-0C036814 cam_init
-0C036A52 cam_move
-0C036AAC quake_set
-0C036B04 quake_move cam
+0C036814 camera_init
+0C036A52 camera_move
+0C036AAC cam_shake_set
+0C036B04 cam_shake_move cam
 0C036BD4 game_disp
 0C036C12 disp_mode_set disp
 0C036C2A scene_disp_f
@@ -406,18 +406,18 @@
 0C0371A2 scene_disp_box
 0C0371B8 scene_disp_i
 0C0371F8 no2code
-0C03726A name_decode2
-0C0372BA name_char_decode
+0C03726A no2code2
+0C0372BA no2codeOne
 0C0372D2 name_encode
-0C037306 name_char_next
-0C03734C name_chr_set
+0C037306 SelCharcode
+0C03734C EndingNameSet
 0C037424 name_chr_dummy
 0C037444 letter_get
-0C037450 entry_main
-0C037478 entry_move
-0C037478 entry_move entry
-0C03748A entry_wait
-0C03748A entry_wait entry
+0C037450 PlOverMove
+0C037478 pl_over_main
+0C037478 pl_over_main entry
+0C03748A pl_wait
+0C03748A pl_wait entry
 0C0376D0 entry_play
 0C0376D0 pl_move entry
 0C0376E2 entry_play_init
@@ -440,8 +440,8 @@
 0C037DD4 ne_flash_sub entry
 0C037E30 name_blink_set
 0C037E30 ne_flash_reset entry
-0C037E3E name_end
-0C037E3E name_end entry
+0C037E3E ne_to_end
+0C037E3E ne_to_end entry
 0C037EB6 name_default
 0C037EB6 rename_sub entry
 0C037EFC name_replace
@@ -461,29 +461,29 @@
 0C038610 to_game_init
 0C0386A4 cont_add
 0C0386A4 to_continue_init entry
-0C0386CC entry_start
-0C0386CC entry_start entry
-0C03870E cont_init
-0C03870E cont_init entry
-0C038728 name_init
-0C038728 name_init entry
-0C03876C rnd_init
+0C0386CC to_attend_sub
+0C0386CC to_attend_sub entry
+0C03870E to_continue_sub
+0C03870E to_continue_sub entry
+0C038728 to_over_sub
+0C038728 to_over_sub entry
+0C03876C RndInit
 0C03877A Rnd
 0C0387AC sw_set
-0C0387F0 start_sw_ck
-0C0387F6 any_sw_ck
-0C0387FC entry_sw_ck
-0C03887C play_sw_ck
-0C03887C play_sw_ck o_sub1
-0C0388C2 sub_dummy
+0C0387F0 Start_demo_cut
+0C0387F6 Game_demo_cut
+0C0387FC Clear_demo_cut
+0C03887C demo_cut_sub
+0C03887C demo_cut_sub o_sub1
+0C0388C2 pl_screen_ck
 0C0388C6 screen_in_ck
 0C038936 screen_lr_ck
 0C038972 scr_in_y_ck
 0C0389C6 caldir_xyz
 0C038A2E dir_move
 0C038B18 lz_unpack16
-0C038B94 sys_conf_set
-0C038CC4 match_conf_set
+0C038B94 CS_ConfigSet
+0C038CC4 CS_GameConfigSet
 0C038DD4 sys_conf_dummy_0
 0C038DD8 sys_conf_dummy_1
 0C038DDC sys_conf_dummy_2
@@ -496,7 +496,7 @@
 0C038E8C tbl_step_get
 0C038EBC col_send
 0C038F1A cpsprpltset
-0C038F7A col_set2
+0C038F7A netcpsprpltset
 0C038FD8 char_move
 0C039056 shell_char_move
 0C039160 ef_char_move
@@ -510,11 +510,11 @@
 0C03947A char_set3
 0C039516 gouki_mp_on
 0C039530 gouki_mp_off
-0C03955C pl_disp_off2
-0C039560 pl_disp_flash
+0C03955C hibiki_mp_on0
+0C039560 hibiki_mp_on1
 0C0395B8 hibiki_mp_off
 0C0395C8 akebono_pull
-0C0396A4 round_end_move
+0C0396A4 akebono_move
 0C0396F8 Work_init_all
 0C03972E Work_init_all_all
 0C039744 Player_work_init_sys
@@ -529,21 +529,21 @@
 0C0399F6 Pull_work_prev hit_work
 0C039A1E Pull_work_next hit_work
 0C039A64 Push_work
-0C039ADE shot_work_init
+0C039ADE Hitck_init
 0C039B58 shot_list_kill
-0C039BDA shot_list_move
+0C039BDA Hitck_move
 0C039C00 Pull_hitck
-0C039C7C shot_set_top hit_work
+0C039C7C Pull_hitck_top hit_work
 0C039CDC Pull_hitck_end hit_work
 0C039D12 Pull_hitck_prev hit_work
 0C039D3A Pull_hitck_next hit_work
 0C039D62 Push_hitck
-0C039E04 disp_prio_set
-0C039E34 disp_prio_init
-0C039E4A disp_prio_sort
-0C039EE6 pl_disp_prio_set
-0C039F2C work_list_disp
-0C039F52 shot_list_disp
+0C039E04 push_stack
+0C039E34 WorkStackClear
+0C039E4A WorkStackSort
+0C039EE6 Player_trans
+0C039F2C Work_trans
+0C039F52 Hitck_trans
 0C039F84 com_data_init
 0C039FD4 font_data_set font
 0C03A02C nfInit
@@ -564,7 +564,7 @@
 0C03A6C0 font_print
 0C03A6CE font_str_zen
 0C03A74A font_test
-0C03A86C dbg_flag_init
+0C03A86C softdip_init
 0C03A882 dbg_flag_ck
 0C03A886 dbg_menu_move
 0C03A88A dbg_menu_disp
@@ -575,21 +575,21 @@
 0C03A8A6 bgm_dummy
 0C03A8AA CpSnd_cm_vo_Req
 0C03A8DE CpSnd_cw_vo_Req
-0C03A912 pl_sound_set
+0C03A912 CpSnd_pl_vo_Req
 0C03A96E CpSnd_wk_vo_Req
 0C03A9B2 CpSnd_st_vo_Req
 0C03A9C6 CpSnd_sw_vo_Req
-0C03AA00 stg_se_pan_req
-0C03AA12 stg_se_vol_req
+0C03AA00 CpSnd_st_pan_Req
+0C03AA12 CpSnd_st_vol_Req
 0C03AA22 CpSnd_cm_sd_Req
 0C03AA38 CpSnd_na_vo_Req
 0C03AA4E CpSnd_sl_vo_Req
-0C03AA64 na_vol_req
-0C03AA7E na_first_req
-0C03AAB2 dm_cry_req
-0C03AAD0 dm_cry2_req
-0C03AAEE dm_voice_req
-0C03AB40 dm_hit_voice_req
+0C03AA64 CpSnd_sl_vol_Req
+0C03AA7E CreditSd
+0C03AAB2 pl_die1_sd
+0C03AAD0 pl_die2_sd
+0C03AAEE pl_dm0_sd
+0C03AB40 pl_dm1_sd
 0C03ABCE dm_air_voice_req
 0C03AC14 dm_voice_sel_req
 0C03AC3C pl_punch0_sd
@@ -616,8 +616,8 @@
 0C03AD7E pl_se_dummy_6
 0C03AD82 pl_se_dummy_7
 0C03AD86 pl_se_dummy_8
-0C03AD8A pl_se50_set
-0C03ADAC pl_se51_set
+0C03AD8A pl_down1_sd
+0C03ADAC pl_down2_sd
 0C03ADCE pl_down3_sd
 0C03ADF0 pl_down4_sd
 0C03AE12 pl_fstep_sd
@@ -627,67 +627,67 @@
 0C03AE9C pl_bstepe_sd
 0C03AEBE pl_jump_sd
 0C03AF0A pl_land_sd
-0C03AF46 pl_se49_set
-0C03AF4A pl_down_se_set
+0C03AF46 pl_trijump_sd
+0C03AF4A pl_spin_sd
 0C03AF64 pl_sake_vc
 0C03AF76 pl_atemi_sd
 0C03AF8C pl_guard_sd
 0C03B0B0 pl_crash_sd
 0C03B0C2 pl_catch_sd
-0C03B0DE pl_se48_set
+0C03B0DE pl_sliding_sd
 0C03B0EC pl_spcom_sd
 0C03B142 pl_oricom_sd
-0C03B15C pl_groove_se2_set
-0C03B18E pl_se79_set
-0C03B1B4 pl_se66_set
-0C03B1B8 pl_se67_set
-0C03B1BC pl_sound15_set
+0C03B15C pl_piyo_sd
+0C03B18E pl_piyo_stop
+0C03B1B4 pl_kiai_sd
+0C03B1B8 pl_kiai_off_sd
+0C03B1BC pl_kiai_vc
 0C03B1C0 pl_escape_vc
 0C03B1F2 pl_se55b_set
-0C03B1F6 pl_sound14_set
-0C03B1FA pl_sound16_set
-0C03B1FE pl_sound17_set
+0C03B1F6 pl_suka_vc
+0C03B1FA pl_chou1_vc
+0C03B1FE pl_chou2_vc
 0C03B202 pl_sound18_set
-0C03B206 pl_gauge_se_set
-0C03B26A pl_sound64_set
-0C03B26E pl_sound65_set
-0C03B272 pl_sound66_set
+0C03B206 pl_gauge_max_sd
+0C03B26A pl_oricom_vc
+0C03B26E pl_block_vc
+0C03B272 pl_adv_vc
 0C03B276 pl_sound67_set
-0C03B27A pl_sound68_set
+0C03B27A pl_down_vc
 0C03B290 pl_speech
-0C03B2DE ef_se42_set
+0C03B2DE pl_setoff_sd
 0C03B2E2 pl_nuke_sd
 0C03B2FE pl_sting_sd
 0C03B302 pl_shell_hit_sd
 0C03B306 pl_sp0_hit_sd
 0C03B30A pl_sp1_hit_sd
 0C03B30E pl_no_hit_sd
-0C03B320 pl_se71_set
-0C03B324 pl_se72_set
-0C03B328 pl_se73_set
-0C03B32C pl_se77_set
-0C03B330 pl_se74_set
-0C03B334 pl_gauge_se2_set
-0C03B356 pl_gauge_se3_set
-0C03B378 pl_sound52_set
-0C03B37C pl_sound53_set
-0C03B380 pl_sound71_set
-0C03B384 pl_sound54_set
-0C03B394 dm_se_req
+0C03B320 pl_gd_cancel_sd
+0C03B324 pl_counter_sd
+0C03B328 pl_block_sd
+0C03B32C pl_jdef_sd
+0C03B330 pl_n_max_sd
+0C03B334 pl_n_stock_sd
+0C03B356 pl_k_stock_sd
+0C03B378 pl_vc_stop
+0C03B37C pl_sd_stop
+0C03B380 pl_dm_stop
+0C03B384 pl_all_stop
+0C03B394 pl_hit_tbl_sd
 0C03B3AE pl_chr_tbl_sd
-0C03B4A0 cg_se_req2
+0C03B4A0 wk_chr_tbl_sd
 0C03B4C6 water_sd_ck se_req
-0C03B4CA pl_pan_get se_req
-0C03B504 obj_pan_get
-0C03B564 SysTransReset
-0C03B570 SysTransSet
+0C03B4CA get_2d_pan se_req
+0C03B504 get_2d_pan2
+0C03B564 GameTransReset
+0C03B570 GameTransSet
 0C03B58A GTrPrint
 0C03B5F2 GameTrans
 0C03B640 SysTransReset2
-0C03B64C SysTransSet2
+0C03B64C SysTransSet
 0C03B698 STrPrint2
 0C03B6FE SysTrans2
-0C03B770 task_select
+0C03B770 SelectMainMove
 0C03B780 sel_init select
 0C03BB3A sel_main select
 0C03BC08 gr_sel_init select
@@ -703,7 +703,7 @@
 0C03C678 rs_sel_main select
 0C03C6BA rs_sel_end select
 0C03C712 sel_exit select
-0C03C92A sel_groove_move select
+0C03C92A pl_select_grv_sub select
 0C03C942 pl_sel_sub_grv_ck select
 0C03C9A0 pl_sel_sub_grb select
 0C03CA9E pl_sel_sub_grv_end select
@@ -713,8 +713,8 @@
 0C03D22E pl_sel_sub_end select
 0C03D2C4 pl_sel_sub_wait1 select
 0C03D2FC sel_next_player_set select
-0C03D46C sel_char_4 select
-0C03D4EA sel_dummy select
+0C03D46C pl_sel_sub_end_ck select
+0C03D4EA pl_sel_sub_wait select
 0C03D508 pl_sel_sub_time_over select
 0C03D6FC cursor_ck2 select
 0C03D85C sel_color_set select
@@ -728,7 +728,7 @@
 0C03DDAA tex_sel_sub_end select
 0C03DDC8 tex_sel_sub_check select
 0C03DDE8 tex_sel_sub_end_ck select
-0C03DE42 sel_dbg_dummy select
+0C03DE42 tex_sel_sub_wait select
 0C03DE46 pl_sel_disp select
 0C03DFE0 sel_stage select
 0C03E0AC point2id
@@ -746,7 +746,7 @@
 0C03E9DA sel_item14_set
 0C03EA60 sel_item05_set
 0C03EAC8 sel_item00 sel_model
-0C03ED10 sel_obj1_move sel_model
+0C03ED10 sel_item01 sel_model
 0C03F8F4 sel_item02 sel_model
 0C03FE04 sel_item03 sel_model
 0C040238 sel_item04 sel_model
@@ -766,11 +766,11 @@
 0C04280A sel_item10_10 sel_obj5
 0C0429C8 sel_item10_11 sel_obj5
 0C042B92 sel_item10_12 sel_obj5
-0C042FC4 pl_col_move
-0C04302E pl_col_init
-0C04305A pl_col_kind_get pl_color
+0C042FC4 plt_move
+0C04302E plt_init
+0C04305A plt_chg_check pl_color
 0C0431BC plt_chg pl_color
-0C0432A6 pl_col_off pl_color
+0C0432A6 plt_reset pl_color
 0C0432BC plt_sub_reset pl_color
 0C043388 calc_col_00 pl_color
 0C043394 calc_col_01 pl_color
@@ -785,17 +785,17 @@
 0C04391A set_col_04 pl_color
 0C0439D4 set_col_05 pl_color
 0C043A16 set_col_06 pl_color
-0C043B00 sel_end_move
-0C043C18 sel_end_side sel_end
-0C043C30 sel_end_0 sel_end
-0C043C8E sel_end_1 sel_end
-0C043CAE sel_end_2 sel_end
-0C043DBE sel_end_3 sel_end
-0C043E34 sel_end_4 sel_end
-0C043E58 sel_end_init sel_end
-0C043F78 sel_start_ck
-0C043F96 sel_ratio_ck
-0C043FB4 sel_ratio_move sel_ratio
+0C043B00 ratio_select
+0C043C18 ratio_sel_sub sel_end
+0C043C30 ratio_sub_init sel_end
+0C043C8E ratio_sub_wait sel_end
+0C043CAE ratio_sub_sel sel_end
+0C043DBE ratio_sub_dec sel_end
+0C043E34 ratio_sub_end sel_end
+0C043E58 ratio_ratio_adjust sel_end
+0C043F78 ratio_sel_pl_check
+0C043F96 ratio_sel_team_check
+0C043FB4 dm02_move sel_ratio
 0C043FC6 dm02_move_000 sel_ratio
 0C043FEE dm02_move_001 sel_ratio
 0C044210 dm02_move_002 sel_ratio
@@ -824,35 +824,35 @@
 0C04603A dm02_00_set4
 0C046114 sel_spark_set
 0C046218 Dm03_set
-0C0462BE vs_mark_set
-0C046380 vs_key_cnt vs_obj
-0C0463AC vs_key_get vs_obj
-0C046432 vs_pos_set vs_obj
-0C0464A4 vs_pos_move vs_obj
-0C046506 vs_rot_move vs_obj
-0C046586 vs_scale_move vs_obj
-0C0465EA vs_fade_move vs_obj
+0C0462BE Dm03_set10
+0C046380 get_tbl_num vs_obj
+0C0463AC get_seq_idx vs_obj
+0C046432 dm03_tbl_set vs_obj
+0C0464A4 dm03_pos_set vs_obj
+0C046506 dm03_ang_set vs_obj
+0C046586 dm03_scl_set vs_obj
+0C0465EA dm03_alp_set vs_obj
 0C046626 vs_obj_move
 0C04664C dm03_id00 vs_obj
 0C04665C dm03_id00_init vs_obj
 0C0466B6 dm03_id00_move vs_obj
 0C046710 dm03_id01 vs_obj
-0C046738 vs_obj1_0 vs_obj
-0C046784 vs_obj1_1 vs_obj
-0C0467EC vs_obj2 vs_obj
+0C046738 dm03_id01_init vs_obj
+0C046784 dm03_id01_move vs_obj
+0C0467EC dm03_id02 vs_obj
 0C0467FC dm03_id02_init vs_obj
 0C046864 dm03_id02_move vs_obj
-0C04689C vs_obj3 vs_obj
+0C04689C dm03_id03 vs_obj
 0C0468AC dm03_id03_init vs_obj
 0C0468FA dm03_id03_move vs_obj
-0C04693E vs_obj4 vs_obj
-0C046964 vs_obj4_0 vs_obj
+0C04693E dm03_id04 vs_obj
+0C046964 dm03_id04_init vs_obj
 0C0469B6 dm03_id04_move vs_obj
 0C0469FE dm03_id05 vs_obj
 0C046A1C dm03_id05_init vs_obj
 0C046AAC dm03_id05_move vs_obj
 0C046AEC dm03_id06 vs_obj
-0C046B24 vs_obj6_tex vs_obj
+0C046B24 id06_uv_set vs_obj
 0C046BFE dm03_id06_init vs_obj
 0C046CAC dm03_id06_move vs_obj
 0C046D12 dm03_id07 vs_obj
@@ -861,16 +861,16 @@
 0C046DBE dm03_id08 vs_obj
 0C046DE4 dm03_id08_init vs_obj
 0C046E58 dm03_id08_move vs_obj
-0C046EB6 vs_obj9 vs_obj
-0C046EC6 vs_obj9_0 vs_obj
-0C046F34 vs_obj9_1 vs_obj
+0C046EB6 dm03_id09 vs_obj
+0C046EC6 dm03_id09_init vs_obj
+0C046F34 dm03_id09_move vs_obj
 0C046F4A dm03_id0a vs_obj
 0C046F5A dm03_id0a_init vs_obj
 0C04700E dm03_id0a_move vs_obj
-0C0470B4 vs_obj11 vs_obj
+0C0470B4 dm03_id0b vs_obj
 0C0470C4 dm03_id0b_init vs_obj
 0C04710A dm03_id0b_move vs_obj
-0C04716C vs_obj12 vs_obj
+0C04716C dm03_id0c vs_obj
 0C04717C dm03_id0c_init vs_obj
 0C0472B0 dm03_id0c_move vs_obj
 0C04732A dm03_id0d vs_obj
@@ -882,21 +882,21 @@
 0C0475C4 dm03_id0f vs_obj
 0C0475D4 dm03_id0f_init vs_obj
 0C047680 dm03_id0f_move vs_obj
-0C0476F6 vs_obj16 vs_obj
-0C047706 vs_obj16_0 vs_obj
-0C047760 vs_obj16_1 vs_obj
-0C0477AC vs_obj17 vs_obj
+0C0476F6 dm03_id10 vs_obj
+0C047706 dm03_id10_init vs_obj
+0C047760 dm03_id10_move vs_obj
+0C0477AC dm03_id11 vs_obj
 0C0477D8 dm03_id11_move vs_obj
-0C047838 vs_obj18 vs_obj
-0C047848 vs_obj18_0 vs_obj
-0C047878 vs_obj18_1 vs_obj
+0C047838 dm03_id12 vs_obj
+0C047848 dm03_id12_init vs_obj
+0C047878 dm03_id12_move vs_obj
 0C0478F0 Dm06_set
-0C047A7C win_key_cnt win_obj
-0C047AA8 win_key_get win_obj
-0C047B2E win_pos_set win_obj
-0C047BA4 win_pos_move win_obj
-0C047C06 win_rot_move win_obj
-0C047C86 win_scale_move win_obj
+0C047A7C get_tbl_num win_obj
+0C047AA8 get_seq_idx win_obj
+0C047B2E dm06_tbl_set win_obj
+0C047BA4 dm06_pos_set win_obj
+0C047C06 dm06_ang_set win_obj
+0C047C86 dm06_scl_set win_obj
 0C047CEA dm06_mv win_obj
 0C047D3C dm06_id00 win_obj
 0C047D4C dm06_id00_init win_obj
@@ -909,24 +909,24 @@
 0C047E42 dm06_id02_move win_obj
 0C047E48 dm06_id03 win_obj
 0C047E58 dm06_id03_init win_obj
-0C047E5C win_obj3_1 win_obj
+0C047E5C dm06_id03_move win_obj
 0C047E80 dm06_id04 win_obj
 0C047E90 dm06_id04_init win_obj
 0C047F46 dm06_id04_move win_obj
-0C047F84 win_obj5 win_obj
+0C047F84 dm06_id05 win_obj
 0C047FC0 dm06_id05_init win_obj
 0C048142 dm06_id05_move win_obj
 0C0481BA dm06_id09 win_obj
-0C0481E4 win_obj9_0 win_obj
-0C048214 win_obj9_1 win_obj
+0C0481E4 dm06_id09_init win_obj
+0C048214 dm06_id09_move win_obj
 0C048270 dm06_id0a win_obj
 0C048280 dm06_id0a_init win_obj
 0C048308 dm06_id0a_move win_obj
 0C04834A dm06_id0b win_obj
 0C04835A dm06_id0b_init win_obj
-0C0483DC win_obj12 win_obj
+0C0483DC dm06_id0c win_obj
 0C048414 dm06_id0c_init win_obj
-0C0485D0 win_obj13 win_obj
+0C0485D0 dm06_id0d win_obj
 0C0485FC dm06_id0d_init win_obj
 0C04864A dm06_id0d_move win_obj
 0C04882E dm06_id0e win_obj
@@ -936,32 +936,32 @@
 0C04890E dm06_id0f_init win_obj
 0C048958 dm06_id0f_move win_obj
 0C048968 dm06_id10 win_obj
-0C048978 win_obj16_0 win_obj
+0C048978 dm06_id10_init win_obj
 0C0489AC dm06_id10_move win_obj
 0C048A7C dm06_id11 win_obj
 0C048A8C dm06_id11_init win_obj
-0C048A90 win_obj17_1 win_obj
+0C048A90 dm06_id11_move win_obj
 0C048AB0 Dm08_set
-0C048BC0 rank_num_get
-0C048BF8 rank_num_set
+0C048BC0 get_gp_pts
+0C048BF8 rank_set_sub
 0C048CDC rank_pull_sub rank_obj
 0C048D60 Set_rank_name
 0C0490C6 SetGroove
 0C0491E4 set_groove_sub rank_obj
-0C0492BA rank_obj_move rank_obj
+0C0492BA dm08_mv rank_obj
 0C0492CC dm08_id00 rank_obj
 0C0492DC dm08_id00_init rank_obj
 0C0492E0 dm08_id00_move rank_obj
 0C0492E4 dm08_id01 rank_obj
 0C0492F4 dm08_id01_init rank_obj
 0C04931C dm08_id01_move rank_obj
-0C049320 rank_obj2 rank_obj
+0C049320 dm08_id02 rank_obj
 0C049354 dm08_id02_init rank_obj
 0C049378 dm08_id02_move rank_obj
 0C0494D4 dm08_id03 rank_obj
-0C0494E4 rank_uv_set rank_obj
-0C049522 rank_obj3_0 rank_obj
-0C049556 rank_obj3_1 rank_obj
+0C0494E4 pl_face_uv rank_obj
+0C049522 dm08_id03_init rank_obj
+0C049556 dm08_id03_move rank_obj
 0C0496B4 dm08_id04 rank_obj
 0C0497C4 dm08_id05 rank_obj
 0C04986E dm08_id06 rank_obj
@@ -975,7 +975,7 @@
 0C049ED0 dm08_id0e rank_obj
 0C049F74 dm09_00_move
 0C049F86 dm09_00_0000 call_obj
-0C04A044 call_obj1 call_obj
+0C04A044 dm09_00_0001 call_obj
 0C04A058 dm09_00_100 call_obj
 0C04A0F0 dm09_00_0002 call_obj
 0C04A148 dm09_00_0003 call_obj
@@ -1007,15 +1007,15 @@
 0C04B66C dm09_ko_etc_set call_obj
 0C04B78C dm09_dko_etc_set call_obj
 0C04B984 dm09_dt_cube_set call_obj
-0C04BA60 call_word3_no_set call_obj
+0C04BA60 dt_etc_set call_obj
 0C04BA6A dt_etc_set_sub call_obj
-0C04BC54 finish_ef1_move finish_ef1
+0C04BC54 dm09_01_move finish_ef1
 0C04BC66 dm09_01_0000 finish_ef1
 0C04BD34 dm09_01_0001 finish_ef1
 0C04BE14 dm09_01_0002 finish_ef1
 0C04BED0 dm09_01_0003 finish_ef1
 0C04C04E dm09_spko_set
-0C04C2E0 finish_ef2_move finish_ef2
+0C04C2E0 dm09_02_move finish_ef2
 0C04C2F2 dm09_02_0000 finish_ef2
 0C04C3E6 scale_z_move00 finish_ef2
 0C04C42C dm09_02_0001 finish_ef2
@@ -1031,61 +1031,61 @@
 0C04CB18 dm20_wait talk
 0C04CB50 dm20_move talk
 0C04CBBC dm20_fwait talk
-0C04CBD8 talk_end talk
+0C04CBD8 dm20_exit talk
 0C04CC44 dm20_cam_init talk
 0C04CCBC dm20_cam_move talk
 0C04CDD4 dm20_mes_init talk
-0C04CE0A talk_msg_move talk
+0C04CE0A dm20_mes_move talk
 0C04CEE8 dm20_work_set talk
 0C04CF4E dm20_work_ini talk
-0C04CFE0 talk_obj_move talk
+0C04CFE0 dm20_work_move talk
 0C04D024 dm20_work_mov00 talk
-0C04D0A2 talk_obj1 talk
+0C04D0A2 dm20_work_mov01 talk
 0C04D0A8 dm20_work_mov talk
-0C04D220 talk_vec_move talk
+0C04D220 dm20_calc_point3 talk
 0C04D280 CheckDemoCut
-0C04D340 end_talk_main
-0C04D3A8 end_talk_init end_talk
-0C04D494 end_talk_init2 end_talk
-0C04D564 end_talk_move end_talk
-0C04D6D6 end_talk_end end_talk
-0C04D76C end_talk_cam_init end_talk
-0C04D814 end_talk_cam_move end_talk
-0C04D91E end_talk_msg_init end_talk
-0C04D9A0 end_talk_msg_move end_talk
-0C04DAB0 end_talk_obj_set end_talk
-0C04DB60 end_talk_obj_move end_talk
-0C04DBD8 end_talk_kind0 end_talk
-0C04DC08 end_talk_kind0_init end_talk
-0C04DCAA end_talk_kind0_move end_talk
-0C04DE5C end_talk_kind1 end_talk
-0C04DE78 end_talk_kind1_init end_talk
-0C04DFE4 end_talk_kind1_move end_talk
-0C04E0E0 end_talk_kind2 end_talk
-0C04E0F0 end_talk_kind2_init end_talk
-0C04E25E end_talk_kind2_move end_talk
-0C04E3BC end_talk_kind3 end_talk
-0C04E4CE end_talk_kind4 end_talk
-0C04E61C end_talk_kind5 end_talk
-0C04E710 end_talk_kind6 end_talk
-0C04E7BC end_talk_obj_free end_talk
-0C04E7EC end_talk_vec_move end_talk
-0C04E83E end_talk_float_move end_talk
+0C04D340 Dm20_01_set
+0C04D3A8 dm20_01_init end_talk
+0C04D494 dm20_01_wait end_talk
+0C04D564 dm20_01_move end_talk
+0C04D6D6 dm20_01_exit end_talk
+0C04D76C dm20_01_cam_init end_talk
+0C04D814 dm20_01_cam_move end_talk
+0C04D91E dm20_01_mes_init end_talk
+0C04D9A0 dm20_01_mes_move end_talk
+0C04DAB0 dm20_01_work_set end_talk
+0C04DB60 dm20_01_work_move end_talk
+0C04DBD8 dm20_01_work_move_00 end_talk
+0C04DC08 dm20_01_work_move_00_00 end_talk
+0C04DCAA dm20_01_work_move_00_01 end_talk
+0C04DE5C dm20_01_work_move_01 end_talk
+0C04DE78 dm20_01_work_move_01_00 end_talk
+0C04DFE4 dm20_01_work_move_01_01 end_talk
+0C04E0E0 dm20_01_work_move_02 end_talk
+0C04E0F0 dm20_01_work_move_02_00 end_talk
+0C04E25E dm20_01_work_move_02_01 end_talk
+0C04E3BC dm20_01_work_move_03 end_talk
+0C04E4CE dm20_01_work_move_04 end_talk
+0C04E61C dm20_01_work_move_05 end_talk
+0C04E710 dm20_01_work_move_06 end_talk
+0C04E7BC dm20_01_work_die end_talk
+0C04E7EC dm20_01_calc_point3 end_talk
+0C04E83E dm20_01_calc_point end_talk
 0C04E85C end_na_main
-0C04E89A end_na_init end_na
-0C04E9A8 end_na_init2 end_na
-0C04EA1A end_na_move end_na
-0C04EAF0 end_na_end end_na
-0C04EB5A end_na_cam_init end_na
-0C04EBB2 end_na_cam_move end_na
-0C04ECA4 end_na_msg_init end_na
-0C04ECC2 end_na_msg_move end_na
-0C04ED26 end_na_obj_set end_na
-0C04EDD8 end_na_obj_init end_na
-0C04EE44 end_na_obj_move end_na
-0C04EE54 end_na_obj_disp end_na
-0C04EEBE end_na_obj_free end_na
-0C04EEC4 end_na_vec_move end_na
+0C04E89A dm21_init end_na
+0C04E9A8 dm21_wait end_na
+0C04EA1A dm21_move end_na
+0C04EAF0 dm21_exit end_na
+0C04EB5A dm21_cam_init end_na
+0C04EBB2 dm21_cam_move end_na
+0C04ECA4 dm21_mes_init end_na
+0C04ECC2 dm21_mes_move end_na
+0C04ED26 dm21_work_set end_na
+0C04EDD8 dm21_work_ini end_na
+0C04EE44 dm21_work_move end_na
+0C04EE54 dm21_work_mov00 end_na
+0C04EEBE dm21_work_mov01 end_na
+0C04EEC4 dm21_calc_point3 end_na
 0C04EF3C Dm22_set
 0C04EF98 dm22_init talk2
 0C04F09C dm22_wait talk2
@@ -1105,30 +1105,30 @@
 0C04F966 dm22_calc_point3 talk2
 0C04F9C4 dm22_calc_point talk2
 0C04F9E8 st08_01_set talk2
-0C04FA94 talk2_drop_move talk2
-0C04FB34 talk3_main
-0C04FBA6 talk3_init talk3
-0C04FCA0 talk3_init2 talk3
-0C04FD70 talk3_move talk3
-0C04FE88 talk3_end talk3
-0C04FF3A talk3_cam_init talk3
-0C04FFD0 talk3_cam_move talk3
-0C0500D0 talk3_cam_shake talk3
-0C05025E talk3_msg_init talk3
-0C0502D0 talk3_msg_move talk3
-0C050362 talk3_obj_set talk3
-0C050414 talk3_obj_init talk3
-0C0504CA talk3_obj_move talk3
-0C0504DC talk3_obj_still talk3
-0C0504E0 talk3_obj_wait talk3
-0C0504F6 talk3_obj_slide talk3
-0C0505FC talk3_obj_pulse talk3
-0C050698 talk3_obj_key talk3
-0C050730 talk3_obj_free talk3
-0C050736 talk3_obj_key_move talk3
-0C05090A talk3_vec_move talk3
-0C050968 talk3_col_move talk3
-0C0509D6 talk3_float_move talk3
+0C04FA94 st08_01_move talk2
+0C04FB34 Dm23_set
+0C04FBA6 dm23_init talk3
+0C04FCA0 dm23_wait talk3
+0C04FD70 dm23_move talk3
+0C04FE88 dm23_exit talk3
+0C04FF3A dm23_cam_init talk3
+0C04FFD0 dm23_cam_move talk3
+0C0500D0 dm23_cam_shake_mov talk3
+0C05025E dm23_mes_init talk3
+0C0502D0 dm23_mes_move talk3
+0C050362 dm23_work_set talk3
+0C050414 dm23_work_ini talk3
+0C0504CA dm23_work_move talk3
+0C0504DC dm23_work_mov00 talk3
+0C0504E0 dm23_work_mov01 talk3
+0C0504F6 dm23_work_mov02 talk3
+0C0505FC dm23_work_mov03 talk3
+0C050698 dm23_work_mov talk3
+0C050730 dm23_work_die talk3
+0C050736 dm23_work_calc talk3
+0C05090A dm23_calc_point3 talk3
+0C050968 dm23_calc_fade talk3
+0C0509D6 dm23_calc_point talk3
 0C0509FC Dm24_set
 0C050A50 dm24_init talk4
 0C050B68 dm24_wait talk4
@@ -1146,52 +1146,52 @@
 0C051202 dm24_work_mov04 talk4
 0C0513E0 dm24_work_mov05 talk4
 0C05150C dm24_work_mov06 talk4
-0C051580 talk4_obj_key talk4
-0C0515D4 talk4_obj_free talk4
+0C051580 dm24_work_mov talk4
+0C0515D4 dm24_work_die talk4
 0C0515DA dm24_work_calc talk4
-0C0517A8 talk4_vec_move talk4
-0C051810 talk4_col_move talk4
-0C05187E talk4_float_move talk4
-0C051898 talk5_main
-0C0518F2 talk5_init talk5
-0C051A0C talk5_init2 talk5
-0C051A7A talk5_move talk5
-0C051B4C talk5_end talk5
-0C051BDA talk5_msg_init talk5
-0C051BF8 talk5_msg_move talk5
-0C051C84 talk5_obj_set talk5
-0C051CDC talk5_obj_init talk5
-0C051D5C talk5_obj_move talk5
-0C051D6E talk5_obj_still talk5
-0C051DA0 talk5_obj_grow talk5
-0C051E60 talk5_obj_anim talk5
-0C051EEC talk5_obj_swing talk5
-0C051FAC talk5_obj_key talk5
-0C052014 talk5_obj_free talk5
-0C05201A talk5_obj_key_move talk5
-0C052192 talk5_vec_move talk5
-0C0521F0 talk5_float_move talk5
+0C0517A8 dm24_calc_point3 talk4
+0C051810 dm24_calc_argb talk4
+0C05187E dm24_calc_point talk4
+0C051898 Dm25_set
+0C0518F2 dm25_init talk5
+0C051A0C dm25_wait talk5
+0C051A7A dm25_move talk5
+0C051B4C dm25_exit talk5
+0C051BDA dm25_mes_init talk5
+0C051BF8 dm25_mes_move talk5
+0C051C84 dm25_work_set talk5
+0C051CDC dm25_work_ini talk5
+0C051D5C dm25_work_move talk5
+0C051D6E dm25_work_mov00 talk5
+0C051DA0 dm25_work_mov01 talk5
+0C051E60 dm25_work_mov02 talk5
+0C051EEC dm25_work_mov03 talk5
+0C051FAC dm25_work_mov talk5
+0C052014 dm25_work_die talk5
+0C05201A dm25_work_calc talk5
+0C052192 dm25_calc_point3 talk5
+0C0521F0 dm25_calc_point talk5
 0C05220C screen_init
-0C052220 fade_set
-0C052244 fade_0 fade
-0C052294 fade_1 fade
+0C052220 screen_fade_set
+0C052244 screen_fade_in fade
+0C052294 screen_fade_out fade
 0C0522D6 screen_stop_in fade
 0C05231E screen_stop_out fade
 0C05236A screen_stop_here fade
 0C05236E screen_wipe_in fade
 0C052390 wipe_in00 fade
-0C0523F6 wipe_out_1 fade
+0C0523F6 wipe_in01 fade
 0C052450 wipe_in02 fade
-0C05246E fade_6 fade
+0C05246E screen_wipe_out fade
 0C052490 wipe_out00 fade
 0C05250A wipe_out01 fade
 0C052528 wipe_out02 fade
-0C05253E fade_move
-0C052558 fade_cnt
+0C05253E screen_move
+0C052558 screen_fade_ck
 0C0525AC wipe_screen_mv fade
 0C052764 Ranking_demo
 0C052784 rank_demo00 ranking
-0C0528F4 rank_new_get ranking
+0C0528F4 get_rankin ranking
 0C05290E rank_demo01 ranking
 0C052A62 rank_demo02 ranking
 0C052A8C rank_demo03 ranking
@@ -1203,16 +1203,16 @@
 0C052D60 gauge_frame_set
 0C052DB4 gauge_frame_main gauge_frame
 0C052E2C Pit01_set
-0C053026 gauge_main gauge
-0C053080 vital_bar_main gauge
+0C053026 pit01_mv00 gauge
+0C053080 pit01_00 gauge
 0C0531E4 pit01_04 gauge
-0C0532C4 vital_red_main gauge
-0C053360 guard_bar_main gauge
+0C0532C4 pit01_01 gauge
+0C053360 pit01_02 gauge
 0C0533C8 pit01_03 gauge
-0C05344E team_mark_main gauge
+0C05344E pit01_mv01 gauge
 0C053470 gauge_pull gauge
 0C053514 pit01_mv02 gauge
-0C0535EA groove_obj_main gauge
+0C0535EA pit01_mv02_00 gauge
 0C0535EE pit01_mv02_c0 gauge
 0C053696 pit01_mv02_c1 gauge
 0C0537D8 pit01_mv02_a0 gauge
@@ -1233,14 +1233,14 @@
 0C0548A8 pit02_mv01 score
 0C0549AC pit02_mv02 score
 0C054B38 pit02_mv02_sub score
-0C054C3C vs_frame_main score
-0C054C90 vs_win_main score
+0C054C3C pit02_mv03 score
+0C054C90 pit02_mv04 score
 0C054DE4 pit02_mv05 score
 0C054F26 pit02_mv06 score
 0C054FAA pit02_mv07 score
-0C055050 rate_main score
+0C055050 pit02_mv08 score
 0C0550F0 GameMainMove
-0C055134 play_talk s_play
+0C055134 rival_demo s_play
 0C05516C stage_init s_play
 0C0553A0 start_demo s_play
 0C0556EC game_body s_play
@@ -1254,50 +1254,50 @@
 0C056120 body_exit s_play
 0C0564BA clear_demo s_play
 0C0564C0 boss_demo s_play
-0C0565DC play_cont s_play
+0C0565DC replay_save s_play
 0C0565E0 replay_resave s_play
 0C0565E4 net_wait s_play
-0C05660C round_init
-0C05668A play_sw_ck s_play
+0C05660C round_work_init
+0C05668A body_score_sub s_play
 0C0566A4 round_timer_set s_play
-0C0566BA round_time_set s_play
+0C0566BA round_timer_type_set s_play
 0C0566D0 round_timer_calc
 0C056700 game_move_sub s_play
-0C0567FA play_disp s_play
-0C05687C round_finish_ck s_play
+0C0567FA game_sort_sub s_play
+0C05687C game_round_end_ck s_play
 0C05690E game_round_next s_play
-0C056B24 pl_win_set s_play
-0C056BDC pl_vital_fill s_play
-0C056C50 round_time_bonus s_play
-0C056CA0 pl_lose_set s_play
-0C056D6A pl_win_add s_play
-0C056D98 pl_team_win s_play
-0C056DD2 play_exit
-0C056E0C play_test_set
-0C056E5C play_over_set
-0C056E94 speed_init
-0C056ED2 speed_move s_play
+0C056B24 next_demo_ck s_play
+0C056BDC pl_hp_recover s_play
+0C056C50 recover_hp_calc s_play
+0C056CA0 stage_clr_check s_play
+0C056D6A round_win_cnt_up s_play
+0C056D98 complete_check s_play
+0C056DD2 ToSelect
+0C056E0C ToFileSelect
+0C056E5C ToReplayResult
+0C056E94 turbo_init
+0C056ED2 turbo_check s_play
 0C056F28 next_stage_set
-0C057200 groove_snk_ck
-0C057232 vs_member_set s_play
+0C057200 player_face_type_check
+0C057232 oder_select s_play
 0C057290 oder_sel_sub s_play
-0C057540 order_key_get s_play
-0C057594 cpu_color_get
-0C057636 color_used_ck s_play
-0C0576B4 fight_move
-0C0576F0 play_ending_set s_play
-0C057794 pl_member_init s_play
-0C05782C sel_join_set
-0C057844 join_0 sel_join
+0C057540 oder_shot_ck s_play
+0C057594 Pl_color_set
+0C057636 pl_color_ck s_play
+0C0576B4 PlDemoMove
+0C0576F0 ending_set s_play
+0C057794 edit_player_set s_play
+0C05782C HereDemoMain
+0C057844 here_demo00 sel_join
 0C057872 here_demo01 sel_join
 0C0578E2 here_demo02 sel_join
 0C05790A here_demo03 sel_join
 0C05795C here_demo05 sel_join
 0C0579B0 CpuHereMain
-0C0579D8 win_join_0 sel_join
+0C0579D8 cpu_here00 sel_join
 0C057A06 cpu_here05 sel_join
-0C057A4E join_ef_main sel_join
-0C057A90 join_ef_0 sel_join
+0C057A4E here_work_move sel_join
+0C057A90 here_work_0000 sel_join
 0C057B78 here_work_0001 sel_join
 0C057D26 here_col_chg sel_join
 0C057E54 here_work_0002 sel_join
@@ -1306,7 +1306,7 @@
 0C057FEC here_flash_set sel_join
 0C058084 CpuHereCheck
 0C05825C boss_select_set
-0C058284 boss_win_ck
+0C058284 BossBattleCheck
 0C058458 BossBattleSet
 0C058534 win_main
 0C058580 win_demo00 win_mes
@@ -1316,15 +1316,15 @@
 0C058C6C win_demo04 win_mes
 0C058D3C win_demo05 win_mes
 0C058D52 win_demo06 win_mes
-0C058D6C win_mes_set win_mes
-0C058DA8 win_mes_get win_mes
-0C058DF4 win_mes_main win_mes
+0C058D6C set_mess_adrs win_mes
+0C058DA8 get_mess_adrs win_mes
+0C058DF4 win_message win_mes
 0C05951C ContinueMainMove
 0C05953C continue_init cont
 0C05958E continue_load cont
 0C05964A continue_move cont
 0C059738 continue_exit cont
-0C05978C cont_3 cont
+0C05978C continue_cont cont
 0C0597C8 cont_set_move cont
 0C0597DA cont_player_id_return cont
 0C05981A cont_set_0000 cont
@@ -1334,7 +1334,7 @@
 0C059B98 cont_num_move cont
 0C059C5E cont_fade_move cont
 0C059CFE cont_set_0002_sub cont
-0C059D56 cont_bg_main cont
+0C059D56 fade_screen cont
 0C059D70 continue_set00 cont
 0C059F8A continue_set01 cont
 0C05A040 continue_set02 cont
@@ -1343,7 +1343,7 @@
 0C05A160 gameover_load over
 0C05A200 gameover_init over
 0C05A2D4 gameover_move over
-0C05A48C over_3 over
+0C05A48C gameover_save over
 0C05A498 gameover_exit over
 0C05A504 gover_set_move over
 0C05A516 gover_set_0000 over
@@ -1404,12 +1404,12 @@
 0C05DC0C ending_set_sub2 staff
 0C05DD40 ending_set_sub3 staff
 0C05DE50 exbs_set00 staff
-0C05DE60 staff_end3_set2 staff
-0C05DE66 staff_end3_set3 staff
-0C05DE6C staff_end3_set4 staff
+0C05DE60 exbs_set01 staff
+0C05DE66 exbs_set03 staff
+0C05DE6C exbs_set04 staff
 0C05DEAC exbs_set05 staff
 0C05DFFC exbs_set06 staff
-0C05E078 staff_end3_set5 staff
+0C05E078 exbs_set07 staff
 0C05E0A4 bs2_set00 staff
 0C05E266 exbs_set10 staff
 0C05E444 exbs_set11 staff
@@ -1419,13 +1419,13 @@
 0C05E6D0 to_staff_init staff
 0C05E702 ending_stuf staff
 0C05E708 ending_exit staff
-0C05E732 staff_mes_set staff
-0C05E790 staff_roll_mes staff
+0C05E732 ending_mes_sub staff
+0C05E790 ending_mes_sub2 staff
 0C05E7DA dm_mes_put
 0C05E8C8 dm_mes_put00 staff
 0C05E90E mes_dummy staff
-0C05E912 mes_name_set staff
-0C05EAE0 mes_col_set staff
+0C05E912 dm_mes_name_set staff
+0C05EAE0 dm_mes_choi_ck staff
 0C05EB30 pict_main
 0C05EB50 pict_0 pict
 0C05EC3A pict_1 pict
@@ -1475,18 +1475,18 @@
 0C060BB0 gp_at_calc hit
 0C060C44 gp_dm_calc hit
 0C060CB8 gp_fko_calc hit
-0C060D0E score_add2 hit
+0C060D0E judge_mark_add hit
 0C060D34 fko_mark_add hit
 0C060E9C dm_data_set
-0C060EF8 hit_dummy
-0C060EFE hit_pos_sel hit
-0C060F4A hit_pos_0 hit
-0C060F6E hit_pos_1 hit
-0C060FAC hit_pos_2 hit
+0C060EF8 score_set
+0C060EFE hit_mark_set hit
+0C060F4A hit_mark_head hit
+0C060F6E hit_mark_body hit
+0C060FAC hit_mark_foot hit
 0C060FCC hit_mark_sub hit
-0C06107C hit_dir_set hit
-0C0610F0 hit_dir_set2 hit
-0C061134 hit_set2 hit
+0C06107C shl_slow_ck hit
+0C0610F0 hit_flag_set hit
+0C061134 no_guard_sub hit
 0C06115A hs_timer_set hit
 0C0611F4 no_guard_set
 0C061442 dm_calc_die
@@ -1510,36 +1510,36 @@
 0C061690 dm_kind_hd3 hit
 0C06169E dm_kind_hd4 hit
 0C0616C2 dm_set_guru hit
-0C0616DC dm_kind_hd5 hit
-0C0616F0 dm_kind_21 hit
-0C0616FE dm_kind_24 hit
-0C06170C dm_kind_27 hit
-0C06171A dm_kind_42 hit
-0C06173C dm_kind_13b hit
-0C06174A dm_kind_30 hit
-0C061762 dm_kind_32 hit
-0C06177A dm_kind_33 hit
-0C06178E dm_kind_hd6 hit
+0C0616DC dm_set_dkihon hit
+0C0616F0 dm_set_fdown hit
+0C0616FE dm_set_pdown hit
+0C06170C dm_set_edown hit
+0C06171A dm_set_poidown hit
+0C06173C dm_set_die hit
+0C06174A dm_set_sleep hit
+0C061762 dm_set_ne hit
+0C06177A dm_set_kuzure hit
+0C06178E dm_set_ranbu hit
 0C06179C dm_set_land hit
-0C0617C2 dm_sub_set
-0C061830 dm_slow_set
-0C0618A2 stun_add hit
+0C0617C2 dm_set_h_back
+0C061830 slow_time_set
+0C0618A2 piyo_calc hit
 0C061998 dm_cnt_calc
 0C061A3A damage_set hit
-0C0624BC hit_body4_set hit
-0C062524 guard_mark_set
+0C0624BC grd_special hit
+0C062524 auto_grd_time_set
 0C062564 grd_enable_ck hit
 0C062A28 blocking_ok_ck
 0C062DB2 blocking_set
 0C062FB4 jd_ok_ck
 0C0632FA jd_set
-0C063582 dm_dir_set
-0C06361C dm_calc
-0C063940 guard_rate_calc
-0C06397C dm_rate_calc
-0C0639F6 at_rate_calc
+0C063582 shock_set
+0C06361C calc_main
+0C063940 kezuri_calc
+0C06397C def_calc
+0C0639F6 atck_calc
 0C063C10 total_calc hit
-0C063D9A dm_ko_set hit
+0C063D9A calc_die_set hit
 0C063DD8 sp_point_set
 0C063EA0 damage_point_set
 0C063F74 provoke_gauge_up
@@ -1556,39 +1556,39 @@
 0C064B2A oshi_set hit
 0C064B66 hit_range_ck
 0C064BEC hit_range_ck2 hit
-0C064C72 effect_ck
-0C064C8E dm_ko_ck
+0C064C72 at_shl_ck
+0C064C8E dm_die_ck
 0C064F78 move_player_work
 0C0650E8 player_move_main pl_main
 0C06518C pl_lever_set pl_main
-0C06536E set_rl_waza pl_main
+0C06536E chr_dir_sub pl_main
 0C065396 player_move pl_main
 0C0653E0 pl_init pl_main
-0C065592 pl_guard_init
-0C0655F2 pl_guard_lv_set
+0C065592 gc_init
+0C0655F2 gc_ctr_set
 0C065636 pl_com_all_clr
 0C06568C pl_command_clr
 0C0656B6 pl_com_clr
 0C0656CC pl_move_2
 0C0657EC pl_move pl_main
 0C065838 vit_rcv_time_set
-0C06583C pl_nml_ck pl_main
+0C06583C vit_rcv_sub pl_main
 0C065894 pl_debug_disp
 0C0668A0 timer_dec_sub
-0C066B5A pl_em_len_set
-0C066BCA pl_em_dm_atck_clear
+0C066B5A target_dist
+0C066BCA hit_type_clr
 0C066C08 pl_move0
-0C066D1A pl_act_after
+0C066D1A pl_r_check
 0C066D1E pl_mv00 pl_nml
 0C066D36 pl_mv000 pl_nml
 0C066DAA pl_mv001 pl_nml
 0C066F52 pl_mv002 pl_nml
 0C06709A pl_mv003 pl_nml
 0C0670A0 pl_mv01 pl_nml
-0C0670B8 pl_mv011 pl_nml
-0C0670DC nml_01_1 pl_nml
-0C0672DE pl_mv013 pl_nml
-0C067302 nml_01_3 pl_nml
+0C0670B8 pl_mv010 pl_nml
+0C0670DC pl_mv011 pl_nml
+0C0672DE pl_mv012 pl_nml
+0C067302 pl_mv013 pl_nml
 0C06747E pl_mv02 pl_nml
 0C067496 nml_02_0 pl_nml
 0C0674A2 pl_mv021 pl_nml
@@ -1596,7 +1596,7 @@
 0C0676F0 nml_02_2 pl_nml
 0C0676FC pl_mv023 pl_nml
 0C067716 nml_02_3 pl_nml
-0C067934 nml_03 pl_nml
+0C067934 pl_mv03 pl_nml
 0C067984 pl_mv030 pl_nml
 0C067A30 pl_mv031 pl_nml
 0C067C26 pl_mv032 pl_nml
@@ -1622,7 +1622,7 @@
 0C068E22 pl_mv064 pl_nml
 0C068E72 nml_07 pl_nml
 0C068EF8 pl_mv09 pl_nml
-0C068F04 nml_10 pl_nml
+0C068F04 pl_mv0A pl_nml
 0C068F36 pl_mv0B pl_nml
 0C068F4E pl_mv0B0 pl_nml
 0C068FAC pl_mv0B1 pl_nml
@@ -1633,7 +1633,7 @@
 0C0691C2 pl_mv0C2 pl_nml
 0C0691D8 pl_mv0D pl_nml
 0C0691F0 pl_mv0D0 pl_nml
-0C069520 nml_14 pl_nml
+0C069520 pl_mv0E pl_nml
 0C069584 pl_mv0E0 pl_nml
 0C0695BE pl_mv0E1 pl_nml
 0C069642 pl_mv0E2 pl_nml
@@ -1648,11 +1648,11 @@
 0C069970 pl_mv110 pl_nml
 0C06997E pl_mv111 pl_nml
 0C0699CC pl_mv112 pl_nml
-0C0699FE nml_18 pl_nml
+0C0699FE pl_mv12 pl_nml
 0C069A64 pl_mv120 pl_nml
 0C069C42 pl_mv13 pl_nml
 0C069C5A pl_mv130 pl_nml
-0C069CF2 nml_19_1 pl_nml
+0C069CF2 pl_mv131 pl_nml
 0C069D02 pl_move1
 0C069D1E pl_move1_init pl_nml
 0C069D2E pl_dm_init0 pl_nml
@@ -1660,7 +1660,7 @@
 0C069DB4 dm_seiou pl_nml
 0C069E2E dm_tobi pl_nml
 0C069E5E dm_down_init pl_nml
-0C069E98 dm_set_14 pl_nml
+0C069E98 dm_down pl_nml
 0C069EA2 dm_down0 pl_nml
 0C069EF8 dm_vec0 pl_nml
 0C069F54 dm_vec1 pl_nml
@@ -1683,7 +1683,7 @@
 0C06A226 dm_pois pl_nml
 0C06A26C dm_poison pl_nml
 0C06A2B2 dm_goro pl_nml
-0C06A2BC dm_set_26 pl_nml
+0C06A2BC dm_guru pl_nml
 0C06A2DC dm_air_6_set
 0C06A30C dm_kuzure pl_nml
 0C06A344 dm_sleep pl_nml
@@ -1694,9 +1694,9 @@
 0C06A5A2 pl_dm_init2 pl_nml
 0C06A62A pl_move1_move pl_nml
 0C06A682 damage0 pl_nml
-0C06A692 pl_dm01 pl_nml
-0C06A698 dm_stand_1 pl_nml
-0C06A750 dm_stand_2 pl_nml
+0C06A692 pl_dm00 pl_nml
+0C06A698 pl_dm01 pl_nml
+0C06A750 pl_dm02 pl_nml
 0C06A77E pl_dm03 pl_nml
 0C06A79E damage1 pl_nml
 0C06A7AE pl_dm10 pl_nml
@@ -1707,21 +1707,21 @@
 0C06A91A pl_dm14 pl_nml
 0C06A954 damage2 pl_nml
 0C06A964 pl_dm20 pl_nml
-0C06AA7C pl_dm22 pl_nml
-0C06AAA6 dm_air_guard_2 pl_nml
-0C06AB18 pl_dm24 pl_nml
-0C06AB24 dm_air_guard_4 pl_nml
+0C06AA7C pl_dm21 pl_nml
+0C06AAA6 pl_dm22 pl_nml
+0C06AB18 pl_dm23 pl_nml
+0C06AB24 pl_dm24 pl_nml
 0C06ABA0 damage3 pl_nml
-0C06ABDC dm_air_0 pl_nml
-0C06AC12 dm_air_1 pl_nml
-0C06AC74 dm_down pl_nml
-0C06ACA8 dm_down_0 pl_nml
-0C06ACF4 dm_down_1 pl_nml
+0C06ABDC pl_dm30 pl_nml
+0C06AC12 pl_dm31 pl_nml
+0C06AC74 damage4 pl_nml
+0C06ACA8 pl_dm40 pl_nml
+0C06ACF4 pl_dm41 pl_nml
 0C06AD76 pl_dm42 pl_nml
 0C06AE04 pl_dm43 pl_nml
 0C06AECA pl_dm44 pl_nml
 0C06AF38 pl_dm45 pl_nml
-0C06B028 dm_slide pl_nml
+0C06B028 damage5 pl_nml
 0C06B06C pl_dm51 pl_nml
 0C06B0E4 pl_dm52 pl_nml
 0C06B198 damage6 pl_nml
@@ -1733,58 +1733,58 @@
 0C06B35C damage9 pl_nml
 0C06B36C pl_dm90 pl_nml
 0C06B3A8 pl_dm91 pl_nml
-0C06B4A8 dm_end_set pl_nml
+0C06B4A8 move1_exit_set pl_nml
 0C06B4F0 pl_move1_exit pl_nml
 0C06B67C dm_chr_dir_set pl_nml
 0C06B694 dm_rate_set
 0C06B6E0 pl_sleep_set pl_nml
-0C06B6F4 dm_ko_set pl_nml
+0C06B6F4 sleep_param_set pl_nml
 0C06B73C hit_back_sub pl_nml
 0C06B824 pl_dm_to_clr
 0C06B8F2 pl_move2
 0C06B91C pl_move20 pl_nml
 0C06B9A8 pl_move21 pl_nml
 0C06BA30 pl_move22 pl_nml
-0C06BA4E catch_03 pl_nml
+0C06BA4E pl_move23 pl_nml
 0C06BA88 nage_dir_set pl_nml
 0C06BAEE pl_move3
-0C06BB0A caught_00 pl_nml
-0C06BB60 caught_01 pl_nml
+0C06BB0A pl_move30 pl_nml
+0C06BB60 pl_move31 pl_nml
 0C06BBE4 pl_move32 pl_nml
 0C06BC60 pl_ukemi_set pl_nml
-0C06BD7A pl_win
+0C06BD7A pl_move4
 0C06BDC4 pl_move40 pl_nml
 0C06BE24 pl_move41 pl_nml
 0C06BE42 pl_move42 pl_nml
 0C06BE68 pl_move43 pl_nml
 0C06BEB4 pl_move5
-0C06BEC4 timeover_com
+0C06BEC4 plxx_lost
 0C06BEFC plxx_lost0 pl_nml
 0C06BF62 plxx_lost1 pl_nml
 0C06BF7A plxx_lost2 pl_nml
 0C06BF96 plxx_lost3 pl_nml
-0C06BF9C pl_ko
+0C06BF9C pl_move6
 0C06BFD4 pl_move60 pl_nml
 0C06C032 pl_move61 pl_nml
-0C06C096 pl_start
+0C06C096 pl_move7
 0C06C0C8 pl_move70 pl_nml
 0C06C168 pl_move71 pl_nml
-0C06C178 start_02 pl_nml
-0C06C1E0 turn_ck pl_nml
+0C06C178 pl_move72 pl_nml
+0C06C1E0 pl_turn_ck pl_nml
 0C06C1F8 pl_turn_set pl_nml
 0C06C234 pl_sit_ck
 0C06C250 pl_sit_set pl_nml
 0C06C272 pl_stand_set pl_nml
 0C06C290 pl_jump_ck
 0C06C2E4 pl_jump_set
-0C06C3A4 pl_jump_spd_set
+0C06C3A4 pl_jump_rate
 0C06C470 pl_low_jump_set
 0C06C51C pl_land_set
 0C06C58E pl_nage_ck
 0C06C648 block_nage_ck pl_nml
 0C06C6D6 pl_nage_on
 0C06C784 pl_nage_set
-0C06C810 pl_nml_atck_ck
+0C06C810 pl_atck_ck
 0C06C87E block_atck_ck pl_nml
 0C06C8A8 pl_atck_set
 0C06C93E sake_atck_set pl_nml
@@ -1810,11 +1810,11 @@
 0C06D450 pl_guard_set
 0C06D4D0 pl_walk_ck
 0C06D4F6 pl_walk_set
-0C06D540 pl_walk_spd_set
-0C06D56E pl_crouch_walk_ck
+0C06D540 pl_walk_rate
+0C06D56E pl_swalk_ck
 0C06D590 pl_swalk_set
 0C06D5D8 pl_win_ck
-0C06D604 pl_finish_set
+0C06D604 pl_win_set
 0C06D6C8 pl_here_ck
 0C06D704 pl_time_over
 0C06D75E pl_to_normal
@@ -1826,13 +1826,13 @@
 0C06E5A4 pl_walk_sub
 0C06E5E0 pl_jump_sub
 0C06E5F4 pl_special_ck
-0C06E6EE pl_com_dummy
+0C06E6EE joke_ck
 0C06E6F2 oricom_ck
 0C06E72E pl_oricom_set pl_sub
 0C06E756 max_start_ck pl_sub
 0C06E7C8 max_start_set
 0C06E7F4 blocking_ck pl_sub
-0C06EA06 jd_sw_set pl_sub
+0C06EA06 jd_ck pl_sub
 0C06EB28 pl_special_set
 0C06EBDC pl_super_set
 0C06EC6A pl_gc_set
@@ -1840,41 +1840,41 @@
 0C06ED66 pl_gc_roll_set pl_sub
 0C06EE44 pl_range_ck
 0C06EF48 catch_range
-0C06EFD8 pl_dummy2
-0C06EFDC pl_dummy3
+0C06EFD8 yoke_checker
+0C06EFDC pl_type_changer
 0C06EFE0 pl_yusen_set
 0C06F45A oricom_atck_ck
 0C06F520 oricom_jatck_ck
-0C06F5CC com_66
-0C06F5DE com_44
+0C06F5CC fdash_check
+0C06F5DE bdash_check
 0C06F5F2 sjump_check
 0C06F606 com_22
 0C06F61A com_88
-0C06F62E com_shungoku
+0C06F62E btn_aa6cd_check
 0C06F636 com_6hplp66
 0C06F63E cmd_PP_check
 0C06F698 cmd_KK_check
 0C06F70A cmd_PPP_check
 0C06F764 cmd_KKK_check
 0C06F7B4 cmd_LL_check
-0C06F804 com_mpmk
+0C06F804 cmd_MM_check
 0C06F846 cmd_HH_check
 0C06F888 cmd_gc_check
 0C06F8B4 cmd_gc_r_check
 0C06F8DE cmd_16k_check
-0C06F8E4 com_28k
-0C06F8EA com_22p
-0C06F8F0 com_22k
+0C06F8E4 cmd_28k_check
+0C06F8EA cmd_22p_check
+0C06F8F0 cmd_22k_check
 0C06F8F6 com_2k
 0C06F8FC com_214pk
-0C06F928 com_646p
+0C06F928 cmd_646p_check
 0C06F92E cmd_236p_check
 0C06F934 cmd_236k_check
 0C06F93A com_632k
 0C06F940 com_63214pk
 0C06F946 cmd_63214k_check
 0C06F94C cmd_632146p_check
-0C06F952 com_632146k
+0C06F952 cmd_632146k_check
 0C06F958 cmd_1632143p_check
 0C06F95E cmd_2363214p_check
 0C06F964 cmd_2363214k_check
@@ -1895,37 +1895,37 @@
 0C06F9BC com_4123641236p
 0C06F9C2 cmd_63214p_check
 0C06F9C8 cmd_623p_check
-0C06F9CE com_623k
-0C06F9D4 com_421p
-0C06F9DA com_421k
+0C06F9CE cmd_623k_check
+0C06F9D4 cmd_421p_check
+0C06F9DA cmd_421k_check
 0C06F9E0 cmd_214p_check
 0C06F9E6 cmd_214k_check
-0C06F9EC com_412p
+0C06F9EC cmd_412p_check
 0C06F9F2 com_412k
 0C06F9F8 cmd_214214p_check
 0C06F9FE cmd_214214k_check
-0C06FA04 com_2141236k
+0C06FA04 cmd_21416k_check
 0C06FA0A cmd_23623k_check
 0C06FA10 cmd_236236p_check
 0C06FA16 cmd_236236k_check
 0C06FA1C cmd_23623p_check
-0C06FA22 com_6321463214p
-0C06FA26 com_6321463214k
+0C06FA22 cmd_6321463214p_check
+0C06FA26 cmd_6321463214k_check
 0C06FA2A cmd_632163214p_check
 0C06FA30 cmd_632163214k_check
 0C06FA36 com_623pks
 0C06FA3C com_421pks
 0C06FA42 round1_p_check
 0C06FA48 round2_p_check
-0C06FA4E com_720k
+0C06FA4E round2_k_check
 0C06FA54 round1_k_check
 0C06FA5A com_360pk
 0C06FA60 chg_46p_check
-0C06FA66 com_tame43p
+0C06FA66 chg_43p_check
 0C06FA6C chg_46k_check
 0C06FA72 chg_16k_check
 0C06FA78 com_tame16p
-0C06FA7E com_tame43k
+0C06FA7E chg_43k_check
 0C06FA84 chg_28p_check
 0C06FA8A chg_28k_check
 0C06FB78 chg_4646p_check
@@ -1942,22 +1942,22 @@
 0C06FBBE com_hold_p
 0C06FBC6 com_hold_lk
 0C06FBCE com_hold_hk
-0C06FBD6 com_hold_lmp
-0C06FBDE com_hold_lhp
-0C06FBE6 com_hold_mhp
-0C06FBEE com_hold_lmk
-0C06FBF6 com_hold_lhk
-0C06FBFE com_hold_mhk
+0C06FBD6 schg_LMP_check
+0C06FBDE schg_LHP_check
+0C06FBE6 schg_MHP_check
+0C06FBEE schg_LMK_check
+0C06FBF6 schg_LHK_check
+0C06FBFE schg_MHK_check
 0C06FC06 com_hold_k
 0C06FC0E cmd_start_check
-0C06FC46 com_236236s
+0C06FC46 cmd_236236s_check
 0C06FCA8 cmd_236s_check
 0C06FCAE cmd_214s_check
 0C06FCB4 command_check pl_com
-0C06FD0E com_nml_start pl_com
-0C06FD98 com_nml_lever pl_com
-0C06FE56 com_nml_sw pl_com
-0C06FF10 com_tame_ck pl_com
+0C06FD0E cmd_ck_init pl_com
+0C06FD98 cmd_ck_move pl_com
+0C06FE56 cmd_ck_shot pl_com
+0C06FF10 charge_check pl_com
 0C06FF60 chg_ck_init pl_com
 0C06FF7C chg_ck_move pl_com
 0C06FFDC chg_ck_wait pl_com
@@ -1966,16 +1966,16 @@
 0C070114 com_tame2_ck pl_com
 0C070164 com_tame2_lever pl_com
 0C0701F2 com_tame2_sw pl_com
-0C07025A com_rot_ck pl_com
+0C07025A round_check pl_com
 0C0702CC rnd_ck_init pl_com
 0C070322 rnd_ck_lev0 pl_com
 0C0703A8 rnd_ck_lev1 pl_com
-0C070410 com_rot_last pl_com
-0C070480 com_rot_sw pl_com
-0C0704E0 com_st_ck pl_com
+0C070410 rnd_ck_lev2 pl_com
+0C070480 rnd_ck_shot pl_com
+0C0704E0 command_st_check pl_com
 0C07053A cmd_st_ck_move pl_com
 0C0705DA cmd_st_ck_shot pl_com
-0C070630 com_dash_ck pl_com
+0C070630 dash_check pl_com
 0C070672 dash_ck_init pl_com
 0C07068C dash_ck_move pl_com
 0C0706BA dash_ck_move2 pl_com
@@ -1986,7 +1986,7 @@
 0C0708FE rapid_ck_sub pl_com
 0C070964 button0_check pl_com
 0C070998 button0_ck_init pl_com
-0C0709E0 com_sw_next pl_com
+0C0709E0 btn_ck_ok_ck pl_com
 0C0709F0 button0_ck_move pl_com
 0C070A6A button1_check pl_com
 0C070AC4 button1_ck_init pl_com
@@ -1995,27 +1995,27 @@
 0C070B84 schg_ck_init pl_com
 0C070BD4 schg_ck_move pl_com
 0C070C1C schg_ck_exit pl_com
-0C070C5A com_step_next pl_com
-0C070C74 com_next pl_com
-0C070C80 com_timer_set pl_com
-0C070C86 com_next2 pl_com
-0C070C92 com_reset pl_com
-0C070C98 com_end pl_com
-0C070C9E com_ok pl_com
-0C070CAC com_ok2 pl_com
-0C070CB4 com_hold_end pl_com
-0C070DD0 pl_jcatch_ck
-0C070DFA pl_catch_stand_ck
-0C070E24 pl_jcatch3_ck
-0C070E4E pl_jcatch2_ck
-0C070E66 jcatch_ck pl_act
-0C070EFC pl_catch_ck
-0C070FB4 pl_catch2_ck
-0C07102E pl_jcatch4_ck
-0C0710BA catch_hit_ck pl_act
-0C0710F6 jcatch_hit_ck pl_act
-0C071132 catch_area_ck pl_act
-0C07118A jcatch_area_ck pl_act
+0C070C5A dash_check_next pl_com
+0C070C74 cmd_check_next pl_com
+0C070C80 rnd_check_next pl_com
+0C070C86 btn_check_next pl_com
+0C070C92 check_reset pl_com
+0C070C98 check_until pl_com
+0C070C9E check_ok pl_com
+0C070CAC btn_check_ok pl_com
+0C070CB4 schg_check_ok pl_com
+0C070DD0 jp_catch_check
+0C070DFA jp_catch_check2
+0C070E24 jp_catch_check3
+0C070E4E jp_catch_check4
+0C070E66 jp_catch_ck0 pl_act
+0C070EFC catch_check
+0C070FB4 dm_catch_check
+0C07102E dm_catch_check1
+0C0710BA catch_ck_0 pl_act
+0C0710F6 catch_ck_1 pl_act
+0C071132 nage_range_ck pl_act
+0C07118A jp_nage_range_ck pl_act
 0C071216 ok_catch
 0C071324 catch_out
 0C071574 catch_out2
@@ -2027,7 +2027,7 @@
 0C071C44 catch_hosei0
 0C071D10 catch_hosei1
 0C071DBA super3_ck
-0C071E5C pl_gauge3_cancel_ck
+0C071E5C em_super3_ck
 0C071E60 super_ck
 0C071EFC gc_ck
 0C071F72 em_super_ck
@@ -2069,14 +2069,14 @@
 0C0730C0 rate_dash1 pl_act
 0C07317C rate_dash2 pl_act
 0C073240 rate_dash3 pl_act
-0C07327C pl_run
+0C07327C rate_run
 0C0732B8 rate_run0 pl_act
 0C073316 rate_run1 pl_act
 0C073434 rate_run2 pl_act
 0C0734C6 rate_escape
-0C07350C rate_escape1
-0C073558 pl_roll_move
-0C0735BC pl_sa_freeze_ck
+0C07350C rate_escape0
+0C073558 rate_escape1
+0C0735BC special_req_ck
 0C0735DA pl0f_auto_atck
 0C073686 auto_atck_set
 0C0736E2 auto_atck_ck pl_act
@@ -2084,7 +2084,7 @@
 0C07374C land_pos_ck2
 0C073780 land_pos_set
 0C073790 pl_rate_clr
-0C07379E pl_spd_x_clear
+0C07379E pl_rate_clr_x
 0C0737AA pl_rate_clr_y
 0C0737B6 rate_x_dir
 0C0737D2 pl_rate_add
@@ -2094,21 +2094,21 @@
 0C073826 pl_rate_dir_x
 0C073856 pl_suki_move
 0C073884 score_wait_wait
-0C0738A0 pl_win_end
+0C0738A0 score_wait_set
 0C0738E0 cpu_req_ck
-0C07392E cpu_jump_atck_ck
-0C073AB0 cpu_em_atck_ck
-0C073B2C em_body_atck_ck cpu
-0C073B9C cpu_guard_set
-0C073C12 cpu_wall_jump_ck
+0C07392E em_jatck_ck
+0C073AB0 em_guard_ck
+0C073B2C em_guard_sub cpu
+0C073B9C em_guard_set
+0C073C12 em_delta_ck
 0C073C90 enemy_read
-0C073CD6 cpu_mode_0 cpu
+0C073CD6 em_taiki cpu
 0C073D30 taiki_reset cpu
 0C073DC0 em_atack cpu
 0C073E1A atck_reset cpu
-0C073ECC cpu_mode_2 cpu
+0C073ECC em_yoke cpu
 0C073F4C yoke_reset cpu
-0C074004 cpu_mode_3 cpu
+0C074004 em_eye cpu
 0C074084 eye_reset cpu
 0C074100 em_eye_ck
 0C074204 eye_dist_ck cpu
@@ -2118,8 +2118,8 @@
 0C074326 a0_read cpu
 0C07435C a0_adrs_ret cpu
 0C07436C a0_work_calc cpu
-0C07439C cpu_read_init cpu
-0C0743C4 cpu_script_start cpu
+0C07439C a0_work_clear cpu
+0C0743C4 em_read cpu
 0C074442 next_read cpu
 0C07447A next_read_sub cpu
 0C0744A8 next_read0 cpu
@@ -2214,7 +2214,7 @@
 0C075E96 em_read629 cpu
 0C075ED0 em_read62a cpu
 0C075EE2 em_read62b cpu
-0C075F04 cmd_else cpu
+0C075F04 em_read61 cpu
 0C075F20 em_read62 cpu
 0C075F54 if_read_sub cpu
 0C075F9C if_read0 cpu
@@ -2241,8 +2241,8 @@
 0C07648A em_read92 cpu
 0C076496 em_read93 cpu
 0C0764A2 em_reada cpu
-0C0764D0 em_reada1 cpu
-0C0764D8 cmd_case cpu
+0C0764D0 em_reada0 cpu
+0C0764D8 em_reada1 cpu
 0C076520 em_reada00 cpu
 0C076588 em_reada01 cpu
 0C0765C0 em_reada02 cpu
@@ -2276,7 +2276,7 @@
 0C076AFE em_reada1d cpu
 0C076B32 em_reada1e cpu
 0C076B44 em_reada2 cpu
-0C076B4A cmd_sel_break cpu
+0C076B4A em_reada3 cpu
 0C076B4E em_reada4 cpu
 0C076B5A em_readb cpu
 0C076C66 em_readc cpu
@@ -2300,8 +2300,8 @@
 0C0772AE es_read7 cpu
 0C0772C0 es_read9 cpu
 0C077320 es_reada cpu
-0C0773F0 cpu_wait cpu
-0C077404 move_wait cpu
+0C0773F0 em_move cpu
+0C077404 em_move0 cpu
 0C077440 em_move00 cpu
 0C077474 em_move01 cpu
 0C0774A4 em_move02 cpu
@@ -2333,9 +2333,9 @@
 0C077BB2 em_move30 cpu
 0C077BD0 em_move31 cpu
 0C077C10 em_move32 cpu
-0C077C60 max_end cpu
-0C077C6A special_wait cpu
-0C077C74 super_wait cpu
+0C077C60 em_move33 cpu
+0C077C6A em_move4 cpu
+0C077C74 em_move5 cpu
 0C077C7E em_move6 cpu
 0C077C94 em_move7 cpu
 0C077CB8 em_supercom_ck cpu
@@ -2354,29 +2354,29 @@
 0C077F9E param1_read cpu
 0C077FA4 no_read cpu
 0C077FA8 enemy_reset cpu
-0C077FCC recover_go_on cpu
+0C077FCC em_reset0 cpu
 0C077FF8 em_reset1 cpu
 0C07805E em_reset2 cpu
 0C07807C em_special_set cpu
-0C0780FE cpu_error_clear cpu
+0C0780FE em_init_yu cpu
 0C078148 error_to_taiki cpu
 0C078184 nando_init
 0C0781B0 nando_set_sub cpu_level
 0C0781C2 stage_nando
 0C0781D2 round_nando
-0C0781FC level_fix cpu_level
+0C0781FC stage_vs_nando cpu_level
 0C07820A nando_move
-0C078232 level_get cpu_level
+0C078232 point_change cpu_level
 0C078270 clr_nando cpu_level
 0C0782A2 timer_nando cpu_level
-0C0782BC point_init cpu_level
-0C078302 level_side_set cpu_level
-0C07830E side_level_set cpu_level
-0C07832C point_add cpu_level
-0C078334 point_clamp cpu_level
+0C0782BC nando_limit cpu_level
+0C078302 nando_em_set cpu_level
+0C07830E nando_em_set_sub cpu_level
+0C07832C nando_calc cpu_level
+0C078334 nando_cut cpu_level
 0C078384 cont_nando
 0C078404 round_end_nando
-0C0784DC point_off_ck cpu_level
+0C0784DC nando_check_ck cpu_level
 0C07851C nage_nando
 0C078534 special_nando
 0C07854C super_nando
@@ -2402,7 +2402,7 @@
 0C0789A4 vs09_appear1 pl00
 0C0789DC vs10_appear0 pl00
 0C0789EA vs10_appear1 pl00
-0C078A38 pl00_appear19_0 pl00
+0C078A38 vs13_appear0 pl00
 0C078A64 vs13_appear1 pl00
 0C078AA4 vs13_appear2 pl00
 0C078AFA vs13_appear3 pl00
@@ -2431,7 +2431,7 @@
 0C07967C pl00_sp1 pl00
 0C07968C pl00_sp10 pl00
 0C0796C8 pl00_sp11 pl00
-0C079706 pl00_tatsu pl00
+0C079706 pl00_sp2 pl00
 0C07974C pl00_sp20 pl00
 0C0797CA pl00_sp21 pl00
 0C079800 pl00_sp22 pl00
@@ -2447,7 +2447,7 @@
 0C079B14 pl00_sp41 pl00
 0C079B42 pl00_sp42 pl00
 0C079B70 pl00_sp43 pl00
-0C079BB6 pl00_shinkuu_tatsu pl00
+0C079BB6 pl00_sp5 pl00
 0C079C04 pl00_sp50 pl00
 0C079C3A pl00_sp51 pl00
 0C079C68 pl00_sp52 pl00
@@ -2508,9 +2508,9 @@
 0C07AEBC pl01_sp01 pl01
 0C07AEEC pl01_sp02 pl01
 0C07AF20 pl01_sp03 pl01
-0C07AF76 pl01_hadou pl01
+0C07AF76 pl01_sp1 pl01
 0C07AFD8 pl01_sp10 pl01
-0C07B000 pl01_hadou1 pl01
+0C07B000 pl01_sp11 pl01
 0C07B02E pl01_sp2 pl01
 0C07B03E pl01_sp20 pl01
 0C07B0BC pl01_sp21 pl01
@@ -2563,7 +2563,7 @@
 0C07BDD0 pl01_spa1 pl01
 0C07BE46 pl01_spa2 pl01
 0C07BEA0 pl01_spa3 pl01
-0C07BEB4 pl01_sp11 pl01
+0C07BEB4 pl01_spb pl01
 0C07BF18 pl01_spb0 pl01
 0C07BF7C pl01_spb1 pl01
 0C07BFCA pl01_spb2 pl01
@@ -2572,13 +2572,13 @@
 0C07C054 pl01_spe1 pl01
 0C07C084 pl01_spe2 pl01
 0C07C0A6 pl01_spe3 pl01
-0C07C142 pl01_catch0_0 pl01
+0C07C142 pl01_nage00 pl01
 0C07C1B4 pl01_nage01 pl01
 0C07C1CE pl01_nage02 pl01
 0C07C1EA pl01_nage10 pl01
 0C07C230 pl01_nage11 pl01
 0C07C268 pl01_jnage0 pl01
-0C07C2A8 pl01_jcatch1 pl01
+0C07C2A8 pl01_jnage1 pl01
 0C07C2F4 pl01_jnage2 pl01
 0C07C350 pl01_jnage3 pl01
 0C07C382 pl01_jnage4 pl01
@@ -2619,12 +2619,12 @@
 0C07D348 com_kikou pl02
 0C07D3A2 com_hyaku pl02
 0C07D41C com_provoke pl02
-0C07D4DE pl02_bird pl02
+0C07D4DE pl02_sp0 pl02
 0C07D510 pl02_sp00 pl02
 0C07D544 pl02_sp01 pl02
 0C07D598 pl02_sp02 pl02
 0C07D5F0 pl02_sp03 pl02
-0C07D62E pl02_chouhatsu pl02
+0C07D62E pl02_sp1 pl02
 0C07D674 pl02_sp10 pl02
 0C07D69A pl02_sp2 pl02
 0C07D6AA pl02_sp20 pl02
@@ -2637,7 +2637,7 @@
 0C07D808 pl02_sp34 pl02
 0C07D83C pl02_sp35 pl02
 0C07D878 pl02_sp36 pl02
-0C07D8D2 pl02_hyaku pl02
+0C07D8D2 pl02_sp4 pl02
 0C07D91C pl02_sp40 pl02
 0C07D944 pl02_sp41 pl02
 0C07D9B4 pl02_sp42 pl02
@@ -2691,7 +2691,7 @@
 0C07EC04 pl03_sonic pl03
 0C07EC14 pl03_sp10 pl03
 0C07EC42 pl03_sp11 pl03
-0C07EC6C pl03_strike pl03
+0C07EC6C pl03_sp2 pl03
 0C07EC7C pl03_sp20 pl03
 0C07ECA2 pl03_sp21 pl03
 0C07ECD0 pl03_sp22 pl03
@@ -2709,9 +2709,9 @@
 0C07F030 pl03_sp32 pl03
 0C07F08E pl03_sp33 pl03
 0C07F0B6 pl03_sp34 pl03
-0C07F0BC pl03_chouhatsu pl03
+0C07F0BC pl03_sp4 pl03
 0C07F114 pl03_sp40 pl03
-0C07F156 pl03_hurricane pl03
+0C07F156 pl03_sp5 pl03
 0C07F166 pl03_sp50 pl03
 0C07F198 pl03_sp51 pl03
 0C07F1C6 pl03_sp52 pl03
@@ -2730,7 +2730,7 @@
 0C07F4E8 pl03_jnage2 pl03
 0C07F51C pl03_jnagek1 pl03
 0C07F53E pl03_jnagek2 pl03
-0C07F5A8 pl03_jcatch1_3 pl03
+0C07F5A8 pl03_jnagek3 pl03
 0C07F608 pl04_init
 0C07F61E pl04_win0 pl04
 0C07F634 pl04_win1 pl04
@@ -2765,7 +2765,7 @@
 0C0802AA pl04_sp0 pl04
 0C0802BA pl04_sp00 pl04
 0C0802F2 pl04_sp01 pl04
-0C080322 pl04_screw pl04
+0C080322 pl04_sp1 pl04
 0C080332 pl04_sp10 pl04
 0C0803E8 pl04_sp11 pl04
 0C080494 pl04_sp12 pl04
@@ -2773,7 +2773,7 @@
 0C0805B0 pl04_sp14 pl04
 0C0806A4 pl04_sp15 pl04
 0C0806F8 pl04_sp16 pl04
-0C080716 pl04_banish pl04
+0C080716 pl04_sp2 pl04
 0C080726 pl04_sp20 pl04
 0C08074E pl04_sp21 pl04
 0C0807C4 pl04_sp22 pl04
@@ -2841,7 +2841,7 @@
 0C081E20 pl04_nage_int pl04
 0C081EA4 pl04_nage_mov pl04
 0C081EB6 nage_jman pl04
-0C081F2C pl04_catch_n1 pl04
+0C081F2C nage_pdrive pl04
 0C081F80 nage_pdrive00 pl04
 0C081FCE nage_pdrive01 pl04
 0C082034 nage_pdrive02 pl04
@@ -2922,7 +2922,7 @@
 0C083C7E pl05_spa2 pl05
 0C083CAC pl05_spa3 pl05
 0C083CE4 pl05_spa4 pl05
-0C083D02 pl05_ex pl05
+0C083D02 pl05_spd pl05
 0C083D40 pl05_spd0 pl05
 0C083D70 pl05_spd1 pl05
 0C083DE4 pl05_catch0_0 pl05
@@ -2958,7 +2958,7 @@
 0C084A28 pl06_sp03 pl06
 0C084A80 pl06_sp04 pl06
 0C084A96 pl06_sp05 pl06
-0C084AD2 pl06_hyakkan pl06
+0C084AD2 pl06_sp1 pl06
 0C084B0C pl06_sp10 pl06
 0C084B7C pl06_sp11 pl06
 0C084BAC pl06_sp12 pl06
@@ -3007,7 +3007,7 @@
 0C085D5C pl06_sp7 pl06
 0C085D6C pl06_sp70 pl06
 0C085D96 pl06_nage_int pl06
-0C085DFE pl06_catch1 pl06
+0C085DFE pl06_nage_mov pl06
 0C085E5C nage_tawara pl06
 0C085EC0 nage_saba pl06
 0C085EDE nage_saba00 pl06
@@ -3097,13 +3097,13 @@
 0C087F38 pl07_bound2_rate pl07
 0C087F5C pl07_spa pl07
 0C087F6C pl07_spa0 pl07
-0C088014 pl07_catch_t0 pl07
-0C08806A pl07_catch_t1 pl07
-0C0880B0 pl07_catch_h0 pl07
-0C0880D6 pl07_catch_h1
-0C0880D6 pl07_catch_h1 pl07
-0C0881AC pl07_catch_h2 pl07
-0C0881E6 pl07_catch_h3 pl07
+0C088014 pl07_nage00 pl07
+0C08806A pl07_nage01 pl07
+0C0880B0 pl07_K_nage0 pl07
+0C0880D6 pl07_K_nage1
+0C0880D6 pl07_K_nage1 pl07
+0C0881AC pl07_K_nage2 pl07
+0C0881E6 pl07_K_nage3 pl07
 0C08824C pl08_win
 0C08825C pl08_win0 pl08
 0C088272 pl08_win1 pl08
@@ -3232,7 +3232,7 @@
 0C08AE40 pl08_spa5 pl08
 0C08AEF0 pl08_spa6 pl08
 0C08AF74 pl08_spa7 pl08
-0C08AFC2 pl08_backslash pl08
+0C08AFC2 pl08_spb pl08
 0C08B004 pl08_spb0 pl08
 0C08B05C pl08_spb1 pl08
 0C08B090 pl08_spb2 pl08
@@ -3249,16 +3249,16 @@
 0C08B3A4 pl08_spe2 pl08
 0C08B466 pl08_nage_int pl08
 0C08B4F4 pl08_nage_mov pl08
-0C08B506 bdrop_mv00 pl08
-0C08B540 pl08_ncatch0_0 pl08
-0C08B5B8 pl08_ncatch0_1 pl08
-0C08B606 pl08_jcatch0 pl08
+0C08B506 nage_bdrop pl08
+0C08B540 bdrop_mv00 pl08
+0C08B5B8 bdrop_mv01 pl08
+0C08B606 nage_star pl08
 0C08B61A star_mv00 pl08
 0C08B670 star_mv01 pl08
 0C08B6B4 nage_kure pl08
 0C08B6C8 kure_mv00 pl08
 0C08B702 kure_mv01 pl08
-0C08B746 pl08_ncatch1 pl08
+0C08B746 nage_kure2 pl08
 0C08B78C kure2_mv00 pl08
 0C08B808 pl08_suki_sit pl08
 0C08B840 pl09_init
@@ -3335,7 +3335,7 @@
 0C08CED8 pl09_sp94 pl09
 0C08CF3E pl09_sp95 pl09
 0C08CF8A pl09_nage00 pl09
-0C08CF98 pl09_catch_t1 pl09
+0C08CF98 pl09_nage01 pl09
 0C08D00C pl09_nage10 pl09
 0C08D026 pl09_nage11 pl09
 0C08D044 pl09_nage12 pl09
@@ -3393,13 +3393,13 @@
 0C08E068 cmd_wnee pl0a
 0C08E0B8 cmd_provoke pl0a
 0C08E110 em0a_special_ck
-0C08E182 pl10_sp_atck
+0C08E182 pl0a_special
 0C08E196 pl0a_sp00 pl0a
 0C08E1A6 pl0a_sp000 pl0a
 0C08E1CC pl0a_sp001 pl0a
 0C08E27C pl0a_sp002 pl0a
-0C08E2D2 pl10_unused0 pl0a
-0C08E300 pl10_unused1 pl0a
+0C08E2D2 pl0a_unused0 pl0a
+0C08E300 pl0a_unused1 pl0a
 0C08E31A pl0a_sp02 pl0a
 0C08E32A pl0a_sp020 pl0a
 0C08E350 pl0a_sp03 pl0a
@@ -3479,7 +3479,7 @@
 0C09011E pl0b_win0 pl0b
 0C090148 pl0b_win1 pl0b
 0C090160 pl0b_win2 pl0b
-0C090168 pl11_t3_end pl0b
+0C090168 win_move pl0b
 0C09016E pl0b_win3 pl0b
 0C090182 win_0000 pl0b
 0C0901FE win_1000 pl0b
@@ -3520,7 +3520,7 @@
 0C090F1E pl0b_sp11 pl0b
 0C090FE8 pl0b_sp12 pl0b
 0C09104E pl0b_sp13 pl0b
-0C091062 pl11_shunpuu pl0b
+0C091062 pl0b_sp2 pl0b
 0C0910C8 pl0b_sp20 pl0b
 0C0910FC pl0b_sp21 pl0b
 0C091178 pl0b_sp22 pl0b
@@ -3552,7 +3552,7 @@
 0C0918FC pl0b_sp80 pl0b
 0C091996 pl0b_sp81 pl0b
 0C091A18 pl0b_sp82 pl0b
-0C091A5E pl11_sp9 pl0b
+0C091A5E pl0b_sp9 pl0b
 0C091AA8 pl0b_sp90 pl0b
 0C091AF2 pl0b_sp91 pl0b
 0C091B38 pl0b_sp92 pl0b
@@ -3596,7 +3596,7 @@
 0C092796 pl0b_nage04 pl0b
 0C0927E4 pl0b_nage05 pl0b
 0C092800 pl0b_nage06 pl0b
-0C092852 pl11_catch_h0 pl0b
+0C092852 pl0b_nage10 pl0b
 0C09289C pl0b_nage11 pl0b
 0C092904 pl0b_nage12 pl0b
 0C092944 pl0b_nage13 pl0b
@@ -3648,8 +3648,8 @@
 0C093B26 pl0c_sp30 pl0c
 0C093BBC pl0c_sp31 pl0c
 0C093C32 pl0c_sp32 pl0c
-0C093C64 hooligan_high_ck pl0c
-0C093C84 pl12_hooligan_miss pl0c
+0C093C64 sp5_pos_ck pl0c
+0C093C84 sp53_miss pl0c
 0C093CCC sp5_catch_pos_ck pl0c
 0C093D40 pl0c_sp33 pl0c
 0C093E3E pl0c_flt pl0c
@@ -3658,7 +3658,7 @@
 0C093EE8 pl0c_flt2 pl0c
 0C093F6C pl0c_flt3 pl0c
 0C093FAE pl0c_flt4 pl0c
-0C093FFE pl12_hooligan5 pl0c
+0C093FFE pl0c_csp pl0c
 0C094054 pl0c_csp0 pl0c
 0C0940A6 pl0c_csp1 pl0c
 0C094116 pl0c_csp2 pl0c
@@ -3676,7 +3676,7 @@
 0C094470 pl0c_str01 pl0c
 0C0944A8 pl0c_str02 pl0c
 0C0944F0 pl0c_str03 pl0c
-0C094540 pl12_chouhatsu pl0c
+0C094540 pl0c_sp4 pl0c
 0C094590 pl0c_sp40 pl0c
 0C0945BA pl0c_sp41 pl0c
 0C0945CE pl0c_sp5 pl0c
@@ -3736,16 +3736,16 @@
 0C09579C pl0d_win3 pl0d
 0C0957D4 pl0d_appear0 pl0d
 0C0957F8 pl0d_appear1 pl0d
-0C095830 pl13_appear_2 pl0d
-0C095890 pl13_appear_3 pl0d
+0C095830 pl0d_appear_2 pl0d
+0C095890 pl0d_appear_3 pl0d
 0C09597A pl0d_nml_p00 pl0d
 0C095A38 pl0d_nml_p02 pl0d
 0C095A68 pl0d_nml_k00 pl0d
 0C095AE8 pl0d_sit_p00 pl0d
 0C095B1E pl0d_sit_k00 pl0d
 0C095B54 pl0d_jatck01 pl0d
-0C095B96 pl13_kuujin1
-0C095B96 pl13_kuujin1 pl0d
+0C095B96 pl0d_kuujin1
+0C095B96 pl0d_kuujin1 pl0d
 0C095E06 cmd_syungoku_ck pl0d
 0C095E64 cmd_sp_zanku_ck pl0d
 0C095EFC cmd_sp_hadou_ck pl0d
@@ -3833,7 +3833,7 @@
 0C0978E4 pl0d_sp0d pl0d
 0C0978F4 pl0d_sp0d0 pl0d
 0C097936 pl0d_sp0d1 pl0d
-0C097966 pl13_hyakki pl0d
+0C097966 pl0d_sp0e pl0d
 0C0979B8 pl0d_sp0e0 pl0d
 0C0979E0 pl0d_sp0e1 pl0d
 0C097A50 pl0d_sp0e2 pl0d
@@ -3862,9 +3862,9 @@
 0C0982CC pl0e_win_char_move pl0e
 0C0982D2 pl0e_win3 pl0e
 0C098390 pl0e_appear0 pl0e
-0C0983F0 pl0e_appear2 pl0e
+0C0983F0 pl0e_appear1 pl0e
 0C0983FA pl14_appear_2
-0C0983FA pl14_appear_2 pl0e
+0C0983FA pl0e_appear2 pl0e
 0C098510 pl0e_nml_p00 pl0e
 0C098594 pl0e_nml_k00 pl0e
 0C0985EC pl0e_sit_p00 pl0e
@@ -3879,9 +3879,9 @@
 0C098C62 cmd_val_ck pl0e
 0C098D24 cmd_blade_ck pl0e
 0C098D76 cmd_fist_ck pl0e
-0C098E00 dummy0_ck pl0e
+0C098E00 cmd_thoron_ck pl0e
 0C098E2C cmd_dark_ck pl0e
-0C098EC6 dummy1_ck pl0e
+0C098EC6 cmd_shell_ck pl0e
 0C098ECC cmd_provoke_ck pl0e
 0C098FEC pl0e_sp00 pl0e
 0C09901C pl0e_sp000 pl0e
@@ -3921,11 +3921,11 @@
 0C099950 pl0e_sp048 pl0e
 0C0999CA pl0e_sp049 pl0e
 0C099A3A pl0e_sp04a pl0e
-0C099A60 pl14_sdive pl0e
+0C099A60 pl0e_sp05 pl0e
 0C099ABC pl0e_sp050 pl0e
 0C099B16 pl0e_sp051 pl0e
 0C099B7C pl0e_sp052 pl0e
-0C099BAE pl14_illusion pl0e
+0C099BAE pl0e_sp06 pl0e
 0C099BE4 pl0e_sp060 pl0e
 0C099C2E pl0e_sp061 pl0e
 0C099C86 pl0e_sp06105 pl0e
@@ -3933,7 +3933,7 @@
 0C099EBE pl0e_sp063 pl0e
 0C099F0E pl0e_sp064 pl0e
 0C099FAE pl0e_sp065 pl0e
-0C099FD4 pl14_sa7 pl0e
+0C099FD4 pl0e_sp07 pl0e
 0C09A018 pl0e_sp070 pl0e
 0C09A066 pl0e_sp07005 pl0e
 0C09A098 pl0e_sp07006 pl0e
@@ -3966,15 +3966,15 @@
 0C09A9AE pl0e_sp0e4 pl0e
 0C09A9EE pl0e_sp0e5 pl0e
 0C09AA1C pl0e_land_sub pl0e
-0C09AA66 pl14_dash
+0C09AA66 rate0e_run
 0C09AA76 rate0e_run0 pl0e
 0C09AB0C rate0e_run1 pl0e
 0C09AC78 rate0e_run2 pl0e
 0C09ADE8 rate0e_run3 pl0e
-0C09AED8 pl14_dash4 pl0e
+0C09AED8 rate0e_run4 pl0e
 0C09AF10 rate0e_run5 pl0e
 0C09AF42 rate0e_plus_fall_set pl0e
-0C09AF72 pl14_dash_drop pl0e
+0C09AF72 rate0e_fall_set pl0e
 0C09AFC8 rate0e_land_set pl0e
 0C09B086 pl0e_nage00 pl0e
 0C09B094 pl0e_nage01 pl0e
@@ -4006,8 +4006,8 @@
 0C09B880 pl0f_sit_p00 pl0f
 0C09B8EC pl0f_sit_k00 pl0f
 0C09B922 pl0f_jatck01 pl0f
-0C09B950 pl15_atck_j1
-0C09B950 pl15_atck_j1 pl0f
+0C09B950 pl0f_atck_j1
+0C09B950 pl0f_atck_j1 pl0f
 0C09B992 pl0f_jatck_set
 0C09BAF4 pl0f_special_ck
 0C09BBC4 com_pleasure pl0f
@@ -4025,7 +4025,7 @@
 0C09C15C com_senpu pl0f
 0C09C1CE com_provoke pl0f
 0C09C234 em0f_special_ck
-0C09C308 pl15_sp_atck
+0C09C308 pl0f_special
 0C09C31C pl0f_sp00 pl0f
 0C09C32C pl0f_sp000 pl0f
 0C09C3D4 pl0f_sp001 pl0f
@@ -4092,14 +4092,14 @@
 0C09D4DC pl0f_sp0c1 pl0f
 0C09D500 pl0f_sp0c2 pl0f
 0C09D5AA pl0f_sp0c3 pl0f
-0C09D5CA pl15_sp13 pl0f
+0C09D5CA pl0f_sp0d pl0f
 0C09D608 pl0f_sp0d0 pl0f
 0C09D620 pl0f_sp0e pl0f
 0C09D630 pl0f_sp0e0 pl0f
 0C09D656 pl0f_sp0e1 pl0f
 0C09D684 pl0f_sp0e2 pl0f
 0C09D6B4 pl0f_sp0e3 pl0f
-0C09D6F6 pl15_sp15 pl0f
+0C09D6F6 pl0f_sp0f pl0f
 0C09D73C pl0f_sp0f0 pl0f
 0C09D7C4 pl0f_sp0f1 pl0f
 0C09D7F8 pl0f_sp0f2 pl0f
@@ -4148,12 +4148,12 @@
 0C09E4AC cmd_dokutuika_ck pl10
 0C09E510 cmd_aragemi_ck pl10
 0C09E594 cmd_provoke_ck pl10
-0C09E5D4 pl16_sp_atck
+0C09E5D4 pl10_special
 0C09E5E8 pl10_sp0 pl10
 0C09E5F8 pl10_sp00 pl10
 0C09E64A pl10_sp01 pl10
 0C09E664 pl10_sp02 pl10
-0C09E680 pl16_oniyaki pl10
+0C09E680 pl10_sp1 pl10
 0C09E6C8 pl10_sp10 pl10
 0C09E74E pl10_sp11 pl10
 0C09E820 pl10_sp12 pl10
@@ -4190,16 +4190,16 @@
 0C09F366 pl10_sp60 pl10
 0C09F396 pl10_sp61 pl10
 0C09F3C8 pl10_sp62 pl10
-0C09F450 pl10_sp64 pl10
+0C09F450 pl10_sp63 pl10
 0C09F456 pl16_sa6_4
-0C09F456 pl16_sa6_4 pl10
+0C09F456 pl10_sp64 pl10
 0C09F4A0 pl10_sp65 pl10
 0C09F4F4 pl10_sp66 pl10
 0C09F5F8 pl10_sp67 pl10
 0C09F694 pl10_sp68 pl10
 0C09F710 pl10_sp69 pl10
 0C09F732 pl10_sp6a pl10
-0C09F788 pl16_sa6_12 pl10
+0C09F788 pl10_sp6c pl10
 0C09F7F0 pl10_sp7 pl10
 0C09F800 pl10_sp70 pl10
 0C09F822 pl10_sp71 pl10
@@ -4218,7 +4218,7 @@
 0C09FD46 pl10_sp92 pl10
 0C09FE10 pl10_sp93 pl10
 0C09FE7A pl10_sp94 pl10
-0C09FEC2 pl16_ex pl10
+0C09FEC2 pl10_spa pl10
 0C09FEFC pl10_spa0 pl10
 0C09FF44 pl10_spa1 pl10
 0C09FFC6 pl10_spa2 pl10
@@ -4231,7 +4231,7 @@
 0C0A02DC pl10_spb4 pl10
 0C0A02FE pl10_spb5 pl10
 0C0A0354 pl10_nage
-0C0A0388 pl16_catch0 pl10
+0C0A0388 pl10_nage0 pl10
 0C0A03F8 pl10_nage1 pl10
 0C0A0490 pl10_nage2 pl10
 0C0A04B6 pl10_jnage0 pl10
@@ -4282,7 +4282,7 @@
 0C0A1258 cmd_aoihana_ck pl11
 0C0A12F6 cmd_provoke_ck pl11
 0C0A135C em11_special_ck
-0C0A13AE pl17_sp_atck
+0C0A13AE pl11_special
 0C0A13C2 pl11_sp0 pl11
 0C0A13D2 pl11_sp00 pl11
 0C0A146C pl11_sp01 pl11
@@ -4300,7 +4300,7 @@
 0C0A1718 pl11_sp31 pl11
 0C0A1774 pl11_sp32 pl11
 0C0A17B2 pl11_sp33 pl11
-0C0A17CE pl17_aoibana pl11
+0C0A17CE pl11_sp4 pl11
 0C0A1820 pl11_sp40 pl11
 0C0A1876 pl11_sp41 pl11
 0C0A188C pl11_sp410 pl11
@@ -4370,7 +4370,7 @@
 0C0A2C22 pl12_nml_p02 pl12
 0C0A2CAC pl12_nml_k00 pl12
 0C0A2D04 pl12_sit_p00 pl12
-0C0A2D58 pl18_atck_cp2 pl12
+0C0A2D58 pl12_sit_p02 pl12
 0C0A2D74 pl12_sit_k00 pl12
 0C0A2DAA pl12_jatck_set
 0C0A2E78 pl12_special_ck
@@ -4383,15 +4383,15 @@
 0C0A31A8 cmd_cshoot_ck pl12
 0C0A31FA cmd_provoke_ck pl12
 0C0A3260 em12_special_ck
-0C0A32B2 pl18_sp_atck
+0C0A32B2 pl12_special
 0C0A32C6 pl12_sp0 pl12
 0C0A32D6 pl12_sp00 pl12
 0C0A32FE pl12_sp01 pl12
-0C0A332C pl18_knuckle pl12
+0C0A332C pl12_sp1 pl12
 0C0A3368 pl12_sp10 pl12
 0C0A33D8 pl12_sp11 pl12
 0C0A3408 pl12_sp12 pl12
-0C0A3454 pl18_tackle pl12
+0C0A3454 pl12_sp2 pl12
 0C0A34A4 pl12_sp20 pl12
 0C0A3516 pl12_sp21 pl12
 0C0A357C pl12_sp22 pl12
@@ -4421,7 +4421,7 @@
 0C0A3CAC pl12_sp72 pl12
 0C0A3CE6 pl12_sp73 pl12
 0C0A3D28 pl12_sp74 pl12
-0C0A3D8A pl18_wave2 pl12
+0C0A3D8A pl12_sp8 pl12
 0C0A3DE4 pl12_sp80 pl12
 0C0A3E18 pl12_sp81 pl12
 0C0A3E46 pl12_sp9 pl12
@@ -4430,7 +4430,7 @@
 0C0A3F14 pl12_sp92 pl12
 0C0A3F7E pl12_sp93 pl12
 0C0A3FC4 pl12_nage
-0C0A3FF8 pl18_catch0 pl12
+0C0A3FF8 pl12_nage0 pl12
 0C0A4064 pl12_nage1 pl12
 0C0A40A4 pl12_nage2 pl12
 0C0A40DC pl12_jnage0 pl12
@@ -4467,9 +4467,9 @@
 0C0A4ABC com_hien_ck pl13
 0C0A4B34 com_koou_ck2 pl13
 0C0A4BD0 com_provoke_ck pl13
-0C0A4C12 pl19_sp_atck
-0C0A4C26 pl19_cpu_sp_atck
-0C0A4C2A pl19_haoh pl13
+0C0A4C12 pl13_special
+0C0A4C26 em13_special
+0C0A4C2A pl13_sp0 pl13
 0C0A4C6C pl13_sp00 pl13
 0C0A4C96 pl13_sp01 pl13
 0C0A4CC8 pl13_sp02 pl13
@@ -4490,14 +4490,14 @@
 0C0A50A0 pl13_sp31 pl13
 0C0A50E2 pl13_sp32 pl13
 0C0A511A pl13_sp33 pl13
-0C0A5164 pl19_hien pl13
+0C0A5164 pl13_sp4 pl13
 0C0A51C0 pl13_sp40 pl13
 0C0A524C pl13_sp41 pl13
 0C0A5292 pl13_sp42 pl13
 0C0A5364 pl13_sp43 pl13
 0C0A5376 pl13_sp44 pl13
 0C0A53DE pl13_sp45 pl13
-0C0A53F6 pl19_mouko pl13
+0C0A53F6 pl13_sp5 pl13
 0C0A5440 pl13_sp50 pl13
 0C0A54CE pl13_sp51 pl13
 0C0A5548 pl13_sp52 pl13
@@ -4555,7 +4555,7 @@
 0C0A6320 pl14_appear
 0C0A6378 pl14_appear0 pl14
 0C0A6386 pl14_appear1 pl14
-0C0A63BE pl20_appear0_0 pl14
+0C0A63BE pl14_appear020 pl14
 0C0A640C pl14_appear021 pl14
 0C0A6444 pl14_appear220 pl14
 0C0A6452 pl14_appear221 pl14
@@ -4579,7 +4579,7 @@
 0C0A6C08 cmd_benisuzaku_ck pl14
 0C0A6C70 cmd_provoke_ck pl14
 0C0A6CB2 em14_special_ck
-0C0A6D50 pl20_sp_atck
+0C0A6D50 pl14_special
 0C0A6D64 pl14_sp0 pl14
 0C0A6D74 pl14_sp00 pl14
 0C0A6D9A pl14_sp01 pl14
@@ -4608,7 +4608,7 @@
 0C0A748C pl14_sp61 pl14
 0C0A74B8 pl14_sp62 pl14
 0C0A74F8 pl14_sp63 pl14
-0C0A7536 pl20_ryuuenjin pl14
+0C0A7536 pl14_sp7 pl14
 0C0A758C pl14_sp70 pl14
 0C0A75DE pl14_sp71 pl14
 0C0A7636 pl14_sp8 pl14
@@ -4632,7 +4632,7 @@
 0C0A7C7C pl14_nage0 pl14
 0C0A7CFC pl14_nage1 pl14
 0C0A7D5E pl14_nage2 pl14
-0C0A7D9C pl20_jcatch0 pl14
+0C0A7D9C pl14_jnage0 pl14
 0C0A7DD8 pl14_jnage1 pl14
 0C0A7E54 pl14_jnage2 pl14
 0C0A7E6E pl14_jnage3 pl14
@@ -4678,7 +4678,7 @@
 0C0A919C pl15_sp22 pl15
 0C0A921C pl15_sp23 pl15
 0C0A9252 pl15_sp24 pl15
-0C0A926E pl21_haki pl15
+0C0A926E pl15_sp3 pl15
 0C0A92A0 pl15_sp30 pl15
 0C0A92E4 pl15_sp31 pl15
 0C0A941E pl15_sp4 pl15
@@ -4712,7 +4712,7 @@
 0C0A9DD8 pl15_sp84 pl15
 0C0A9E4E pl15_sp85 pl15
 0C0A9E7C pl15_sp8_g pl15
-0C0A9ECA pl21_tenbu pl15
+0C0A9ECA pl15_spa pl15
 0C0A9F18 pl15_spa0 pl15
 0C0A9F3E pl15_spa1 pl15
 0C0A9F70 pl15_spa2 pl15
@@ -4785,7 +4785,7 @@
 0C0AB4E8 pl16_sp15 pl16
 0C0AB548 pl16_sp16 pl16
 0C0AB56E pl16_atemi_set
-0C0AB5EC pl22_shippu pl16
+0C0AB5EC pl16_sp2 pl16
 0C0AB5FC pl16_sp20 pl16
 0C0AB654 pl16_sp21 pl16
 0C0AB6F8 pl16_sp22 pl16
@@ -4806,14 +4806,14 @@
 0C0ABB8E pl16_sp6 pl16
 0C0ABB9E pl16_sp60 pl16
 0C0ABBF8 pl16_sp61 pl16
-0C0ABC3E pl22_deadly pl16
+0C0ABC3E pl16_sp7 pl16
 0C0ABC4E pl16_sp70 pl16
 0C0ABC86 pl16_sp71 pl16
 0C0ABCB8 pl16_sp72 pl16
 0C0ABCE6 pl16_sp73 pl16
 0C0ABD6E pl16_sp74 pl16
 0C0ABDD4 pl16_sp75 pl16
-0C0ABE60 pl22_deadly_end pl16
+0C0ABE60 pl16_sp8 pl16
 0C0ABE70 pl16_sp80 pl16
 0C0ABEB0 pl16_sp81 pl16
 0C0ABEF0 pl16_sp9 pl16
@@ -4844,7 +4844,7 @@
 0C0AC554 vs12_appear3 pl17
 0C0AC586 vs12_appear4 pl17
 0C0AC5CC vs24_appear0 pl17
-0C0AC5DE pl23_appear36_1 pl17
+0C0AC5DE vs24_appear1 pl17
 0C0AC600 vs24_appear2 pl17
 0C0AC67C pl17_nml_p00 pl17
 0C0AC712 pl17_nml_k00 pl17
@@ -4868,7 +4868,7 @@
 0C0ACF78 pl17_sp10 pl17
 0C0ACFBC pl17_sp11 pl17
 0C0ACFF6 pl17_sp12 pl17
-0C0AD022 pl23_sadomazo pl17
+0C0AD022 pl17_sp2 pl17
 0C0AD064 pl17_sp20 pl17
 0C0AD0A2 pl17_sp21 pl17
 0C0AD0DE pl17_sp23 pl17
@@ -4885,7 +4885,7 @@
 0C0AD370 pl17_sp51 pl17
 0C0AD408 pl17_sp52 pl17
 0C0AD45A pl17_sp53 pl17
-0C0AD4FE pl23_baigaeshi pl17
+0C0AD4FE pl17_sp6 pl17
 0C0AD530 pl17_sp60 pl17
 0C0AD56E pl17_sp61 pl17
 0C0AD660 pl17_sp62 pl17
@@ -4930,7 +4930,7 @@
 0C0AE46E pl17_spa_L1 pl17
 0C0AE482 pl17_spa_L10 pl17
 0C0AE52A pl17_spa_L11 pl17
-0C0AE5DC pl23_drill_m pl17
+0C0AE5DC pl17_spa_L2 pl17
 0C0AE628 pl17_spa_L20 pl17
 0C0AE718 pl17_spa_L21 pl17
 0C0AE7C8 pl17_spa_L22 pl17
@@ -4944,8 +4944,8 @@
 0C0AEBF4 pl17_spb1 pl17
 0C0AECC4 pl17_nage0 pl17
 0C0AECD2 pl17_nage1 pl17
-0C0AED24 pl23_catch_end pl17
-0C0AED2A pl23_catch1_0 pl17
+0C0AED24 pl17_nage2 pl17
+0C0AED2A pl17_Knage0 pl17
 0C0AED7C pl17_Knage1 pl17
 0C0AEDBC pl17_Knage2 pl17
 0C0AEDFC pl17_jnage0 pl17
@@ -4972,7 +4972,7 @@
 0C0AF724 cmd_dr_bomb_ck pl18
 0C0AF776 cmd_g_bomb_ck pl18
 0C0AF7FC cmd_sdrop_k_ck pl18
-0C0AF91C drop_lv pl18
+0C0AF91C sdropK_lv_ck pl18
 0C0AF95E cmd_poison_ck pl18
 0C0AF9B6 cmd_rally_ck pl18
 0C0AFA26 cmd_combi_ck pl18
@@ -4989,13 +4989,13 @@
 0C0AFD06 pl18_sp12 pl18
 0C0AFD34 pl18_sp13 pl18
 0C0AFD60 pl18_sp14 pl18
-0C0AFD90 pl24_chouhatsu pl18
+0C0AFD90 pl18_sp2 pl18
 0C0AFDCC pl18_sp20 pl18
 0C0AFDF6 pl18_sp3 pl18
 0C0AFE06 pl18_sp30 pl18
 0C0AFE60 pl18_sp31 pl18
 0C0AFE8E pl18_sp32 pl18
-0C0AFEC0 pl24_drop pl18
+0C0AFEC0 pl18_sp4 pl18
 0C0AFF0C pl18_sp40 pl18
 0C0AFFA0 pl18_sp41 pl18
 0C0B0024 pl18_sp42 pl18
@@ -5062,8 +5062,8 @@
 0C0B1352 pl18_spe0 pl18
 0C0B1394 pl18_nage0 pl18
 0C0B13DC pl18_nage1 pl18
-0C0B143C pl18_K_nage1 pl18
-0C0B1464 pl24_catch1_1 pl18
+0C0B143C pl18_K_nage0 pl18
+0C0B1464 pl18_K_nage1 pl18
 0C0B152C pl18_K_nage2 pl18
 0C0B1604 pl19_init
 0C0B1620 pl19_win0 pl19
@@ -5091,7 +5091,7 @@
 0C0B1F84 cmd_gpress_ck pl19
 0C0B1FD6 cmd_reppu_ck pl19
 0C0B2058 cmd_provoke_ck pl19
-0C0B2110 pl25_reppu pl19
+0C0B2110 pl19_sp0 pl19
 0C0B2144 pl19_sp00 pl19
 0C0B216A pl19_sp01 pl19
 0C0B21A2 pl19_sp1 pl19
@@ -5208,7 +5208,7 @@
 0C0B4BA8 pl1a_sp36 pl1a
 0C0B4C38 pl1a_sp37 pl1a
 0C0B4C8C pl1a_sp38 pl1a
-0C0B4D14 pl26_sp4 pl1a
+0C0B4D14 pl1a_sp4 pl1a
 0C0B4D5C pl1a_sp40 pl1a
 0C0B4DFC pl1a_sp41 pl1a
 0C0B4FA0 pl1a_sp42 pl1a
@@ -5304,7 +5304,7 @@
 0C0B74F6 com_sp_elect_ck pl1b
 0C0B7552 com_sp_provoke_ck pl1b
 0C0B75C4 em1b_special_ck
-0C0B761C pl27_sp_atck
+0C0B761C pl1b_special
 0C0B7630 pl1b_sp0 pl1b
 0C0B7640 pl1b_sp00 pl1b
 0C0B7666 pl1b_sp01 pl1b
@@ -5345,11 +5345,11 @@
 0C0B7F70 pl1b_sp74 pl1b
 0C0B8054 pl1b_sp75 pl1b
 0C0B80A4 pl1b_sp76 pl1b
-0C0B80D0 pl27_sp8 pl1b
+0C0B80D0 pl1b_sp8 pl1b
 0C0B810C pl1b_sp80 pl1b
 0C0B8176 pl1b_sp81 pl1b
 0C0B81AA pl1b_sp82 pl1b
-0C0B8204 pl27_sp9 pl1b
+0C0B8204 pl1b_sp9 pl1b
 0C0B8258 pl1b_sp90 pl1b
 0C0B8278 pl1b_sp91 pl1b
 0C0B831C pl1b_sp92 pl1b
@@ -5365,7 +5365,7 @@
 0C0B872A pl1b_spb2 pl1b
 0C0B877E pl1b_nage
 0C0B87BA pl1b_nage0 pl1b
-0C0B87E4 pl27_catch2 pl1b
+0C0B87E4 pl1b_nage2 pl1b
 0C0B8848 pl1b_nage3 pl1b
 0C0B889A pl1b_nage4 pl1b
 0C0B88F0 pl1b_nage5 pl1b
@@ -5374,7 +5374,7 @@
 0C0B8998 pl1b_jnage1 pl1b
 0C0B89D6 pl1b_jnage2 pl1b
 0C0B8A00 pl1b_jnage3 pl1b
-0C0B8A84 pl27_jcatch4 pl1b
+0C0B8A84 pl1b_jnage4 pl1b
 0C0B8B0C pl1b_jnage5 pl1b
 0C0B8B72 pl1b_jnage6 pl1b
 0C0B8BFC pl1c_init
@@ -5405,7 +5405,7 @@
 0C0B9612 com_sp_haou_ck pl1c
 0C0B9676 com_sp_hien_p_ck pl1c
 0C0B9700 com_sp_hien_k_ck pl1c
-0C0B97CA pl28_sp0 pl1c
+0C0B97CA pl1c_sp0 pl1c
 0C0B9804 pl1c_sp00 pl1c
 0C0B9878 pl1c_sp01 pl1c
 0C0B98B4 pl1c_sp02 pl1c
@@ -5461,7 +5461,7 @@
 0C0BABB8 pl1c_sp99 pl1c
 0C0BABEE pl1c_sp9a pl1c
 0C0BAC48 pl1c_spa pl1c
-0C0BAC58 pl28_ex0 pl1c
+0C0BAC58 pl1c_spa0 pl1c
 0C0BACF0 pl1c_spa1 pl1c
 0C0BAD58 pl1c_spa2 pl1c
 0C0BADB0 pl1c_spa3 pl1c
@@ -5470,7 +5470,7 @@
 0C0BAED0 pl1c_nage3 pl1c
 0C0BAF60 pl1c_nage4 pl1c
 0C0BAFE2 pl1c_nage5 pl1c
-0C0BB034 pl28_catch6 pl1c
+0C0BB034 pl1c_nage6 pl1c
 0C0BB090 pl1c_jnage0 pl1c
 0C0BB0BC pl1c_jnage1 pl1c
 0C0BB120 pl1c_jnage2 pl1c
@@ -5520,7 +5520,7 @@
 0C0BC190 pl1d_sp3 pl1d
 0C0BC1A0 pl1d_sp30 pl1d
 0C0BC22A pl1d_sp31 pl1d
-0C0BC25A pl29_sp4 pl1d
+0C0BC25A pl1d_sp4 pl1d
 0C0BC2A8 pl1d_sp40 pl1d
 0C0BC32A pl1d_sp41 pl1d
 0C0BC3DC pl1d_sp42 pl1d
@@ -5605,7 +5605,7 @@
 0C0BE1FC pl1e_sp11 pl1e
 0C0BE254 pl1e_sp12 pl1e
 0C0BE2C6 pl1e_sp13 pl1e
-0C0BE300 pl30_sp2 pl1e
+0C0BE300 pl1e_sp2 pl1e
 0C0BE344 pl1e_sp20 pl1e
 0C0BE382 pl1e_sp21 pl1e
 0C0BE3B6 pl1e_sp22 pl1e
@@ -5615,7 +5615,7 @@
 0C0BE50A pl1e_sp3 pl1e
 0C0BE51A pl1e_sp30 pl1e
 0C0BE542 pl1e_sp31 pl1e
-0C0BE566 pl30_sp4 pl1e
+0C0BE566 pl1e_sp4 pl1e
 0C0BE576 pl1e_sp40 pl1e
 0C0BE5C8 pl1e_sp41 pl1e
 0C0BE62A pl1e_sp42 pl1e
@@ -5632,11 +5632,11 @@
 0C0BEBC8 pl1e_sp64 pl1e
 0C0BEC18 pl1e_sp65 pl1e
 0C0BEC36 pl1e_sp66 pl1e
-0C0BEC6A pl30_sp7 pl1e
+0C0BEC6A pl1e_sp7 pl1e
 0C0BECA8 pl1e_sp70 pl1e
 0C0BED28 pl1e_sp71 pl1e
 0C0BED9A pl1e_sp72 pl1e
-0C0BEDD4 pl30_sp8 pl1e
+0C0BEDD4 pl1e_sp8 pl1e
 0C0BEE34 pl1e_sp80 pl1e
 0C0BEEA0 pl1e_sp81 pl1e
 0C0BEF0C pl1e_sp82 pl1e
@@ -5676,7 +5676,7 @@
 0C0BF9A6 chiten_mv00 pl1e
 0C0BFA80 chiten_mv01 pl1e
 0C0BFAC6 pl1e_rate_sub
-0C0BFB0E pl30_dir_get
+0C0BFB0E pl1e_get_dir
 0C0BFBC0 pl1f_init
 0C0BFBDC pl1f_win0 pl1f
 0C0BFBFA pl1f_win1 pl1f
@@ -5700,29 +5700,29 @@
 0C0C0488 pl1f_sp0 pl1f
 0C0C0498 pl1f_sp00 pl1f
 0C0C0538 pl1f_sp01 pl1f
-0C0C05A8 pl31_oniyaki2 pl1f
+0C0C05A8 pl1f_sp02 pl1f
 0C0C0610 pl1f_sp03 pl1f
-0C0C066C pl31_yamibarai pl1f
+0C0C066C pl1f_sp1 pl1f
 0C0C067C pl1f_sp10 pl1f
 0C0C06A4 pl1f_sp11 pl1f
-0C0C06D2 pl31_chouhatsu pl1f
+0C0C06D2 pl1f_sp2 pl1f
 0C0C06E2 pl1f_sp20 pl1f
-0C0C070C pl31_kuzukaze pl1f
-0C0C0728 pl31_kuzukaze0 pl1f
+0C0C070C pl1f_sp3 pl1f
+0C0C0728 pl1f_sp30 pl1f
 0C0C0784 pl1f_sp31 pl1f
 0C0C07E0 pl1f_sp32 pl1f
 0C0C081E pl1f_sp33 pl1f
-0C0C083A pl31_aoibana pl1f
+0C0C083A pl1f_sp4 pl1f
 0C0C084A pl1f_sp40 pl1f
-0C0C08A0 pl31_aoibana1 pl1f
+0C0C08A0 pl1f_sp41 pl1f
 0C0C08F8 pl1f_sp410 pl1f
 0C0C091E pl1f_sp411 pl1f
 0C0C094A pl1f_sp412 pl1f
-0C0C09BE pl31_aoibana2 pl1f
+0C0C09BE pl1f_sp42 pl1f
 0C0C09D4 pl1f_sp420 pl1f
 0C0C0A1C pl1f_sp421 pl1f
 0C0C0A48 pl1f_sp422 pl1f
-0C0C0ABA pl31_aoibana3 pl1f
+0C0C0ABA pl1f_sp43 pl1f
 0C0C0AD0 pl1f_sp430 pl1f
 0C0C0AF4 pl1f_sp431 pl1f
 0C0C0B6C pl1f_sp432 pl1f
@@ -5744,15 +5744,15 @@
 0C0C1116 pl1f_sp65 pl1f
 0C0C1294 pl1f_sp66 pl1f
 0C0C12F0 pl1f_sp67 pl1f
-0C0C13F4 pl31_sa7 pl1f
+0C0C13F4 pl1f_sp7 pl1f
 0C0C1404 pl1f_sp70 pl1f
 0C0C1436 pl1f_sp71 pl1f
 0C0C1464 pl1f_sp72 pl1f
 0C0C1576 pl1f_sp73 pl1f
 0C0C1628 pl1f_sp74 pl1f
 0C0C164A pl1f_sp75 pl1f
-0C0C16AC pl31_ex pl1f
-0C0C16BC pl31_ex0 pl1f
+0C0C16AC pl1f_sp8 pl1f
+0C0C16BC pl1f_sp80 pl1f
 0C0C16F8 pl1f_nage0 pl1f
 0C0C1774 pl1f_nage1 pl1f
 0C0C17E8 pl20_init
@@ -5774,12 +5774,12 @@
 0C0C1F78 cmd_gdss_ck pl20
 0C0C1FCA cmd_gdsu_ck pl20
 0C0C2040 cmd_head_ck pl20
-0C0C2092 turn_lmp_ck pl20
-0C0C20F0 cmd_trnp_lmp pl20
-0C0C2174 cmd_trnp_lhp pl20
-0C0C21D2 cmd_trnp_mhp pl20
-0C0C2230 cmd_trnp_lmk pl20
-0C0C22B0 cmd_trnp_lhk pl20
+0C0C2092 cmd_trnp_lmp pl20
+0C0C20F0 cmd_trnp_lhp pl20
+0C0C2174 cmd_trnp_mhp pl20
+0C0C21D2 cmd_trnp_lmk pl20
+0C0C2230 cmd_trnp_lhk pl20
+0C0C22B0 cmd_trnp_mhk pl20
 0C0C230E cmd_provoke_hk pl20
 0C0C23D8 pl20_sp0 pl20
 0C0C23E8 pl20_sp00 pl20
@@ -5800,13 +5800,13 @@
 0C0C2906 pl20_sp61 pl20
 0C0C292E pl20_sp62 pl20
 0C0C2956 pl20_sp63 pl20
-0C0C297E pl32_gigaton pl20
+0C0C297E pl20_sp7 pl20
 0C0C29B4 pl20_sp70 pl20
 0C0C29FC pl20_sp71 pl20
 0C0C2A2A pl20_sp72 pl20
 0C0C2A58 pl20_sp73 pl20
 0C0C2AB4 pl20_sp74 pl20
-0C0C2AD4 pl32_buffalo pl20
+0C0C2AD4 pl20_sp8 pl20
 0C0C2B24 pl20_sp80 pl20
 0C0C2B6A pl20_sp81 pl20
 0C0C2B98 pl20_sp82 pl20
@@ -5822,10 +5822,10 @@
 0C0C2E8C pl20_spc3 pl20
 0C0C2F0E pl20_nage0 pl20
 0C0C2F1C pl20_nage1 pl20
-0C0C2FA8 pl32_catch0_2 pl20
-0C0C2FCE pl32_catch0_3 pl20
-0C0C304A pl32_catch0_4 pl20
-0C0C306E pl32_catch1_0 pl20
+0C0C2FA8 pl20_catch0_2 pl20
+0C0C2FCE pl20_catch0_3 pl20
+0C0C304A pl20_catch0_4 pl20
+0C0C306E pl20_nage10 pl20
 0C0C30C4 pl20_nage11 pl20
 0C0C31A4 pl21_init
 0C0C31B8 pl21_win0 pl21
@@ -5844,13 +5844,13 @@
 0C0C34A8 vs22_appear0 pl21
 0C0C34BA vs22_appear1 pl21
 0C0C358A pl21_nml_p00 pl21
-0C0C35DE pl33_atck_p1 pl21
+0C0C35DE pl21_nml_p01 pl21
 0C0C35E4 pl21_nml_k00 pl21
-0C0C3636 pl33_atck_k1 pl21
+0C0C3636 pl21_nml_k01 pl21
 0C0C3654 pl21_sit_p00 pl21
-0C0C3688 pl33_atck_cp1 pl21
+0C0C3688 pl21_sit_p01 pl21
 0C0C368E pl21_sit_k00 pl21
-0C0C36C2 pl33_atck_ck1 pl21
+0C0C36C2 pl21_sit_k01 pl21
 0C0C37EE cmd_sp_hadou_ck pl21
 0C0C3852 cmd_sp_syoryu_ck pl21
 0C0C3934 cmd_burai_ck pl21
@@ -5881,7 +5881,7 @@
 0C0C41CA pl21_sp41 pl21
 0C0C41F8 pl21_sp42 pl21
 0C0C4226 pl21_sp43 pl21
-0C0C426C pl33_rekka pl21
+0C0C426C pl21_sp5 pl21
 0C0C42C0 pl21_sp50 pl21
 0C0C4302 pl21_sp51 pl21
 0C0C4330 pl21_sp52 pl21
@@ -5899,11 +5899,11 @@
 0C0C467C pl21_sp74 pl21
 0C0C46D8 pl21_sp75 pl21
 0C0C470E pl21_sp76 pl21
-0C0C4764 pl33_roll pl21
+0C0C4764 pl21_sp8 pl21
 0C0C47B8 pl21_sp80 pl21
 0C0C4812 pl21_sp81 pl21
 0C0C4878 pl21_sp82 pl21
-0C0C489E pl33_jdanku pl21
+0C0C489E pl21_spa pl21
 0C0C48E4 pl21_spa0 pl21
 0C0C496A pl21_spa1 pl21
 0C0C49BE pl21_spb pl21
@@ -5957,7 +5957,7 @@
 0C0C5C3C pl22_sp01 pl22
 0C0C5C70 pl22_sp02 pl22
 0C0C5CA6 pl22_sp03 pl22
-0C0C5D0A pl34_hurricane pl22
+0C0C5D0A pl22_sp1 pl22
 0C0C5D68 pl22_sp10 pl22
 0C0C5D90 pl22_sp11 pl22
 0C0C5DDE pl22_sp2 pl22
@@ -5965,7 +5965,7 @@
 0C0C5EB8 pl22_sp21 pl22
 0C0C5ED2 pl22_sp22 pl22
 0C0C5F60 pl22_sp23 pl22
-0C0C5FBE pl34_screw pl22
+0C0C5FBE pl22_sp3 pl22
 0C0C5FF8 pl22_sp30 pl22
 0C0C601E pl22_sp31 pl22
 0C0C604C pl22_sp32 pl22
@@ -5981,7 +5981,7 @@
 0C0C63C8 pl22_sp47 pl22
 0C0C6438 pl22_sp5 pl22
 0C0C6448 pl22_sp50 pl22
-0C0C6472 pl34_bakuretsu pl22
+0C0C6472 pl22_sp6 pl22
 0C0C64BC pl22_sp60 pl22
 0C0C6508 pl22_sp61 pl22
 0C0C6562 pl22_sp62 pl22
@@ -5997,15 +5997,15 @@
 0C0C6982 pl22_sp83 pl22
 0C0C69D8 pl22_sp84 pl22
 0C0C6A1A pl22_sp9 pl22
-0C0C6A2A pl34_ex0 pl22
+0C0C6A2A pl22_sp90 pl22
 0C0C6A8C pl22_sp91 pl22
 0C0C6ABA pl22_sp92 pl22
 0C0C6AE2 pl22_sp93 pl22
 0C0C6B68 pl22_nage0 pl22
 0C0C6B80 pl22_nage1 pl22
 0C0C6B9A pl22_nage2 pl22
-0C0C6C02 pl22_K_nage1 pl22
-0C0C6C2A pl34_catch_h1 pl22
+0C0C6C02 pl22_K_nage0 pl22
+0C0C6C2A pl22_K_nage1 pl22
 0C0C6CB2 pl22_K_nage2 pl22
 0C0C6D38 pl23_init
 0C0C6D4E pl23_win0 pl23
@@ -6050,10 +6050,10 @@
 0C0C7B08 pl23_sp21 pl23
 0C0C7B42 pl23_sp22 pl23
 0C0C7B66 pl23_sp23 pl23
-0C0C7BB2 pl35_repel pl23
+0C0C7BB2 pl23_sp3 pl23
 0C0C7BC2 pl23_sp30 pl23
 0C0C7C18 pl23_sp31 pl23
-0C0C7CC0 pl35_spin pl23
+0C0C7CC0 pl23_sp4 pl23
 0C0C7CD0 pl23_sp40 pl23
 0C0C7D34 pl23_sp41 pl23
 0C0C7DE6 pl23_sp42 pl23
@@ -6084,7 +6084,7 @@
 0C0C8464 pl23_nage2 pl23
 0C0C8478 pl23_nage3 pl23
 0C0C84D0 pl23_nage4 pl23
-0C0C852A pl35_voice_clear pl23
+0C0C852A pl23_se_init pl23
 0C0C8534 pl23_se_set pl23
 0C0C8580 pl24_init
 0C0C8596 pl24_win0 pl24
@@ -6097,24 +6097,24 @@
 0C0C8736 pl24_appear2 pl24
 0C0C875E vs17_appear0 pl24
 0C0C876C vs17_appear1 pl24
-0C0C87A4 pl36_appear40_0 pl24
+0C0C87A4 vs28_appear0 pl24
 0C0C87E4 vs28_appear1 pl24
 0C0C8804 vs28_appear2 pl24
 0C0C882C vs28_appear3 pl24
-0C0C88BC pl36_atck_p0 pl24
-0C0C8946 pl36_atck_p1 pl24
+0C0C88BC pl24_nml_p00 pl24
+0C0C8946 pl24_nml_p01 pl24
 0C0C894C pl24_nml_p02 pl24
 0C0C89F4 pl24_nml_p03 pl24
 0C0C8AA8 pl24_nml_p04 pl24
 0C0C8BCE pl24_nml_p05 pl24
 0C0C8BFE pl24_nml_p06 pl24
 0C0C8C12 pl24_nml_k00 pl24
-0C0C8CBC pl36_atck_k1 pl24
+0C0C8CBC pl24_nml_k01 pl24
 0C0C8CC2 pl24_nml_k02 pl24
 0C0C8CF6 pl24_sit_p00 pl24
-0C0C8D2C pl36_atck_cp1 pl24
+0C0C8D2C pl24_sit_p01 pl24
 0C0C8D32 pl24_sit_k00 pl24
-0C0C8D68 pl36_atck_ck1 pl24
+0C0C8D68 pl24_sit_k01 pl24
 0C0C8EF6 cmd_sp_ranbu_ck pl24
 0C0C8F52 cmd_sp_kick_ck pl24
 0C0C8FAE cmd_sp_izuna_ck pl24
@@ -6156,9 +6156,9 @@
 0C0CA13C pl24_sp26 pl24
 0C0CA1A2 pl24_sp27 pl24
 0C0CA1F2 pl24_sp28 pl24
-0C0CA21E pl36_fly_r pl24
-0C0CA278 pl36_fly_l pl24
-0C0CA288 pl36_fly_set pl24
+0C0CA21E kabe_jmp_set_R pl24
+0C0CA278 kabe_jmp_set_L pl24
+0C0CA288 kabe_jmp_set pl24
 0C0CA2BC pl24_sp3 pl24
 0C0CA2CC pl24_sp30 pl24
 0C0CA390 pl24_sp31 pl24
@@ -6169,7 +6169,7 @@
 0C0CA5A4 pl24_sp36 pl24
 0C0CA63C pl24_sp37 pl24
 0C0CA6FE pl24_sp38 pl24
-0C0CA72E pl36_kk pl24
+0C0CA72E pl24_sp4 pl24
 0C0CA78C pl24_sp40 pl24
 0C0CA7BE pl24_sp41 pl24
 0C0CA812 pl24_sp42 pl24
@@ -6180,7 +6180,7 @@
 0C0CA948 pl24_sp52 pl24
 0C0CA990 pl24_sp53 pl24
 0C0CAA3A pl24_sp54 pl24
-0C0CAA8A pl36_rakuyo pl24
+0C0CAA8A pl24_sp6 pl24
 0C0CAA9A pl24_sp60 pl24
 0C0CAADC pl24_sp61 pl24
 0C0CAB24 pl24_sp62 pl24
@@ -6193,7 +6193,7 @@
 0C0CB06C pl24_sp69 pl24
 0C0CB1A0 pl24_sp6a pl24
 0C0CB21E pl24_sp6b pl24
-0C0CB26E pl36_sa_k pl24
+0C0CB26E pl24_sp7 pl24
 0C0CB27E pl24_sp70 pl24
 0C0CB2A4 pl24_sp71 pl24
 0C0CB314 pl24_sp72 pl24
@@ -6201,7 +6201,7 @@
 0C0CB38E pl24_sp74 pl24
 0C0CB448 pl24_sp75 pl24
 0C0CB4A2 pl24_sp76 pl24
-0C0CB4E8 pl36_chouhatsu pl24
+0C0CB4E8 pl24_sp8 pl24
 0C0CB4F8 pl24_sp80 pl24
 0C0CB52E pl24_sp81 pl24
 0C0CB594 pl24_sp9 pl24
@@ -6209,7 +6209,7 @@
 0C0CB5BC pl24_sp91 pl24
 0C0CB60C pl24_sp92 pl24
 0C0CB656 pl24_sp93 pl24
-0C0CB6A0 pl36_back_run pl24
+0C0CB6A0 pl24_spa pl24
 0C0CB6E4 pl24_spa0 pl24
 0C0CB736 pl24_spa1 pl24
 0C0CB7EE pl24_spa2 pl24
@@ -6221,10 +6221,10 @@
 0C0CB97C pl24_spa_set2 pl24
 0C0CB9E4 pl24_nage00 pl24
 0C0CBA24 pl24_nage01 pl24
-0C0CBA5E pl36_catch_h0 pl24
-0C0CBA84 pl36_catch_h1 pl24
-0C0CBAFC pl36_catch_h2 pl24
-0C0CBB44 pl36_catch_h3 pl24
+0C0CBA5E pl24_nage10 pl24
+0C0CBA84 pl24_nage11 pl24
+0C0CBAFC pl24_nage12 pl24
+0C0CBB44 pl24_nage13 pl24
 0C0CBB98 pl25_init
 0C0CBBAE pl25_win0 pl25
 0C0CBBC4 pl25_win1 pl25
@@ -6234,14 +6234,14 @@
 0C0CBC78 pl25_appear1 pl25
 0C0CBCE8 pl25_appear2 pl25
 0C0CBD70 pl25_nml_p00 pl25
-0C0CBDCA pl37_atck_p1 pl25
+0C0CBDCA pl25_nml_p01 pl25
 0C0CBDFC pl25_nml_k00 pl25
-0C0CBE48 pl37_atck_k1 pl25
+0C0CBE48 pl25_nml_k01 pl25
 0C0CBE4E pl25_nml_k02 pl25
 0C0CBEA8 pl25_sit_p00 pl25
-0C0CBEDE pl37_atck_cp1 pl25
+0C0CBEDE pl25_sit_p01 pl25
 0C0CBF00 pl25_sit_k00 pl25
-0C0CBF60 pl37_atck_ck1 pl25
+0C0CBF60 pl25_sit_k01 pl25
 0C0CC09A cmd_sp_three_ck pl25
 0C0CC0F8 cmd_sp_kick_ck pl25
 0C0CC1A4 cmd_sp_upper_ck pl25
@@ -6258,7 +6258,7 @@
 0C0CC736 pl25_sp10 pl25
 0C0CC75E pl25_sp11 pl25
 0C0CC78E pl25_sp12 pl25
-0C0CC7B0 pl37_air_cutter pl25
+0C0CC7B0 pl25_sp2 pl25
 0C0CC7F8 pl25_sp20 pl25
 0C0CC820 pl25_sp21 pl25
 0C0CC8A6 pl25_sp22 pl25
@@ -6266,12 +6266,12 @@
 0C0CC906 pl25_sp30 pl25
 0C0CC960 pl25_sp31 pl25
 0C0CC9D8 pl25_sp32 pl25
-0C0CCA42 pl37_kick pl25
+0C0CCA42 pl25_sp4 pl25
 0C0CCA94 pl25_sp40 pl25
 0C0CCAEE pl25_sp41 pl25
 0C0CCBCA pl25_sp42 pl25
 0C0CCC4A pl25_sp44 pl25
-0C0CCD30 pl37_sa_cutter pl25
+0C0CCD30 pl25_sp5 pl25
 0C0CCD40 pl25_sp50 pl25
 0C0CCD60 pl25_sp51 pl25
 0C0CCD8E pl25_sp52 pl25
@@ -6297,7 +6297,7 @@
 0C0CD5B0 pl25_sp8 pl25
 0C0CD5C0 pl25_sp80 pl25
 0C0CD648 pl25_sp81 pl25
-0C0CD674 pl37_sa_shot pl25
+0C0CD674 pl25_sp9 pl25
 0C0CD684 pl25_sp90 pl25
 0C0CD6AE pl25_sp91 pl25
 0C0CD6DC pl25_sp92 pl25
@@ -6326,15 +6326,15 @@
 0C0CDD6A pl26_appear1 pl26
 0C0CDD84 pl26_appear2 pl26
 0C0CDEAA pl26_nml_p00 pl26
-0C0CDF34 pl38_atck_p1 pl26
+0C0CDF34 pl26_nml_p01 pl26
 0C0CDF3A pl26_nml_p02 pl26
 0C0CDFB6 pl26_nml_k00 pl26
-0C0CE04C pl38_atck_k1 pl26
+0C0CE04C pl26_nml_k01 pl26
 0C0CE052 pl26_nml_k02 pl26
 0C0CE09C pl26_sit_p00 pl26
-0C0CE0D2 pl38_atck_cp1 pl26
+0C0CE0D2 pl26_sit_p01 pl26
 0C0CE0D8 pl26_sit_k00 pl26
-0C0CE130 pl38_atck_ck1 pl26
+0C0CE130 pl26_sit_k01 pl26
 0C0CE136 pl26_jatck00 pl26
 0C0CE1AE pl26_jatck01 pl26
 0C0CE39E cmd_sp_bit_ck pl26
@@ -6347,10 +6347,10 @@
 0C0CE6DE cmd_through_ck pl26
 0C0CE758 cmd_arrow_ck pl26
 0C0CE7A2 cmd_provoke_ck pl26
-0C0CE8DA pl38_ball pl26
+0C0CE8DA pl26_sp0 pl26
 0C0CE8EA pl26_sp00 pl26
 0C0CE912 pl26_sp01 pl26
-0C0CE978 pl38_sword pl26
+0C0CE978 pl26_sp1 pl26
 0C0CE988 pl26_sp10 pl26
 0C0CEA18 pl26_sp11 pl26
 0C0CEB26 pl26_sp12 pl26
@@ -6367,7 +6367,7 @@
 0C0CEEE8 pl26_sp31 pl26
 0C0CEF28 pl26_sp32 pl26
 0C0CEFB4 pl26_sp33 pl26
-0C0CEFE4 pl38_throw pl26
+0C0CEFE4 pl26_sp4 pl26
 0C0CEFF4 pl26_sp40 pl26
 0C0CF040 pl26_sp41 pl26
 0C0CF0C0 pl26_sp42 pl26
@@ -6383,7 +6383,7 @@
 0C0CF42C pl26_sp63 pl26
 0C0CF50E pl26_sp64 pl26
 0C0CF536 pl26_sp65 pl26
-0C0CF58E pl38_bit_shoot pl26
+0C0CF58E pl26_sp7 pl26
 0C0CF59E pl26_sp70 pl26
 0C0CF624 pl26_sp71 pl26
 0C0CF6DC pl26_sp72 pl26
@@ -6408,10 +6408,10 @@
 0C0CFDE0 pl26_nage0 pl26
 0C0CFE2A pl26_nage1 pl26
 0C0CFE84 pl26_nage2 pl26
-0C0CFEAA pl38_catch_j0 pl26
+0C0CFEAA pl26_jnage0 pl26
 0C0CFEDC pl26_jnage1 pl26
 0C0CFF30 pl26_jnage2 pl26
-0C0CFF74 pl38_catch_j3 pl26
+0C0CFF74 pl26_jnage3 pl26
 0C0CFFC8 pl27_init
 0C0CFFE4 pl27_win0 pl27
 0C0CFFFA pl27_win1 pl27
@@ -6450,23 +6450,23 @@
 0C0D0B10 cmd_hisyo_ck pl27
 0C0D0B98 cmd_kuretu_ck pl27
 0C0D0C02 cmd_provoke_ck pl27
-0C0D0D30 pl39_renda pl27
+0C0D0D30 pl27_sp0 pl27
 0C0D0D40 pl27_sp00 pl27
 0C0D0D78 pl27_sp01 pl27
 0C0D0DD4 pl27_sp02 pl27
-0C0D0E7E pl39_roll pl27
+0C0D0E7E pl27_sp1 pl27
 0C0D0E8E pl27_sp10 pl27
 0C0D0F2C pl27_sp11 pl27
-0C0D0F60 pl39_throw pl27
+0C0D0F60 pl27_sp2 pl27
 0C0D0F70 pl27_sp20 pl27
 0C0D0F7E pl27_sp21 pl27
 0C0D102C pl27_sp22 pl27
 0C0D10D8 pl27_sp23 pl27
-0C0D10EC pl39_sp3 pl27
+0C0D10EC pl27_sp3 pl27
 0C0D10FC pl27_sp30 pl27
 0C0D111E pl27_sp4 pl27
 0C0D112E pl27_sp40 pl27
-0C0D1150 pl39_sp5 pl27
+0C0D1150 pl27_sp5 pl27
 0C0D1198 pl27_sp50 pl27
 0C0D11BA pl27_sp6 pl27
 0C0D11CA pl27_sp60 pl27
@@ -6487,9 +6487,9 @@
 0C0D17B8 pl27_sp71 pl27
 0C0D17E6 pl27_sp72 pl27
 0C0D1814 pl27_sp73 pl27
-0C0D1844 pl39_chouhatsu pl27
+0C0D1844 pl27_sp8 pl27
 0C0D1854 pl27_sp80 pl27
-0C0D187E pl39_ex pl27
+0C0D187E pl27_sp9 pl27
 0C0D188E pl27_sp90 pl27
 0C0D18BE pl27_sp91 pl27
 0C0D1944 pl27_nage0 pl27
@@ -6506,29 +6506,29 @@
 0C0D1C08 pl28_appear2 pl28
 0C0D1C66 pl28_appear3 pl28
 0C0D1CEE pl28_nml_p00 pl28
-0C0D1D56 pl40_atck_p1 pl28
+0C0D1D56 pl28_nml_p01 pl28
 0C0D1D8C pl28_nml_p02 pl28
 0C0D1DD6 pl28_nml_k00 pl28
-0C0D1E78 pl40_atck_k1 pl28
+0C0D1E78 pl28_nml_k01 pl28
 0C0D1EA8 pl28_nml_k02 pl28
 0C0D1EF2 pl28_sit_p00 pl28
-0C0D1F2C pl40_atck_cp1 pl28
+0C0D1F2C pl28_sit_p01 pl28
 0C0D1F32 pl28_sit_p02 pl28
 0C0D1FAC pl28_sit_k00 pl28
-0C0D1FE2 pl40_atck_ck1 pl28
+0C0D1FE2 pl28_sit_k01 pl28
 0C0D20FE cmd_sp_ate_ck pl28
 0C0D2162 cmd_sp_singan_ck pl28
 0C0D21E0 cms_nml_ate_ck pl28
 0C0D2258 cmd_vsa_ate_ck pl28
 0C0D22D4 cmd_yoroke_ck pl28
 0C0D2326 cmd_provoke_ck pl28
-0C0D244E pl40_kuuga pl28
+0C0D244E pl28_sp0 pl28
 0C0D245E pl28_sp00 pl28
 0C0D2486 pl28_sp01 pl28
-0C0D24C6 pl40_up_kuuga pl28
+0C0D24C6 pl28_sp1 pl28
 0C0D2504 pl28_sp10 pl28
 0C0D252C pl28_sp11 pl28
-0C0D256C pl40_air_kuuga pl28
+0C0D256C pl28_sp2 pl28
 0C0D257C pl28_sp20 pl28
 0C0D25A4 pl28_sp21 pl28
 0C0D25F2 pl28_sp22 pl28
@@ -6552,7 +6552,7 @@
 0C0D2A44 pl28_sp56 pl28
 0C0D2AA6 pl28_sp6 pl28
 0C0D2AB6 pl28_sp60 pl28
-0C0D2AE0 pl40_ex pl28
+0C0D2AE0 pl28_sp7 pl28
 0C0D2AF0 pl28_sp70 pl28
 0C0D2B1A pl28_nage0 pl28
 0C0D2B42 pl28_nage1 pl28
@@ -6561,7 +6561,7 @@
 0C0D2C34 pl29_win0 pl29
 0C0D2C4A pl29_win1 pl29
 0C0D2C62 pl29_win2 pl29
-0C0D2CDE pl41_t3_3 pl29
+0C0D2CDE pl29_win3 pl29
 0C0D2D14 pl29_win_type0 pl29
 0C0D2D8A pl29_win_type1 pl29
 0C0D2E00 pl29_win_type2 pl29
@@ -6569,7 +6569,7 @@
 0C0D2F4E pl29_appear0 pl29
 0C0D2F7C pl29_appear1 pl29
 0C0D2FB4 pl29_appear2 pl29
-0C0D3036 pl41_appear22_0 pl29
+0C0D3036 vs16_appear0 pl29
 0C0D3074 vs16_appear1 pl29
 0C0D3094 vs16_appear2 pl29
 0C0D30DE vs16_appear3 pl29
@@ -6599,7 +6599,7 @@
 0C0D3B2E pl29_sp0 pl29
 0C0D3B3E pl29_sp00 pl29
 0C0D3B6E pl29_sp01 pl29
-0C0D3BCA pl41_rising pl29
+0C0D3BCA pl29_sp1 pl29
 0C0D3C04 pl29_sp10 pl29
 0C0D3C7A pl29_sp11 pl29
 0C0D3CD6 pl29_sp12 pl29
@@ -6610,13 +6610,13 @@
 0C0D3ED0 pl29_sp22 pl29
 0C0D3FD2 pl29_sp23 pl29
 0C0D4070 pl29_sp24 pl29
-0C0D40EC pl41_run pl29
+0C0D40EC pl29_sp3 pl29
 0C0D40FC pl29_sp30 pl29
 0C0D4172 pl29_sp31 pl29
 0C0D4318 pl29_sp32 pl29
 0C0D4344 pl29_sp33 pl29
 0C0D43BC pl29_sp34 pl29
-0C0D4506 pl41_shinkuu pl29
+0C0D4506 pl29_sp4 pl29
 0C0D4516 pl29_sp40 pl29
 0C0D4558 pl29_sp41 pl29
 0C0D45D4 pl29_sp42 pl29
@@ -6632,7 +6632,7 @@
 0C0D49B2 pl29_sp52 pl29
 0C0D4A0E pl29_sp53 pl29
 0C0D4A64 pl29_sp54 pl29
-0C0D4B3E pl41_shine pl29
+0C0D4B3E pl29_sp6 pl29
 0C0D4B4E pl29_sp60 pl29
 0C0D4B90 pl29_sp61 pl29
 0C0D4C08 pl29_sp62 pl29
@@ -6650,17 +6650,17 @@
 0C0D503A pl29_sp76 pl29
 0C0D512E pl29_sp77 pl29
 0C0D5160 pl29_sp78 pl29
-0C0D51A8 pl41_deadly pl29
+0C0D51A8 pl29_sp8 pl29
 0C0D51B8 pl29_sp80 pl29
 0C0D5234 pl29_sp81 pl29
 0C0D5266 pl29_sp82 pl29
 0C0D5294 pl29_sp83 pl29
 0C0D52D0 pl29_sp84 pl29
 0C0D536C pl29_sp85 pl29
-0C0D53F6 pl41_deadly_end pl29
+0C0D53F6 pl29_sp9 pl29
 0C0D5406 pl29_sp90 pl29
 0C0D5440 pl29_sp91 pl29
-0C0D5470 pl41_chouhatsu pl29
+0C0D5470 pl29_spa pl29
 0C0D54BC pl29_spa0 pl29
 0C0D54E6 pl29_spb pl29
 0C0D54F6 pl29_spb0 pl29
@@ -6688,16 +6688,16 @@
 0C0D5CBC vs2f_appear3 pl2a
 0C0D5D1C vs2f_appear4 pl2a
 0C0D5D90 vs2f_appear5 pl2a
-0C0D5E3E pl42_atck_p0 pl2a
-0C0D5EC2 pl42_atck_p1 pl2a
+0C0D5E3E pl2a_nml_p00 pl2a
+0C0D5EC2 pl2a_nml_p01 pl2a
 0C0D5EC8 pl2a_nml_p02 pl2a
 0C0D5F16 pl2a_nml_k00 pl2a
-0C0D5F72 pl42_atck_k1 pl2a
+0C0D5F72 pl2a_nml_k01 pl2a
 0C0D5F98 pl2a_nml_k02 pl2a
 0C0D5FE2 pl2a_sit_p00 pl2a
-0C0D6018 pl42_atck_cp1 pl2a
+0C0D6018 pl2a_sit_p01 pl2a
 0C0D601E pl2a_sit_k00 pl2a
-0C0D6054 pl42_atck_ck1 pl2a
+0C0D6054 pl2a_sit_k01 pl2a
 0C0D61B0 cmd_sp_kiri pl2a
 0C0D628C cmd_sp_iai_ck pl2a
 0C0D62EA cmd_sp_touma pl2a
@@ -6709,7 +6709,7 @@
 0C0D6748 cmd_mizo_ck pl2a
 0C0D679A cmd_atemi_ck pl2a
 0C0D6848 cmd_provoke_ck pl2a
-0C0D6964 pl42_slash pl2a
+0C0D6964 pl2a_sp0 pl2a
 0C0D6974 pl2a_sp00 pl2a
 0C0D69D2 pl2a_sp01 pl2a
 0C0D6A16 pl2a_sp1 pl2a
@@ -6721,9 +6721,9 @@
 0C0D6CC0 pl2a_sp15 pl2a
 0C0D6D1C pl2a_sp16 pl2a
 0C0D6D50 pl2a_sp17 pl2a
-0C0D6D7A pl42_kick pl2a
+0C0D6D7A pl2a_sp2 pl2a
 0C0D6D8A pl2a_sp20 pl2a
-0C0D6DB2 pl42_atemi pl2a
+0C0D6DB2 pl2a_sp3 pl2a
 0C0D6DC2 pl2a_sp30 pl2a
 0C0D6DD0 pl2a_sp31 pl2a
 0C0D6E32 pl2a_sp32 pl2a
@@ -6747,7 +6747,7 @@
 0C0D74B8 pl2a_sp56 pl2a
 0C0D751A pl2a_sp57 pl2a
 0C0D7580 pl2a_sp58 pl2a
-0C0D75D4 pl42_sa_cut pl2a
+0C0D75D4 pl2a_sp6 pl2a
 0C0D75E4 pl2a_sp60 pl2a
 0C0D760A pl2a_sp61 pl2a
 0C0D7638 pl2a_sp62 pl2a
@@ -6755,7 +6755,7 @@
 0C0D775A pl2a_sp64 pl2a
 0C0D77CC pl2a_sp65 pl2a
 0C0D782C pl2a_sp66 pl2a
-0C0D78A2 pl42_sa_chain pl2a
+0C0D78A2 pl2a_sp7 pl2a
 0C0D78B2 pl2a_sp70 pl2a
 0C0D790C pl2a_sp71 pl2a
 0C0D793A pl2a_sp72 pl2a
@@ -6768,9 +6768,9 @@
 0C0D7BC0 pl2a_sp79 pl2a
 0C0D7BEA pl2a_sp7a pl2a
 0C0D7BF8 pl2a_sp7b pl2a
-0C0D7C1A pl42_chouhatsu pl2a
+0C0D7C1A pl2a_sp8 pl2a
 0C0D7C2A pl2a_sp80 pl2a
-0C0D7C8C pl42_ex pl2a
+0C0D7C8C pl2a_sp9 pl2a
 0C0D7C9C pl2a_sp90 pl2a
 0C0D7CC6 pl2a_nage0 pl2a
 0C0D7CEE pl2a_nage1 pl2a
@@ -6812,11 +6812,11 @@
 0C0D8B2C pl2b_sp1 pl2b
 0C0D8B3C pl2b_sp10 pl2b
 0C0D8B64 pl2b_sp11 pl2b
-0C0D8BCE pl43_resshin pl2b
+0C0D8BCE pl2b_sp2 pl2b
 0C0D8C24 pl2b_sp20 pl2b
 0C0D8CA4 pl2b_sp21 pl2b
 0C0D8CCE pl2b_sp22 pl2b
-0C0D8D2A pl43_sake pl2b
+0C0D8D2A pl2b_sp3 pl2b
 0C0D8D88 pl2b_sp30 pl2b
 0C0D8DA4 pl2b_sp4 pl2b
 0C0D8DB4 pl2b_sp40 pl2b
@@ -6866,7 +6866,7 @@
 0C0D9E5C pl2c_nml_k00 pl2c
 0C0D9EF4 pl2c_nml_k02 pl2c
 0C0D9F94 pl2c_nml_k03 pl2c
-0C0D9FE4 pl44_atck_k4 pl2c
+0C0D9FE4 pl2c_nml_k04 pl2c
 0C0DA068 pl2c_nml_k05 pl2c
 0C0DA0BC pl2c_nml_k06 pl2c
 0C0DA102 pl2c_sit_p00 pl2c
@@ -6890,7 +6890,7 @@
 0C0DABF4 pl2c_sp10 pl2c
 0C0DAC22 pl2c_sp11 pl2c
 0C0DACFE pl2c_sp12 pl2c
-0C0DAD54 pl44_nishou pl2c
+0C0DAD54 pl2c_sp2 pl2c
 0C0DADB0 pl2c_sp20 pl2c
 0C0DADF8 pl2c_sp21 pl2c
 0C0DAED4 pl2c_sp22 pl2c
@@ -6916,7 +6916,7 @@
 0C0DB458 pl2c_sp61 pl2c
 0C0DB486 pl2c_sp62 pl2c
 0C0DB4BC pl2c_sp63 pl2c
-0C0DB50A pl44_chouhatsu pl2c
+0C0DB50A pl2c_sp7 pl2c
 0C0DB554 pl2c_sp70 pl2c
 0C0DB596 pl2c_sp8 pl2c
 0C0DB5A6 pl2c_sp80 pl2c
@@ -6955,11 +6955,11 @@
 0C0DBF6A pl2d_nml_p00 pl2d
 0C0DBFF4 pl2d_nml_p02 pl2d
 0C0DC054 pl2d_nml_k00 pl2d
-0C0DC0AE pl45_atck_cp0 pl2d
-0C0DC0E4 pl45_atck_ck0 pl2d
-0C0DC124 pl45_kuujin0 pl2d
-0C0DC150 pl45_kuujin1
-0C0DC150 pl45_kuujin1 pl2d
+0C0DC0AE pl2d_sit_p00 pl2d
+0C0DC0E4 pl2d_sit_k00 pl2d
+0C0DC124 pl2d_jatck00 pl2d
+0C0DC150 pl2d_jatck01
+0C0DC150 pl2d_jatck01 pl2d
 0C0DC3D4 cmd_kaireki_ck pl2d
 0C0DC432 cmd_syungoku_ck pl2d
 0C0DC4C4 cmd_sp_zanku_ck pl2d
@@ -7046,7 +7046,7 @@
 0C0DE018 pl2d_sp0c pl2d
 0C0DE028 pl2d_sp0c0 pl2d
 0C0DE052 pl2d_sp0c1 pl2d
-0C0DE086 pl45_warp pl2d
+0C0DE086 pl2d_sp0e pl2d
 0C0DE096 pl2d_sp0e0 pl2d
 0C0DE0BE pl2d_sp0e2 pl2d
 0C0DE196 pl2d_sp0e3 pl2d
@@ -7100,7 +7100,7 @@
 0C0DF1D4 cmd_reppu_ck pl2e
 0C0DF22C cmd_provoke_ck pl2e
 0C0DF28C em2e_special_ck
-0C0DF32A pl46_sp_atck
+0C0DF32A pl2e_special
 0C0DF33E pl2e_sp0 pl2e
 0C0DF34E pl2e_sp00 pl2e
 0C0DF374 pl2e_sp01 pl2e
@@ -7156,7 +7156,7 @@
 0C0E0798 pl2e_sp94 pl2e
 0C0E0818 pl2e_sp95 pl2e
 0C0E085C pl2e_sp97 pl2e
-0C0E088E pl46_chouhatsu pl2e
+0C0E088E pl2e_spa pl2e
 0C0E08D8 pl2e_spa0 pl2e
 0C0E0902 pl2e_spb pl2e
 0C0E0912 pl2e_spb0 pl2e
@@ -7185,7 +7185,7 @@
 0C0E0F6A pl46_ashura2
 0C0E0F6A pl2e_spe2 pl2e
 0C0E1038 pl2e_nage
-0C0E106C pl46_catch0_0 pl2e
+0C0E106C pl2e_nage0 pl2e
 0C0E10D8 pl2e_nage1 pl2e
 0C0E1130 pl2e_nage2 pl2e
 0C0E115A pl2e_jnage0 pl2e
@@ -7207,7 +7207,7 @@
 0C0E1592 pl2f_win316 pl2f
 0C0E159A pl2f_win35 pl2f
 0C0E15A0 em_rate_sub pl2f
-0C0E15C0 pl47_timeover
+0C0E15C0 pl2f_lost
 0C0E15F8 pl2f_lose1 pl2f
 0C0E1610 pl2f_lose2 pl2f
 0C0E1636 pl2f_lose3 pl2f
@@ -7251,7 +7251,7 @@
 0C0E241A cmd_provoke_ck pl2f
 0C0E245C cmd_gc2f_ck
 0C0E24AC em2f_special_ck
-0C0E2528 pl47_sp_atck
+0C0E2528 pl2f_special
 0C0E253C pl2f_sp0 pl2f
 0C0E254C pl2f_sp00 pl2f
 0C0E257C pl2f_sp01 pl2f
@@ -7336,19 +7336,19 @@
 0C0E400C pl2f_sp82 pl2f
 0C0E40BE pl2f_sp83 pl2f
 0C0E40F0 pl2f_sp84 pl2f
-0C0E412E pl47_dive_com_ck
+0C0E412E pl2f_dive_com_ck
 0C0E414C pl2f_sp9 pl2f
 0C0E415C pl2f_sp90 pl2f
 0C0E41D8 pl2f_sp91 pl2f
 0C0E4224 pl2f_spa pl2f
 0C0E4234 pl2f_spa0 pl2f
 0C0E4278 pl2f_spa1 pl2f
-0C0E42A8 pl47_hop pl2f
-0C0E42B2 pl47_hop0 pl2f
+0C0E42A8 pl2f_spb pl2f
+0C0E42B2 pl2f_spb0 pl2f
 0C0E430C pl2f_spb1 pl2f
 0C0E439C pl2f_spc pl2f
-0C0E43AC pl2f_spc1 pl2f
-0C0E43CC pl47_sp12_1 pl2f
+0C0E43AC pl2f_spc0 pl2f
+0C0E43CC pl2f_spc1 pl2f
 0C0E4478 pl2f_spc2 pl2f
 0C0E44E8 pl2f_spc3 pl2f
 0C0E455C pl2f_nage
@@ -7367,7 +7367,7 @@
 0C0E490A em2f_sp_move00 pl2f
 0C0E4922 em2f_sp_move01 pl2f
 0C0E4926 em2f_sp_move02 pl2f
-0C0E492A pl47_cpu_fall_ck pl2f
+0C0E492A em2f_sp_move03 pl2f
 0C0E4974 em2f_sp_move04 pl2f
 0C0E49B6 em2f_sp_move05 pl2f
 0C0E49F2 em2f_sp_set pl2f
@@ -7383,58 +7383,58 @@
 0C0E4BA4 rolent_catch_ck pl2f
 0C0E4EFC hit_range_ck3 pl2f
 0C0E4F8E catch_hosei4 pl2f
-0C0E5012 pl47_step_clear pl2f
+0C0E5012 pl2f_atck_clear pl2f
 0C0E503C shl00_ef_init
-0C0E504C shl01_ef_init
-0C0E505C shl15_ef_init
-0C0E506C shl30_ef_init
-0C0E507C shl34_ef_init
-0C0E508C shl37_ef_init
-0C0E509C shl38_ef_init
-0C0E50AC shl41_ef_init
-0C0E50BC shl43_ef_init
-0C0E50CC shl44_ef_init
-0C0E50DC shl00_back_set shl00_init
-0C0E5118 shl00_front_set shl00_init
-0C0E5164 shl00_back_main shl00_init
-0C0E51BA shl00_front_main shl00_init
-0C0E5210 shl00_back_init shl00_init
-0C0E5276 shl00_front_init shl00_init
-0C0E52F4 shl00_back_move shl00_init
-0C0E5334 shl00_front_move shl00_init
-0C0E5374 shl00_die shl00_init
-0C0E537A shl00_free shl00_init
-0C0E5380 shl00_back_char shl00_init
-0C0E5414 shl00_front_char shl00_init
+0C0E504C efct01_set
+0C0E505C efct0f_set
+0C0E506C efct1e_set
+0C0E507C efct22_set
+0C0E508C efct25_set
+0C0E509C efct26_set
+0C0E50AC efct29_set
+0C0E50BC efct2b_set
+0C0E50CC efct2c_set
+0C0E50DC free_set shl00_init
+0C0E5118 efct_set shl00_init
+0C0E5164 free_move shl00_init
+0C0E51BA efct_move shl00_init
+0C0E5210 free_int shl00_init
+0C0E5276 efct_int shl00_init
+0C0E52F4 free_mov shl00_init
+0C0E5334 efct_mov shl00_init
+0C0E5374 efct_die shl00_init
+0C0E537A efct_ers shl00_init
+0C0E5380 free_char_set shl00_init
+0C0E5414 efct_char_set shl00_init
 0C0E54A0 efct02_set
 0C0E54DC efct06_set
-0C0E5518 shl22_ef_init
+0C0E5518 efct16_set
 0C0E551C efct_move shl02_init
-0C0E5572 shl02_init shl02_init
-0C0E55D8 shl02_move shl02_init
-0C0E563C shl02_die shl02_init
-0C0E5642 shl02_free shl02_init
+0C0E5572 efct_int shl02_init
+0C0E55D8 efct_mov shl02_init
+0C0E563C efct_die shl02_init
+0C0E5642 efct_ers shl02_init
 0C0E5648 efct_char_set shl02_init
 0C0E56DC efct03_set
 0C0E5716 efct03_move shl03_init
-0C0E5778 shl03_init shl03_init
+0C0E5778 efct03_int shl03_init
 0C0E57E0 efct03_mov shl03_init
-0C0E5820 shl03_die shl03_init
-0C0E5826 shl03_free shl03_init
-0C0E5858 shl03_char shl03_init
+0C0E5820 efct03_die shl03_init
+0C0E5826 efct03_ers shl03_init
+0C0E5858 efct03_char_set shl03_init
 0C0E58E4 efct04_set
 0C0E5920 efct04_move shl04_init
-0C0E5976 shl04_init shl04_init
+0C0E5976 efct04_int shl04_init
 0C0E59DC efct04_mov shl04_init
-0C0E5A1C shl04_die shl04_init
-0C0E5A22 shl04_free shl04_init
-0C0E5A50 shl04_char shl04_init
+0C0E5A1C efct04_die shl04_init
+0C0E5A22 efct04_ers shl04_init
+0C0E5A50 efct04_char_set shl04_init
 0C0E5ADC efct07_set
 0C0E5B20 efct07_move shl07_init
-0C0E5B8E shl07_init shl07_init
-0C0E5BF4 shl07_move shl07_init
-0C0E5C5C shl07_die shl07_init
-0C0E5C62 shl07_free shl07_init
+0C0E5B8E efct07_int shl07_init
+0C0E5BF4 efct07_mov shl07_init
+0C0E5C5C efct07_die shl07_init
+0C0E5C62 efct07_ers shl07_init
 0C0E5C68 efct07_char_set shl07_init
 0C0E5CF8 shl08_piece_set
 0C0E5D48 piece_main shl08_piece
@@ -7452,50 +7452,50 @@
 0C0E6652 piece_spd shl08_piece
 0C0E6694 efct08_set
 0C0E66D0 efct08_move shl08_init
-0C0E6726 win_init shl08_init
+0C0E6726 efct08_int shl08_init
 0C0E678C efct08_mov shl08_init
-0C0E67CC shl08_die shl08_init
-0C0E67D2 shl08_free shl08_init
+0C0E67CC efct08_die shl08_init
+0C0E67D2 efct08_ers shl08_init
 0C0E6800 efct08_char_set shl08_init
 0C0E6874 efct08_mask_set
 0C0E68B0 mask_set shl08_init
-0C0E68EC mask_main shl08_init
-0C0E6964 mask_init shl08_init
-0C0E69C4 mask_move shl08_init
-0C0E6A58 mask_char shl08_init
+0C0E68EC efct08_mask_move shl08_init
+0C0E6964 efct08_mask_int shl08_init
+0C0E69C4 efct08_mask_mov shl08_init
+0C0E6A58 mask_char_set shl08_init
 0C0E6AC8 mask_remove_ck shl08_init
-0C0E6AFE mask_off_main shl08_init
-0C0E6B54 mask_off_init shl08_init
-0C0E6C6A mask_off_move shl08_init
+0C0E6AFE mask_move shl08_init
+0C0E6B54 mask_int shl08_init
+0C0E6C6A mask_mov shl08_init
 0C0E6CB0 mask_mv0 shl08_init
 0C0E6D14 mask_mv1 shl08_init
-0C0E6D8C mask_no_set shl08_init
+0C0E6D8C mask_char_set2 shl08_init
 0C0E6DB6 efct08_nail_set
-0C0E6DF2 claw_off_set shl08_init
-0C0E6E54 claw_main shl08_init
-0C0E6EA0 claw_init shl08_init
-0C0E6F00 claw_move shl08_init
+0C0E6DF2 nail_set shl08_init
+0C0E6E54 efct08_nail_move shl08_init
+0C0E6EA0 efct08_nail_int shl08_init
+0C0E6F00 efct08_nail_mov shl08_init
 0C0E6FAC nail_char_set shl08_init
 0C0E6FFC nail_remove_ck shl08_init
 0C0E708A nail_move shl08_init
-0C0E710C claw_off_init shl08_init
-0C0E7206 claw_off_move shl08_init
+0C0E710C nail_int shl08_init
+0C0E7206 nail_mov shl08_init
 0C0E7278 nail_mv0 shl08_init
 0C0E72B8 nail_mv1 shl08_init
-0C0E73C0 claw_no_set shl08_init
+0C0E73C0 nail_char_set2 shl08_init
 0C0E73F0 efct09_set
 0C0E742C efct09_move shl09_init
-0C0E7482 shl09_init shl09_init
+0C0E7482 efct09_int shl09_init
 0C0E74EA efct09_mov shl09_init
-0C0E752A shl09_die shl09_init
-0C0E7530 shl09_free shl09_init
+0C0E752A efct09_die shl09_init
+0C0E7530 efct09_ers shl09_init
 0C0E755C efct09_char_set shl09_init
 0C0E7604 efct0a_set
 0C0E7640 efct0a_move shl10_init
-0C0E7684 shl10_init shl10_init
+0C0E7684 efct0a_int shl10_init
 0C0E76EA efct0a_mov shl10_init
-0C0E772A shl10_die shl10_init
-0C0E7730 shl10_free shl10_init
+0C0E772A efct0a_die shl10_init
+0C0E7730 efct0a_ers shl10_init
 0C0E7758 efct0a_char_set shl10_init
 0C0E782C efct0b_set
 0C0E7866 efct0b_move efct0b
@@ -7515,13 +7515,13 @@
 0C0E7E1C type_0000 shl12_appear
 0C0E7F44 appear_die shl12_appear
 0C0E7F50 appear_free shl12_appear
-0C0E7F84 shl13_ef_init
-0C0E7FC0 shl13_main shl13_init
-0C0E8016 shl13_init shl13_init
-0C0E8076 shl13_move shl13_init
-0C0E80D2 shl13_die shl13_init
-0C0E80D8 shl13_free shl13_init
-0C0E8108 shl13_char shl13_init
+0C0E7F84 efct0d_set
+0C0E7FC0 efct0d_move shl13_init
+0C0E8016 efct0d_int shl13_init
+0C0E8076 efct0d_mov shl13_init
+0C0E80D2 efct0d_die shl13_init
+0C0E80D8 efct0d_ers shl13_init
+0C0E8108 efct0d_char_set shl13_init
 0C0E8160 pl0e_bat_set
 0C0E81EC rate_add_nm shl14_bat
 0C0E8222 rate_add_sub shl14_bat
@@ -7544,24 +7544,24 @@
 0C0E8B6A bat_500_move shl14_bat
 0C0E8BA8 bat_700 shl14_bat
 0C0E8BD0 bat_700_init shl14_bat
-0C0E8C5C bat_7_move shl14_bat
+0C0E8C5C bat_700_move shl14_bat
 0C0E8CB0 bat_800 shl14_bat
-0C0E8CD8 bat_8_init shl14_bat
-0C0E8E18 bat_8_move shl14_bat
+0C0E8CD8 bat_800_init shl14_bat
+0C0E8E18 bat_800_move shl14_bat
 0C0E8EB4 bat_800_die shl14_bat
 0C0E8F4E bat_900 shl14_bat
 0C0E8F88 bat_900_init shl14_bat
 0C0E9078 bat_a00 shl14_bat
 0C0E90A8 bat_a00_init shl14_bat
-0C0E9152 bat_10_move shl14_bat
+0C0E9152 bat_a00_move shl14_bat
 0C0E9162 bat_b00 shl14_bat
 0C0E918C bat_b00_init shl14_bat
-0C0E927C bat_11_move shl14_bat
+0C0E927C bat_b00_move shl14_bat
 0C0E931C bat_b00_die shl14_bat
 0C0E932C bat_c00 shl14_bat
 0C0E933C bat_c00_init shl14_bat
 0C0E943C bat_c00_move shl14_bat
-0C0E9462 bat_13 shl14_bat
+0C0E9462 bat_d00 shl14_bat
 0C0E9498 bat_d00_init shl14_bat
 0C0E95C0 bat_d00_move shl14_bat
 0C0E96CC bat_d00_die shl14_bat
@@ -7573,37 +7573,37 @@
 0C0E9A06 darkness_eff_main shl14_ef2
 0C0E9B3C efct0e_set
 0C0E9B84 efct_move shl14_back
-0C0E9BDA back_init shl14_back
+0C0E9BDA efct_int shl14_back
 0C0E9C42 efct_mov shl14_back
-0C0E9CB4 back_die shl14_back
-0C0E9CBA back_free shl14_back
+0C0E9CB4 efct_die shl14_back
+0C0E9CBA efct_ers shl14_back
 0C0E9CC0 efct_char_set shl14_back
 0C0E9D48 efct10_set
 0C0E9D84 efct10_move shl16_init
-0C0E9DEC shl16_init shl16_init
+0C0E9DEC efct10_int shl16_init
 0C0E9E52 efct10_mov shl16_init
-0C0E9E92 shl16_die shl16_init
-0C0E9E98 shl16_free shl16_init
+0C0E9E92 efct10_die shl16_init
+0C0E9E98 efct10_ers shl16_init
 0C0E9EC4 efct10_char_set shl16_init
-0C0E9F78 shl17_ef_init
-0C0E9F88 shl17_back_set shl17_init
-0C0E9FC4 shl17_front_set shl17_init
-0C0EA000 shl17_back_main shl17_init
-0C0EA068 shl17_front_main shl17_init
-0C0EA0F4 shl17_back_init shl17_init
-0C0EA15A shl17_front_init shl17_init
-0C0EA1C0 shl17_back_move shl17_init
-0C0EA200 shl17_front_move shl17_init
-0C0EA240 shl17_die shl17_init
-0C0EA246 shl17_free shl17_init
-0C0EA25C shl17_back_char shl17_init
-0C0EA2D8 shl17_front_char shl17_init
+0C0E9F78 efct11_set
+0C0E9F88 free_set shl17_init
+0C0E9FC4 efct_set shl17_init
+0C0EA000 free_move shl17_init
+0C0EA068 efct_move shl17_init
+0C0EA0F4 free_int shl17_init
+0C0EA15A efct_int shl17_init
+0C0EA1C0 free_mov shl17_init
+0C0EA200 efct_mov shl17_init
+0C0EA240 efct_die shl17_init
+0C0EA246 efct_ers shl17_init
+0C0EA25C free_char_set shl17_init
+0C0EA2D8 efct_char_set shl17_init
 0C0EA364 efct12_set
 0C0EA3A0 efct12_move shl18_init
-0C0EA40E shl18_init shl18_init
+0C0EA40E efct12_int shl18_init
 0C0EA474 efct12_mov shl18_init
-0C0EA4B4 shl18_die shl18_init
-0C0EA4BA shl18_free shl18_init
+0C0EA4B4 efct12_die shl18_init
+0C0EA4BA efct12_ers shl18_init
 0C0EA4E8 efct12_char_set shl18_init
 0C0EA574 efct13_set
 0C0EA5B8 efct13_main efct13
@@ -7616,89 +7616,89 @@
 0C0EA808 free14_ps_set
 0C0EA850 free14_move shl20_init
 0C0EA8EC free14_ps_move shl20_init
-0C0EA956 shl20_init shl20_init
-0C0EA9CC part_init shl20_init
+0C0EA956 free14_int shl20_init
+0C0EA9CC free14_ps_int shl20_init
 0C0EAA3A free14_mov shl20_init
 0C0EAAB8 free14_ps_mov shl20_init
-0C0EAB0E shl20_die shl20_init
-0C0EAB14 shl20_free shl20_init
+0C0EAB0E free14_die shl20_init
+0C0EAB14 free14_ers shl20_init
 0C0EAB1A free14_char_set shl20_init
 0C0EABB0 efct14_char_set shl20_init
 0C0EAC2C free14_ps_char_set shl20_init
-0C0EACB8 shl23_ef_init
-0C0EACC8 shl23_back_set shl23_init
-0C0EAD04 shl23_front_set shl23_init
-0C0EAD40 shl23_back_main shl23_init
-0C0EAD96 shl23_front_main shl23_init
-0C0EAE10 shl23_back_init shl23_init
-0C0EAE7A shl23_front_init shl23_init
-0C0EAEE4 shl23_back_move shl23_init
-0C0EAF24 shl23_front_move shl23_init
-0C0EAF64 shl23_die shl23_init
-0C0EAF6A shl23_free shl23_init
-0C0EAF80 shl23_back_char shl23_init
-0C0EAFFC shl23_front_char shl23_init
+0C0EACB8 efct17_set
+0C0EACC8 free_set shl23_init
+0C0EAD04 efct_set shl23_init
+0C0EAD40 free17_move shl23_init
+0C0EAD96 efct17_move shl23_init
+0C0EAE10 free17_int shl23_init
+0C0EAE7A efct17_int shl23_init
+0C0EAEE4 free17_mov shl23_init
+0C0EAF24 efct17_mov shl23_init
+0C0EAF64 efct17_die shl23_init
+0C0EAF6A efct17_ers shl23_init
+0C0EAF80 free17_char_set shl23_init
+0C0EAFFC efct17_char_set shl23_init
 0C0EB088 efct18_set
 0C0EB0C4 efct18_move shl24_init
-0C0EB118 shl24_init shl24_init
+0C0EB118 efct18_int shl24_init
 0C0EB180 efct18_mov shl24_init
-0C0EB1C0 shl24_die shl24_init
-0C0EB1C6 shl24_free shl24_init
+0C0EB1C0 efct18_die shl24_init
+0C0EB1C6 efct18_ers shl24_init
 0C0EB1F4 efct18_char_set shl24_init
 0C0EB280 efct19_set
 0C0EB2BC efct19_move shl25_init
-0C0EB312 shl25_init shl25_init
+0C0EB312 efct19_int shl25_init
 0C0EB376 efct19_mov shl25_init
-0C0EB3B6 shl25_die shl25_init
-0C0EB3BC shl25_free shl25_init
-0C0EB3E8 shl25_char shl25_init
+0C0EB3B6 efct19_die shl25_init
+0C0EB3BC efct19_ers shl25_init
+0C0EB3E8 efct19_char_set shl25_init
 0C0EB474 efct1a_set
 0C0EB4B0 efct1a_move shl26_init
-0C0EB506 shl26_init shl26_init
+0C0EB506 efct1a_int shl26_init
 0C0EB56C efct1a_mov shl26_init
-0C0EB5AC shl26_die shl26_init
-0C0EB5B2 shl26_free shl26_init
-0C0EB5E0 shl26_char shl26_init
-0C0EB66C shl27_ef_init
+0C0EB5AC efct1a_die shl26_init
+0C0EB5B2 efct1a_ers shl26_init
+0C0EB5E0 efct1a_char_set shl26_init
+0C0EB66C efct1b_set
 0C0EB67C shl27_third_ef_init
-0C0EB680 shl28_ef_init
-0C0EB690 shl29_ef_init
-0C0EB6A0 shl27_back_set shl27_init
+0C0EB680 efct1c_set
+0C0EB690 efct1d_set
+0C0EB6A0 free_set shl27_init
 0C0EB6DC shl27_third_set shl27_init
-0C0EB71C shl27_front_set shl27_init
-0C0EB758 shl27_back_main shl27_init
-0C0EB7D4 shl27_front_main shl27_init
+0C0EB71C efct_set shl27_init
+0C0EB758 free1e_move shl27_init
+0C0EB7D4 efct1b_move shl27_init
 0C0EB82A shl27_third_main shl27_init
-0C0EB872 shl27_back_init shl27_init
-0C0EB8DC shl27_front_init shl27_init
+0C0EB872 free1e_int shl27_init
+0C0EB8DC efct1b_int shl27_init
 0C0EB960 shl27_third_init shl27_init
-0C0EB97A shl27_back_move shl27_init
-0C0EB9BA shl27_front_move shl27_init
+0C0EB97A free1e_mov shl27_init
+0C0EB9BA efct1b_mov shl27_init
 0C0EB9FA shl27_third_move shl27_init
-0C0EBA3A shl27_die shl27_init
-0C0EBA40 shl27_free shl27_init
-0C0EBA46 shl27_back_char shl27_init
-0C0EBAD6 shl27_front_char shl27_init
+0C0EBA3A efct1b_die shl27_init
+0C0EBA40 efct1b_ers shl27_init
+0C0EBA46 free1e_char_set shl27_init
+0C0EBAD6 efct1b_char_set shl27_init
 0C0EBB52 shl27_third_char shl27_init
-0C0EBBD4 shl31_ef_init
-0C0EBBE4 shl31_back_set shl31_init
-0C0EBC20 shl31_front_set shl31_init
-0C0EBC5C shl31_back_main shl31_init
-0C0EBD0C shl31_front_main shl31_init
-0C0EBD8C shl31_back_init shl31_init
-0C0EBDF2 shl31_front_init shl31_init
-0C0EBE58 shl31_back_move shl31_init
-0C0EBEB4 shl31_front_move shl31_init
-0C0EBEF4 shl31_die shl31_init
-0C0EBEFA shl31_free shl31_init
-0C0EBF00 shl31_back_char shl31_init
-0C0EBF7C shl31_front_char shl31_init
+0C0EBBD4 efct1f_set
+0C0EBBE4 free_set shl31_init
+0C0EBC20 efct_set shl31_init
+0C0EBC5C free1f_move shl31_init
+0C0EBD0C efct1f_move shl31_init
+0C0EBD8C free1f_int shl31_init
+0C0EBDF2 efct1f_int shl31_init
+0C0EBE58 free1f_mov shl31_init
+0C0EBEB4 efct1f_mov shl31_init
+0C0EBEF4 efct1f_die shl31_init
+0C0EBEFA efct1f_ers shl31_init
+0C0EBF00 free1f_char_set shl31_init
+0C0EBF7C efct1f_char_set shl31_init
 0C0EC018 efct23_set
 0C0EC054 efct23_move efct23
-0C0EC0B6 shl35_init efct23
-0C0EC12C shl35_move efct23
-0C0EC194 shl35_die efct23
-0C0EC19A shl35_free efct23
+0C0EC0B6 efct23_int efct23
+0C0EC12C efct23_mov efct23
+0C0EC194 efct23_die efct23
+0C0EC19A efct23_ers efct23
 0C0EC1A0 efct23_char_set efct23
 0C0EC23C efct23_smoke_set
 0C0EC278 smoke23_move efct23
@@ -7706,32 +7706,32 @@
 0C0EC38A smoke23_mov efct23
 0C0EC438 efct2d_set
 0C0EC474 efct2d_move shl45_init
-0C0EC4CA shl45_init shl45_init
+0C0EC4CA efct2d_int shl45_init
 0C0EC52A efct2d_mov shl45_init
-0C0EC586 shl45_die shl45_init
-0C0EC58C shl45_free shl45_init
-0C0EC5BC shl45_char shl45_init
+0C0EC586 efct2d_die shl45_init
+0C0EC58C efct2d_ers shl45_init
+0C0EC5BC efct2d_char_set shl45_init
 0C0EC614 efct2e_set
 0C0EC650 efct2e_move shl46_init
-0C0EC6C2 shl46_init shl46_init
+0C0EC6C2 efct2e_int shl46_init
 0C0EC726 efct2e_mov shl46_init
-0C0EC766 shl46_die shl46_init
-0C0EC76C shl46_free shl46_init
-0C0EC79C shl46_char shl46_init
-0C0EC828 shl00_ef_set
-0C0EC836 tatsu_set shl00_ef
-0C0EC880 tatsu_main shl00_ef
-0C0EC8EE tatsu_init shl00_ef
-0C0EC9AC tatsu_move shl00_ef
-0C0ECA2A tatsu_die shl00_ef
-0C0ECA40 tatsu_free shl00_ef
-0C0ECA5C shl01_ef_set
-0C0ECA78 flame_set shl01_ef
-0C0ECABC flame_main shl01_ef
-0C0ECB28 flame_init shl01_ef
-0C0ECBD8 flame_move shl01_ef
-0C0ECC0A flame_die shl01_ef
-0C0ECC10 flame_free shl01_ef
+0C0EC766 efct2e_die shl46_init
+0C0EC76C efct2e_ers shl46_init
+0C0EC79C efct2e_char_set shl46_init
+0C0EC828 pls00_set
+0C0EC836 free_set shl00_ef
+0C0EC880 pls00_move shl00_ef
+0C0EC8EE pls00_int shl00_ef
+0C0EC9AC pls00_mov shl00_ef
+0C0ECA2A pls00_die shl00_ef
+0C0ECA40 pls00_ers shl00_ef
+0C0ECA5C pls01_set
+0C0ECA78 free_set shl01_ef
+0C0ECABC pls01_move shl01_ef
+0C0ECB28 pls01_int shl01_ef
+0C0ECBD8 pls01_mov shl01_ef
+0C0ECC0A pls01_die shl01_ef
+0C0ECC10 pls01_ers shl01_ef
 0C0ECC20 pls02_set
 0C0ECC76 pls02_move pls02
 0C0ECCE4 type00_move pls02
@@ -7741,39 +7741,39 @@
 0C0ECE94 ty00_m01 pls02
 0C0ECF08 ty00_m02 pls02
 0C0ECF86 ty00_m03 pls02
-0C0ECFB0 prop_die pls02
-0C0ECFB6 prop_free pls02
-0C0ECFE4 shl04_ef_set
-0C0ECFF2 lariat_set shl04_ef
-0C0ED03C lariat_main shl04_ef
-0C0ED0AA lariat_init shl04_ef
-0C0ED168 lariat_move shl04_ef
-0C0ED214 lariat_die shl04_ef
-0C0ED22A lariat_free shl04_ef
+0C0ECFB0 pls02_die pls02
+0C0ECFB6 pls02_ers pls02
+0C0ECFE4 pls04_set
+0C0ECFF2 free_set shl04_ef
+0C0ED03C pls04_move shl04_ef
+0C0ED0AA pls04_int shl04_ef
+0C0ED168 pls04_mov shl04_ef
+0C0ED214 pls04_die shl04_ef
+0C0ED22A pls04_ers shl04_ef
 0C0ED248 pls05_set
 0C0ED29E pls05_move shl05_ef
-0C0ED2FA intro_0 shl05_ef
-0C0ED30A intro_init shl05_ef
-0C0ED37A intro_move shl05_ef
+0C0ED2FA type00_move shl05_ef
+0C0ED30A type00_int shl05_ef
+0C0ED37A type00_mov shl05_ef
 0C0ED3B8 ty00_m00 shl05_ef
 0C0ED40C ty00_m01 shl05_ef
-0C0ED446 intro_die shl05_ef
-0C0ED44C intro_free shl05_ef
+0C0ED446 pls05_die shl05_ef
+0C0ED44C pls05_ers shl05_ef
 0C0ED468 pls06_set
 0C0ED4BE pls06_move shl06_ef
-0C0ED52C stamp_0 shl06_ef
+0C0ED52C type00_move shl06_ef
 0C0ED53C type00_int shl06_ef
-0C0ED5B4 stamp_move shl06_ef
+0C0ED5B4 type00_mov shl06_ef
 0C0ED5F4 ty00_m00 shl06_ef
-0C0ED616 stamp_die shl06_ef
-0C0ED61C stamp_free shl06_ef
-0C0ED62C shl07_ef_set
-0C0ED658 shave_set shl07_ef
-0C0ED69C shave_main shl07_ef
-0C0ED744 shave_init shl07_ef
-0C0ED7CA shave_move shl07_ef
-0C0ED872 shave_die shl07_ef
-0C0ED878 shave_free shl07_ef
+0C0ED616 pls06_die shl06_ef
+0C0ED61C pls06_ers shl06_ef
+0C0ED62C pls07_set
+0C0ED658 free_set shl07_ef
+0C0ED69C pls07_move shl07_ef
+0C0ED744 pls07_int shl07_ef
+0C0ED7CA pls07_mov shl07_ef
+0C0ED872 pls07_die shl07_ef
+0C0ED878 pls07_ers shl07_ef
 0C0ED8A4 pls08_set
 0C0ED8FA pls08_move shl08_ef
 0C0ED95A type00_move shl08_ef
@@ -7793,7 +7793,7 @@
 0C0EDD1C pls0a_set
 0C0EDD72 pls0a_move shl10_ef
 0C0EDDAA type00_move shl10_ef
-0C0EDDF0 aura_init shl10_ef
+0C0EDDF0 type00_int shl10_ef
 0C0EDE52 aura_move shl10_ef
 0C0EDE94 ty00_m00 shl10_ef
 0C0EDEDC type01_move shl10_ef
@@ -7805,17 +7805,17 @@
 0C0EE16C warp_move shl10_ef
 0C0EE1A2 ef10_die shl10_ef
 0C0EE1AE ef10_free shl10_ef
-0C0EE1D4 shl13_ef_set
-0C0EE208 ef13_set shl13_ef
-0C0EE254 ten_set shl13_ef
-0C0EE298 mark_set shl13_ef
+0C0EE1D4 pls0d_set
+0C0EE208 free_set shl13_ef
+0C0EE254 free_set2 shl13_ef
+0C0EE298 efct_set shl13_ef
 0C0EE2F0 pls0d_fr1_move shl13_ef
 0C0EE34A pls0d_fr2_move shl13_ef
 0C0EE3A4 pls0d_fr3_move shl13_ef
 0C0EE410 pls0d_fr4_move shl13_ef
-0C0EE4A8 ten_init shl13_ef
-0C0EE530 ten_move shl13_ef
-0C0EE556 mark_main shl13_ef
+0C0EE4A8 pls0d_fr4_int shl13_ef
+0C0EE530 pls0d_fr4_mov shl13_ef
+0C0EE556 pls0d_move shl13_ef
 0C0EE5EC pls0d_fr1_int shl13_ef
 0C0EE6D8 pls0d_fr2_int shl13_ef
 0C0EE78C pls0d_fr3_int shl13_ef
@@ -7825,7 +7825,7 @@
 0C0EE998 pls0d_mov shl13_ef
 0C0EE9D0 pls0d_fr3_mov shl13_ef
 0C0EEA0C pls0d_die shl13_ef
-0C0EEA14 ef13_free shl13_ef
+0C0EEA14 pls0d_ers shl13_ef
 0C0EEA2C pl0e_eff_set
 0C0EEA88 pl0e_eff_main shl14_ef3
 0C0EEAE6 ef3_init shl14_ef3
@@ -7833,7 +7833,7 @@
 0C0EEB28 trail_0 shl14_ef3
 0C0EEB78 pos_set_00 shl14_ef3
 0C0EEBFA move_0000 shl14_ef3
-0C0EEC42 trail_move shl14_ef3
+0C0EEC42 move_0001 shl14_ef3
 0C0EECDC move_0002 shl14_ef3
 0C0EECF6 type_0004 shl14_ef3
 0C0EED18 move_0400 shl14_ef3
@@ -7848,15 +7848,15 @@
 0C0EF16E type_0008 shl14_ef3
 0C0EF17E move_0800 shl14_ef3
 0C0EF24C move_0801 shl14_ef3
-0C0EF2BE ef3_die shl14_ef3
-0C0EF2CA ef3_free shl14_ef3
-0C0EF2E8 shl15_ef_set
-0C0EF2F6 metsu_set shl15_ef
-0C0EF33A metsu_main shl15_ef
-0C0EF3B6 metsu_init shl15_ef
-0C0EF458 metsu_move shl15_ef
-0C0EF47E ef15_die shl15_ef
-0C0EF486 ef15_free shl15_ef
+0C0EF2BE pl0e_eff_die shl14_ef3
+0C0EF2CA pl0e_eff_erase shl14_ef3
+0C0EF2E8 pls0f_set
+0C0EF2F6 free_set shl15_ef
+0C0EF33A pls0f_fr4_move shl15_ef
+0C0EF3B6 pls0f_fr4_int shl15_ef
+0C0EF458 pls0f_fr4_mov shl15_ef
+0C0EF47E pls0f_die shl15_ef
+0C0EF486 pls0f_ers shl15_ef
 0C0EF498 pls10_set
 0C0EF520 exp10_set
 0C0EF550 free_set pls10
@@ -7898,7 +7898,7 @@
 0C0F05D6 pls10_ers pls10
 0C0F05F0 pls10_fr_1_pos_set pls10
 0C0F0650 pls10_fr_5_pos_set pls10
-0C0F071E ef16_prio pls10
+0C0F071E pls10_prio_set pls10
 0C0F0778 pls11_set
 0C0F07C6 exp11_set
 0C0F07F6 yami_kasu11_set
@@ -7923,12 +7923,12 @@
 0C0F11BC pls11_fr_2_mov shl17_ef
 0C0F11DC pls11_fr_3_mov shl17_ef
 0C0F120C exp11_mov shl17_ef
-0C0F122A ef17_die shl17_ef
-0C0F1230 ef17_free shl17_ef
+0C0F122A pls11_die shl17_ef
+0C0F1230 pls11_ers shl17_ef
 0C0F1236 pls11_fr_1_pos_set shl17_ef
-0C0F1324 ef17_pos shl17_ef
-0C0F138A ef17_prio shl17_ef
-0C0F13D4 shl18_ef_set
+0C0F1324 pls11_fr_3_pos_set shl17_ef
+0C0F138A pls11_prio_set shl17_ef
+0C0F13D4 pls12_set
 0C0F1410 free_set pls12
 0C0F1452 pls12_move pls12
 0C0F14BA pls12_move00 pls12
@@ -7946,7 +7946,7 @@
 0C0F1A14 pls12_mov2 pls12
 0C0F1A42 pls12_mov20 pls12
 0C0F1A82 pls12_mov21 pls12
-0C0F1AA0 ef18_3 pls12
+0C0F1AA0 pls12_move03 pls12
 0C0F1AD8 pls12_int3 pls12
 0C0F1B7E pls12_mov3 pls12
 0C0F1B9C pls12_die pls12
@@ -7973,8 +7973,8 @@
 0C0F21E8 type02_int pls16
 0C0F2264 type02_mov pls16
 0C0F22B6 type03_move pls16
-0C0F22FC ef22_3_init pls16
-0C0F2378 ef22_3_move pls16
+0C0F22FC type03_int pls16
+0C0F2378 type03_mov pls16
 0C0F23D0 ty03_m00 pls16
 0C0F2440 ty03_m01 pls16
 0C0F2462 type04_move pls16
@@ -7983,30 +7983,30 @@
 0C0F250C ef22_4_fade pls16
 0C0F254A pls16_die pls16
 0C0F2556 pls16_ers pls16
-0C0F2580 shl23_ef_set
-0C0F25F0 ef23_set shl23_ef
-0C0F2638 ef23_main shl23_ef
-0C0F26CA ef23_init shl23_ef
-0C0F2772 ef23_move shl23_ef
-0C0F27BA ef23_obj_set shl23_ef
-0C0F2830 ef23_obj_main shl23_ef
-0C0F28A8 ef23_obj_init shl23_ef
-0C0F28C6 ef23_obj_move shl23_ef
-0C0F290E ef23_tall_set shl23_ef
-0C0F2980 ef23_pale_main shl23_ef
-0C0F29FE ef23_pale_init shl23_ef
-0C0F2A26 ef23_back_set shl23_ef
-0C0F2A72 ef23_pale_set shl23_ef
-0C0F2AE4 ef23_ent_set shl23_ef
-0C0F2B30 ef23_ent_main shl23_ef
-0C0F2BA6 ef23_ent_init shl23_ef
-0C0F2C4C ef23_ent_move shl23_ef
-0C0F2C84 ef23_ent_fly shl23_ef
-0C0F2CF2 ef23_ent_wait shl23_ef
-0C0F2D56 ef23_ent_end shl23_ef
-0C0F2D94 ef23_tall_main shl23_ef
-0C0F2E20 ef23_die shl23_ef
-0C0F2E26 ef23_free shl23_ef
+0C0F2580 pls17_set
+0C0F25F0 efct_set shl23_ef
+0C0F2638 pls17_move shl23_ef
+0C0F26CA pls17_int shl23_ef
+0C0F2772 pls17_mov shl23_ef
+0C0F27BA efct_set2 shl23_ef
+0C0F2830 pls17_move2 shl23_ef
+0C0F28A8 pls17_int2 shl23_ef
+0C0F28C6 pls17_mov2 shl23_ef
+0C0F290E free_set2 shl23_ef
+0C0F2980 pls17_move3 shl23_ef
+0C0F29FE pls17_int3 shl23_ef
+0C0F2A26 free_set3 shl23_ef
+0C0F2A72 efct_set3 shl23_ef
+0C0F2AE4 free_set4 shl23_ef
+0C0F2B30 pls17_move4 shl23_ef
+0C0F2BA6 pls17_int4 shl23_ef
+0C0F2C4C pls17_mov4 shl23_ef
+0C0F2C84 pls17_mv40 shl23_ef
+0C0F2CF2 pls17_mv41 shl23_ef
+0C0F2D56 pls17_mv42 shl23_ef
+0C0F2D94 pls17_move5 shl23_ef
+0C0F2E20 pls17_die shl23_ef
+0C0F2E26 pls17_ers shl23_ef
 0C0F2E48 shl24_ef_set
 0C0F2E64 ef24_set shl24_ef
 0C0F2EA8 ef24_main shl24_ef
@@ -8014,45 +8014,45 @@
 0C0F2FC0 ef24_move shl24_ef
 0C0F2FF6 ef24_die shl24_ef
 0C0F2FFC ef24_free shl24_ef
-0C0F3010 shl25_ef_set
-0C0F3054 ef25_set shl25_ef
-0C0F309C ef25_main shl25_ef
-0C0F312A ef25_0_main shl25_ef
-0C0F313A ef25_1_main shl25_ef
-0C0F314A ef25_2_main shl25_ef
-0C0F315A ef25_3_main shl25_ef
-0C0F316A ef25_4_main shl25_ef
-0C0F317A ef25_5_main shl25_ef
-0C0F318A ef25_6_main shl25_ef
-0C0F319A ef25_0_init shl25_ef
-0C0F326A ef25_0_move shl25_ef
-0C0F32CC ef25_0_rise shl25_ef
-0C0F3316 ef25_0_out shl25_ef
-0C0F3334 ef25_1_init shl25_ef
-0C0F3428 ef25_1_move shl25_ef
-0C0F344C ef25_1_wait shl25_ef
-0C0F3478 ef25_1_out shl25_ef
-0C0F3496 ef25_2_init shl25_ef
-0C0F35C0 ef25_2_move shl25_ef
-0C0F35E2 ef25_2_wait shl25_ef
-0C0F3636 ef25_2_end shl25_ef
-0C0F3672 ef25_2_fly shl25_ef
-0C0F36F8 ef25_3_init shl25_ef
-0C0F37D6 ef25_3_move shl25_ef
-0C0F37FA ef25_3_wait shl25_ef
-0C0F3898 ef25_3_end shl25_ef
-0C0F38F8 ef25_3_fly shl25_ef
-0C0F3978 ef25_4_init shl25_ef
-0C0F3A0A ef25_4_move shl25_ef
-0C0F3A1A ef25_4_on shl25_ef
-0C0F3A80 ef25_5_init shl25_ef
-0C0F3B24 ef25_5_move shl25_ef
-0C0F3B34 ef25_5_on shl25_ef
-0C0F3BC0 ef25_6_init shl25_ef
-0C0F3C64 ef25_6_move shl25_ef
-0C0F3C74 ef25_6_on shl25_ef
-0C0F3CBC ef25_die shl25_ef
-0C0F3CC4 ef25_free shl25_ef
+0C0F3010 pls19_set
+0C0F3054 free_set shl25_ef
+0C0F309C pls19_move shl25_ef
+0C0F312A pls19_move00 shl25_ef
+0C0F313A pls19_move01 shl25_ef
+0C0F314A pls19_move02 shl25_ef
+0C0F315A pls19_move03 shl25_ef
+0C0F316A pls19_move04 shl25_ef
+0C0F317A pls19_move05 shl25_ef
+0C0F318A pls19_move06 shl25_ef
+0C0F319A pls19_int0 shl25_ef
+0C0F326A pls19_mov shl25_ef
+0C0F32CC pls19_mov00 shl25_ef
+0C0F3316 pls19_mov01 shl25_ef
+0C0F3334 pls19_int1 shl25_ef
+0C0F3428 pls19_mov1 shl25_ef
+0C0F344C pls19_mov10 shl25_ef
+0C0F3478 pls19_mov11 shl25_ef
+0C0F3496 pls19_int2 shl25_ef
+0C0F35C0 pls19_mov2 shl25_ef
+0C0F35E2 pls19_mov20 shl25_ef
+0C0F3636 pls19_mov21 shl25_ef
+0C0F3672 pls19_mov22 shl25_ef
+0C0F36F8 pls19_int3 shl25_ef
+0C0F37D6 pls19_mov3 shl25_ef
+0C0F37FA pls19_mov30 shl25_ef
+0C0F3898 pls19_mov31 shl25_ef
+0C0F38F8 pls19_mov32 shl25_ef
+0C0F3978 pls19_int4 shl25_ef
+0C0F3A0A pls19_mov4 shl25_ef
+0C0F3A1A pls19_mov40 shl25_ef
+0C0F3A80 pls19_int5 shl25_ef
+0C0F3B24 pls19_mov5 shl25_ef
+0C0F3B34 pls19_mov50 shl25_ef
+0C0F3BC0 pls19_int6 shl25_ef
+0C0F3C64 pls19_mov6 shl25_ef
+0C0F3C74 pls19_mov60 shl25_ef
+0C0F3CBC pls19_die shl25_ef
+0C0F3CC4 pls19_ers shl25_ef
 0C0F3CF0 pls1a_set
 0C0F3D68 free_set shl26_ef
 0C0F3DC2 pls1a_move shl26_ef
@@ -8060,8 +8060,8 @@
 0C0F4008 pls1a_int1 shl26_ef
 0C0F4096 pls1a_mov1 shl26_ef
 0C0F410C pls1a_int shl26_ef
-0C0F437E ef26_die shl26_ef
-0C0F4384 ef26_free shl26_ef
+0C0F437E pls1a_die shl26_ef
+0C0F4384 pls1a_ers shl26_ef
 0C0F43A8 pls1b_set
 0C0F44B0 free_set pls1b
 0C0F4510 efct_set pls1b
@@ -8111,26 +8111,26 @@
 0C0F5486 pls1b_ers pls1b
 0C0F54A8 pls1b_pos_set pls1b
 0C0F550E daimon_pos_init pls1b
-0C0F557C shl27_scr_pos pls1b
-0C0F5614 shl29_ef_set
-0C0F5644 shl29_put shl29_ef
-0C0F56A4 shl29_init shl29_ef
-0C0F5732 shl29_00_main shl29_ef
-0C0F57C2 shl29_00_init shl29_ef
-0C0F57D4 shl29_00_move shl29_ef
-0C0F57E4 shl29_00_move0 shl29_ef
-0C0F5828 shl29_00_move1 shl29_ef
-0C0F5880 shl29_00_move2 shl29_ef
-0C0F589E shl29_00_move3 shl29_ef
-0C0F58D0 shl29_01_main shl29_ef
-0C0F593C shl29_01_init shl29_ef
-0C0F5980 shl29_01_move shl29_ef
-0C0F59A4 shl29_02_main shl29_ef
-0C0F5A58 shl29_02_init shl29_ef
-0C0F5A7E shl29_02_move shl29_ef
-0C0F5AA4 shl29_die shl29_ef
-0C0F5AAA shl29_free shl29_ef
-0C0F5AB0 shl29_pos_set shl29_ef
+0C0F557C daimon_pos_set pls1b
+0C0F5614 pls1d_set
+0C0F5644 free_set shl29_ef
+0C0F56A4 pls1d_int shl29_ef
+0C0F5732 pls1d_move shl29_ef
+0C0F57C2 pls1d_int0 shl29_ef
+0C0F57D4 pls1d_mov0 shl29_ef
+0C0F57E4 pls1d_mv0_00 shl29_ef
+0C0F5828 pls1d_mv0_01 shl29_ef
+0C0F5880 pls1d_mv0_02 shl29_ef
+0C0F589E pls1d_mv0_03 shl29_ef
+0C0F58D0 pls1d_move1 shl29_ef
+0C0F593C pls1d_int1 shl29_ef
+0C0F5980 pls1d_mov1 shl29_ef
+0C0F59A4 pls1d_move2 shl29_ef
+0C0F5A58 pls1d_int2 shl29_ef
+0C0F5A7E pls1d_mov2 shl29_ef
+0C0F5AA4 pls1d_die shl29_ef
+0C0F5AAA pls1d_ers shl29_ef
+0C0F5AB0 pls1d_pos_set shl29_ef
 0C0F5B38 pls1e_set
 0C0F5B8C pls1e_move pls1e
 0C0F5BB4 type00_move pls1e
@@ -8186,10 +8186,10 @@
 0C0F7140 pls1f_fr_3_mov shl31_ef
 0C0F7170 pls1f_fr_4_mov shl31_ef
 0C0F71C0 shl31_06_move shl31_ef
-0C0F71DE shl31_die shl31_ef
-0C0F71E4 shl31_free shl31_ef
+0C0F71DE pls1f_die shl31_ef
+0C0F71E4 pls1f_ers shl31_ef
 0C0F71EA pls1f_fr_1_pos_set shl31_ef
-0C0F72B8 shl31_pos_set2 shl31_ef
+0C0F72B8 pls1f_fr_3_pos_set shl31_ef
 0C0F7348 pl20_eff_set
 0C0F73BE pl20_eff_main shl32_ef
 0C0F7420 shl32_init shl32_ef
@@ -8197,7 +8197,7 @@
 0C0F745C shl32_00 shl32_ef
 0C0F7494 move_0000 shl32_ef
 0C0F7530 move_0001 shl32_ef
-0C0F7594 shl32_01 shl32_ef
+0C0F7594 type_1000 shl32_ef
 0C0F75CC move_1000 shl32_ef
 0C0F7666 type_2000 shl32_ef
 0C0F7676 move_2000 shl32_ef
@@ -8215,7 +8215,7 @@
 0C0F7AD4 move_7000 shl32_ef
 0C0F7B12 move_7001 shl32_ef
 0C0F7B8C pl20_eff_die shl32_ef
-0C0F7B98 shl32_free shl32_ef
+0C0F7B98 pl20_eff_erase shl32_ef
 0C0F7BBC pls22_set
 0C0F7C20 pls22_set2 pls22
 0C0F7C7E pls22_cyc_set pls22
@@ -8224,40 +8224,40 @@
 0C0F7D74 type00_int pls22
 0C0F7DBA type00_mov pls22
 0C0F7DEE type01_move pls22
-0C0F7E4C shl34_01_init pls22
-0C0F7E94 shl34_01_move pls22
+0C0F7E4C type01_int pls22
+0C0F7E94 type01_mov pls22
 0C0F7EF0 type01_die pls22
 0C0F7F74 type02_move pls22
-0C0F7FB8 shl34_02_init pls22
-0C0F8034 shl34_02_move pls22
+0C0F7FB8 type02_int pls22
+0C0F8034 type02_mov pls22
 0C0F80B4 type03_move pls22
-0C0F80F8 shl34_03_init pls22
-0C0F81D6 shl34_03_move pls22
+0C0F80F8 type03_int pls22
+0C0F81D6 type03_mov pls22
 0C0F8206 type04_move pls22
-0C0F824C type04_mov pls22
-0C0F8284 shl34_04_move pls22
+0C0F824C type04_int pls22
+0C0F8284 type04_mov pls22
 0C0F82BE type05_move pls22
-0C0F831C shl34_05_init pls22
-0C0F83C2 shl34_05_move pls22
+0C0F831C type05_int pls22
+0C0F83C2 type05_mov pls22
 0C0F8418 type05_die pls22
 0C0F849E pls22_die pls22
 0C0F84E6 pls22_ers pls22
 0C0F84EC pls22_move2 pls22
 0C0F8570 pls22_int2 pls22
 0C0F85E4 pls22_mov2 pls22
-0C0F8602 shl34_work_set pls22
-0C0F8656 shl34_char_set pls22
+0C0F8602 pls22_init_comn pls22
+0C0F8656 pls22_char_set pls22
 0C0F8694 efct24_set
 0C0F86A4 free_set shl36_ef
 0C0F86E0 efct_set shl36_ef
 0C0F871C free_move shl36_ef
 0C0F8766 efct_move shl36_ef
-0C0F87D0 shl36_back_init shl36_ef
-0C0F8842 shl36_front_init shl36_ef
+0C0F87D0 free_int shl36_ef
+0C0F8842 efct_int shl36_ef
 0C0F88B2 free_mov shl36_ef
 0C0F8900 efct_mov shl36_ef
-0C0F895C shl36_die shl36_ef
-0C0F8962 shl36_free shl36_ef
+0C0F895C efct_die shl36_ef
+0C0F8962 efct_ers shl36_ef
 0C0F8968 free_char_set shl36_ef
 0C0F89DC efct_char_set shl36_ef
 0C0F8A50 pls24_set
@@ -8265,26 +8265,26 @@
 0C0F8AFE type00_move shl36_ef
 0C0F8B0E type00_int shl36_ef
 0C0F8BAC type00_mov shl36_ef
-0C0F8BCA shl36_01_main shl36_ef
+0C0F8BCA type01_move shl36_ef
 0C0F8C00 type01_int shl36_ef
 0C0F8C9A type01_mov shl36_ef
 0C0F8D44 pls25_set
 0C0F8DA8 pls25_move pls25
-0C0F8DE8 shl37_00_main pls25
+0C0F8DE8 type00_move pls25
 0C0F8E1C type00_int pls25
 0C0F8EE4 type00_mov pls25
 0C0F8F16 type01_move pls25
 0C0F8F26 type01_mov pls25
 0C0F8F48 type02_move pls25
 0C0F8F78 type02_int pls25
-0C0F903E shl37_02_move pls25
-0C0F9096 shl37_die pls25
-0C0F909C shl37_free pls25
+0C0F903E type02_mov pls25
+0C0F9096 pls25_die pls25
+0C0F909C pls25_ers pls25
 0C0F90C8 pls26_set
 0C0F912C pls26_move pls26
 0C0F916C type00_move pls26
 0C0F917C type00_int pls26
-0C0F9260 shl38_00_move pls26
+0C0F9260 type00_mov pls26
 0C0F9270 ty00_m00 pls26
 0C0F929A ty00_m01 pls26
 0C0F92EA ty00_m02 pls26
@@ -8294,10 +8294,10 @@
 0C0F9428 ty01_ofst_sub pls26
 0C0F948C type02_move pls26
 0C0F94C0 type02_int pls26
-0C0F9574 shl38_02_move pls26
+0C0F9574 type02_mov pls26
 0C0F9584 ty02_m00 pls26
 0C0F95AA ty02_m01 pls26
-0C0F95CC shl38_03_main pls26
+0C0F95CC type03_move pls26
 0C0F95FC type03_int pls26
 0C0F96B0 type03_mov pls26
 0C0F9700 type04_move pls26
@@ -8312,25 +8312,25 @@
 0C0F9B9A type07_move pls26
 0C0F9BC4 type07_int pls26
 0C0F9CC8 type07_mov pls26
-0C0F9CEA shl38_08_main pls26
+0C0F9CEA type08_move pls26
 0C0F9D1C type08_int pls26
 0C0F9DCE type08_mov pls26
 0C0F9E00 type09_move pls26
 0C0F9E10 type09_mov pls26
-0C0F9E32 shl38_10_main pls26
+0C0F9E32 type0A_move pls26
 0C0F9E64 type0A_int pls26
 0C0F9F82 type0A_mov pls26
-0C0F9FC4 shl38_11_main pls26
+0C0F9FC4 type0B_move pls26
 0C0FA000 type0B_int pls26
 0C0FA0C0 type0B_mov pls26
 0C0FA0FE type0C_move pls26
 0C0FA12C type0C_int pls26
 0C0FA230 type0C_mov pls26
-0C0FA252 shl38_13_main pls26
+0C0FA252 type0D_move pls26
 0C0FA288 type0D_int pls26
 0C0FA33A type0D_mov pls26
-0C0FA386 shl38_die pls26
-0C0FA38C shl38_free pls26
+0C0FA386 pls26_die pls26
+0C0FA38C pls26_ers pls26
 0C0FA3B4 pls27_set
 0C0FA40A pls27_move pls27
 0C0FA44A type01_move pls27
@@ -8341,28 +8341,28 @@
 0C0FA5B8 type02_int pls27
 0C0FA6A0 type02_mov pls27
 0C0FA710 type02_die pls27
-0C0FA73A shl39_03_main pls27
+0C0FA73A type03_move pls27
 0C0FA76C type03_int pls27
 0C0FA876 type03_mov pls27
-0C0FA89E shl39_04_main pls27
+0C0FA89E type04_move pls27
 0C0FA8D0 type04_int pls27
 0C0FA9A4 type04_mov pls27
 0C0FAA84 type05_move pls27
 0C0FAA94 type05_int pls27
 0C0FAB48 type05_mov pls27
-0C0FAB6A shl39_die pls27
-0C0FAB70 shl39_free pls27
+0C0FAB6A pls27_die pls27
+0C0FAB70 pls27_ers pls27
 0C0FABA0 efct28_set
 0C0FABB0 free_set shl40_ef
 0C0FABEA efct_set shl40_ef
 0C0FAC24 free_move shl40_ef
 0C0FAC6E efct_move shl40_ef
-0C0FACD8 shl40_back_init shl40_ef
-0C0FAD5A shl40_front_init shl40_ef
+0C0FACD8 free_int shl40_ef
+0C0FAD5A efct_int shl40_ef
 0C0FADE6 free_mov shl40_ef
 0C0FAE26 efct_mov shl40_ef
-0C0FAE74 shl40_die shl40_ef
-0C0FAE7A shl40_free shl40_ef
+0C0FAE74 efct_die shl40_ef
+0C0FAE7A efct_ers shl40_ef
 0C0FAE80 free_char_set shl40_ef
 0C0FAEF4 efct_char_set shl40_ef
 0C0FAF80 pls28_set
@@ -8375,7 +8375,7 @@
 0C0FB290 type01_mov shl40_ef
 0C0FB2CC pls28_die shl40_ef
 0C0FB2D8 pls28_ers shl40_ef
-0C0FB2DE shl40_char_set shl40_ef
+0C0FB2DE pls28_char_set shl40_ef
 0C0FB314 pls29_set
 0C0FB37E ef_delshl29_set
 0C0FB3E4 pls29_move pls29
@@ -8384,7 +8384,7 @@
 0C0FB516 type00_mov pls29
 0C0FB568 type01_move pls29
 0C0FB5E4 type01_int pls29
-0C0FB670 shl41_01_move pls29
+0C0FB670 type01_mov pls29
 0C0FB6CC ty01_m00 pls29
 0C0FB762 ty01_m01 pls29
 0C0FB7C4 ty01_m02 pls29
@@ -8396,8 +8396,8 @@
 0C0FBB0C ty02_m01 pls29
 0C0FBB42 ty02_m02 pls29
 0C0FBB4E type03_move pls29
-0C0FBB92 shl41_03_init pls29
-0C0FBC1C shl41_03_move pls29
+0C0FBB92 type03_int pls29
+0C0FBC1C type03_mov pls29
 0C0FBC96 type03_die pls29
 0C0FBCEC type03_pos_set pls29
 0C0FBD52 type04_move pls29
@@ -8421,7 +8421,7 @@
 0C0FC4F8 type0a_mov pls29
 0C0FC558 pls29_die pls29
 0C0FC564 pls29_ers pls29
-0C0FC56A shl41_char_set pls29
+0C0FC56A pls29_char_set pls29
 0C0FC5A8 efct2a_set
 0C0FC5B8 free_set shl42_ef
 0C0FC5F4 pls2a_set
@@ -8438,30 +8438,30 @@
 0C0FCA04 type00_mov shl42_ef
 0C0FCA26 type01_move shl42_ef
 0C0FCA54 type01_int shl42_ef
-0C0FCB7C shl42_02_main shl42_ef
+0C0FCB7C type02_move shl42_ef
 0C0FCBB0 type02_int shl42_ef
 0C0FCC88 type02_mov shl42_ef
-0C0FCCA0 shl42_03_main shl42_ef
+0C0FCCA0 type03_move shl42_ef
 0C0FCCD8 type03_int shl42_ef
 0C0FCE0A type03_mov shl42_ef
-0C0FCE4A shl42_die shl42_ef
-0C0FCE50 shl42_free shl42_ef
+0C0FCE4A efct_die shl42_ef
+0C0FCE50 efct_ers shl42_ef
 0C0FCE7C free_char_set shl42_ef
 0C0FCEF0 efct_char_set shl42_ef
-0C0FCF70 shl43_ef_set
-0C0FCF94 shl43_set shl43_ef
-0C0FCFD4 shl43_main shl43_ef
-0C0FD010 shl43_00_main shl43_ef
-0C0FD020 shl43_01_main shl43_ef
-0C0FD030 shl43_02_main shl43_ef
-0C0FD040 shl43_00_init shl43_ef
-0C0FD148 shl43_00_move shl43_ef
-0C0FD1E4 shl43_01_init shl43_ef
-0C0FD2B8 shl43_01_move shl43_ef
-0C0FD35C shl43_02_init shl43_ef
-0C0FD3FC shl43_02_move shl43_ef
-0C0FD426 shl43_die shl43_ef
-0C0FD42E shl43_free shl43_ef
+0C0FCF70 pls2b_set
+0C0FCF94 free_set shl43_ef
+0C0FCFD4 pls2b_move shl43_ef
+0C0FD010 pls2b_move00 shl43_ef
+0C0FD020 pls2b_move01 shl43_ef
+0C0FD030 pls2b_move02 shl43_ef
+0C0FD040 pls2b_int shl43_ef
+0C0FD148 pls2b_mov shl43_ef
+0C0FD1E4 pls2b_int1 shl43_ef
+0C0FD2B8 pls2b_mov1 shl43_ef
+0C0FD35C pls2b_int2 shl43_ef
+0C0FD3FC pls2b_mov2 shl43_ef
+0C0FD426 pls2b_die shl43_ef
+0C0FD42E pls2b_ers shl43_ef
 0C0FD450 pls2c_set
 0C0FD4C8 pls2c_move pls2c
 0C0FD500 type00_move pls2c
@@ -8476,15 +8476,15 @@
 0C0FD8D0 type03_move pls2c
 0C0FD8E0 type03_int pls2c
 0C0FD9BA type03_mov pls2c
-0C0FDA20 shl44_04_main pls2c
+0C0FDA20 type04_move pls2c
 0C0FDA54 type04_int pls2c
 0C0FDAD8 type04_mov pls2c
-0C0FDB8A shl44_05_main pls2c
+0C0FDB8A type05_move pls2c
 0C0FDBBC type05_int pls2c
 0C0FDC40 type05_mov pls2c
-0C0FDCE8 shl44_die pls2c
-0C0FDCEE shl44_free pls2c
-0C0FDD14 shl44_char_set pls2c
+0C0FDCE8 pls2c_die pls2c
+0C0FDCEE pls2c_ers pls2c
+0C0FDD14 pls2c_char_set pls2c
 0C0FDD3C pls2d_set
 0C0FDDD6 free_set pls2d
 0C0FDE3E free_set2 pls2d
@@ -8500,7 +8500,7 @@
 0C0FE2DC pls2d_fr4_int pls2d
 0C0FE382 pls2d_int pls2d
 0C0FE41E pls2d_fr1_mov pls2d
-0C0FE454 shl45_02_move pls2d
+0C0FE454 pls2d_fr2_mov pls2d
 0C0FE488 pls2d_fr2_mov0 pls2d
 0C0FE4D0 pls2d_fr2_mov1 pls2d
 0C0FE500 pls2d_fr2_mov2 pls2d
@@ -8510,54 +8510,54 @@
 0C0FE5E4 pls2d_die pls2d
 0C0FE5EC pls2d_ers pls2d
 0C0FE5F2 pls2d_fr5_move pls2d
-0C0FE682 shl45_07_init pls2d
-0C0FE702 shl45_07_move pls2d
+0C0FE682 pls2d_fr5_int pls2d
+0C0FE702 pls2d_fr5_mov pls2d
 0C0FE728 pls2d_fr6_move pls2d
 0C0FE7AE pls2d_fr6_int pls2d
 0C0FE872 pls2d_fr6_mov pls2d
-0C0FE8E0 shl46_ef_set
-0C0FE924 shl46_set shl46_ef
-0C0FE96E shl46_set2 shl46_ef
-0C0FE9B2 shl46_07_main shl46_ef
-0C0FEA44 shl46_07_init shl46_ef
-0C0FEAC4 shl46_07_move shl46_ef
-0C0FEAEA shl46_main shl46_ef
-0C0FEB80 shl46_00_main shl46_ef
-0C0FEB90 shl46_01_main shl46_ef
-0C0FEBA0 shl46_02_main shl46_ef
-0C0FEBB0 shl46_03_main shl46_ef
-0C0FEBC0 shl46_04_main shl46_ef
-0C0FEBD0 shl46_05_main shl46_ef
-0C0FEBE0 shl46_06_main shl46_ef
-0C0FEBF0 shl46_00_init shl46_ef
-0C0FECF2 shl46_00_move shl46_ef
-0C0FED16 shl46_00_move0 shl46_ef
-0C0FED60 shl46_00_move1 shl46_ef
-0C0FEDA4 shl46_01_init shl46_ef
-0C0FEE78 shl46_01_move shl46_ef
-0C0FEE9C shl46_01_move0 shl46_ef
-0C0FEEC8 shl46_01_move1 shl46_ef
-0C0FEF10 shl46_02_init shl46_ef
-0C0FF006 shl46_02_move shl46_ef
-0C0FF028 shl46_02_move0 shl46_ef
-0C0FF0A2 shl46_02_move1 shl46_ef
-0C0FF0DE shl46_02_move2 shl46_ef
-0C0FF158 shl46_03_init shl46_ef
-0C0FF236 shl46_03_move shl46_ef
-0C0FF25A shl46_03_move0 shl46_ef
-0C0FF2F4 shl46_03_move1 shl46_ef
-0C0FF354 shl46_03_move2 shl46_ef
-0C0FF3D4 shl46_04_init shl46_ef
-0C0FF466 shl46_04_move shl46_ef
-0C0FF476 shl46_04_move0 shl46_ef
-0C0FF4DC shl46_05_init shl46_ef
-0C0FF580 shl46_05_move shl46_ef
-0C0FF590 shl46_05_move0 shl46_ef
-0C0FF61C shl46_06_init shl46_ef
-0C0FF6C0 shl46_06_move shl46_ef
-0C0FF6D0 shl46_06_move0 shl46_ef
-0C0FF718 shl46_die shl46_ef
-0C0FF720 shl46_free shl46_ef
+0C0FE8E0 pls2e_set
+0C0FE924 free_set shl46_ef
+0C0FE96E free_set2 shl46_ef
+0C0FE9B2 pls2e_fr4_move shl46_ef
+0C0FEA44 pls2e_fr4_int shl46_ef
+0C0FEAC4 pls2e_fr4_mov shl46_ef
+0C0FEAEA pls2e_move shl46_ef
+0C0FEB80 pls2e_move00 shl46_ef
+0C0FEB90 pls2e_move01 shl46_ef
+0C0FEBA0 pls2e_move02 shl46_ef
+0C0FEBB0 pls2e_move03 shl46_ef
+0C0FEBC0 pls2e_move04 shl46_ef
+0C0FEBD0 pls2e_move05 shl46_ef
+0C0FEBE0 pls2e_move06 shl46_ef
+0C0FEBF0 pls2e_int shl46_ef
+0C0FECF2 pls2e_mov shl46_ef
+0C0FED16 pls2e_mov00 shl46_ef
+0C0FED60 pls2e_mov01 shl46_ef
+0C0FEDA4 pls2e_int1 shl46_ef
+0C0FEE78 pls2e_mov1 shl46_ef
+0C0FEE9C pls2e_mov10 shl46_ef
+0C0FEEC8 pls2e_mov11 shl46_ef
+0C0FEF10 pls2e_int2 shl46_ef
+0C0FF006 pls2e_mov2 shl46_ef
+0C0FF028 pls2e_mov20 shl46_ef
+0C0FF0A2 pls2e_mov21 shl46_ef
+0C0FF0DE pls2e_mov22 shl46_ef
+0C0FF158 pls2e_int3 shl46_ef
+0C0FF236 pls2e_mov3 shl46_ef
+0C0FF25A pls2e_mov30 shl46_ef
+0C0FF2F4 pls2e_mov31 shl46_ef
+0C0FF354 pls2e_mov32 shl46_ef
+0C0FF3D4 pls2e_int4 shl46_ef
+0C0FF466 pls2e_mov4 shl46_ef
+0C0FF476 pls2e_mov40 shl46_ef
+0C0FF4DC pls2e_int5 shl46_ef
+0C0FF580 pls2e_mov5 shl46_ef
+0C0FF590 pls2e_mov50 shl46_ef
+0C0FF61C pls2e_int6 shl46_ef
+0C0FF6C0 pls2e_mov6 shl46_ef
+0C0FF6D0 pls2e_mov60 shl46_ef
+0C0FF718 pls2e_die shl46_ef
+0C0FF720 pls2e_ers shl46_ef
 0C0FF74C pl2f_wire_efct
 0C0FF7E0 pls2f_set
 0C0FF842 pls2f_move shl47_ef
@@ -8576,9 +8576,9 @@
 0C0FFC5C type02_mv02 shl47_ef
 0C0FFCA6 type03_move shl47_ef
 0C0FFCEC type03_int shl47_ef
-0C0FFD02 shl47_03_move shl47_ef
+0C0FFD02 type03_mov shl47_ef
 0C0FFD0C type03_mv00 shl47_ef
-0C0FFD38 shl47_03_move1 shl47_ef
+0C0FFD38 type03_mv01 shl47_ef
 0C0FFD3E type04_move shl47_ef
 0C0FFD84 type04_int shl47_ef
 0C0FFD9A type04_mov shl47_ef
@@ -8610,24 +8610,24 @@
 0C1005C0 free_move shl47_ef
 0C100648 free_int shl47_ef
 0C100670 free_mov shl47_ef
-0C1006B0 shl47_part_die shl47_ef
+0C1006B0 efct_die shl47_ef
 0C1006B8 free_char_set shl47_ef
 0C100744 Rolent_fire_pull
 0C1007BA ef2f_fire_move shl47_ef
 0C1007CA ef2f_fire_int shl47_ef
 0C1008DC ef2f_fire_mov shl47_ef
 0C100986 ef2f_fire_die shl47_ef
-0C10098C shl47_puff_pos shl47_ef
-0C100A28 shl30_hawk_set
+0C10098C ef2f_fire_sub_ini shl47_ef
+0C100A28 pet1e_set
 0C100A90 shl30_hawk_main shl30_hawk
 0C100AF8 hawk_init shl30_hawk
 0C100B9A hawk_move shl30_hawk
 0C100C16 hawk_00 shl30_hawk
 0C100C50 mv00_01 shl30_hawk
 0C100C8E hawk_00_1 shl30_hawk
-0C100E14 hawk_01 shl30_hawk
+0C100E14 pet1e_mv01 shl30_hawk
 0C100E24 mv01_00 shl30_hawk
-0C100E98 hawk_01_1 shl30_hawk
+0C100E98 mv01_01 shl30_hawk
 0C100F28 hawk_02 shl30_hawk
 0C100F58 mv02_01 shl30_hawk
 0C100F82 hawk_02_1 shl30_hawk
@@ -8635,76 +8635,76 @@
 0C101080 hawk_03_0 shl30_hawk
 0C101128 hawk_03_1 shl30_hawk
 0C1011F4 mv03_02 shl30_hawk
-0C101340 hawk_04 shl30_hawk
-0C101368 mv04_01 shl30_hawk
-0C101392 hawk_04_1 shl30_hawk
+0C101340 pet1e_mv04 shl30_hawk
+0C101368 mv04_00 shl30_hawk
+0C101392 mv04_01 shl30_hawk
 0C101484 mv04_02 shl30_hawk
-0C1014E6 hawk_05 shl30_hawk
-0C101524 mv05_01 shl30_hawk
-0C1015B4 hawk_05_1 shl30_hawk
+0C1014E6 pet1e_mv05 shl30_hawk
+0C101524 mv05_00 shl30_hawk
+0C1015B4 mv05_01 shl30_hawk
 0C1016A4 mv05_02 shl30_hawk
-0C101708 hawk_06 shl30_hawk
-0C101740 hawk_06_0 shl30_hawk
-0C101774 hawk_06_1 shl30_hawk
+0C101708 pet1e_mv06 shl30_hawk
+0C101740 mv06_00 shl30_hawk
+0C101774 mv06_01 shl30_hawk
 0C101800 mv06_02 shl30_hawk
-0C10182C hawk_07 shl30_hawk
-0C10183C mv07_01 shl30_hawk
-0C101864 hawk_07_1 shl30_hawk
+0C10182C pet1e_mv07 shl30_hawk
+0C10183C mv07_00 shl30_hawk
+0C101864 mv07_01 shl30_hawk
 0C1018BA mv07_02 shl30_hawk
-0C1018E2 hawk_07_3 shl30_hawk
-0C1018E8 hawk_08 shl30_hawk
-0C101910 mv08_01 shl30_hawk
-0C101938 hawk_08_1 shl30_hawk
+0C1018E2 mv07_03 shl30_hawk
+0C1018E8 pet1e_mv08 shl30_hawk
+0C101910 mv08_00 shl30_hawk
+0C101938 mv08_01 shl30_hawk
 0C10198E mv08_02 shl30_hawk
-0C1019B6 hawk_08_3 shl30_hawk
-0C1019BC hawk_09 shl30_hawk
+0C1019B6 mv08_03 shl30_hawk
+0C1019BC pet1e_mv09 shl30_hawk
 0C1019CC mv09_00 shl30_hawk
 0C101A30 mv09_01 shl30_hawk
 0C101A74 mv09_02 shl30_hawk
-0C101A9E hawk_10 shl30_hawk
-0C101AD8 mv0a_01 shl30_hawk
-0C101B00 hawk_10_1 shl30_hawk
+0C101A9E pet1e_mv0a shl30_hawk
+0C101AD8 mv0a_00 shl30_hawk
+0C101B00 mv0a_01 shl30_hawk
 0C101B74 mv0a_02 shl30_hawk
 0C101C10 mv0a_03 shl30_hawk
-0C101D0C hawk_11 shl30_hawk
+0C101D0C pet1e_mv0b shl30_hawk
 0C101D2C mv0b_00 shl30_hawk
-0C101DA4 hawk_11_1 shl30_hawk
-0C101E08 hawk_12 shl30_hawk
-0C101E3C mv0c_01 shl30_hawk
-0C101E64 hawk_12_1 shl30_hawk
+0C101DA4 mv0b_01 shl30_hawk
+0C101E08 pet1e_mv0c shl30_hawk
+0C101E3C mv0c_00 shl30_hawk
+0C101E64 mv0c_01 shl30_hawk
 0C101F20 mv0c_02 shl30_hawk
-0C101F48 hawk_12_3 shl30_hawk
-0C101F4E hawk_die shl30_hawk
-0C101F58 hawk_free shl30_hawk
-0C101F84 hawk_11_ck shl30_hawk
-0C101FC4 hawk_01_ck shl30_hawk
-0C102004 hawk_03_ck shl30_hawk
-0C102044 hawk_04_ck shl30_hawk
-0C102084 hawk_01_ck2 shl30_hawk
-0C1020C8 hawk_05_ck shl30_hawk
-0C102108 hawk_06_ck shl30_hawk
-0C102148 hawk_07_ck shl30_hawk
-0C102188 hawk_12_ck shl30_hawk
-0C1021D8 hawk_08_ck shl30_hawk
-0C10221E hawk_09_ck shl30_hawk
-0C10225E hawk_10_ck shl30_hawk
+0C101F48 mv0c_03 shl30_hawk
+0C101F4E pet1e_die shl30_hawk
+0C101F58 pet1e_ers shl30_hawk
+0C101F84 pet1e_ere_ck shl30_hawk
+0C101FC4 pet1e_amube_ck shl30_hawk
+0C102004 pet1e_etwo_ck shl30_hawk
+0C102044 pet1e_tukamaru_ck shl30_hawk
+0C102084 pet1e_eye_ck shl30_hawk
+0C1020C8 pet1e_iru_ck shl30_hawk
+0C102108 pet1e_siri_ck shl30_hawk
+0C102148 pet1e_win_ck shl30_hawk
+0C102188 pet1e_win2_ck shl30_hawk
+0C1021D8 pet1e_lose_ck shl30_hawk
+0C10221E pet1e_app_ck shl30_hawk
+0C10225E pet1e_foot_ck shl30_hawk
 0C1022DA pet1e_char_set shl30_hawk
-0C102310 hawk_char_set2 shl30_hawk
-0C102340 hawk_act_set shl30_hawk
+0C102310 pet1e_char_set2 shl30_hawk
+0C102340 action_set shl30_hawk
 0C102364 basho_ck shl30_hawk
-0C102404 hawk_near_ck shl30_hawk
-0C102436 hawk_win_ck shl30_hawk
-0C102504 hawk_side_set shl30_hawk
+0C102404 basho_ck2 shl30_hawk
+0C102436 basho_ck3 shl30_hawk
+0C102504 prio_sub shl30_hawk
 0C10251C pet1e_pos_set shl30_hawk
-0C10259C hawk_shot_hit_ck shl30_hawk
-0C1025DA hawk_shot_ck shl30_hawk
+0C10259C pet1e_hit_stop_ck shl30_hawk
+0C1025DA pet1e_hit_ck shl30_hawk
 0C102628 pshl00_set
 0C1026A0 pshl00_00_move pshl00
 0C1026C6 pshl00_01_move pshl00
 0C1026EC pshl00_00_int pshl00
 0C1028E0 pshl00_00_mov pshl00
 0C1029B0 pshl00_01_mov pshl00
-0C102AA0 hadou_hit pshl00
+0C102AA0 pshl00_00_die pshl00
 0C102AD0 pshl00_00_die0 pshl00
 0C102B4E pshl00_00_die1 pshl00
 0C102B66 pshl00_00_ers pshl00
@@ -8718,16 +8718,16 @@
 0C102E70 pshl01_00_ers pshl01
 0C102E80 pshl02_set
 0C102F00 pshl02_move pshl02
-0C102F28 kikou0_main pshl02
+0C102F28 type00_move pshl02
 0C102F5C type00_int pshl02
 0C103086 type00_mov pshl02
 0C103106 type00_die pshl02
 0C103116 type00_die_int pshl02
 0C103176 type00_die_mov pshl02
 0C103194 type01_move pshl02
-0C1031C0 kikou1_init pshl02
-0C103278 kikou1_move pshl02
-0C103308 kikou1_end pshl02
+0C1031C0 type01_int pshl02
+0C103278 type01_mov pshl02
+0C103308 pshl02_die pshl02
 0C10331E pshl02_ers pshl02
 0C10334C pshl03_00_set
 0C1033CE pshl03_00_move pshl03
@@ -8743,45 +8743,45 @@
 0C103968 pshl04_set
 0C1039E0 pshl04_move shl04_banish
 0C103A08 banish0_main shl04_banish
-0C103A3C banish_init shl04_banish
+0C103A3C type00_int shl04_banish
 0C103AF4 banish_move shl04_banish
 0C103B7E banish_end shl04_banish
 0C103B8A banish_free shl04_banish
 0C103BB8 pshl05_set
 0C103C3A pshl05_move shl05_fire
-0C103C62 fire0_main shl05_fire
+0C103C62 type00_move shl05_fire
 0C103C98 type00_int shl05_fire
 0C103DC6 type00_mov shl05_fire
 0C103E34 type01_move shl05_fire
-0C103E44 fire1_init shl05_fire
-0C103F04 fire1_move shl05_fire
-0C103F7E fire2_main shl05_fire
-0C103FB8 fire2_init shl05_fire
-0C104078 fire2_move shl05_fire
-0C104102 fire3_main shl05_fire
-0C104138 fire3_init shl05_fire
-0C104212 fire3_move shl05_fire
+0C103E44 type01_int shl05_fire
+0C103F04 type01_mov shl05_fire
+0C103F7E type02_move shl05_fire
+0C103FB8 type02_int shl05_fire
+0C104078 type02_mov shl05_fire
+0C104102 type03_move shl05_fire
+0C104138 type03_int shl05_fire
+0C104212 type03_mov shl05_fire
 0C10430A type04_move shl05_fire
-0C104328 fire4_init shl05_fire
-0C104402 fire4_move shl05_fire
+0C104328 type04_int shl05_fire
+0C104402 type04_mov shl05_fire
 0C1044FA type05_move shl05_fire
-0C104518 fire5_init shl05_fire
-0C1045F2 fire5_move shl05_fire
+0C104518 type05_int shl05_fire
+0C1045F2 type05_mov shl05_fire
 0C1046D6 pshl05_die shl05_fire
 0C1046E6 pshl05_die_int shl05_fire
 0C10474C pshl05_die_mov shl05_fire
-0C104772 fire1_hit shl05_fire
+0C104772 type01_die shl05_fire
 0C104782 type01_die_int shl05_fire
 0C1047F8 pshl05_ers shl05_fire
-0C104800 fire1_pos shl05_fire
-0C10484A fire2_pos shl05_fire
-0C104894 fire3_pos shl05_fire
-0C1048CE fire4_pos shl05_fire
-0C10493C fire5_pos shl05_fire
+0C104800 type01_pos_set shl05_fire
+0C10484A type02_pos_set shl05_fire
+0C104894 type03_pos_set shl05_fire
+0C1048CE type04_pos_set shl05_fire
+0C10493C type05_pos_set shl05_fire
 0C104990 pshl06_set
 0C1049F6 pshl06_move shl06_musou
-0C104A1E musou0_main shl06_musou
-0C104A2E musou_init shl06_musou
+0C104A1E type00_move shl06_musou
+0C104A2E type00_int shl06_musou
 0C104AEC musou_move shl06_musou
 0C104B38 musou_move_0 shl06_musou
 0C104B8E musou_move_1 shl06_musou
@@ -8791,16 +8791,16 @@
 0C104C2A pshl09_00_move pshl09
 0C104C50 pshl09_00_int pshl09
 0C104EB8 pshl09_00_mov pshl09
-0C104F68 tiger_hit pshl09
+0C104F68 pshl09_00_die pshl09
 0C104F9C pshl09_00_die0 pshl09
 0C105008 pshl09_00_die1 pshl09
 0C105020 pshl09_00_ers pshl09
 0C105040 pshl0a_set
 0C1050A6 pshl0a_move shl10_shot
-0C1050EC psycho_init shl10_shot
-0C1051A0 psycho_move shl10_shot
-0C1051F6 psycho_end shl10_shot
-0C105202 psycho_free shl10_shot
+0C1050EC pshl0a_int shl10_shot
+0C1051A0 pshl0a_mov shl10_shot
+0C1051F6 pshl0a_die shl10_shot
+0C105202 pshl0a_ers shl10_shot
 0C105224 pshl0b_set
 0C105296 pshl0b_00_move pshl0b
 0C1052BC pshl0b_01_move pshl0b
@@ -8811,13 +8811,13 @@
 0C10578E pshl0b_04_move pshl0b
 0C1057B4 pshl0b_04_int pshl0b
 0C1058F0 pshl0b_04_mov pshl0b
-0C1059AA hadou_hit pshl0b
+0C1059AA pshl0b_00_die pshl0b
 0C1059E0 pshl0b_00_die0 pshl0b
 0C105A42 pshl0b_00_die1 pshl0b
 0C105A5A pshl0b_01_die pshl0b
 0C105A6A pshl0b_01_die0 pshl0b
 0C105ADC pshl0b_01_die1 pshl0b
-0C105AF4 hadou2_hit pshl0b
+0C105AF4 pshl0b_04_die pshl0b
 0C105B24 pshl0b_04_die0 pshl0b
 0C105B6E pshl0b_04_die1 pshl0b
 0C105B90 pshl0b_00_ers pshl0b
@@ -8833,7 +8833,7 @@
 0C10610C pshl0d_05_int pshl0d
 0C106260 pshl0d_08_int pshl0d
 0C1063C8 pshl0d_00_mov pshl0d
-0C1064BC hadou_hit pshl0d
+0C1064BC pshl0d_00_die pshl0d
 0C1064EC pshl0d_00_die0 pshl0d
 0C1065A6 pshl0d_00_die1 pshl0d
 0C1065BE pshl0d_00_ers pshl0d
@@ -8859,18 +8859,18 @@
 0C106FEC pshl0e_esj_int shl14_jsoul
 0C107154 pshl0e_001_mov shl14_jsoul
 0C107280 pshl0e_esj_mov shl14_jsoul
-0C107394 jsoul_hit shl14_jsoul
+0C107394 pshl0e_001_die shl14_jsoul
 0C1073C4 pshl0e_001_die0 shl14_jsoul
 0C107458 pshl0e_001_die1 shl14_jsoul
 0C107476 jshower_hit_0 shl14_jsoul
 0C1074F6 pshl0e_001_ers shl14_jsoul
-0C10751C shl14_illusion_set
-0C10756E illusion_main shl14_illusion
-0C1075B4 illusion_init shl14_illusion
-0C107688 illusion_move shl14_illusion
-0C1077A8 illusion_pos shl14_illusion
-0C1077CE illusion_end shl14_illusion
-0C1077DA illusion_free shl14_illusion
+0C10751C darkness_set
+0C10756E dark_move shl14_illusion
+0C1075B4 dark_int shl14_illusion
+0C107688 dark_mov shl14_illusion
+0C1077A8 dark_set_pos shl14_illusion
+0C1077CE dark_die shl14_illusion
+0C1077DA dark_ers shl14_illusion
 0C1077E8 pshl0f_set
 0C107852 pshl0f_00_move pshl0f
 0C107878 pshl0f_00_int pshl0f
@@ -8926,7 +8926,7 @@
 0C108E22 pshl12_00_mov pshl12
 0C108E6C pshl12_00_die pshl12
 0C108E9E pshl12_ers pshl12
-0C108EA4 wave_main pshl12
+0C108EA4 pshl12_08_move pshl12
 0C108EDC pshl12_08_int pshl12
 0C10903C pshl12_08_mov pshl12
 0C109078 pshl12_08_die pshl12
@@ -8952,15 +8952,15 @@
 0C109B06 pshl14_00_mov pshl14
 0C109BA4 pshl14_00_die pshl14
 0C109C3E pshl14_ers pshl14
-0C109C44 enbu_main pshl14
+0C109C44 pshl14_04_move pshl14
 0C109C78 pshl14_04_int pshl14
 0C109D3A pshl14_04_mov pshl14
-0C109DAE enbu_hit pshl14
+0C109DAE pshl14_04_die pshl14
 0C109DE8 pshl14_06_move pshl14
 0C109DF8 pshl14_06_int pshl14
 0C10A02C pshl14_06_mov pshl14
 0C10A10A pshl14_06_die pshl14
-0C10A1AC kagerou2_main pshl14
+0C10A1AC pshl14_08_move pshl14
 0C10A1E8 pshl14_08_int pshl14
 0C10A34C pshl14_08_mov pshl14
 0C10A404 pshl14_08_die pshl14
@@ -8972,24 +8972,24 @@
 0C10A6F6 pshl14_02_mov pshl14
 0C10A786 pshl14_02_die pshl14
 0C10A798 pshl14_0a_die pshl14
-0C10A7BC shl21_haki_set
-0C10A822 shot_main shl21_haki
-0C10A84A haki_main shl21_haki
-0C10A85A haki_init shl21_haki
-0C10A91E haki_move shl21_haki
-0C10A970 haki_move_0 shl21_haki
-0C10A9B4 haki_move_1 shl21_haki
-0C10A9C8 haki_hit shl21_haki
-0C10A9D4 haki_free shl21_haki
+0C10A7BC pshl15_set
+0C10A822 pshl15_move shl21_haki
+0C10A84A type00_move shl21_haki
+0C10A85A type00_int shl21_haki
+0C10A91E type00_mov shl21_haki
+0C10A970 move_free shl21_haki
+0C10A9B4 move_damg shl21_haki
+0C10A9C8 pshl15_die shl21_haki
+0C10A9D4 pshl15_ers shl21_haki
 0C10A9E4 pshl16_set
 0C10AA64 pshl16_move shl22_reppu
-0C10AA8C shippu_main shl22_reppu
+0C10AA8C type00_move shl22_reppu
 0C10AAC0 type00_int shl22_reppu
 0C10AC28 type00_mov shl22_reppu
 0C10AC90 type01_move shl22_reppu
 0C10ACA0 type01_int shl22_reppu
 0C10ADEC type01_mov shl22_reppu
-0C10AE8E reppu_hit shl22_reppu
+0C10AE8E type01_die shl22_reppu
 0C10AEC8 type01_die0 shl22_reppu
 0C10AF52 type01_die1 shl22_reppu
 0C10AF6A type02_move shl22_reppu
@@ -9033,13 +9033,13 @@
 0C10C18C pshl19_01_die pshl19
 0C10C19C pshl19_01_die0 pshl19
 0C10C20A pshl19_01_die1 pshl19
-0C10C228 barrier_main pshl19
+0C10C228 pshl19_02_move pshl19
 0C10C264 pshl19_02_int pshl19
 0C10C356 pshl19_02_mov pshl19
 0C10C39C pshl19_02_mov0 pshl19
 0C10C416 pshl19_02_mov1 pshl19
 0C10C462 pshl19_02_pos pshl19
-0C10C4B6 barrier_hit pshl19
+0C10C4B6 pshl19_02_die pshl19
 0C10C4E4 pshl19_02_die0 pshl19
 0C10C54A pshl19_02_die1 pshl19
 0C10C5A4 pshl19_03_move pshl19
@@ -9143,7 +9143,7 @@
 0C10F33C pshl20_00_set
 0C10F3A4 pshl20_000_move pshl20
 0C10F3CA pshl20_000_int pshl20
-0C10F492 gigaton_move pshl20
+0C10F492 pshl20_000_mov pshl20
 0C10F4D8 move_free pshl20
 0C10F52C move_damg pshl20
 0C10F544 pshl20_000_die pshl20
@@ -9153,12 +9153,12 @@
 0C10F620 pshl21_00_int shl33_shot
 0C10F7E8 pshl21_00_mov shl33_shot
 0C10F8D0 pshl21_00_die shl33_shot
-0C10F8E0 pshl21_00_die1 shl33_shot
-0C10F92C gadou_hit_1 shl33_shot
+0C10F8E0 pshl21_00_die0 shl33_shot
+0C10F92C pshl21_00_die1 shl33_shot
 0C10F9DC pshl21_00_die2 shl33_shot
 0C10FA08 pshl21_00_die3 shl33_shot
 0C10FA2A pshl21_00_ers shl33_shot
-0C10FA30 gadou_spd shl33_shot
+0C10FA30 pshl21_rate_move shl33_shot
 0C10FA78 pshl22_set
 0C10FAF2 pshl22_00_move pshl22
 0C10FB18 pshl22_00_int pshl22
@@ -9176,8 +9176,8 @@
 0C1101A0 pshl22_00_die0 pshl22
 0C1101DA pshl22_00_die1 pshl22
 0C1101F2 pshl22_00_ers pshl22
-0C11021C joe_char_set pshl22
-0C11023E joe_init pshl22
+0C11021C pshl22_char_set pshl22
+0C11023E pshl22_init_comn pshl22
 0C1102C0 pshl23_set
 0C110392 pshl23_move pshl23
 0C1103E0 pshl23_int pshl23
@@ -9215,7 +9215,7 @@
 0C111504 pshl25_03_02 pshl25
 0C11158E pshl25_03_03 pshl25
 0C1115EC pshl25_03_04 pshl25
-0C111618 sa3_hit pshl25
+0C111618 pshl25_03_die pshl25
 0C111648 pshl25_03_die0 pshl25
 0C111684 pshl25_03_die1 pshl25
 0C1116AC pshl25_04_move pshl25
@@ -9227,7 +9227,7 @@
 0C111A10 pshl25_05_move pshl25
 0C111A36 pshl25_05_int pshl25
 0C111B86 pshl25_05_mov pshl25
-0C111C38 shot_hit pshl25
+0C111C38 pshl25_05_die pshl25
 0C111C68 pshl25_05_die0 pshl25
 0C111CBC pshl25_05_die1 pshl25
 0C111CE4 pshl25_06_move pshl25
@@ -9237,11 +9237,11 @@
 0C111F3C pshl25_06_die0 pshl25
 0C111F78 pshl25_06_die1 pshl25
 0C111FA0 pshl25_07_move pshl25
-0C111FF0 sa_cutter_init pshl25
-0C1121C4 sa_cutter_move pshl25
+0C111FF0 pshl25_07_int pshl25
+0C1121C4 pshl25_07_mov pshl25
 0C112214 pshl25_07_mov0 pshl25
-0C11257E sa_cutter_move_1 pshl25
-0C1125A2 sa_cutter_move_2 pshl25
+0C11257E pshl25_07_mov1 pshl25
+0C1125A2 pshl25_07_mov2 pshl25
 0C1125E0 pshl25_ers pshl25
 0C11260C pshl26_set
 0C11267A pshl26_move pshl26
@@ -9293,8 +9293,8 @@
 0C113E44 pshl27_00_032 pshl27
 0C113EB6 pshl27_00_033 pshl27
 0C113F9A pshl27_00_034 pshl27
-0C113FBC ball_04 pshl27
-0C113FCC ball_04_0 pshl27
+0C113FBC pshl27_00_04 pshl27
+0C113FCC pshl27_00_040 pshl27
 0C114030 pshl27_00_041 pshl27
 0C11409E pshl27_00_042 pshl27
 0C114192 pshl27_00_043 pshl27
@@ -9313,15 +9313,15 @@
 0C11471E pshl27_00_062 pshl27
 0C1147AE pshl27_00_063 pshl27
 0C11480E pshl27_00_064 pshl27
-0C114830 ball_07 pshl27
+0C114830 pshl27_00_07 pshl27
 0C114840 pshl27_00_070 pshl27
 0C114892 pshl27_00_071 pshl27
-0C11490E ball_08 pshl27
+0C11490E pshl27_00_08 pshl27
 0C114934 pshl27_00_080 pshl27
 0C114988 pshl27_00_081 pshl27
 0C1149F2 pshl27_00_082 pshl27
 0C114A14 pshl27_00_09 pshl27
-0C114A24 ball_09_0 pshl27
+0C114A24 pshl27_00_090 pshl27
 0C114A90 pshl27_00_091 pshl27
 0C114B2C pshl27_00_092 pshl27
 0C114B6C pshl27_00_093 pshl27
@@ -9382,10 +9382,10 @@
 0C1161D4 type00_move shl41_shot
 0C1161E4 type00_int shl41_shot
 0C11634E type00_mov shl41_shot
-0C116382 reppu2_main shl41_shot
+0C116382 type01_move shl41_shot
 0C1163B8 type01_int shl41_shot
 0C1164A8 type01_mov shl41_shot
-0C1164FC flash_main shl41_shot
+0C1164FC type02_move shl41_shot
 0C116534 type02_int shl41_shot
 0C116640 type02_mov shl41_shot
 0C1166D4 type03_move shl41_shot
@@ -9398,7 +9398,7 @@
 0C1169E2 pshl2b_00_move pshl2b
 0C1169F2 pshl2b_00_int pshl2b
 0C116B44 pshl2b_00_mov pshl2b
-0C116C10 tornado_hit pshl2b
+0C116C10 pshl2b_00_die pshl2b
 0C116C3C pshl2b_00_die0 pshl2b
 0C116CF0 pshl2b_00_die1 pshl2b
 0C116D08 pshl2b_ers pshl2b
@@ -9427,10 +9427,10 @@
 0C11761E pshl2c_01_die1 pshl2c
 0C117636 pshl2c_02_move pshl2c
 0C117678 pshl2c_02_int pshl2c
-0C117756 palm_move pshl2c
-0C117766 palm_move_0 pshl2c
-0C1177C0 palm_move_1 pshl2c
-0C1177CC palm_hit pshl2c
+0C117756 pshl2c_02_mov pshl2c
+0C117766 pshl2c_200 pshl2c
+0C1177C0 pshl2c_201 pshl2c
+0C1177CC pshl2c_02_die pshl2c
 0C1177EA pshl2c_ers pshl2c
 0C117810 pshl2c_char_set pshl2c
 0C117832 pshl2c_char_set2 pshl2c
@@ -9447,7 +9447,7 @@
 0C117E74 pshl2d_05_int pshl2d
 0C117FD0 pshl2d_08_int pshl2d
 0C11813C pshl2d_00_mov pshl2d
-0C118230 hadou_hit pshl2d
+0C118230 pshl2d_00_die pshl2d
 0C118260 pshl2d_00_die0 pshl2d
 0C118332 pshl2d_00_die1 pshl2d
 0C118368 pshl2d_00_ers pshl2d
@@ -9459,10 +9459,10 @@
 0C118624 pshl2e_00_die pshl2e
 0C118634 pshl2e_00_die0 pshl2e
 0C1186C4 pshl2e_00_die1 pshl2e
-0C1186E2 kaiser_main pshl2e
+0C1186E2 pshl2e_01_move pshl2e
 0C118714 pshl2e_01_int pshl2e
 0C1188B6 pshl2e_01_mov pshl2e
-0C118968 kaiser_hit pshl2e
+0C118968 pshl2e_01_die pshl2e
 0C1189A0 pshl2e_01_die0 pshl2e
 0C118A30 pshl2e_01_die1 pshl2e
 0C118A4E pshl2e_02_move pshl2e
@@ -9493,44 +9493,44 @@
 0C1196D6 pshl2e_ers pshl2e
 0C11970C pshl2f_set
 0C11978A pshl2f_move shl47_shot
-0C1197B2 grenade_main shl47_shot
-0C1197E4 grenade_init shl47_shot
-0C1198F4 grenade_move shl47_shot
-0C119A42 grenade_hit shl47_shot
+0C1197B2 pshl2f0_move shl47_shot
+0C1197E4 pshl2f0_int shl47_shot
+0C1198F4 pshl2f0_mov shl47_shot
+0C119A42 pshl2f0_die shl47_shot
 0C119A60 pshl2f0_die0 shl47_shot
 0C119ACC pshl2f0_die1 shl47_shot
 0C119B1E pshl2f0_die2 shl47_shot
 0C119B7C pshl2f0_ers shl47_shot
 0C119B98 pshl2f1_move shl47_shot
-0C119BF0 pshl2f1_mov shl47_shot
-0C119C62 mine_move shl47_shot
+0C119BF0 pshl2f1_int shl47_shot
+0C119C62 pshl2f1_mov shl47_shot
 0C119CAC pshl2f1_free00 shl47_shot
 0C119D34 pshl2f1_free01 shl47_shot
 0C119D70 pshl2f1_free02 shl47_shot
 0C119D9A pshl2f1_die shl47_shot
 0C119DCE pshl2f1_ers shl47_shot
-0C119DE2 shl47_spark_set
+0C119DE2 pshl2f1_exp0_pull
 0C119DFC pshl2f1_exp1_pull
 0C119E34 pshl2f2_move shl47_shot
-0C119E92 pshl2f2_mov shl47_shot
-0C119ED6 blast_move shl47_shot
-0C119F32 blast_hit shl47_shot
-0C119F46 blast_free shl47_shot
-0C119F90 rolento_init shl47_shot
-0C11A018 rolento_char_set shl47_shot
-0C11A03A rolento_move shl47_shot
+0C119E92 pshl2f2_int shl47_shot
+0C119ED6 pshl2f2_mov shl47_shot
+0C119F32 pshl2f2_die shl47_shot
+0C119F46 pshl2f2_ers shl47_shot
+0C119F90 pshl2f_init_comn shl47_shot
+0C11A018 pshl2f_char_set shl47_shot
+0C11A03A pshl2f_rate_sub shl47_shot
 0C11A070 pshl2f_pl_atck_ck shl47_shot
-0C11A0DE rolento_routine_set shl47_shot
+0C11A0DE pshl2f_routine shl47_shot
 0C11A11C ef_gr_hit_set
 0C11A14C ef_sp_gr_hit_set
-0C11A184 pl_land_ef_set
+0C11A184 ef_gr_set
 0C11A188 ef_sp_wall_hit_set
 0C11A1B8 ef_bomb_set
 0C11A1F4 ef_gr_hit_public ef_dust
-0C11A33C dust_main ef_dust
-0C11A3DC jd_ef_set
-0C11A408 jd_ef_one_set jd_ef
-0C11A51C jd_ef_main jd_ef
+0C11A33C ef_gr_hit_move ef_dust
+0C11A3DC ef_just_dif_set
+0C11A408 ef_just_dif_public jd_ef
+0C11A51C ef_just_dif_move jd_ef
 0C11A5D8 ef_hit_set
 0C11A762 ef_phit_set
 0C11A7CE ef_phit_blade_set
@@ -9538,7 +9538,7 @@
 0C11A896 ef_phit_spe_ctr_set
 0C11A906 ef_phit_sup_set
 0C11A96A ef_hit_comn hit_spark
-0C11AA4A spark_main hit_spark
+0C11AA4A set02_mv hit_spark
 0C11AA7C ef_hit_move00 hit_spark
 0C11AAE8 ef_hit_move01 hit_spark
 0C11ABFC ef_hit_move02 hit_spark
@@ -9552,11 +9552,11 @@
 0C11B2FA ef_gcrush_set
 0C11B328 ef_mark_comn guard_ef
 0C11B3F0 motion_move guard_ef
-0C11B4A0 guard_ef_main guard_ef
+0C11B4A0 ef_guard_move guard_ef
 0C11B4CC ef_guard_move0 guard_ef
 0C11B636 ef_guard_move3 guard_ef
-0C11B6D0 guard_frame_set guard_ef
-0C11B702 guard_frame_next guard_ef
+0C11B6D0 set03_char_set guard_ef
+0C11B702 set03_char_move guard_ef
 0C11B754 pl_spcom_ef
 0C11B766 pl_spcom_ef2
 0C11B8A2 pl_oricom_ef
@@ -9602,14 +9602,14 @@
 0C11C59E ef_zanzo_mov grv_ef
 0C11C5DA ef_zanzo_die grv_ef
 0C11C5E6 ef_zanzo_ers grv_ef
-0C11C5FC afterimg_move grv_ef
+0C11C5FC ef_get_pl_data grv_ef
 0C11C6A0 init_pl_bak_data grv_ef
-0C11C79C pl_rage_ef_set
+0C11C79C ef_ikari_set
 0C11C818 rage_ef_set rage_ef
 0C11C8FE rage_ef_main rage_ef
 0C11C928 rage0_move rage_ef
 0C11CA74 rage1_move rage_ef
-0C11CBA8 ef_escape_set
+0C11CBA8 ef_nagenuke_set
 0C11CBD8 ef_nagenuke_public com_ef
 0C11CD08 ef_nagenuke_move com_ef
 0C11CDD4 ef_blocking_set
@@ -9621,7 +9621,7 @@
 0C11D4C6 ef_tame_set
 0C11D5E0 ef_tame_move com_ef
 0C11D70E ef_tame_pos_set com_ef
-0C11D756 ef_hit_mark_set
+0C11D756 ef_gcancel_set
 0C11D76E ef_pgcancel_set
 0C11D8EA ef_pgcancel2_set com_ef
 0C11DA2C ef_gcancel_move com_ef
@@ -9639,17 +9639,17 @@
 0C11E35C ef_explosion_set
 0C11E3BC ef_work_comn blow_ef
 0C11E4C0 set09_mv blow_ef
-0C11E5CA blow_frame_set blow_ef
-0C11E62C blow_frame_next blow_ef
+0C11E5CA set09_char_set blow_ef
+0C11E62C set09_char_move blow_ef
 0C11E66C ef_fire_set
-0C11E706 attr_ck attr_ef
-0C11E72A attr_ef_main attr_ef
-0C11E74C attr_0 attr_ef
-0C11E880 attr_1 attr_ef
-0C11E990 attr_col_reset attr_ef
-0C11E9A0 attr_2 attr_ef
-0C11E9A4 attr_3 attr_ef
-0C11E9AA attr_pos attr_ef
+0C11E706 status_check attr_ef
+0C11E72A ef_fire_move attr_ef
+0C11E74C ef_fire_int attr_ef
+0C11E880 ef_fire_mov attr_ef
+0C11E990 ef_fire_pl_die attr_ef
+0C11E9A0 ef_fire_die attr_ef
+0C11E9A4 ef_fire_ers attr_ef
+0C11E9AA ef_fire_sub_ini attr_ef
 0C11EA4C ef_piyo_set
 0C11EAC4 ef_piyo_move piyo_ef
 0C11EAD4 ef_piyo_int piyo_ef
@@ -9657,7 +9657,7 @@
 0C11EBD8 pos_set piyo_ef
 0C11ED50 ef_piyo_die piyo_ef
 0C11ED5C ef_piyo_ers piyo_ef
-0C11ED88 bonus_finish_set
+0C11ED88 bonus_gp_calc
 0C11ED98 PullSign
 0C11EE8C pull_sign_sub bonus
 0C11EFB0 gp_point_set bonus
@@ -9670,7 +9670,7 @@
 0C11F584 ClearBonusCalc
 0C11F704 SignBoardSet
 0C11F7D6 SignBoardErase
-0C11F82A bonus_req bonus
+0C11F82A push_q bonus
 0C11F8B6 pull_q bonus
 0C11F8EE sign_control bonus
 0C11FD70 add_gp_calc bonus
@@ -9680,21 +9680,21 @@
 0C120260 sign_type01 bonus
 0C1202E0 sign_type02 bonus
 0C12041A sign_type06 bonus
-0C12047E bonus_work_main bonus
-0C1204B8 bonus_ef_main bonus
+0C12047E sign_mv bonus
+0C1204B8 sign_pit_mv bonus
 0C1204F4 sign_pit00_mv bonus
-0C120694 bonus_ef_1 bonus
-0C120698 bonus_ef_2 bonus
-0C12069C bonus_ef_3 bonus
-0C1206B0 bonus_ef_4 bonus
-0C120774 bonus_ef_5 bonus
-0C120848 scr_move
+0C120694 sign_pit01_mv bonus
+0C120698 sign_pit02_mv bonus
+0C12069C sign_pit03_mv bonus
+0C1206B0 sign_pit04_mv bonus
+0C120774 sign_pit05_mv bonus
+0C120848 ScrollMainMove
 0C12085C scr_init
 0C12088A scr_move_0 scroll
 0C1208B0 scr_move_1 scroll
 0C120C06 scr_move_2 scroll
 0C120C0C stage_set_init
-0C120D3E stg_ef_move
+0C120D3E stage_set_move
 0C120D9A st00_move stg_ef
 0C120D9E st01_move stg_ef
 0C120DC6 st02_move stg_ef
@@ -9707,11 +9707,11 @@
 0C121012 st09_move stg_ef
 0C121078 st0a_move stg_ef
 0C12107C stg_ef_main
-0C1210A8 key_curve
-0C1210F6 key_curve_r
-0C12115C key_get
-0C12117C stg_line_get
-0C1211F4 stg_pos_no
+0C1210A8 stg_tblmove_calc
+0C1210F6 stg_tblrevs_calc
+0C12115C stg_mdlmove_calc
+0C12117C stg_mtnmove_calc_l
+0C1211F4 stg_get_initpos
 0C121218 st00_wk_move
 0C121230 st00_00_move st00
 0C121234 st00_01_move st00
@@ -9860,7 +9860,7 @@
 0C127494 st09_04_move st09
 0C127522 st09_05_move st09
 0C127594 st0a_wk_move
-0C1275A6 stg10_ef_0 st0a
+0C1275A6 st0a_00_move st0a
 0C1275B0 get_sin sincos
 0C1275C0 get_cos
 0C1275E0 nlLoadTextureMem
@@ -11355,21 +11355,21 @@
 0C176668 mes_font_tbl message
 0C176918 char_cell_tbl char_disp
 0C176AB0 pl_file_tbl game_file
-0C176B10 cam_eye_init cam
-0C176B1C cam_target_init cam
-0C176B28 quake_data0 cam
-0C176B33 quake_data1 cam
-0C176B42 quake_time_tbl cam
-0C176DAC pl_heavy_tbl se_req
+0C176B10 default_cam_pos cam
+0C176B1C default_cam_tar cam
+0C176B28 shake_tbl00 cam
+0C176B33 shake_tbl01 cam
+0C176B42 shake_time_tbl cam
+0C176DAC Cos_Player_tbl se_req
 0C178DE0 stage_tbl
 0C178E08 com_team_tbl
-0C178EA8 fin_pts_tbl hit
-0C178F38 at_pts_tbl hit
-0C178F98 dm_pts_tbl hit
+0C178EA8 fko_level_tbl hit
+0C178F38 gp_at_tbl hit
+0C178F98 gp_guard_tbl hit
 0C179C76 down_timer_tbl
 0C179C98 pl_unused_tbl0
 0C179CC8 pl_spr_x1_tbl
-0C179CF8 wall_jump_tbl
+0C179CF8 pl_delta_tbl
 0C179D28 pl_sex_tbl
 0C179D58 pl_vital_tbl
 0C179DB8 pl_stun_tbl
@@ -11379,8 +11379,8 @@
 0C179ED8 pl_guard_rec0
 0C179EF8 pl_guard_rec1
 0C179F18 pl_guard_rec2
-0C179F38 sp_gauge_time_tbl
-0C179F48 sp_gauge_pinch_tbl
+0C179F38 sp_gauge_tbl
+0C179F48 sp_gauge_tbl2
 0C179F58 catch_no_tbl
 0C17A018 pl_jump_spd_tbl
 0C17A0D8 pl_walk_spd_tbl
@@ -11388,13 +11388,13 @@
 0C17A258 pl_roll_spd_tbl
 0C17A318 pl_run_spd_tbl
 0C17A3F8 pl_unused_tbl2
-0C17A518 hit_quake_tbl
+0C17A518 pl_yure_tbl
 0C17A618 dm_back_no_tbl
 0C17B0A4 dm_back_tbl
 0C17B174 dm_spd_no_tbl
 0C17B298 dm_spd_tbl
 0C17BBA8 dm_pow_tbl
-0C17CBA8 pl_start_pos
+0C17CBA8 pl_init_pos_tbl
 0C17CBC0 pl00_jump_spd
 0C17CBF0 pl00_walk_spd
 0C17CBF8 pl00_dash_spd
@@ -11635,12 +11635,12 @@
 0C17DE54 pl47_dash_spd
 0C17DE74 pl47_roll_spd
 0C17DE7C pl47_run_spd
-0C17E924 grv_img_tbl
-0C17E9A8 grv_col_tbl
+0C17E924 dt_tbl grv_ef
+0C17E9A8 level_col_tbl grv_ef
 0C17E9B4 parry_air_pos
 0C17EA74 parry_stand_pos
 0C17EB34 parry_crouch_pos
-0C17EBF4 charge_pos
+0C17EBF4 pl_tame_pos_tbl com_ef
 0C17ECB4 back_dust_pos
 0C17ECF4 piyo_data
 0C185890 lever_tbl system
@@ -11688,7 +11688,7 @@
 0C189F14 scene_ofs_tbl
 0C18A034 scene_file_jpn
 0C18A0C4 scene_file_etc
-0C18A154 quake_tbl cam
+0C18A154 shake_tbl_tbl cam
 0C18A16C chr_open_def
 0C18A174 col_open_def
 0C18A17C col_edit_pal_def
@@ -11700,7 +11700,7 @@
 0C18B55C letter_tbl
 0C18B624 ord_tbl entry
 0C18B634 name_ng_tbl entry
-0C18B670 name_rep_tbl entry
+0C18B670 slang_rename_tbl entry
 0C18B6BC work_set_tbl hit_work
 0C18B6CC shot_set_tbl hit_work
 0C18B6DC font_col_tbl font
@@ -11720,7 +11720,7 @@
 0C1947C0 vs_rot_tbl
 0C194810 vs_fade_tbl
 0C194894 vs_key_tbl
-0C1948DC vs_stage_pos
+0C1948DC id0e_pos
 0C194B20 win_obj_tbl
 0C195074 win_pos_tbl
 0C1950C8 win_member_pos
@@ -11729,33 +11729,32 @@
 0C19548C rank_obj_tbl
 0C195524 rank_pos_tbl
 0C195584 rank_rot_tbl
-0C1955CC rank_num_uv
+0C1955CC num_uv_tbl
 0C19561C rank_char_tbl
 0C1957F0 call_base_pos
-0C1957FC call_obj1_time
+0C1957FC dm09_timer_tbl
 0C195B2C call_finish_obj
-0C19AA48 hit_stop_tbl
-0C19AAC8 hit_dummy_0
+0C19AA48 hs_timer_tbl
 0C19AAD4 hit_dummy_1
 0C19C000 pl_guard_rec_tbl
-0C19C0C0 pl_atck_tbl
+0C19C0C0 pl_mv05_jmp
 0C19C180 pl_sp_atck_tbl
-0C19C240 pl_catch_tbl
-0C19C300 pl_t3_tbl
-0C19C3C0 pl_timeover_tbl
+0C19C240 pl_move2_jmp
+0C19C300 pl_move4_jmp
+0C19C3C0 pl_move5_jmp
 0C19C480 pl_appear_tbl
 0C19C540 pl_ef_set_tbl
-0C19C600 pl_jatck_tbl
-0C19C6C0 pl_com_ck_tbl
-0C19C780 pl_com_clear_tbl
-0C19C840 cpu_sp_atck_tbl
+0C19C600 pl_jatck_jmp
+0C19C6C0 pl_sp_ck_jmp
+0C19C780 pl_sp_clr_jmp
+0C19C840 em_sp_ck_jmp
 0C19C900 pl_cpu_sp_atck_tbl
 0C19C9C0 pl_cpu_catch_tbl
 0C1A61B8 dust_tbl ef_dust
 0C1A621C jd_sx0 jd_ef
 0C1A627C jd_tbl jd_ef
 0C1A629C jd_cnt jd_ef
-0C1A62A4 spark_tbl hit_spark
+0C1A62A4 set02_set_tbl hit_spark
 0C1A648C guard_s0 guard_ef
 0C1A65C0 sa0_s sa_ef
 0C1A679C grv_main_tbl grv_ef
@@ -11763,9 +11762,9 @@
 0C1A68DC esc_sx0 com_ef
 0C1A6A84 blow_s0 blow_ef
 0C1A6B24 attr_no attr_ef
-0C1A6BA4 piyo_pos piyo_ef
+0C1A6BA4 piyo_pos_tbl piyo_ef
 0C1A6C74 bonus_chr bonus
-0C1A91AC sin_tbl
+0C1A91AC aaSin_tbl
 0C1A96D8 spr_tbl
 0C1ABB14 nlamBuild
 0C1ABED4 nlaJAMMAAckFunctionTable
@@ -11775,14 +11774,14 @@
 0C1C45F0 tmr_last system
 0C1C45F4 ver_str system
 0C1C4600 tmr_now system
-0C1C4604 op_rtc_sec opening
-0C1C4608 op_rtc_usec opening
-0C1C460C op_tmr_start opening
-0C1C4610 unk_0C1C4610 opening
-0C1C4614 unk_0C1C4614 opening
+0C1C4604 keep_sec opening
+0C1C4608 keep_usec opening
+0C1C460C keep_msec opening
+0C1C4610 now_sec opening
+0C1C4614 now_usec opening
 0C1C4618 unk_0C1C4618 opening
-0C1C461C op_rtc_time opening
-0C1C4620 op_time
+0C1C461C keep_ck_sec opening
+0C1C4620 ck_sec
 0C1C4638 vms_slot vms
 0C1C4818 vms_mount_port vms
 0C1C481C vms_task_port vms
@@ -11803,8 +11802,8 @@
 0C1D3C84 char_z_tbl char_disp
 0C1D41F8 coin_blink attract
 0C1D41F9 coin_timer attract
-0C1D41FC rnd_hi o_sub1
-0C1D41FD rnd_lo o_sub1
+0C1D41FC Krnd1 o_sub1
+0C1D41FD Krnd0 o_sub1
 0C1D4200 sys_flag
 0C1D4204 credit_conf
 0C1D4208 credit_info
@@ -11854,82 +11853,83 @@
 0C224AA4 unk_0C224AA4
 0C224AA8 unk_0C224AA8
 0C224AAC vib_w
-0C224ABC task_wait
+0C224ABC SystemSleep
 0C224AC0 vsync_count
 0C224AC4 sys_trans_flag
 0C224AC8 vsync_flag
 0C224ACC rom_dma_flag
-0C224AD0 sw_work
-0C224B20 sw_copy
+0C224AD0 Psw
+0C224B20 Csw
 0C224B70 Sys
-0C224B74 sys_work
+0C224B74 SystemWork
 0C224D74 fog_work
-0C224F88 cam_work
-0C225098 scr_work
+0C224F88 cam_w
+0C225098 scroll_work
 0C22509C unk_0C22509C
 0C2250E4 unk_0C2250E4
-0C2250F4 unk_0C2250F4
-0C225144 unk_0C225144
-0C225145 unk_0C225145
-0C225146 unk_0C225146
-0C225148 stage_no
-0C225149 dbg_mode
-0C22514A tex_req_no
-0C22514B sprite_keep_flag
-0C22514C back_color_no
+0C225144 Debug_type
+0C225145 Debug_in
+0C225146 Debug_dum0
+0C225147 Debug_dum1
+0C225148 stage_type
+0C225149 fog_type
+0C22514A reload_flag
+0C22514B FontON
+0C22514C bg_type
 0C225150 uv_keep_num
 0C225154 uv_keep
-0C225954 col_work
-0C225C54 col_send_buff
+0C225954 ColorRam
+0C225C54 ColorRam1
 0C225E54 unk_0C225E54
 0C225E60 work_buff
 0C23DA10 free_top
 0C23DA14 free_end
-0C23DA18 work_top
-0C23DA40 work_end
-0C23DA68 work_cnt
+0C23DA18 Work_chain_top
+0C23DA40 Work_chain_end
+0C23DA68 Work_chain_ctr
 0C23DA7C free_cnt
 0C23DA7E unk_0C23DA7E
 0C23DA80 shot_buff
 0C240B00 shot_free_top
 0C240B04 shot_free_end
-0C240B08 shot_top
-0C240B0C shot_end
+0C240B08 Hitck_chain_top
+0C240B0C Hitck_chain_end
 0C240B10 shot_cnt
 0C240B12 shot_free_cnt
 0C240B14 unk_0C240B14
-0C240B20 pl_work
-0C2416B8 pl_adrs_w
-0C241738 disp_prio_w
-0C242738 disp_prio_cnt
+0C240B20 player_work
+0C2416B8 pl_table_bin
+0C241738 Trans_stk_ptr
+0C242738 Trans_stk_ctr
 0C242740 prio_z
 0C242760 char_buff
 0C244760 char_cache
 0C254760 char_data
 0C254788 char_tex_top
 0C25478C afterimg_buf
-0C2549CC afterimg_top
-0C2549DC ld_ctrl
+0C2549CC pl_bak_ptr
+0C2549DC load_w
 0C2549EC ld_req
-0C254BEC unk_0C254BEC
-0C254BED unk_0C254BED
-0C254BEE unk_0C254BEE
-0C254BF0 sel_w
+0C254BEC Pal_timer
+0C254BED Pal_flag
+0C254BEE Pal_turbo
+0C254BEF Pal_dummy
+0C254BF0 SelectWork
 0C254C10 com_team
 0C254C2E com_groove
 0C254C38 com_code_team
 0C254C56 com_code_groove
-0C254C60 fade_work
-0C254C80 replay_file
+0C254C60 ScreenWork
+0C254C80 ReplayWork
 0C258600 rp_file
-0C2586C8 col_edit_pal
-0C258CC8 col_edit_name
-0C258E48 rank_data
+0C2586C8 EditColor
+0C258CC8 PlayerName
+0C258E48 RankingWork
 0C259688 unk_0C259688
 0C2596F8 font_w
 0C2596FC net_chat_p
 0C259700 unk_0C259700
-0C259702 dbg_flag
+0C259702 SD
 0C25973A unk_0C25973A
 0C259764 trans_cnt sys_trans
 0C259768 str_cnt sys_trans
@@ -11940,16 +11940,16 @@
 0C25C374 trans_tbl sys_trans
 0C25C3B4 trans2_tbl sys_trans
 0C25C3F4 sel_char_grid
-0C25C474 sel_sw
-0C25C49C sel_cur_pos
+0C25C474 old_sw_data select
+0C25C49C cursor_point
 0C25C4AC sel_panel_chr
-0C25C614 sel_panel_type
+0C25C614 cursor_map select
 0C25C77C sel_random_flag
-0C25C780 pl_col_timer
-0C25C784 pl_col_w
-0C25C78C rank_num rank_obj
+0C25C780 palette_timer pl_color
+0C25C784 plt_ctr_work pl_color
+0C25C78C gp_buff rank_obj
 0C25C798 unk_0C25C798
-0C25C798 win_mes_kind
+0C25C798 mes_kind
 0C25C79A win_mes_lines
 0C25C79C win_mes_chr
 0C25C7A0 win_mes_tbl
@@ -11963,22 +11963,23 @@
 0C25C854 win_mes_src0
 0C25C858 win_mes_dst1
 0C25C85C win_mes_src1
-0C25C860 win_mes_end
+0C25C860 mes_end win_mes
 0C25C861 end_str0
 0C25C871 end_str1
 0C25C881 end_cursor
 0C25C884 end_step
-0C25C888 cont_timer cont
+0C25C888 cont_cnt cont
 0C25C88C over_side over
 0C25C890 over_score over
 0C25C8B4 hit_st0
 0C25C8BA hit_st1
 0C25C8C0 auto_guard
-0C25C8C2 no_dm_cnt
-0C25C8C4 dm_val
-0C25C8C6 hit_damage
-0C25C8CA total_damage
-0C25C8D0 hit_data_p
+0C25C8C2 atemi_ok_flag
+0C25C8C3 dm_calc_flag
+0C25C8C4 dm_buff
+0C25C8C6 vital_buff0
+0C25C8CA vital_total
+0C25C8D0 hit_keeper
 0C25C8D8 guard_adj
 0C25C8DA guard_org
 0C25C8DC reversal_timer
@@ -11987,13 +11988,13 @@
 0C25C8E4 catch_rl
 0C25C8E6 catch_x
 0C25C8E8 catch_em_x
-0C25C8EA atck_start_flag
+0C25C8EA pl_action_flag
 0C25C8EC gp_penalty
 0C25C8EE gp_hp_max
 0C25C8F0 gp_hp_min
-0C25C902 gp_g_timer
+0C25C902 gp_guard_timer
 0C25C974 bat_test_mode shl14_bat
-0C25CD78 bonus_w bonus
+0C25CD78 ctrl_work bonus
 0C25CDC0 nl_texture_loadflag
 0C28BE48 nl_texture_param
 0C2919C8 nlaInput6149

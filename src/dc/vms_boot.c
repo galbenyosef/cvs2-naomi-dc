@@ -54,7 +54,7 @@ void auto_load( void )
 		vms_boot_make_err, vms_boot_load_end, vms_boot_load_end2, vms_boot_skip
 	} ;
 
-	vms_boot_jmp[Sys->scene_no]() ;
+	vms_boot_jmp[Sys->r_no_2]() ;
 }
 
 /****************************************************************/
@@ -86,7 +86,7 @@ void port_msg_disp( int x, int y )
 {
 	char str[24] ;
 
-	switch( Sys->vms_drive >> 1 ){
+	switch( Sys->auto_drive >> 1 ){
 	case 0 :
 		strcpy( str, "Ａ" ) ;
 		break ;
@@ -100,7 +100,7 @@ void port_msg_disp( int x, int y )
 		strcpy( str, "Ｄ" ) ;
 		break ;
 	}
-	if( Sys->vms_drive & 1 ) strcat( str, "２" ) ;
+	if( Sys->auto_drive & 1 ) strcat( str, "２" ) ;
 	else strcat( str, "１" ) ;
 	font_col_set( FONT_WHITE ) ;
 	font_print( x, y, 11.91f, "ポート　　のメモリーカードを使用します" ) ;
@@ -118,10 +118,10 @@ void port_msg_disp( int x, int y )
 /****************************************************************/
 void vms_boot_init( void )
 {
-	Sys->vms_file_flag = 0 ;
-	Sys->vms_out = 0 ;
+	Sys->auto_load_ok = 0 ;
+	Sys->auto_check_out = 0 ;
 	nfInit( 0 ) ;
-	Sys->scene_no = 1 ;
+	Sys->r_no_2 = 1 ;
 }
 
 /****************************************************************/
@@ -139,9 +139,9 @@ void vms_boot_file_ck( void )
 		for( i = 0 ; i < 8 ; i ++ ){
 			if( ( bit >> i ) & 1 ) break ;
 		}
-		Sys->vms_drive = i ;
-		Sys->scene_no = 4 ;
-	} else Sys->scene_no = 2 ;
+		Sys->auto_drive = i ;
+		Sys->r_no_2 = 4 ;
+	} else Sys->r_no_2 = 2 ;
 }
 
 /****************************************************************/
@@ -159,12 +159,12 @@ void vms_boot_unit_ck( void )
 		for( i = 0 ; i < 8 ; i ++ ){
 			if( ( bit >> i ) & 1 ) break ;
 		}
-		Sys->vms_drive = i ;
+		Sys->auto_drive = i ;
 		Sys->card_bit = bit ;
-		Sys->scene_no = 3 ;
+		Sys->r_no_2 = 3 ;
 	} else {
-		Sys->timer0 = 1800 ;
-		Sys->scene_no = 8 ;
+		Sys->cnt_0 = 1800 ;
+		Sys->r_no_2 = 8 ;
 	}
 }
 
@@ -183,14 +183,14 @@ void vms_boot_free_ck( void )
 		for( i = 0 ; i < 8 ; i ++ ){
 			if( ( bit >> i ) & 1 ) break ;
 		}
-		if( Sys->vms_drive == i ) Sys->scene_no = 7 ;
+		if( Sys->auto_drive == i ) Sys->r_no_2 = 7 ;
 		else {
-			Sys->timer0 = 1800 ;
-			Sys->scene_no = 9 ;
+			Sys->cnt_0 = 1800 ;
+			Sys->r_no_2 = 9 ;
 		}
 	} else {
-		Sys->timer0 = 1800 ;
-		Sys->scene_no = 9 ;
+		Sys->cnt_0 = 1800 ;
+		Sys->r_no_2 = 9 ;
 	}
 }
 
@@ -202,14 +202,14 @@ void vms_boot_loading( void )
 
 	load_msg_disp( 220.0f, 216.0f ) ;
 	port_msg_disp( 120, 248 ) ;
-	if( ( ret = vms_sys_load( Sys->vms_drive ) ) == -1 ) return ;
+	if( ( ret = vms_sys_load( Sys->auto_drive ) ) == -1 ) return ;
 	if( !ret ){
 		Sys->unk_4f = 0 ;
-		Sys->scene_no = 13 ;
+		Sys->r_no_2 = 13 ;
 	} else {
 		Sys->unk_4f = 0 ;
-		Sys->timer0 = 1800 ;
-		Sys->scene_no = 6 ;
+		Sys->cnt_0 = 1800 ;
+		Sys->r_no_2 = 6 ;
 	}
 }
 
@@ -221,12 +221,12 @@ void vms_boot_loaded( void )
 	font_col_set( FONT_WHITE ) ;
 	font_print( 220.0f, 216.0f, 11.91f, "オートロードしました" ) ;
 	port_msg_disp( 120, 248 ) ;
-	Sys->timer0 -- ;
-	if( !Sys->timer0 ){
-		Sys->vms_file_flag = 1 ;
-		Sys->task_step = 11 ;
-		Sys->scene_no = 0 ;
-		sys_conf_set() ;
+	Sys->cnt_0 -- ;
+	if( !Sys->cnt_0 ){
+		Sys->auto_load_ok = 1 ;
+		Sys->r_no_1 = 11 ;
+		Sys->r_no_2 = 0 ;
+		CS_ConfigSet() ;
 	}
 }
 
@@ -242,11 +242,11 @@ void vms_boot_load_err( void )
 	font_print( 100.0f, 256.0f, 11.91f, "スタートボタンを押すとゲームを開始できますが" ) ;
 	font_print( 100.0f, 288.0f, 11.91f, "ゲームの内容はオートセーブされません" ) ;
 	demo_insert_disp() ;
-	if( ( sw_work[0].on & KEY_START ) || ( sw_work[1].on & KEY_START ) || !Sys->timer0 ){
-		Sys->task_step = 11 ;
-		Sys->scene_no = 0 ;
+	if( ( Psw[0].on & KEY_START ) || ( Psw[1].on & KEY_START ) || !Sys->cnt_0 ){
+		Sys->r_no_1 = 11 ;
+		Sys->r_no_2 = 0 ;
 	}
-	Sys->timer0 -- ;
+	Sys->cnt_0 -- ;
 }
 
 /****************************************************************/
@@ -263,11 +263,11 @@ void vms_boot_make_ask( void )
 	demo_insert_disp() ;
 	bit = vms_check_unit() ;
 	if( bit == -1 ) return ;
-	if( ( bit & PORT_BIT( Sys->vms_drive ) ) != ( Sys->card_bit & PORT_BIT( Sys->vms_drive ) ) ){
-		Sys->scene_no = 1 ;
+	if( ( bit & PORT_BIT( Sys->auto_drive ) ) != ( Sys->card_bit & PORT_BIT( Sys->auto_drive ) ) ){
+		Sys->r_no_2 = 1 ;
 		return ;
 	}
-	if( ( sw_work[0].on & KEY_START ) || ( sw_work[1].on & KEY_START ) ) Sys->scene_no = 10 ;
+	if( ( Psw[0].on & KEY_START ) || ( Psw[1].on & KEY_START ) ) Sys->r_no_2 = 10 ;
 }
 
 /****************************************************************/
@@ -285,13 +285,13 @@ void vms_boot_no_card( void )
 	font_print( 100.0f, 288.0f, 11.91f, "ゲームの内容はオートセーブされません" ) ;
 	demo_insert_disp() ;
 	if( ( bit = vms_check_unit() ) == -1 ) return ;
-	if( bit ) Sys->scene_no = 1 ;
+	if( bit ) Sys->r_no_2 = 1 ;
 	else {
-		if( ( sw_work[0].on & KEY_START ) || ( sw_work[1].on & KEY_START ) || !Sys->timer0 ){
-			Sys->task_step = 11 ;
-			Sys->scene_no = 0 ;
+		if( ( Psw[0].on & KEY_START ) || ( Psw[1].on & KEY_START ) || !Sys->cnt_0 ){
+			Sys->r_no_1 = 11 ;
+			Sys->r_no_2 = 0 ;
 		}
-		Sys->timer0 -- ;
+		Sys->cnt_0 -- ;
 	}
 }
 
@@ -310,13 +310,13 @@ void vms_boot_no_room( void )
 	font_print( 100.0f, 288.0f, 11.91f, "ゲームの内容はオートセーブされません" ) ;
 	demo_insert_disp() ;
 	if( ( bit = vms_check_unit() ) == -1 ) return ;
-	if( ( bit & PORT_BIT( Sys->vms_drive ) ) != ( Sys->card_bit & PORT_BIT( Sys->vms_drive ) ) ) Sys->scene_no = 1 ;
+	if( ( bit & PORT_BIT( Sys->auto_drive ) ) != ( Sys->card_bit & PORT_BIT( Sys->auto_drive ) ) ) Sys->r_no_2 = 1 ;
 	else {
-		if( ( sw_work[0].on & KEY_START ) || ( sw_work[1].on & KEY_START ) || !Sys->timer0 ){
-			Sys->task_step = 11 ;
-			Sys->scene_no = 0 ;
+		if( ( Psw[0].on & KEY_START ) || ( Psw[1].on & KEY_START ) || !Sys->cnt_0 ){
+			Sys->r_no_1 = 11 ;
+			Sys->r_no_2 = 0 ;
 		}
-		Sys->timer0 -- ;
+		Sys->cnt_0 -- ;
 	}
 }
 
@@ -331,13 +331,13 @@ void vms_boot_making( void )
 	font_print( 110.0f, 152.0f, 11.91f, "ファイルを作成中です…電源を切ったり" ) ;
 	font_print( 110.0f, 188.0f, 11.91f, "メモリーカードを抜いたりしないでください" ) ;
 	port_msg_disp( 110, 224 ) ;
-	if( ( ret = vms_sys_save( Sys->vms_drive ) ) == -1 ) return ;
+	if( ( ret = vms_sys_save( Sys->auto_drive ) ) == -1 ) return ;
 	if( !ret ){
-		Sys->timer0 = 60 ;
-		Sys->scene_no = 11 ;
+		Sys->cnt_0 = 60 ;
+		Sys->r_no_2 = 11 ;
 	} else {
-		Sys->timer0 = 60 ;
-		Sys->scene_no = 12 ;
+		Sys->cnt_0 = 60 ;
+		Sys->r_no_2 = 12 ;
 	}
 }
 
@@ -348,11 +348,11 @@ void vms_boot_made( void )
 {
 	font_col_set( FONT_WHITE ) ;
 	font_print( 220.0f, 230.0f, 11.91f, "ファイルを作成しました" ) ;
-	Sys->timer0 -- ;
-	if( !Sys->timer0 ){
-		Sys->vms_file_flag = 1 ;
-		Sys->task_step = 11 ;
-		Sys->scene_no = 0 ;
+	Sys->cnt_0 -- ;
+	if( !Sys->cnt_0 ){
+		Sys->auto_load_ok = 1 ;
+		Sys->r_no_1 = 11 ;
+		Sys->r_no_2 = 0 ;
 	}
 }
 
@@ -366,7 +366,7 @@ void vms_boot_make_err( void )
 	font_print( 100.0f, 220.0f, 11.91f, "メモリーカードの接続を確認してください" ) ;
 	font_print( 100.0f, 252.0f, 11.91f, "スタートボタンを押すともう一度作成します" ) ;
 	demo_insert_disp() ;
-	if( ( sw_work[0].on & KEY_START ) || ( sw_work[1].on & KEY_START ) ) Sys->scene_no = 1 ;
+	if( ( Psw[0].on & KEY_START ) || ( Psw[1].on & KEY_START ) ) Sys->r_no_2 = 1 ;
 }
 
 /****************************************************************/
@@ -375,8 +375,8 @@ void vms_boot_load_end( void )
 {
 	load_msg_disp( 220.0f, 216.0f ) ;
 	port_msg_disp( 120, 248 ) ;
-	Sys->timer0 = 120 ;
-	Sys->scene_no = 5 ;
+	Sys->cnt_0 = 120 ;
+	Sys->r_no_2 = 5 ;
 }
 
 /****************************************************************/
@@ -385,8 +385,8 @@ void vms_boot_load_end2( void )
 {
 	load_msg_disp( 220.0f, 216.0f ) ;
 	port_msg_disp( 120, 248 ) ;
-	Sys->timer0 = 120 ;
-	Sys->scene_no = 5 ;
+	Sys->cnt_0 = 120 ;
+	Sys->r_no_2 = 5 ;
 }
 
 /****************************************************************/
@@ -394,6 +394,6 @@ void vms_boot_load_end2( void )
 void vms_boot_skip( void )
 {
 	Sys->unk_4f = 0 ;
-	Sys->timer0 = 120 ;
-	Sys->scene_no = 5 ;
+	Sys->cnt_0 = 120 ;
+	Sys->r_no_2 = 5 ;
 }

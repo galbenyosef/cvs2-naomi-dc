@@ -4,13 +4,13 @@
    opening's starts after this. */
 #include "net.h"
 
-NET_WORK net_w ;
+NET_WORK dcon_tk_w ;
 static Uint8 unk_8C269986[2] ;	/* unused */
-NET_WIN net_win_wk ;
+NET_WIN dcon_free_w ;
 KEYBOARD net_kbd ;
 Uint8 net_mes_state ;
 Uint8 net_kbd_open ;	/* the keyboard is open */
-Uint8 net_bg_flag ;	/* the background is up */
+Uint8 bg_set_flag ;	/* the background is up */
 Sint8 net_bgm_on ;	/* the network game's music is playing */
 static Uint8 unk_8C2699B2[10] ;	/* unused */
 NET_PAD net_pad[2] ;	/* each side's pad's keys */
@@ -33,32 +33,32 @@ Sint8 net_redial_cnt ;	/* the redials left */
 Uint8 net_line_up ;	/* the line is open */
 static Uint8 unk_8C269E7B ;	/* unused */
 Uint8 net_line_lost ;	/* the line was lost */
-Uint8 net_routine_0 ;	/* the connection's step */
-Uint8 net_routine_1 ;	/* the step within it */
-Uint8 net_routine_2 ;
-Uint8 net_routine_3 ;
-Uint8 net_routine_4 ;
-Uint8 net_routine_5 ;
+Uint8 COM_R_No_0 ;	/* the connection's step */
+Uint8 COM_R_No_1 ;	/* the step within it */
+Uint8 COM_R_No_2 ;
+Uint8 COM_R_No_3 ;
+Uint8 COM_R_No_4 ;
+Uint8 COM_R_No_5 ;
 Uint8 net_redial_step ;	/* the redial's step */
 Uint8 net_close_step ;	/* the modem's closing step */
 Uint8 net_close_ck_step ;
 Uint8 net_line_close_step ;	/* the line's closing step */
-Sint8 net_conn_stat ;	/* how the connection went: below 0 why it failed */
+Sint8 COM_RET ;	/* how the connection went: below 0 why it failed */
 Sint8 net_start_step ;	/* the start's step: 5 both sides ready */
 Uint8 net_login_kind ;
-Sint16 net_timer ;	/* the end's timer */
+Sint16 Vs_Cnt_0 ;	/* the end's timer */
 Sint16 net_dial_left ;	/* the dials left */
 Sint16 net_ppp_retry ;
 Sint16 net_timer2 ;
 Sint16 net_step_timer ;	/* the step's timer */
 Sint16 unk_8C269E94 ;
-Sint8 net_my_side ;	/* in a network game, the side that is this console's */
+Sint8 USER_PL_ID ;	/* in a network game, the side that is this console's */
 Sint8 net_dial_mode ;	/* 1 this side dials, 2 it answers */
 static Uint8 unk_8C269E98[2] ;	/* unused */
 Sint8 net_exit_step ;	/* the step of the network game's closing */
 Uint8 net_exit_flag ;	/* set while the network game closes: no reset */
 Sint32 net_hn ;	/* the network's handle */
-Uint8 net_mdm_opened ;	/* the modem is open */
+Uint8 tsgModemFound ;	/* the modem is open */
 Uint8 net_connected ;	/* a call is connected */
 Uint8 net_mes_recv_len ;
 Sint8 net_first_side ;	/* this side is the first */
@@ -90,40 +90,40 @@ Uint8 unk_8C26A12E ;
 Sint32 net_info_ret ;	/* what reading the settings gave: 0 read, -3 none */
 NET_INFO net_info ;
 NET_INFO *net_info_p ;
-Uint8 net_match_games ;	/* the games played before the match ends */
+Uint8 MAX_REBATTLE ;	/* the games played before the match ends */
 Sint8 net_cursor ;	/* the choice under the cursor */
 Sint8 net_panel_sel ;	/* the panel's choice */
-Uint8 net_sel_done ;
-Sint8 net_cont_sent ;	/* the choice sent */
+Uint8 Shot_ptr ;
+Sint8 Play_Junle ;	/* the choice sent */
 Uint8 unk_8C26A40D ;
 Uint16 net_total_games ;	/* the totals kept */
 Uint16 net_total_win ;	/* the totals kept */
 Uint16 net_total_lose ;	/* the totals kept */
 Uint16 net_total_draw ;	/* the totals kept */
 Uint8 net_my_rank_old ;
-Sint8 net_call_ok ;
+Sint8 Hear_Come_Enable ;
 Uint8 net_entry_ans ;
-Uint8 net_entry_state ;	/* the entry's state */
-Uint8 net_tour_entered ;
+Uint8 Tournament_status ;	/* the entry's state */
+Uint8 Tr_matching_chat ;
 static Uint8 unk_8C26A41B ;	/* unused */
-Uint8 net_draw_made ;
+Uint8 Tour_exit_flag ;
 Uint8 net_draw_on ;
-Uint16 net_gallery_no ;	/* the server's word with the gallery (0x7011), sent back after a fight (0x7014) */
-Uint16 net_sec_left ;
+Uint16 TOURNAMENT_NUMBER ;	/* the server's word with the gallery (0x7011), sent back after a fight (0x7014) */
+Uint16 rest_entry_time ;
 Sint8 net_sec_frames ;
 char net_lobby_mes[128] ;
 char net_tour_text[128] ;
 char net_entry_text[128] ;
 char net_draw_buf[128] ;
 Uint8 net_entry_now ;
-Uint8 net_entry_cnt ;	/* the entries */
-Uint8 net_draw_block ;
-Uint8 net_draw_round ;
+Uint8 ENTRY_MAX ;	/* the entries */
+Uint8 DispBlockNumber ;
+Uint8 DispBlockLevel ;
 Uint8 net_draw_place_cnt ;
 static Uint8 unk_8C26A628[2] ;	/* unused */
 Sint8 net_entry_last_page ;
 Sint8 net_entry_page ;
-Uint8 net_entry_req_no ;
+Uint8 FirstEntryNo ;
 Uint8 net_entry_got ;
 NET_ENTRY net_my_entry ;	/* our own entry */
 NET_ENTRY net_entry_list[10] ;
@@ -134,17 +134,17 @@ NET_ENTRY net_tour_top[2] ;	/* its winner and runner-up */
 NET_ENTRY *net_draw_page_p ;	/* the draw's page shown */
 int net_sock ;	/* the socket to the game's server */
 static Uint8 unk_8C26BAD8[128] ;	/* unused */
-NET_USER net_user_wk ;	/* the player's details */
+NET_USER user_prof ;	/* the player's details */
 char net_my_id[8] ;	/* the player's own name */
 char net_my_handle[18] ;
 char net_fight_time[14] ;
 char net_my_data[640] ;
-Uint16 net_game_cnt ;	/* the games played */
+Uint16 BATTLE_CNT ;	/* the games played */
 Uint16 net_win_cnt ;	/* won, lost and drawn */
 Uint16 net_lose_cnt ;	/* won, lost and drawn */
 Uint16 net_draw_cnt ;	/* won, lost and drawn */
-Uint32 net_my_money ;	/* the player's money */
-Uint8 net_my_rank ;	/* and rank */
+Uint32 USER_MONEY ;	/* the player's money */
+Uint8 USER_RANK ;	/* and rank */
 Uint32 net_my_place ;	/* the player's place in the ranking */
 Uint32 net_ranked_cnt ;	/* the players ranked */
 Uint16 net_my_win ;
@@ -171,24 +171,24 @@ Uint8 net_caller_col2 ;
 Uint8 net_caller_col3 ;
 Uint8 net_caller_col0 ;
 char net_kbd_text[128] ;
-Sint16 net_help_no ;	/* the help shown: the chat is scrolled by hand */
+Sint16 CHAT_LOG_VIEW ;	/* the help shown: the chat is scrolled by hand */
 Uint8 net_srv_mes_flag ;	/* the server has a message */
 char net_srv_title[18] ;
 char net_srv_mes[128] ;
 static Uint8 unk_8C26C58F[5] ;	/* unused */
 Uint16 net_room_people[10] ;
-Uint16 net_lobby_people[10] ;	/* [0] the people in the tournament's lobby */
-Sint8 net_srv_ans ;	/* the server's answer */
+Uint16 LOBBY_JOIN[10] ;	/* [0] the people in the tournament's lobby */
+Sint8 SearchErrorNo ;	/* the server's answer */
 char net_target_id[8] ;	/* the player's name */
 char net_my_mes[128] ;	/* the player's message */
-Uint8 net_srv_exit ;
-Sint8 net_end_code ;
-NET_ROOM net_room_list[10] ;
+Uint8 VS_USER_FAIL ;
+Sint8 NET_FLAG ;
+NET_ROOM RoomInfo[10] ;
 Sint8 net_room_last_page ;	/* the last page */
 Sint8 net_room_page ;	/* the page shown */
 Sint8 net_room_first ;	/* the first room shown */
 Sint8 net_room_known ;	/* the rooms known on the page */
-Sint8 net_keep_no ;
+Sint8 RoomErrorFlag ;
 Sint8 net_room_sel ;	/* the room chosen, on the page */
 Sint16 net_room_cnt ;	/* the rooms */
 Sint32 net_cancel_hold ;	/* the frames the cancel button has been held */
@@ -206,7 +206,7 @@ NET_ROW unk_8C26D0F0[6] ;
 char net_six_texts[6][18] ;	/* the texts typed */
 static Uint8 unk_8C26D1C8[108] ;	/* unused */
 Uint8 net_frames_flag ;
-Sint32 net_frames_on ;	/* the frames connected */
+Sint32 isp_connect_timer ;	/* the frames connected */
 Sint16 net_alive_timer ;
 Uint16 net_cmd_seen ;
 Sint32 net_idle_timer ;
@@ -223,32 +223,32 @@ Sint16 net_call_timer ;
 Uint8 net_win_shut ;
 Uint8 net_win_keys_on ;
 Uint8 net_win_decided ;
-NET_REQ net_req ;
+NET_REQ Site_info ;
 Sint8 net_list_step ;
 Uint8 unk_8C26D2E3 ;
 Uint8 unk_8C26D2E4 ;
 static Uint8 unk_8C26D2E5 ;	/* unused */
 Uint8 net_banner_page ;	/* the page shown */
 Uint8 net_banner_pages ;	/* the pages made, a bit each */
-Uint8 net_banner_end ;	/* its text has ended: 1, 0xff to shut it */
-NET_LISTS net_lists ;
+Uint8 FONT_MOVE_END ;	/* its text has ended: 1, 0xff to shut it */
+NET_LISTS NetPub ;
 NET_BUF *net_buf ;	/* the lists' buffer */
 Sint8 net_stop_sel ;
 Uint8 net_choice_done ;
 static Uint8 unk_8C26D312 ;	/* unused */
-Sint8 net_page_sel[3] ;
+Sint8 lobby_cursor[3] ;
 Uint16 net_req_cnt ;
 Uint8 net_news_err ;
 char net_news_title[64] ;	/* the news's title */
-char net_news_text[768] ;	/* the server's news */
+char warning_message[768] ;	/* the server's news */
 Sint16 net_news_sec ;	/* the seconds the news is shown */
 Sint8 net_news_frames ;	/* the frames of a second */
 static Uint8 unk_8C26D65D[3] ;	/* unused */
-NET_FILE net_menu_wk ;
+NET_FILE network_work ;
 static Uint8 unk_8C26D694[12] ;	/* unused */
 char net_handle_buf[18] ;
 char net_entry_id[3][8] ;	/* the entries' names, from the memory card */
-char net_entry_handle[3][18] ;
+char tmp_user_handle[3][18] ;
 Uint8 net_entry_id_cnt ;
 Uint8 net_entry_used ;	/* the entry used */
 Uint8 net_news_kinds ;	/* the news kept */
@@ -257,7 +257,7 @@ Uint8 unk_8C26D704 ;
 char net_news_kind_name[4][64] ;	/* their names */
 char net_news_kind_mes[4][768] ;	/* their messages */
 static Uint8 unk_8C26E405[27] ;	/* unused */
-Uint8 *net_file_p ;	/* the file's bytes, as they are checked or sent */
+Uint8 *download_ptr ;	/* the file's bytes, as they are checked or sent */
 Uint8 net_file_cnt ;	/* the files to take */
 char net_file_line[3][768] ;	/* their lines */
 char net_file_name[3][128] ;
@@ -295,13 +295,13 @@ Uint8 net_news_no[5] ;	/* their numbers */
 char net_news_titles[5][128] ;	/* their titles */
 char net_news_texts[5][768] ;
 static Uint8 unk_8C2715E4 ;	/* unused */
-Uint8 net_topic_cnt ;	/* the server's topics, taken so far */
+Uint8 reguration_read_num ;	/* the server's topics, taken so far */
 char net_topic_ver[8] ;	/* the topics' version (0x6820), sent back once they are shown (0x6823) */
 char net_topic_seen[8] ;	/* the version the player saw last: the topics are shown when it differs */
 char net_topic_title[10][128] ;	/* their titles */
 char net_topic_text[10][768] ;	/* their texts */
 Uint8 net_topic_new ;	/* the server's topics are newer than the ones seen */
-char net_ans_str[768] ;
+char anser_string[768] ;
 Uint8 net_call_kind ;
 Uint8 net_mdm_loaded ;	/* the modem's settings were read from the memory card */
 Uint8 net_sys_port ;	/* the port and the place of the system file */
@@ -313,4 +313,4 @@ Sint16 unk_8C273BFE ;
 Sint16 unk_8C273C00 ;
 Sint16 net_kbd_on ;
 char net_ver_buf[8] ;	/* a version: sys_version from nwInit_WorkReset, sent with 0x6861, then the one the server answers with */
-Uint8 net_mes_decided ;
+Uint8 dialog_signal ;

@@ -10,9 +10,9 @@ extern void *memcpy( void *s1, const void *s2, unsigned long n ) ;
 extern NET_BUF *net_buf ;	/* the lists' buffer */
 extern Uint8 net_banner_page ;	/* the page shown */
 extern Uint8 net_banner_pages ;	/* the pages made, a bit each */
-extern Uint8 net_banner_end ;	/* its text has ended: 1, 0xff to shut it */
+extern Uint8 FONT_MOVE_END ;	/* its text has ended: 1, 0xff to shut it */
 static Uint8 net_tex_buf[0x8ca] ;	/* a texture as it is made */
-static Uint8 unk_8C269966 ;
+static Uint8 tex_break ;	/* set to 0 at the picture's row 31 and at its pixel 31: a place for a debugger to stop */
 static Sint32 tex_src_ofs ;	/* the source pixel's place in the picture */
 
 extern void nwChange_Html2CmString( int no ) ;
@@ -20,7 +20,7 @@ extern void nwChange_Html2CmString( int no ) ;
 static void tex_twiddle( Uint8 *src, Uint8 *dst, Uint16 size ) ;
 
 /* the lists' buffer cleared, and the ten textures of the pages set up */
-void net_tex_init( void )
+void data_init_1line( void )
 {
 	NLthd thd ;
 	Sint32 pal ;
@@ -30,7 +30,7 @@ void net_tex_init( void )
 	memset( net_buf, 0, sizeof( NET_BUF ) ) ;
 	net_banner_page = 0 ;
 	net_banner_pages = 0 ;
-	net_banner_end = 0 ;
+	FONT_MOVE_END = 0 ;
 	thd.width = thd.height = 32 ;
 	thd.type = 0x500 ;
 	thd.address = &net_buf->list2[0x20] ;
@@ -40,12 +40,12 @@ void net_tex_init( void )
 		pal = i ;
 		nlSetCommonTextureOffset( i + TEX_NO ) ;
 		nlSpriteLoadTextureOnce( &thd, &pal, 0 ) ;
-		col_set2( net_buf->list2, i, 1 ) ;
+		netcpsprpltset( net_buf->list2, i, 1 ) ;
 	}
 }
 
 /* the page not shown made from the buffer: its four pictures and its mark, its colours and its text */
-void net_page_make( void )
+void data_set_1line( void )
 {
 	int no, i, tex, n ;
 	Uint32 *data ;
@@ -69,7 +69,7 @@ void net_page_make( void )
 		nlCommonTextureReloadA( n, data ) ;
 		tex = tex + 1 ;
 	}
-	col_set2( net_buf->list1, no * 5, 4 ) ;
+	netcpsprpltset( net_buf->list1, no * 5, 4 ) ;
 	memset( net_tex_buf, 0, sizeof( net_tex_buf ) ) ;
 	tex_twiddle( &net_buf->list2[0x20], net_tex_buf, 32 ) ;
 	data = ( Uint32 * )net_tex_buf ;
@@ -77,7 +77,7 @@ void net_page_make( void )
 	tex = no * 5 + TEX_NO + 4 ;
 	nlCommonTextureReloadA( tex, data ) ;
 	if( 0 ) net_buf->list1[i] = no ;	/* left out of the build */
-	col_set2( net_buf->list2, no * 5 + 4, 1 ) ;
+	netcpsprpltset( net_buf->list2, no * 5 + 4, 1 ) ;
 	nwChange_Html2CmString( no ) ;
 	memset( net_buf->page_head[no], 0, sizeof( net_buf->page_head[no] ) ) ;
 	memcpy( net_buf->page_head[no], net_buf->text_head, sizeof( net_buf->page_head[no] ) ) ;
@@ -92,23 +92,23 @@ void net_page_make( void )
 }
 
 /* when the page's text has ended, the page made is shown in its place */
-void net_page_turn( void )
+void change_cm_disp( void )
 {
 	int page, next ;
 
-	if( !net_banner_end ) return ;
-	if( net_banner_end != 0xff ){
+	if( !FONT_MOVE_END ) return ;
+	if( FONT_MOVE_END != 0xff ){
 		next = net_banner_page ^ 1 ;
 		page = net_banner_page ;
 		if( net_banner_pages & ( 1 << next ) ){
 			net_banner_pages ^= 1 << page ;
 			net_banner_page ^= 1 ;
-			net_banner_end = 0xff ;
+			FONT_MOVE_END = 0xff ;
 			disp_1line_set( 1 ) ;
 		}
-		else net_banner_end = 0 ;
+		else FONT_MOVE_END = 0 ;
 	}
-	else net_banner_end = 0 ;
+	else FONT_MOVE_END = 0 ;
 }
 
 /* the bit a power of two has, to 0x400 */
@@ -140,7 +140,7 @@ static void tex_twiddle( Uint8 *src, Uint8 *dst, Uint16 size )
 	for( y = 0 ; y < size ; y ++ ){
 		rest = y ;
 		yofs = 0 ;
-		if( y == 31 ) unk_8C269966 = 0 ;
+		if( y == 31 ) tex_break = 0 ;
 		n = size ;
 		while( 1 ){
 			n = n / 2 ;
@@ -154,7 +154,7 @@ static void tex_twiddle( Uint8 *src, Uint8 *dst, Uint16 size )
 			n = size ;
 			xofs = 0 ;
 			rest = x ;
-			if( y == 31 && x == 31 ) unk_8C269966 = 0 ;
+			if( y == 31 && x == 31 ) tex_break = 0 ;
 			while( 1 ){
 				n = n / 2 ;
 				if( !n ) break ;

@@ -11,20 +11,20 @@ extern void sound_unlock( void ) ;
 
 /* the fade's drawing goes on the second queue on the Dreamcast */
 #ifdef CVS2_REV2
-#define FADE_TRANS_SET( func )	SysTransSet2( func )
-#else
 #define FADE_TRANS_SET( func )	SysTransSet( func )
+#else
+#define FADE_TRANS_SET( func )	GameTransSet( func )
 #endif
 
-static void fade_0( void ) ;
-static void fade_1( void ) ;
+static void screen_fade_in( void ) ;
+static void screen_fade_out( void ) ;
 static void screen_stop_in( void ) ;
 static void screen_stop_out( void ) ;
 static void screen_stop_here( void ) ;
 static void screen_wipe_in( void ) ;
-static void fade_6( void ) ;
+static void screen_wipe_out( void ) ;
 static void wipe_in00( void ) ;
-static void wipe_out_1( void ) ;
+static void wipe_in01( void ) ;
 static void wipe_in02( void ) ;
 static void wipe_out00( void ) ;
 static void wipe_out01( void ) ;
@@ -36,122 +36,122 @@ static void wipe_screen_mv( PLAYER_WORK *w ) ;
 /****************************************************************/
 void screen_init( void )
 {
-	memset( &fade_work, 0, sizeof( fade_work ) ) ;
+	memset( &ScreenWork, 0, sizeof( ScreenWork ) ) ;
 	Work_chain_init( 9 ) ;
 }
 
 /****************************************************************/
-/*			Start a fade of colour col over time frames, of		*/
-/*			the kind out										*/
+/*			Start a fade of colour color over count frames,	*/
+/*			of the kind type									*/
 /****************************************************************/
-void fade_set( int col, int time, int out )
+void screen_fade_set( Uint32 color, Uint32 count, int type )
 {
-	FADE_WORK *fw = &fade_work ;
+	SCREEN_WORK *fw = &ScreenWork ;
 
-	fw->on = 1 ;
-	fw->col = col ;
-	fw->cnt = time ;
-	fw->time = time ;
-	fw->out = out ;
-	fw->step = 0 ;
-	if( out < 2 ) return ;
+	fw->in_screen = 1 ;
+	fw->color = color ;
+	fw->timer = count ;
+	fw->count = count ;
+	fw->type = type ;
+	fw->wipe_r_no = 0 ;
+	if( type < SCREEN_STOP_IN ) return ;
 	FADE_TRANS_SET( scene_disp_box ) ;
 }
 
 /*--------------------------------------------------------------*/
-/*			Kind 0: the colour clears							*/
+/*			SCREEN_FADE_IN: the colour clears				*/
 /*--------------------------------------------------------------*/
-static void fade_0( void )
+static void screen_fade_in( void )
 {
-	FADE_WORK *fw = &fade_work ;
+	SCREEN_WORK *fw = &ScreenWork ;
 	Uint32 alpha ;
 	Uint32 cnt ;
 
-	if( fw->cnt > 0 ) fw->cnt -- ;
-	cnt = fw->cnt ;
+	if( fw->timer > 0 ) fw->timer -- ;
+	cnt = fw->timer ;
 	if( !cnt ){
-		fw->on = 0 ;
+		fw->in_screen = 0 ;
 		return ;
 	}
-	alpha = cnt * 255 / fw->time ;
-	fw->col &= 0xffffff ;
-	fw->col |= ( Uint8 )alpha << 24 ;
+	alpha = cnt * 255 / fw->count ;
+	fw->color &= 0xffffff ;
+	fw->color |= ( Uint8 )alpha << 24 ;
 	FADE_TRANS_SET( scene_disp_box ) ;
 }
 
 /*--------------------------------------------------------------*/
-/*			Kind 1: the colour covers the screen and stays		*/
+/*			SCREEN_FADE_OUT: the colour covers the screen	*/
 /*--------------------------------------------------------------*/
-static void fade_1( void )
+static void screen_fade_out( void )
 {
-	FADE_WORK *fw = &fade_work ;
+	SCREEN_WORK *fw = &ScreenWork ;
 	Uint32 alpha ;
 
-	if( fw->cnt > 0 ) fw->cnt -- ;
-	alpha = ( fw->time - fw->cnt ) * 255 / fw->time ;
-	fw->col &= 0xffffff ;
-	fw->col |= ( Uint8 )alpha << 24 ;
+	if( fw->timer > 0 ) fw->timer -- ;
+	alpha = ( fw->count - fw->timer ) * 255 / fw->count ;
+	fw->color &= 0xffffff ;
+	fw->color |= ( Uint8 )alpha << 24 ;
 	FADE_TRANS_SET( scene_disp_box ) ;
 }
 
 /*--------------------------------------------------------------*/
-/*			Kind 2: kind 0's colour, not drawn					*/
+/*			SCREEN_STOP_IN: the same, not drawn				*/
 /*--------------------------------------------------------------*/
 static void screen_stop_in( void )
 {
-	FADE_WORK *fw = &fade_work ;
+	SCREEN_WORK *fw = &ScreenWork ;
 	Uint32 alpha ;
 	Uint32 cnt ;
 
-	if( fw->cnt > 0 ) fw->cnt -- ;
-	cnt = fw->cnt ;
+	if( fw->timer > 0 ) fw->timer -- ;
+	cnt = fw->timer ;
 	if( !cnt ){
-		fw->on = 0 ;
+		fw->in_screen = 0 ;
 		return ;
 	}
-	alpha = cnt * 255 / fw->time ;
-	fw->col &= 0xffffff ;
-	fw->col |= ( Uint8 )alpha << 24 ;
+	alpha = cnt * 255 / fw->count ;
+	fw->color &= 0xffffff ;
+	fw->color |= ( Uint8 )alpha << 24 ;
 }
 
 /*--------------------------------------------------------------*/
-/*			Kind 3: kind 1's colour, not drawn, which ends		*/
+/*			SCREEN_STOP_OUT: the same, not drawn, and it ends	*/
 /*--------------------------------------------------------------*/
 static void screen_stop_out( void )
 {
-	FADE_WORK *fw = &fade_work ;
+	SCREEN_WORK *fw = &ScreenWork ;
 	Uint32 alpha ;
 	Uint32 cnt ;
 
-	if( fw->cnt > 0 ) fw->cnt -- ;
-	cnt = fw->cnt ;
+	if( fw->timer > 0 ) fw->timer -- ;
+	cnt = fw->timer ;
 	if( !cnt ){
-		fw->on = 0 ;
+		fw->in_screen = 0 ;
 		return ;
 	}
-	alpha = ( fw->time - cnt ) * 255 / fw->time ;
-	fw->col &= 0xffffff ;
-	fw->col |= ( Uint8 )alpha << 24 ;
+	alpha = ( fw->count - cnt ) * 255 / fw->count ;
+	fw->color &= 0xffffff ;
+	fw->color |= ( Uint8 )alpha << 24 ;
 }
 
 /*--------------------------------------------------------------*/
-/*			Kind 4: nothing										*/
+/*			SCREEN_STOP_HERE: nothing							*/
 /*--------------------------------------------------------------*/
 static void screen_stop_here( void )
 {
 }
 
 /*--------------------------------------------------------------*/
-/*			Kind 5: the wipe closes over the screen				*/
+/*			SCREEN_WIPE_IN_A: the wipe closes over the screen	*/
 /*--------------------------------------------------------------*/
 static void screen_wipe_in( void )
 {
-	static void ( *wipe_out_jmp[] )( void ) = {
-		wipe_in00, wipe_out_1, wipe_in02,
+	static void ( *wipe_in_jmp[] )( void ) = {
+		wipe_in00, wipe_in01, wipe_in02,
 	} ;
 
-	Sys->entry_stop = 1 ;
-	wipe_out_jmp[fade_work.step]() ;
+	Sys->no_attend_flag = 1 ;
+	wipe_in_jmp[ScreenWork.wipe_r_no]() ;
 	FADE_TRANS_SET( scene_disp_i ) ;
 }
 
@@ -168,24 +168,24 @@ static void wipe_in00( void )
 #endif
 	Work_chain_init( 9 ) ;
 	for( i = 0 ; i < 9 ; i ++ ){
-		if( ( w = Pull_work( 0, 9, 0 ) ) == 0 ) return ;
-		w->work_func = wipe_screen_mv ;
-		/* a wipe piece's bytes: type its number, sub_no 1 as the wipe opens */
+		if( ( w = Pull_work( NULL, 9, 0 ) ) == NULL ) return ;
+		w->jmp_addr = wipe_screen_mv ;
+		/* a wipe piece's bytes: type its number, id 1 as the wipe opens */
 		w->type = i ;
-		w->sub_no = 0 ;
+		w->id = 0 ;
 	}
-	fade_work.cnt = 32 ;
-	fade_work.step ++ ;
+	ScreenWork.timer = 32 ;
+	ScreenWork.wipe_r_no ++ ;
 	Work_move( 9 ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			The bars close										*/
 /*--------------------------------------------------------------*/
-static void wipe_out_1( void )
+static void wipe_in01( void )
 {
-	if( fade_work.cnt <= 1 ) fade_work.step ++ ;
-	else fade_work.cnt -- ;
+	if( ScreenWork.timer <= 1 ) ScreenWork.wipe_r_no ++ ;
+	else ScreenWork.timer -- ;
 	Work_move( 9 ) ;
 }
 
@@ -194,24 +194,24 @@ static void wipe_out_1( void )
 /*--------------------------------------------------------------*/
 static void wipe_in02( void )
 {
-	fade_work.step = 0 ;
-	fade_work.cnt = 0 ;
-	fade_work.on = 0 ;
-	if( Sys->play_side ) Sys->entry_stop = 0 ;
+	ScreenWork.wipe_r_no = 0 ;
+	ScreenWork.timer = 0 ;
+	ScreenWork.in_screen = 0 ;
+	if( Sys->entry_flag ) Sys->no_attend_flag = 0 ;
 	screen_init() ;
 }
 
 /*--------------------------------------------------------------*/
-/*			Kind 6: the wipe opens								*/
+/*			SCREEN_WIPE_OUT_A: the wipe opens					*/
 /*--------------------------------------------------------------*/
-static void fade_6( void )
+static void screen_wipe_out( void )
 {
-	static void ( *wipe_in_jmp[] )( void ) = {
+	static void ( *wipe_out_jmp[] )( void ) = {
 		wipe_out00, wipe_out01, wipe_out02,
 	} ;
 
-	Sys->entry_stop = 1 ;
-	wipe_in_jmp[fade_work.step]() ;
+	Sys->no_attend_flag = 1 ;
+	wipe_out_jmp[ScreenWork.wipe_r_no]() ;
 	FADE_TRANS_SET( scene_disp_i ) ;
 }
 
@@ -228,16 +228,16 @@ static void wipe_out00( void )
 #endif
 	Work_chain_init( 9 ) ;
 	for( i = 0 ; i < 9 ; i ++ ){
-		if( ( w = Pull_work( 0, 9, 0 ) ) == 0 ) return ;
-		w->work_func = wipe_screen_mv ;
+		if( ( w = Pull_work( NULL, 9, 0 ) ) == NULL ) return ;
+		w->jmp_addr = wipe_screen_mv ;
 		w->type = i ;
-		w->sub_no = 1 ;
+		w->id = 1 ;
 	}
 	se_all_off() ;
 	CpSnd_cm_sd_Req( 158, 8 ) ;
 	sound_lock() ;
-	fade_work.cnt = 40 ;
-	fade_work.step ++ ;
+	ScreenWork.timer = 40 ;
+	ScreenWork.wipe_r_no ++ ;
 	Work_move( 9 ) ;
 }
 
@@ -246,8 +246,8 @@ static void wipe_out00( void )
 /*--------------------------------------------------------------*/
 static void wipe_out01( void )
 {
-	if( fade_work.cnt <= 1 ) fade_work.step ++ ;
-	else fade_work.cnt -- ;
+	if( ScreenWork.timer <= 1 ) ScreenWork.wipe_r_no ++ ;
+	else ScreenWork.timer -- ;
 	Work_move( 9 ) ;
 }
 
@@ -257,29 +257,29 @@ static void wipe_out01( void )
 static void wipe_out02( void )
 {
 	sound_unlock() ;
-	fade_work.cnt = 0 ;
+	ScreenWork.timer = 0 ;
 	Work_move( 9 ) ;
 }
 
 /****************************************************************/
 /*			Run the fade, by its kind							*/
 /****************************************************************/
-void fade_move( void )
+void screen_move( void )
 {
-	static void ( *fade_jmp[] )( void ) = {
-		fade_0, fade_1, screen_stop_in, screen_stop_out, screen_stop_here, screen_wipe_in, fade_6,
+	static void ( *screen_move_jmp[] )( void ) = {
+		screen_fade_in, screen_fade_out, screen_stop_in, screen_stop_out, screen_stop_here, screen_wipe_in, screen_wipe_out,
 	} ;
 
-	if( !fade_work.on ) return ;
-	fade_jmp[fade_work.out]() ;
+	if( !ScreenWork.in_screen ) return ;
+	screen_move_jmp[ScreenWork.type]() ;
 }
 
 /****************************************************************/
 /*			The frames the fade has left						*/
 /****************************************************************/
-Uint32 fade_cnt( void )
+Uint32 screen_fade_ck( void )
 {
-	return fade_work.cnt ;
+	return ScreenWork.timer ;
 }
 
 /****************************************************************/
@@ -305,15 +305,15 @@ static void wipe_screen_mv( PLAYER_WORK *w )
 		{ 12, 8, 4, 0, 2, 6, 10, 0, 0 },
 	} ;
 
-	if( w->sub_no ){
+	if( w->id ){
 		switch( w->routine_0 ){
 		case 0:
 			w->timer0 = 0 ;
 			w->timer1 = 0 ;
 			w->routine_0 ++ ;
-			w->disp_flag = 1 ;
-			if( 0 ) w->disp_flag = 1 ;	/* left out of the build */
-			w->obj_flag |= OBJ_POS ;
+			w->in_screen = 1 ;
+			if( 0 ) w->in_screen = 1 ;	/* left out of the build */
+			w->draw_type |= OBJ_POS ;
 			w->obj_no = 0 ;
 			w->obj = fade_head->obj[0] ;
 			w->pos = wipe_pos[7] ;
@@ -341,8 +341,8 @@ static void wipe_screen_mv( PLAYER_WORK *w )
 			w->timer0 = 0 ;
 			w->timer1 = 0 ;
 			w->routine_0 ++ ;
-			w->disp_flag = 1 ;
-			w->obj_flag |= OBJ_POS ;
+			w->in_screen = 1 ;
+			w->draw_type |= OBJ_POS ;
 			w->obj_no = 0 ;
 			w->obj = fade_head->obj[0] ;
 			w->pos = wipe_pos[w->type] ;

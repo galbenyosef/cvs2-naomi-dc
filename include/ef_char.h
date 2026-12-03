@@ -5,6 +5,6 @@
 
 #include "player.h"
 
-extern void shell_char_set( PLAYER_WORK *w, Sint32 *tbl, Uint32 no ) ;
+extern void shell_char_set( PLAYER_WORK *w, Sint32 *char_top, Uint32 tblno ) ;
 
 #endif

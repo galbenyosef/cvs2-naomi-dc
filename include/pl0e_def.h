@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Sint8	move_timer ;	/* 3c4: a count of frames in her moves */
 	Sint8	kick_hit_cnt ;	/* 3c5: the hits of her kick down from the air */
@@ -16,6 +16,6 @@ typedef struct {
 	Sint8	win_step ;	/* 3d2: the step of her flying win pose */
 	Uint8	unk_3d3 ;
 } PL0E_LOCAL ;
-#define	PL0E_LW( w )	( ( PL0E_LOCAL * )( w )->tlocal )
+#define	PL0E_LW( w )	( ( PL0E_LOCAL * )( w )->local_work )
 
 #endif

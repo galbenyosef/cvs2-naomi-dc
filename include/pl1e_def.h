@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Sint8	hawk_act_no ;	/* 3c4: what Mamahaha is to do */
 	Uint8	unk_3c5 ;
@@ -27,6 +27,6 @@ typedef struct {
 	Sint8	win_ef_step ;	/* 3e1: in her third win pose, its effect's step (Mamahaha flies to it at 2) */
 	Sint8	em_team_no ;	/* 3e2: the opponent's first member, at the start */
 } PL1E_LOCAL ;
-#define	PL1E_LW( w )	( ( PL1E_LOCAL * )( w )->tlocal )
+#define	PL1E_LW( w )	( ( PL1E_LOCAL * )( w )->local_work )
 
 #endif

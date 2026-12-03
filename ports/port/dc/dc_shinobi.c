@@ -13,6 +13,7 @@
 
 #include "naomi_host.h"
 #include "naomi_input.h"
+#include "naomi_state.h"
 #include "dc_sdk.h"
 
 /* ---- start-up, the heap, the boot ROM ---- */
@@ -93,8 +94,9 @@ Sint32 syCfgGetIndividualID(Sint8* id) {
     return 1;
 }
 
+/* Shinobi's clock: 0, its server mode, which the game never sets (clock.c reads the date only on 0) */
 Sint32 syRtcInit(void) {
-    return 1;
+    return 0;
 }
 
 Sint32 syRtcGetDate(SYS_RTC_DATE* date) {
@@ -108,7 +110,7 @@ Sint32 syRtcGetDate(SYS_RTC_DATE* date) {
     date->minute = (Uint8)tm->tm_min;
     date->second = (Uint8)tm->tm_sec;
     date->dayofweek = (Uint8)tm->tm_wday;
-    return 1;
+    return 0;
 }
 
 /* ---- the controllers ---- */
@@ -209,6 +211,12 @@ Sint32 pdVmsLcdWrite(Uint32 port, Uint8* image, Sint32 flag) {
 Sint32 pdLcdGetDirection(Uint32 port) {
     (void)port;
     return 0;
+}
+
+/* Shinobi's part of the game's state: the pads, whose presses are told from the frame before, and the sound's mode */
+void dc_pads_state(STATE_ADD add) {
+    add(pads, sizeof pads, "pads");
+    add(&sound_mode, sizeof sound_mode, "sound mode");
 }
 
 /* the keyboard: none is plugged in */

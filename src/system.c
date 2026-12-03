@@ -20,18 +20,18 @@ extern int sprintf( char *s, const char *format, ... ) ;
 
 #ifdef TARGET_DC
 /* the game's other Dreamcast modules */
-extern void SysTransReset( void ) ;
+extern void GameTransReset( void ) ;
 extern void Work_init_all_all( void ) ;	/* every work's buffer cleared and its lists emptied */
 extern void sound_init( void ) ;
 extern void sound_vsync( void ) ;
 extern void stereo_set( int stereo ) ;
 extern void sdStreamStopN( void ) ;
 extern void sound_all_off( void ) ;
-extern void vib_stop( void ) ;
+extern void Vib_stop( void ) ;
 extern void vms_main( int a ) ;
-extern int net_reset_ck( void ) ;	/* the network game's reset */
+extern int kbd_reset_ck( void ) ;	/* the network game's reset */
 extern int net_exit_ck( void ) ;	/* the network game has closed */
-extern void net_reset( void ) ;
+extern void nwInit_WorkSoftReset( void ) ;
 extern void net_info_init( void ) ;
 extern Sint32 net_close( Sint32 hn ) ;	/* the line closed: -2 while it is still busy */
 extern Sint32 net_finish( void ) ;
@@ -46,7 +46,7 @@ void exit_wait( void ) ;
 void system_exit( void ) ;
 void system_init2( void ) ;
 Sint32 VBlankInIrq( void ) ;
-void soft_reset( int trans ) ;
+void CS_SoftReset( int trans ) ;
 void load_init( void ) ;
 void load_main( void ) ;
 static void pad_read( void ) ;
@@ -103,21 +103,21 @@ void main( void )
 	cr = get_fpscr() ;
 	cr &= ~3 ;	/* round to nearest */
 	set_fpscr( cr ) ;
-	Sys = &sys_work ;
+	Sys = &SystemWork ;
 	system_init() ;
 	system_init2() ;
 	sys_data_load() ;
 	nlWaitVSync() ;
-	System_Init() ;
+	CS_System_Init() ;
 	while( 1 ){
 		nlWaitVSync() ;
 		nlSysMetricsCpuPowerStart() ;
-		key_repeat( &sw_work[0] ) ;
-		key_repeat( &sw_work[1] ) ;
+		CS_key_repeat( &Psw[0] ) ;
+		CS_key_repeat( &Psw[1] ) ;
 		SysTransReset2() ;
 		gd_door_ck() ;
-		if( exit_req == 1 && !Sys->vms_busy ){
-			vib_stop() ;
+		if( CS_ResetReq == 1 && !Sys->vm_busy_flag ){
+			Vib_stop() ;
 			sdStreamStopN() ;
 			sound_all_off() ;
 			nlWaitVSync() ;
@@ -149,17 +149,17 @@ void main( void )
 	cr = get_fpscr() ;
 	cr &= ~3 ;	/* round to nearest */
 	set_fpscr( cr ) ;
-	Sys = &sys_work ;
+	Sys = &SystemWork ;
 	system_init( 0 ) ;
 	sys_data_load() ;
 	warning_disp() ;
 	jamma_err_init() ;
-	System_Init() ;
+	CS_System_Init() ;
 	while( 1 ){
 		nlWaitVSync() ;
 		nlSysMetricsCpuPowerStart() ;
-		key_repeat( &sw_work[0] ) ;
-		key_repeat( &sw_work[1] ) ;
+		CS_key_repeat( &Psw[0] ) ;
+		CS_key_repeat( &Psw[1] ) ;
 		nlSetBorderColor( 0 ) ;
 		SysTransReset2() ;
 		credit_str_set() ;
@@ -201,18 +201,18 @@ static void pad_read( void )
 	port_peri[2] = pdGetPeripheral( PDD_PORT_C0 ) ;
 	port_peri[3] = pdGetPeripheral( PDD_PORT_D0 ) ;
 	for( i = 0 ; i < 4 ; i ++ ){
-		port_state[i].old = port_state[i].now ;
-		port_state[i].now = ( port_peri[i]->info->type & PDD_DEVTYPE_CONTROLLER ) ? 1 : 0 ;
-		port_state[i].six_button = 0 ;
-		if( port_peri[i]->support & ( PDD_DGT_TC | PDD_DGT_TZ ) ) port_state[i].six_button = 1 ;
+		CS_PadInfo[i].old = CS_PadInfo[i].now ;
+		CS_PadInfo[i].now = ( port_peri[i]->info->type & PDD_DEVTYPE_CONTROLLER ) ? 1 : 0 ;
+		CS_PadInfo[i].six_button = 0 ;
+		if( port_peri[i]->support & ( PDD_DGT_TC | PDD_DGT_TZ ) ) CS_PadInfo[i].six_button = 1 ;
 	}
 	for( side = 0 ; side < 2 ; side ++ ){
 		if( port_peri[side]->info->type & PDD_DEVTYPE_CONTROLLER ){
-			sw_work[side].old = sw_work[side].now ;
-			sw_work[side].trg_l = port_peri[side]->l ;
-			sw_work[side].trg_r = port_peri[side]->r ;
-			sw_work[side].stick_x = port_peri[side]->x1 ;
-			sw_work[side].stick_y = port_peri[side]->y1 ;
+			Psw[side].old = Psw[side].new ;
+			Psw[side].trg_l = port_peri[side]->l ;
+			Psw[side].trg_r = port_peri[side]->r ;
+			Psw[side].a_x = port_peri[side]->x1 ;
+			Psw[side].a_y = port_peri[side]->y1 ;
 			on = port_peri[side]->on ;
 			sw = 0 ;
 			if( on & PDD_DGT_KU ) sw = KEY_UP ;
@@ -220,8 +220,8 @@ static void pad_read( void )
 			if( on & PDD_DGT_KL ) sw |= KEY_LEFT ;
 			if( on & PDD_DGT_KR ) sw |= KEY_RIGHT ;
 			if( !sw ){
-				x = sw_work[side].stick_x ;
-				y = sw_work[side].stick_y ;
+				x = Psw[side].a_x ;
+				y = Psw[side].a_y ;
 				if( x * x + y * y > 6400.0f ){
 					ang = nlArcTan2( x, y ) ;
 					dir = ( Uint8 )( ( Uint16 )( ang + 0x1000 ) / 0x2000 ) & 7 ;
@@ -237,16 +237,16 @@ static void pad_read( void )
 			if( on & PDD_DGT_TR ) sw |= KEY_HK ;
 			if( on & PDD_DGT_TZ ) sw |= KEY_HP ;
 			if( on & PDD_DGT_TC ) sw |= KEY_HK ;
-			sw_work[side].now = sw ;
+			Psw[side].new = sw ;
 		} else {
-			sw_work[side].now = 0 ;
-			sw_work[side].trg_l = 0 ;
-			sw_work[side].trg_r = 0 ;
-			sw_work[side].stick_x = 0 ;
-			sw_work[side].stick_y = 0 ;
+			Psw[side].new = 0 ;
+			Psw[side].trg_l = 0 ;
+			Psw[side].trg_r = 0 ;
+			Psw[side].a_x = 0 ;
+			Psw[side].a_y = 0 ;
 		}
-		sw_work[side].on = ~sw_work[side].old & sw_work[side].now ;
-		sw_work[side].off = sw_work[side].old & ~sw_work[side].now ;
+		Psw[side].on = ~Psw[side].old & Psw[side].new ;
+		Psw[side].off = Psw[side].old & ~Psw[side].new ;
 	}
 }
 #else
@@ -267,12 +267,12 @@ static void pad_read( int side )
 	if( !side ) pad_peri[side] = pdGetPeripheral( PDD_PORT_B0 ) ;
 	else pad_peri[side] = pdGetPeripheral( PDD_PORT_C0 ) ;
 	if( pad_peri[side]->info->type & PDD_DEVTYPE_CONTROLLER ){
-		sw_work[side].trg_l = pad_peri[side]->l ;
-		sw_work[side].trg_r = pad_peri[side]->r ;
-		sw_work[side].stick_x = pad_peri[side]->x1 ;
-		sw_work[side].stick_y = pad_peri[side]->y1 ;
+		Psw[side].trg_l = pad_peri[side]->l ;
+		Psw[side].trg_r = pad_peri[side]->r ;
+		Psw[side].a_x = pad_peri[side]->x1 ;
+		Psw[side].a_y = pad_peri[side]->y1 ;
 		on = pad_peri[side]->on ;
-		if( sw_work[side].now & KEY_LEVER ) sw = sw_work[side].now ;
+		if( Psw[side].new & KEY_LEVER ) sw = Psw[side].new ;
 		else {
 			sw = 0 ;
 			if( on & PDD_DGT_KU ) sw = KEY_UP ;
@@ -280,15 +280,15 @@ static void pad_read( int side )
 			if( on & PDD_DGT_KL ) sw |= KEY_LEFT ;
 			if( on & PDD_DGT_KR ) sw |= KEY_RIGHT ;
 			if( !sw ){
-				x = sw_work[side].stick_x ;
-				y = sw_work[side].stick_y ;
+				x = Psw[side].a_x ;
+				y = Psw[side].a_y ;
 				if( x * x + y * y > 6400.0f ){
 					ang = nlArcTan2( x, y ) ;
 					dir = ( Uint16 )( ang + 0x1000 ) / 0x2000 & 7 ;
 					sw |= lever_tbl[dir] ;
 				}
 			}
-			sw |= sw_work[side].now & ( KEY_BUTTON | KEY_START ) ;
+			sw |= Psw[side].new & ( KEY_BUTTON | KEY_START ) ;
 		}
 		if( on & PDD_DGT_ST ) sw |= KEY_START ;
 		if( on & PDD_DGT_TX ) sw |= KEY_LP ;
@@ -299,7 +299,7 @@ static void pad_read( int side )
 		if( on & PDD_DGT_TR ) sw |= KEY_HK ;
 		if( on & PDD_DGT_TZ ) sw |= KEY_HP ;
 		if( on & PDD_DGT_TC ) sw |= KEY_HK ;
-		sw_work[side].now = sw ;
+		Psw[side].new = sw ;
 	}
 }
 #endif
@@ -322,10 +322,10 @@ static void jamma_read( void )
 	in = ( char * )&nlaInput6149[5] ;
 	kw = &board_sw ;
 	c = *in ;
-	kw->old = kw->now ;
-	kw->now = ~( Uint8 )c & 0xff ;
-	kw->on = ~kw->old & kw->now ;
-	kw->off = kw->old & ~kw->now ;
+	kw->old = kw->new ;
+	kw->new = ~( Uint8 )c & 0xff ;
+	kw->on = ~kw->old & kw->new ;
+	kw->off = kw->old & ~kw->new ;
 	if( !jamma_cnt ) return ;
 	sw = ( in = nlaJAMMAInput[0] ) + 512 ;
 	sw += nlaJAMMAAcknowledgeIndex[1][NLA_JAMMA_COMMAND_SWITCH_READ] ;
@@ -333,44 +333,44 @@ static void jamma_read( void )
 	analog += nlaJAMMAAcknowledgeIndex[1][NLA_JAMMA_COMMAND_ANALOG_READ] ;
 	if( jamma_cnt == 1 ){
 		if( *analog == NLA_JAMMA_REPORT_OK ){
-			sw_work[0].stick_x = 0 ;
-			sw_work[0].stick_y = 0 ;
-			sw_work[0].stick_y ;
-			sw_work[1].stick_x = 0 ;
-			sw_work[1].stick_y = 0 ;
+			Psw[0].a_x = 0 ;
+			Psw[0].a_y = 0 ;
+			Psw[0].a_y ;
+			Psw[1].a_x = 0 ;
+			Psw[1].a_y = 0 ;
 		}
 		if( *sw == NLA_JAMMA_REPORT_OK ){
 			sw ++ ;
 			c = *sw ++ ;
-			sys_sw.old = sys_sw.now ;
-			sys_sw.now = ( Uint8 )c ;
-			sys_sw.on = ~sys_sw.old & sys_sw.now ;
-			sys_sw.off = sys_sw.old & ~sys_sw.now ;
+			sys_sw.old = sys_sw.new ;
+			sys_sw.new = ( Uint8 )c ;
+			sys_sw.on = ~sys_sw.old & sys_sw.new ;
+			sys_sw.off = sys_sw.old & ~sys_sw.new ;
 			hi = *sw ++ ;
 			lo = *sw ++ ;
-			if( 0 ) sw_work[0].old = sw_work[0].now ;	/* left out of the build */
-			sw_work[0].old = sw_work[0].now ;
-			sw_work[0].now = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
+			if( 0 ) Psw[0].old = Psw[0].new ;	/* left out of the build */
+			Psw[0].old = Psw[0].new ;
+			Psw[0].new = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
 			pad_read( 0 ) ;
-			sw_work[0].on = ~sw_work[0].old & sw_work[0].now ;
-			sw_work[0].off = sw_work[0].old & ~sw_work[0].now ;
+			Psw[0].on = ~Psw[0].old & Psw[0].new ;
+			Psw[0].off = Psw[0].old & ~Psw[0].new ;
 			hi = *sw ++ ;
 			lo = *sw ;
-			sw_work[1].old = sw_work[1].now ;
-			sw_work[1].now = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
+			Psw[1].old = Psw[1].new ;
+			Psw[1].new = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
 			pad_read( 1 ) ;
-			sw_work[1].on = ~sw_work[1].old & sw_work[1].now ;
-			sw_work[1].off = sw_work[1].old & ~sw_work[1].now ;
+			Psw[1].on = ~Psw[1].old & Psw[1].new ;
+			Psw[1].off = Psw[1].old & ~Psw[1].new ;
 		} else {
-			sys_sw.old = sys_sw.now ;
-			sys_sw.on = ~sys_sw.old & sys_sw.now ;
-			sys_sw.off = sys_sw.old & ~sys_sw.now ;
-			sw_work[0].old = sw_work[0].now ;
-			sw_work[0].on = ~sw_work[0].old & sw_work[0].now ;
-			sw_work[0].off = sw_work[0].old & ~sw_work[0].now ;
-			sw_work[1].old = sw_work[1].now ;
-			sw_work[1].on = ~sw_work[1].old & sw_work[1].now ;
-			sw_work[1].off = sw_work[1].old & ~sw_work[1].now ;
+			sys_sw.old = sys_sw.new ;
+			sys_sw.on = ~sys_sw.old & sys_sw.new ;
+			sys_sw.off = sys_sw.old & ~sys_sw.new ;
+			Psw[0].old = Psw[0].new ;
+			Psw[0].on = ~Psw[0].old & Psw[0].new ;
+			Psw[0].off = Psw[0].old & ~Psw[0].new ;
+			Psw[1].old = Psw[1].new ;
+			Psw[1].on = ~Psw[1].old & Psw[1].new ;
+			Psw[1].off = Psw[1].old & ~Psw[1].new ;
 		}
 	} else {
 		sw2 = in + 1024 ;
@@ -379,8 +379,8 @@ static void jamma_read( void )
 		analog2 = sw2 ;
 		analog2 += ack[NLA_JAMMA_COMMAND_ANALOG_READ] ;
 		if( *analog2 == NLA_JAMMA_REPORT_OK ){
-			sw_work[0].stick_x = 0 ;
-			sw_work[0].stick_y = 0 ;
+			Psw[0].a_x = 0 ;
+			Psw[0].a_y = 0 ;
 		}
 		if( *sw2 == NLA_JAMMA_REPORT_OK ){
 			sw2 ++ ;
@@ -388,20 +388,20 @@ static void jamma_read( void )
 			sys = ( Uint8 )c ;
 			hi = *sw2 ++ ;
 			lo = *sw2 ;
-			sw_work[0].old = sw_work[0].now ;
-			sw_work[0].now = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
+			Psw[0].old = Psw[0].new ;
+			Psw[0].new = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
 			pad_read( 0 ) ;
-			sw_work[0].on = ~sw_work[0].old & sw_work[0].now ;
-			sw_work[0].off = sw_work[0].old & ~sw_work[0].now ;
+			Psw[0].on = ~Psw[0].old & Psw[0].new ;
+			Psw[0].off = Psw[0].old & ~Psw[0].new ;
 		} else {
 			sys = 0 ;
-			sw_work[0].old = sw_work[0].now ;
-			sw_work[0].on = ~sw_work[0].old & sw_work[0].now ;
-			sw_work[0].off = sw_work[0].old & ~sw_work[0].now ;
+			Psw[0].old = Psw[0].new ;
+			Psw[0].on = ~Psw[0].old & Psw[0].new ;
+			Psw[0].off = Psw[0].old & ~Psw[0].new ;
 		}
 		if( *analog == NLA_JAMMA_REPORT_OK ){
-			sw_work[1].stick_x = 0 ;
-			sw_work[1].stick_y = 0 ;
+			Psw[1].a_x = 0 ;
+			Psw[1].a_y = 0 ;
 		}
 		if( *sw == NLA_JAMMA_REPORT_OK ){
 			sw ++ ;
@@ -409,22 +409,22 @@ static void jamma_read( void )
 			sys2 = ( Uint8 )c ;
 			hi = *sw ++ ;
 			lo = *sw ;
-			sw_work[1].old = sw_work[1].now ;
-			sw_work[1].now = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
+			Psw[1].old = Psw[1].new ;
+			Psw[1].new = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
 			pad_read( 1 ) ;
-			sw_work[1].on = ~sw_work[1].old & sw_work[1].now ;
-			sw_work[1].off = sw_work[1].old & ~sw_work[1].now ;
+			Psw[1].on = ~Psw[1].old & Psw[1].new ;
+			Psw[1].off = Psw[1].old & ~Psw[1].new ;
 		} else {
 			sys2 = 0 ;
-			sw_work[1].old = sw_work[1].now ;
-			sw_work[1].on = ~sw_work[1].old & sw_work[1].now ;
-			sw_work[1].off = sw_work[1].old & ~sw_work[1].now ;
+			Psw[1].old = Psw[1].new ;
+			Psw[1].on = ~Psw[1].old & Psw[1].new ;
+			Psw[1].off = Psw[1].old & ~Psw[1].new ;
 		}
 		sys |= sys2 ;
-		sys_sw.old = sys_sw.now ;
-		sys_sw.now = sys ;
-		sys_sw.on = ~sys_sw.old & sys_sw.now ;
-		sys_sw.off = sys_sw.old & ~sys_sw.now ;
+		sys_sw.old = sys_sw.new ;
+		sys_sw.new = sys ;
+		sys_sw.on = ~sys_sw.old & sys_sw.new ;
+		sys_sw.off = sys_sw.old & ~sys_sw.new ;
 	}
 }
 
@@ -456,18 +456,18 @@ static Uint16 jamma_key_get( Uint16 sw )
 /*			A held key repeats: after 36 frames it is given		*/
 /*			again every 6										*/
 /****************************************************************/
-void key_repeat( SW_WORK *kw )
+void CS_key_repeat( SW_WORK *kw )
 {
-	kw->rep = 0 ;
-	if( kw->old == kw->now ){
-		kw->rep_cnt ++ ;
-		if( kw->rep_cnt > 30 ){
-			if( kw->rep_cnt > 35 ){
-				kw->rep_cnt = 30 ;
-				kw->rep = kw->now ;
+	kw->repeat = 0 ;
+	if( kw->old == kw->new ){
+		kw->repeat_count ++ ;
+		if( kw->repeat_count > 30 ){
+			if( kw->repeat_count > 35 ){
+				kw->repeat_count = 30 ;
+				kw->repeat = kw->new ;
 			}
 		}
-	} else kw->rep_cnt = 0 ;
+	} else kw->repeat_count = 0 ;
 }
 
 #ifdef TARGET_DC
@@ -479,14 +479,14 @@ void exit_wait( void )
 {
 	int i ;
 
-	SysTransReset() ;
+	GameTransReset() ;
 	SysTransReset2() ;
 	screen_init() ;
 	Work_init_all_all() ;
-	back_color_set( 0 ) ;
+	bg_set( 0 ) ;
 	Texture_Init() ;
 	Palette_Init() ;
-	if( Sys->home_mode == HOME_NETWORK ){
+	if( Sys->cs_mode_flag == HOME_NETWORK ){
 		i = 1800 ;
 		while( -- i ){
 			if( net_exit_ck() ) i = 1 ;
@@ -545,9 +545,9 @@ void sbExitSystem( void )
 /****************************************************************/
 Sint32 VBlankInIrq( void )
 {
-	Sys->vblank_cnt ++ ;
+	Sys->system_timer ++ ;
 	vsync_count ++ ;
-	if( task_wait ) task_wait -- ;
+	if( SystemSleep ) SystemSleep -- ;
 #ifdef TARGET_DC
 	ADXT_ExecServer() ;
 	pad_read() ;
@@ -626,7 +626,7 @@ void system_init( void )
 		else if( ret == GDD_ERR_OK ) break ;
 	}
 	if( !i ) system_exit() ;
-	gdFsEntryErrFuncAll( gd_err_func, 0 ) ;
+	gdFsEntryErrFuncAll( gd_err_func, NULL ) ;
 	cfg_work = ( void * )CFG_WORK_ADRS ;
 	syCfgInit( cfg_work ) ;
 	syRtcInit() ;
@@ -645,7 +645,7 @@ void system_init( void )
 	nlLightSwitch( 0, 1 ) ;
 	vms_init() ;
 	sound_init() ;
-	memset( &ld_ctrl, 0, sizeof( LOAD_CTRL ) ) ;
+	memset( &load_w, 0, sizeof( LOAD_CTRL ) ) ;
 	net_info_init() ;
 }
 #else
@@ -790,7 +790,7 @@ void system_init2( void )
 /*			or the network's: in the attract (game 0) ask for	*/
 /*			the way out, in a game (1) go back to the attract	*/
 /****************************************************************/
-int soft_reset_ck( int game )
+int CS_SoftResetCheck( int game )
 {
 	int ret ;
 	SW_WORK *kw ;
@@ -799,25 +799,25 @@ int soft_reset_ck( int game )
 
 	ret = 0 ;
 	if( net_exit_flag ) goto end ;
-	if( Sys->vms_busy ) goto end ;
-	for( kw = &sw_work[0], last = &sw_work[2] ; kw < last ; kw ++ ){
-		if( ( ( kw->now & ( KEY_LK | KEY_MK | KEY_LP | KEY_MP ) ) == ( KEY_LK | KEY_MK | KEY_LP | KEY_MP )
-			&& ( kw->on & KEY_START ) ) || net_reset_ck() ){
+	if( Sys->vm_busy_flag ) goto end ;
+	for( kw = &Psw[0], last = &Psw[2] ; kw < last ; kw ++ ){
+		if( ( ( kw->new & ( KEY_LK | KEY_MK | KEY_LP | KEY_MP ) ) == ( KEY_LK | KEY_MK | KEY_LP | KEY_MP )
+			&& ( kw->on & KEY_START ) ) || kbd_reset_ck() ){
 			ret = 1 ;
 			switch( game ){
 			case 0 :
-				exit_req = 1 ;
+				CS_ResetReq = 1 ;
 				goto end ;
 			case 1 :
-				if( Sys->home_mode != HOME_NETWORK ) soft_reset( 1 ) ;
+				if( Sys->cs_mode_flag != HOME_NETWORK ) CS_SoftReset( 1 ) ;
 				else {
-					soft_reset( 1 ) ;
-					task_wait = 0 ;
+					CS_SoftReset( 1 ) ;
+					SystemSleep = 0 ;
 					i = 1800 ;		/* half a minute for the network to let go */
 					while( -- i ){
 						if( net_exit_ck() ){
-							task_wait = 30 ;
-							SysTransReset() ;
+							SystemSleep = 30 ;
+							GameTransReset() ;
 							goto end ;
 						}
 						nlWaitVSync() ;
@@ -838,34 +838,34 @@ end:
 /*			Back to the attract: the tasks, the screen, the		*/
 /*			loading, the sound and the pads' shaking stop		*/
 /****************************************************************/
-void soft_reset( int trans )
+void CS_SoftReset( int trans )
 {
-	task_wait = 30 ;
-	Sys->play_mode = PLAY_DEMO ;
-	Sys->task_no = 1 ;
-	Sys->task_step = 0 ;
-	Sys->scene_no = 0 ;
-	Sys->routine_0 = 0 ;
-	Sys->routine_1 = 0 ;
-	Sys->routine_2 = 0 ;
-	Sys->routine_3 = 0 ;
-	Sys->exit_flag = 0 ;
-	Sys->attract_step = 5 ;
-	Sys->attract_load = 0 ;
-	Sys->demo_no = 0 ;
-	Sys->rank_kind = 0 ;
-	Sys->rank_turn = 0 ;
+	SystemSleep = 30 ;
+	Sys->game_status = PLAY_DEMO ;
+	Sys->r_no_0 = 1 ;
+	Sys->r_no_1 = 0 ;
+	Sys->r_no_2 = 0 ;
+	Sys->r_no_3 = 0 ;
+	Sys->r_no_4 = 0 ;
+	Sys->r_no_5 = 0 ;
+	Sys->r_no_6 = 0 ;
+	Sys->r_no_7 = 0 ;
+	Sys->next_demo_no = 5 ;
+	Sys->demo_init_load = 0 ;
+	Sys->demo_loop_cnt = 0 ;
+	Sys->demo_rank_type = 0 ;
+	Sys->demo_rank_cnt = 0 ;
 	load_init() ;
-	SysTransReset() ;
+	GameTransReset() ;
 	SysTransReset2() ;
 	screen_init() ;
 	Work_init_all_all() ;
-	back_color_set( 0 ) ;
-	sys_conf_set() ;
+	bg_set( 0 ) ;
+	CS_ConfigSet() ;
 	sdStreamStopN() ;
 	sound_all_off() ;
-	vib_stop() ;
-	net_reset() ;
+	Vib_stop() ;
+	nwInit_WorkSoftReset() ;
 	Texture_Init() ;
 	Palette_Init() ;
 }
@@ -878,20 +878,20 @@ void option_init( void )
 {
 	Sint32 mode ;
 
-	option_w = option_def ;
-	adjust_x = 0.0f ;
-	adjust_y = 0.0f ;
+	CS_Option_Work = option_def ;
+	CS_Adjust_X = 0.0f ;
+	CS_Adjust_Y = 0.0f ;
 	syCfgGetSoundMode( &mode ) ;
-	option_w.stereo = mode ^ 1 ;
-	if( option_w.stereo ) stereo_set( 1 ) ;
+	CS_Option_Work.sound_type = mode ^ 1 ;
+	if( CS_Option_Work.sound_type ) stereo_set( 1 ) ;
 	else stereo_set( 0 ) ;
-	sys_conf_set() ;
-	memcpy( &edit_groove[0], &edit_groove_def, sizeof( edit_groove ) ) ;
-	memcpy( &edit_groove[1], &edit_groove_def, sizeof( edit_groove ) ) ;
+	CS_ConfigSet() ;
+	memcpy( &CS_Groove_Work[0], &edit_groove_def, sizeof( CS_Groove_Work ) ) ;
+	memcpy( &CS_Groove_Work[1], &edit_groove_def, sizeof( CS_Groove_Work ) ) ;
 	memcpy( chr_open_bit, chr_open_def, sizeof( chr_open_bit ) ) ;
 	memcpy( col_open_bit, col_open_def, sizeof( col_open_bit ) ) ;
-	memcpy( col_edit_pal, col_edit_pal_def, sizeof( col_edit_pal ) ) ;
-	memcpy( col_edit_name, pl_name_code, sizeof( col_edit_name ) ) ;
+	memcpy( EditColor, col_edit_pal_def, sizeof( EditColor ) ) ;
+	memcpy( PlayerName, pl_name_code, sizeof( PlayerName ) ) ;
 	memcpy( quick_msg, quick_msg_def, sizeof( quick_msg ) ) ;
 }
 
@@ -903,28 +903,28 @@ void option_sound_set( void )
 {
 	Sint32 mode ;
 
-	if( option_w.stereo ) mode = SYD_CFG_STEREO ;
+	if( CS_Option_Work.sound_type ) mode = SYD_CFG_STEREO ;
 	else mode = SYD_CFG_MONO ;
 	syCfgSetSoundMode( mode ) ;
-	if( option_w.stereo ) stereo_set( 1 ) ;
+	if( CS_Option_Work.sound_type ) stereo_set( 1 ) ;
 	else stereo_set( 0 ) ;
 }
 
 /****************************************************************/
 /*			Move the picture to the option's screen position	*/
 /****************************************************************/
-void disp_adjust_set( void )
+void AdjustScreen( void )
 {
-	if( option_w.adjust_x != adjust_x || option_w.adjust_y != adjust_y ){
-		adjust_x = option_w.adjust_x ;
-		adjust_y = option_w.adjust_y ;
+	if( CS_Option_Work.adjust_x != CS_Adjust_X || CS_Option_Work.adjust_y != CS_Adjust_Y ){
+		CS_Adjust_X = CS_Option_Work.adjust_x ;
+		CS_Adjust_Y = CS_Option_Work.adjust_y ;
 		nlSetWindowSize( 0.0f, 0.0f, 640.0f, 480.0f ) ;
 		nlSetBackColor( 0, 0, 0 ) ;
 		nlWaitVSync() ;
 		nlSetWindowSize( 0.0f, 0.0f, 640.0f, 480.0f ) ;
 		nlSetBackColor( 0, 0, 0 ) ;
 		nlWaitVSync() ;
-		nlSetWindowSize( adjust_x, adjust_y, 640.0f, 480.0f ) ;
+		nlSetWindowSize( CS_Adjust_X, CS_Adjust_Y, 640.0f, 480.0f ) ;
 	}
 }
 
@@ -934,7 +934,7 @@ void disp_adjust_set( void )
 /*==============================================================*/
 static void gd_err_func( void *obj, Sint32 err )
 {
-	if( err == GDD_ERR_TRAYOPEND || err == GDD_ERR_UNITATTENT ) exit_req = 1 ;
+	if( err == GDD_ERR_TRAYOPEND || err == GDD_ERR_UNITATTENT ) CS_ResetReq = 1 ;
 }
 
 /****************************************************************/
@@ -949,13 +949,13 @@ void gd_door_ck( void )
 	if( !gd_drv_req ){
 		ret = gdFsReqDrvStat() ;
 		if( ret == GDD_ERR_OK ) gd_drv_req = 1 ;
-		if( ret == GDD_ERR_TRAYOPEND || ret == GDD_ERR_UNITATTENT ) exit_req = 1 ;
+		if( ret == GDD_ERR_TRAYOPEND || ret == GDD_ERR_UNITATTENT ) CS_ResetReq = 1 ;
 	} else {
 		gd_sys_hn = gdFsGetSysHn() ;
 		ret = gdFsGetStat( gd_sys_hn ) ;
 		if( ret != GDD_STAT_BUSY ) gd_drv_req = 0 ;
 		ret = gdFsGetDrvStat() ;
-		if( ret == GDD_DRVSTAT_OPEN || ret == GDD_DRVSTAT_NODISC ) exit_req = 1 ;
+		if( ret == GDD_DRVSTAT_OPEN || ret == GDD_DRVSTAT_NODISC ) CS_ResetReq = 1 ;
 	}
 }
 #else
@@ -966,16 +966,16 @@ int test_sw_ck( void )
 {
 	int ret = 0 ;
 
-	if( ( sys_sw.now & 0x80 ) || ( board_sw.now & 0x10 ) ){
-		task_wait = 3 ;
-		Sys->play_mode = PLAY_TEST ;
-		Sys->task_no = 3 ;
-		Sys->task_step = 0 ;
-		Sys->scene_no = 0 ;
-		Sys->routine_0 = 0 ;
-		Sys->routine_1 = 0 ;
-		Sys->routine_2 = 0 ;
-		Sys->routine_3 = 0 ;
+	if( ( sys_sw.new & 0x80 ) || ( board_sw.new & 0x10 ) ){
+		SystemSleep = 3 ;
+		Sys->game_status = PLAY_TEST ;
+		Sys->r_no_0 = 3 ;
+		Sys->r_no_1 = 0 ;
+		Sys->r_no_2 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->r_no_4 = 0 ;
+		Sys->r_no_5 = 0 ;
+		Sys->r_no_6 = 0 ;
 		sdStreamStopN() ;
 #ifdef TARGET_US
 		sound_all_off() ;
@@ -1000,7 +1000,7 @@ void test_mode_jump( void )
 	nlWaitVSync() ;
 	nlWaitVSync() ;
 	nlInitInterrupt() ;
-	nlSetIntrFunction( 1, 0 ) ;
+	nlSetIntrFunction( 1, NULL ) ;
 	i = 16500000 ;
 	while( i -- ) ;
 	nlaJumpTestMode() ;
@@ -1011,8 +1011,8 @@ void test_mode_jump( void )
    book-keeping */
 void book_clear_ck( void )
 {
-	if( ( sw_work[0].now & KEY_START ) && ( sw_work[1].now & KEY_START )
-	 && ( sw_work[0].now & KEY_LP ) && ( board_sw.now & 0x20 ) ){
+	if( ( Psw[0].new & KEY_START ) && ( Psw[1].new & KEY_START )
+	 && ( Psw[0].new & KEY_LP ) && ( board_sw.new & 0x20 ) ){
 		book.coin_all = 0 ;
 		book.service_all = 0 ;
 		book.play_all = 0 ;
@@ -1069,7 +1069,7 @@ void book_coin_ck( void )
 	if( book_save ){
 		nlaUpdateUserBackup() ;
 		if( book_save == 1 ){
-			if( credit_conf->CoinFlag != NLA_FREEPLAY ) na_first_req( 0 ) ;
+			if( credit_conf->CoinFlag != NLA_FREEPLAY ) CreditSd( 0 ) ;
 		}
 	}
 	book_save = 0 ;
@@ -1372,7 +1372,7 @@ void warning_disp( void )
 		msg_disp( msg ) ;
 		nlWaitVSync() ;
 		i -- ;
-		if( sw_work[0].now & KEY_BUTTON ) i = 0 ;
+		if( Psw[0].new & KEY_BUTTON ) i = 0 ;
 	} while( i ) ;
 	if( jamma_err == 1 ){
 		while( 1 ){
@@ -1406,7 +1406,7 @@ void warning_disp( void )
 		msg_disp( msg ) ;
 		nlWaitVSync() ;
 		i -- ;
-		if( sw_work[0].now & KEY_BUTTON ) i = 0 ;
+		if( Psw[0].new & KEY_BUTTON ) i = 0 ;
 	} while( i ) ;
 }
 
@@ -2187,7 +2187,7 @@ retry :
 	for( ; ; ){		/* a once-through block */
 		gd_drv_req = 1 ;
 		if( 0 ) gd_drv_req = 1 ;	/* left out of the build */
-		adxf = ADXF_Open( file->name, 0 ) ;
+		adxf = ADXF_Open( file->name, NULL ) ;
 		if( !adxf ) goto err ;
 		nsct = ADXF_GetFsizeSct( adxf ) ;
 		if( 0 ) nsct = ADXF_GetFsizeSct( adxf ) ;	/* left out of the build */
@@ -2220,11 +2220,11 @@ end:
 	ADXF_Close( adxf ) ;
 	return nsct ;
 err:
-	vib_stop() ;
+	Vib_stop() ;
 	sdStreamStopN() ;
 	sound_all_off() ;
 	nlWaitVSync() ;
-	exit_req = 2 ;
+	CS_ResetReq = 2 ;
 	exit_wait() ;
 	system_exit() ;
 	while( 1 ) ;
@@ -2274,30 +2274,30 @@ Uint32 file_load( Sint32 no, void *adrs, Sint32 a )
 /****************************************************************/
 /*			Put a file in the queue								*/
 /****************************************************************/
-void load_req( Uint32 no, void *adrs )
+void LoadBinReq( Uint32 no, void *adrs )
 {
 	LOAD_REQ *req ;
 
-	req = &ld_req[ld_ctrl.put] ;
+	req = &ld_req[load_w.put] ;
 	req->no = no ;
 	req->adrs = adrs ;
-	ld_ctrl.put ++ ;
-	ld_ctrl.put &= 31 ;
-	ld_ctrl.flag = 1 ;
+	load_w.put ++ ;
+	load_w.put &= 31 ;
+	load_w.flag = 1 ;
 }
 
 /****************************************************************/
 Sint32 LoadBusyCheck( void )
 {
-	return ld_ctrl.flag ;
+	return load_w.flag ;
 }
 
 /****************************************************************/
 /*			The file is in the queue							*/
 /****************************************************************/
-int load_req_ck( Uint32 no )
+int LoadBusyCheckOnce( Uint32 no )
 {
-	LOAD_CTRL *ld = &ld_ctrl ;
+	LOAD_CTRL *ld = &load_w ;
 	LOAD_REQ *req ;
 	int i ;
 
@@ -2321,7 +2321,7 @@ static void load_speed_set( void )
 	int i ;
 	Sint32 time ;
 
-	memset( &ld_ctrl, 0, sizeof( ld_ctrl ) ) ;
+	memset( &load_w, 0, sizeof( load_w ) ) ;
 	time = 0 ;
 	for( i = 0 ; i < 8 ; i ++ ){
 		nlSysMetricsCpuPowerStart() ;
@@ -2329,14 +2329,14 @@ static void load_speed_set( void )
 		nlaReadROMDMA( 0x1000000, ( char * )0x0c500000, 0x1000, 0 ) ;
 		time += nlSysMetricsCpuPowerGet() ;
 	}
-	ld_ctrl.rom_speed = time / 8 ;
+	load_w.rom_speed = time / 8 ;
 	time = 0 ;
 	for( i = 0 ; i < 8 ; i ++ ){
 		nlSysMetricsCpuPowerStart() ;
 		memcpy( ( void * )0x0c500000, ( void * )0x0c502000, 0x2000 ) ;
 		time += nlSysMetricsCpuPowerGet() ;
 	}
-	ld_ctrl.ram_speed = time / 8 ;
+	load_w.ram_speed = time / 8 ;
 	rom_dma_flag = 0 ;
 }
 #endif
@@ -2348,7 +2348,7 @@ static void load_speed_set( void )
 void load_init( void )
 {
 	if( LoadBusyCheck() && adxf && adxf != ( ADXF )-1 ) ADXF_Close( adxf ) ;
-	memset( &ld_ctrl, 0, sizeof( LOAD_CTRL ) ) ;
+	memset( &load_w, 0, sizeof( LOAD_CTRL ) ) ;
 }
 #else
 /****************************************************************/
@@ -2356,7 +2356,7 @@ void load_init( void )
 /****************************************************************/
 void load_init( void )
 {
-	LOAD_CTRL *ld = &ld_ctrl ;
+	LOAD_CTRL *ld = &load_w ;
 
 	ld->get = 0 ;
 	ld->put = 0 ;
@@ -2373,7 +2373,7 @@ void load_init( void )
 /****************************************************************/
 void load_main( void )
 {
-	LOAD_CTRL *ld = &ld_ctrl ;
+	LOAD_CTRL *ld = &load_w ;
 	LOAD_REQ *req ;
 	const FILE_DATA *file ;
 	Sint32 stat ;
@@ -2385,7 +2385,7 @@ void load_main( void )
 		ld->step ++ ;
 		req = &ld_req[ld->get] ;
 		file = &stream_tbl[req->no] ;
-		adxf = ADXF_Open( file->name, 0 ) ;
+		adxf = ADXF_Open( file->name, NULL ) ;
 		if( !adxf ){
 			adxf = ( ADXF )-1 ;
 			goto err ;
@@ -2436,7 +2436,7 @@ void load_main( void )
 	Sint32 time ;
 	Sint32 size ;
 	int end ;
-	LOAD_CTRL *ld = &ld_ctrl ;
+	LOAD_CTRL *ld = &load_w ;
 
 	if( ld->get == ld->put ) return ;
 	switch( ld->step ){

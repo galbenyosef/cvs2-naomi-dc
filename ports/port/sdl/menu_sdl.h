@@ -12,6 +12,7 @@
 
 int menu_active(void);
 int menu_event(const SDL_Event* e);         /* 1 when it took the event */
+void menu_open_join(const char* code);      /* netplay's page over the game, the code filled in */
 enum { RENDERER_SOFT, RENDERER_GL, RENDERER_GPU };
 int renderer_gpu(void);                     /* main_sdl.c */
 int renderer_kind(void);                    /* RENDERER_SOFT, _GL or _GPU */
@@ -32,5 +33,7 @@ enum { AUDIO_SHARED, AUDIO_EXCLUSIVE, AUDIO_REFUSED };
 int sdl_audio_mode(void);                   /* AUDIO_*, as audio_exclusive asks and as it went; -1 not offered */
 void sdl_audio_mode_changed(void);          /* audio_exclusive, at once */
 void sdl_audio_turn(int paused);            /* main_sdl.c, each turn: the menu open over the game, or not */
+void page_show(const uint32_t* pixels);     /* main_sdl.c: a screen of the front end's own, RD_WIDTH by RD_HEIGHT */
+int page_window_event(const SDL_Event* e);  /* the window's keys and changes on such a screen: 1 when it took one */
 
 #endif

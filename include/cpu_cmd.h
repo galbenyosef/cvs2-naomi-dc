@@ -87,7 +87,7 @@
 #define CMD_GUARD		0x0800
 #define CMD_GUARD_1		0x0801
 
-/* group 9: the answers it may give (bits of em_answer_flag), above a level of play */
+/* group 9: the answers it may give (bits of em_eye_flag), above a level of play */
 #define ANSWER_ON( level, bits )	0x0900, ( level ), ( bits )
 #define ANSWER_OFF( level, bits )	0x0901, ( level ), ( bits )
 #define ANSWER_START		0x0902
@@ -105,7 +105,7 @@
 #define GO_TAIKI		0xff01
 #define GO_RANDOM		0xff02
 
-/* the conditions of CMD_IF, by their number (cpu_if_tbl), then the words each reads */
+/* the conditions of CMD_IF, by their number (em_read60_tbl), then the words each reads */
 #define IS_NEAR( dist )		0, ( dist )	/* the opponent no farther than dist */
 #define IS_FAR( dist )		1, ( dist )
 #define IS_RANDOM		2	/* one time in two */
@@ -138,7 +138,7 @@
 #define IS_CHAR( no )		29, ( no )
 #define IS_HIT			30	/* its attack has hit */
 #define IS_HIT_37		37	/* the same */
-#define IS_ORIG_COMBO		38	/* in an original combo (orig_combo_timer) */
+#define IS_ORIG_COMBO		38	/* in an original combo (oricom_flag) */
 #define IS_NONE_39		39
 #define IS_GROOVE( no )		40, ( no )	/* its groove */
 #define IS_CHANCE( n )		41, ( n )	/* n + 1 times in 32 */

@@ -8,6 +8,6 @@ typedef struct {
 	Uint8	keep_flag ;	/* 3c8: set when a punch keeps the Bakuretsu Ken going */
 	Uint8	keep_cnt ;	/* 3c9: the times it can still be kept going */
 } PL22_LOCAL ;
-#define	PL22_LW( w )	( ( PL22_LOCAL * )&( w )->tlocal[0] )
+#define	PL22_LW( w )	( ( PL22_LOCAL * )&( w )->local_work[0] )
 
 #endif

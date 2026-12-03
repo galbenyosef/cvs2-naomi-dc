@@ -10,6 +10,7 @@
 #include <string.h>
 
 #include "naomi_host.h"
+#include "naomi_state.h"
 #include "nl_port.h"
 
 typedef struct {
@@ -181,8 +182,11 @@ typedef struct {
 
 int nl_trace;
 
-static NLTEXLOAD loadflag[NL_MAX_TEX];
-static NLTEXPARAM param[NL_MAX_TEX];
+/* aligned to pages: kept by the undo log, not copied at each save */
+static NLTEXLOAD loadflag[NL_MAX_TEX] __attribute__((aligned(4096)));
+static NLTEXPARAM param[NL_MAX_TEX] __attribute__((aligned(4096)));
+/* the copies themselves, the host's: a load of the game's state may put back an older param[].surface */
+static uint32_t* surfaces[NL_MAX_TEX];
 static size_t surface_bytes[NL_MAX_TEX];
 NLTEXLOAD* nl_texture_loadflag = loadflag;
 NLTEXPARAM* nl_texture_param = param;
@@ -206,10 +210,11 @@ void nl_surface_made(int index, const NLthd* thd) {
         return;
     }
     if (surface_bytes[index] != n) {
-        free(p->surface);
-        p->surface = malloc(n);
-        surface_bytes[index] = p->surface != NULL ? n : 0;
+        free(surfaces[index]);
+        surfaces[index] = malloc(n);
+        surface_bytes[index] = surfaces[index] != NULL ? n : 0;
     }
+    p->surface = surfaces[index];
     if (p->surface == NULL) {
         loadflag[index].loaded = 0;
         return;
@@ -232,8 +237,8 @@ void nl_surface_freed(int index) {
 void nl_surface_free_all(void) {
     int i;
     for (i = 0; i < NL_MAX_TEX; i++) {
-        free(param[i].surface);
-        param[i].surface = NULL;
+        free(surfaces[i]);
+        surfaces[i] = param[i].surface = NULL;
         surface_bytes[i] = 0;
         loadflag[i].loaded = 0;
     }
@@ -246,11 +251,22 @@ int32_t kmyCopyToTextureRom(uint32_t* dst, const void* src, int32_t size, int32_
     for (i = 0; i < NL_MAX_TEX; i++) {
         uint8_t* s = (uint8_t*)param[i].surface;
         if (loadflag[i].loaded && s != NULL && d >= s && d + size <= s + surface_bytes[i]) {
-            memcpy(d, src, (size_t)size);
-            nl_tex_reload_part(&nl_tex[i], s, (size_t)(d - s), (size_t)size);
+            uint8_t* copy = (uint8_t*)surfaces[i];
+            memcpy(copy + (d - s), src, (size_t)size);
+            nl_tex_reload_part(&nl_tex[i], copy, (size_t)(d - s), (size_t)size);
             return 0;
         }
     }
     host_log("kmyCopyToTextureRom: %p is no strip texture's", (void*)dst);
     return -1;
+}
+
+/* the lights and the textures' load flags and parameters, which the game reads back (the parameters' surfaces are
+   the host's memory: the peers' checksum leaves them out) */
+void nl_cvs2_state(void (*add)(void* p, size_t n, const char* name)) {
+    add(lights, sizeof lights, "lights");
+    add(global_ambient, sizeof global_ambient, "global_ambient");
+    add(&light_mode, sizeof light_mode, "light_mode");
+    state_add_kept(loadflag, sizeof loadflag, "tex loadflag");
+    state_add_kept(param, sizeof param, "tex param");
 }

@@ -1,5 +1,5 @@
 /* Ryuji Yamazaki (fighter 23): the computer's play, its third scripts, dodging. A part of
-   EM17_DAT.BIN on the Dreamcast; PL_ADRS's cpu_yoke_adrs points here.
+   EM17_DAT.BIN on the Dreamcast; PL_ADRS's bin_emy points here.
 
    em23_yoke_tbl         a picker for each of the opponent's frames, by its frame_act's yoke_no
                          (yoke_reset)

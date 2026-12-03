@@ -4,14 +4,14 @@
 #include "net_wk.h"
 
 extern void tk_eff_dummy( PLAYER_WORK *w ) ;
-extern void net_blink_init( PLAYER_WORK *w ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
-extern void net_sel_move_shut( Uint8 *p, int a, int b, Uint8 *tbl ) ;	/* a choice moved by the keys, past those shut */
+extern void netInit_Cursor( PLAYER_WORK *w ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
+extern void tk_lever_ck4( Uint8 *p, int a, int b, Uint8 *tbl ) ;	/* a choice moved by the keys, past those shut */
 extern void tk_bg_set( void ) ;
-extern Sint16 net_trg_ck( int key ) ;
+extern Sint16 tk_sw_on_ck( int key ) ;
 extern void Sound_Heart_SYSTEM( int a, int b ) ;
-extern void net_mdm_mark_set( void ) ;
+extern void net_time_disp( void ) ;
 extern Sint32 Task_bar_ck( void ) ;
 
 extern Uint8 net_file_cnt ;	/* the files to take */
@@ -37,7 +37,7 @@ Sint32 nwSetMenu_DataBase( NET_FILE *file )
 		w->ef_w = ( PLAYER_WORK * )file ;
 		if( !net_file_cnt ){
 			w = tk_eff_set( 1, 28, tk_eff_dummy ) ;
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_SCALE ;
 			w->pos.x = -5.0f ;
 			w->pos.y = 67.0f ;
 			w->pos.z = 1.0f ;
@@ -49,20 +49,20 @@ Sint32 nwSetMenu_DataBase( NET_FILE *file )
 			nwSetEff_FreeDialog( 20, "%8d‰~" ) ;
 			nwSetEff_FreeDialog( 20, "%4dl" ) ;
 		}
-		net_mdm_mark_set() ;
+		net_time_disp() ;
 		break ;
 	case 1 :
 		if( !Task_bar_ck() ){
 			tbl = net_choice_shut ;
-			if( !net_file_cnt ) net_sel_move_shut( &file->sel_no, 3, SEL_UD_STOP, tbl + 4 ) ;
-			else net_sel_move_shut( &file->sel_no, 3, SEL_UD_STOP, tbl ) ;
-			if( net_trg_ck( 0x1010 ) ){
+			if( !net_file_cnt ) tk_lever_ck4( &file->sel_no, 3, SEL_UD_STOP, tbl + 4 ) ;
+			else tk_lever_ck4( &file->sel_no, 3, SEL_UD_STOP, tbl ) ;
+			if( tk_sw_on_ck( 0x1010 ) ){
 				file->routine_0 ++ ;
 				file->mes_no = 1 ;
 				file->timer = 16 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			}
-			else if( net_trg_ck( KEY_MK ) && file->sel_no != 3 ){
+			else if( tk_sw_on_ck( KEY_MK ) && file->sel_no != 3 ){
 				file->sel_no = 3 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 			}
@@ -86,18 +86,18 @@ void net_choice_cursor( PLAYER_WORK *w )
 	case 0 :
 		w->routine_1 ++ ;
 		w->pos.x = -5.0f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
 	case 2 :
 		w->pos.y = pos_tbl[file->sel_no] ;
 		if( file->mes_no ){
 			w->routine_1 = 3 ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
-		else net_blink( w ) ;
+		else tk_bright_sub( w ) ;
 		break ;
 	case 3 :
-		net_flash( w ) ;
+		tk_kettei_sub( w ) ;
 		break ;
 	}
 }

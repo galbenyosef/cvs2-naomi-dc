@@ -235,22 +235,22 @@ static void game_obj_disp( void )
 {
 	int flash ;
 
-	if( Sys->finish_timer ) return ;
+	if( Sys->akebono_timer ) return ;
 	flash = 0 ;
-	if( Sys->finish_type == 0 ){
-		if( pl_work[0].sa_stop_flag ){
-			if( pl_work[0].snk_groove ) return ;
+	if( Sys->akebono_type == 0 ){
+		if( player_work[0].pl_special_req ){
+			if( player_work[0].snk_groove ) return ;
 			flash = 1 ;
 		}
-		if( pl_work[1].sa_stop_flag ){
-			if( pl_work[1].snk_groove ) return ;
+		if( player_work[1].pl_special_req ){
+			if( player_work[1].snk_groove ) return ;
 			flash = 1 ;
 		}
 	}
 	cam_matrix_set( 0 ) ;
 	list_disp( 7 ) ;
 	if( flash ){
-		if( !Sys->join_flag ) flash_disp() ;
+		if( !Sys->here_busy_flag ) flash_disp() ;
 	}
 }
 
@@ -259,8 +259,8 @@ static void game_obj_disp( void )
 /*==============================================================*/
 static void game_front_disp( void )
 {
-	if( Sys->no_disp_flag ) return ;
-	if( Sys->finish_type == 4 && Sys->finish_timer ) return ;
+	if( Sys->pit_off_flag ) return ;
+	if( Sys->akebono_type == 4 && Sys->akebono_timer ) return ;
 	scr_2d_matrix_set() ;
 	list_disp( 6 ) ;
 }
@@ -268,8 +268,8 @@ static void game_front_disp( void )
 /*==============================================================*/
 static void game_back_disp( void )
 {
-	if( Sys->no_disp_flag ) return ;
-	if( Sys->finish_type == 4 && Sys->finish_timer ) return ;
+	if( Sys->pit_off_flag ) return ;
+	if( Sys->akebono_type == 4 && Sys->akebono_timer ) return ;
 	scr_2d_matrix_set() ;
 	list_disp( 5 ) ;
 }
@@ -282,16 +282,16 @@ static void list_disp( Uint8 list )
 {
 	PLAYER_WORK *w ;
 
-	w = work_top[list] ;
+	w = Work_chain_top[list] ;
 	if( !w ) return ;
 	do {
-		if( w->disp_flag ){
-			if( w->obj_flag & OBJ_SPR_TBL ) spr_tbl_disp( w ) ;
-			else if( w->obj_flag & OBJ_BOX ) scr_box_disp( w ) ;
-			else if( w->obj_flag & OBJ_BOX_R ) scr_box_disp_r( w ) ;
+		if( w->in_screen ){
+			if( w->draw_type & OBJ_SPR_TBL ) spr_tbl_disp( w ) ;
+			else if( w->draw_type & OBJ_BOX ) scr_box_disp( w ) ;
+			else if( w->draw_type & OBJ_BOX_R ) scr_box_disp_r( w ) ;
 			else if( w->obj ) obj_disp( w, list ) ;
 		}
-		w = w->behind_w ;
+		w = w->work_next ;
 	} while( w ) ;
 }
 
@@ -304,16 +304,16 @@ static void list_disp2( Uint8 list )
 {
 	PLAYER_WORK *w ;
 
-	w = work_top[list] ;
+	w = Work_chain_top[list] ;
 	if( !w ) return ;
 	do {
-		if( w->disp_flag ){
-			if( w->obj_flag & OBJ_SPR_TBL ) spr_tbl_disp( w ) ;
-			else if( w->obj_flag & OBJ_BOX ) scr_box_disp( w ) ;
-			else if( w->obj_flag & OBJ_BOX_R ) scr_box_disp_r( w ) ;
+		if( w->in_screen ){
+			if( w->draw_type & OBJ_SPR_TBL ) spr_tbl_disp( w ) ;
+			else if( w->draw_type & OBJ_BOX ) scr_box_disp( w ) ;
+			else if( w->draw_type & OBJ_BOX_R ) scr_box_disp_r( w ) ;
 			else if( w->obj ) obj_disp( w, list ) ;
 		}
-		w = w->behind_w ;
+		w = w->work_next ;
 	} while( w ) ;
 }
 #endif
@@ -326,7 +326,7 @@ static void prio_disp( void )
 	int i, j ;
 	PLAYER_WORK *w ;
 
-	Sys->spr_cnt = 0 ;
+	Sys->sys_transnum = 0 ;
 	prio_z[0] = 33.9375f ;
 	prio_z[1] = 41.9375f ;
 	prio_z[2] = 49.9375f ;
@@ -337,9 +337,9 @@ static void prio_disp( void )
 	prio_z[7] = 89.9375f ;
 	cam_matrix_set2( 0 ) ;
 	for( i = PRIO_MAX - 1 ; i >= 0 ; i -- ){
-		for( j = 0 ; j < disp_prio_cnt[i] ; j ++ ){
-			w = disp_prio_w[i][j] ;
-			switch( w->work_kind ){
+		for( j = 0 ; j < Trans_stk_ctr[i] ; j ++ ){
+			w = Trans_stk_ptr[i][j] ;
+			switch( w->chain_no ){
 			case W_PL :
 				pl_disp( w ) ;
 				break ;
@@ -371,26 +371,26 @@ static void name_disp( void )
 	Sint8 *code ;
 #endif
 
-	if( Sys->no_disp_flag ) return ;
-	if( Sys->join_flag ) return ;
-	if( Sys->finish_type == 4 && Sys->finish_timer ) return ;
+	if( Sys->pit_off_flag ) return ;
+	if( Sys->here_busy_flag ) return ;
+	if( Sys->akebono_type == 4 && Sys->akebono_timer ) return ;
 	obj_trnsl_mode( 4, 5 ) ;
 	scr_2d_matrix_set() ;
 #ifdef TARGET_DC
-	pl = &pl_work[0] ;
-	if( pl->pl_color > 7 ) code = Sys->col_name[pl->pl_index] ;
+	pl = &player_work[0] ;
+	if( pl->pl_color > 7 ) code = Sys->col_name[pl->pl_id] ;
 	else code = pl_name_code[pl->pl_type] ;
 	no2code( code, name.str ) ;
 	str = name.str ;
 	len = strlen( str ) ;
 	mes.x = 32 ;
-	mes.y = Sys->disp_line + 60 ;
+	mes.y = Sys->pit_y + 60 ;
 	mes.type = 16 ;
 	memcpy( mes.str, str, len ) ;
 	mes.str[len] = 0 ;
 	FontPut( &mes, 100.0f ) ;
-	pl = &pl_work[1] ;
-	if( pl->pl_color > 7 ) code = Sys->col_name[pl->pl_index] ;
+	pl = &player_work[1] ;
+	if( pl->pl_color > 7 ) code = Sys->col_name[pl->pl_id] ;
 	else code = pl_name_code[pl->pl_type] ;
 	len = no2code( code, name.str ) ;
 	mes.x = ( 8 - len ) * 14 + 496 ;
@@ -400,19 +400,19 @@ static void name_disp( void )
 	mes.str[len] = 0 ;
 	FontPut( &mes, 100.0f ) ;
 #else
-	pl = &pl_work[0] ;
-	if( Sys->country == 0 ) strncpy( name.str, pl_name_jpn[pl->pl_type], 8 ) ;
+	pl = &player_work[0] ;
+	if( Sys->country_flag == 0 ) strncpy( name.str, pl_name_jpn[pl->pl_type], 8 ) ;
 	else strncpy( name.str, pl_name_etc[pl->pl_type], 8 ) ;
 	name.str[8] = 0 ;
 	len = strlen( name.str ) ;
 	mes.x = 32 ;
-	mes.y = Sys->disp_line + 60 ;
+	mes.y = Sys->pit_y + 60 ;
 	mes.type = 16 ;
 	memcpy( mes.str, name.str, len ) ;
 	mes.str[len] = 0 ;
 	FontPut( &mes, 100.0f ) ;
-	pl = &pl_work[1] ;
-	if( Sys->country == 0 ) strncpy( name.str, pl_name_jpn[pl->pl_type], 8 ) ;
+	pl = &player_work[1] ;
+	if( Sys->country_flag == 0 ) strncpy( name.str, pl_name_jpn[pl->pl_type], 8 ) ;
 	else strncpy( name.str, pl_name_etc[pl->pl_type], 8 ) ;
 	name.str[8] = 0 ;
 	len = strlen( name.str ) ;
@@ -433,7 +433,7 @@ void scene_disp_box( void )
 {
 	disp_mode_set() ;
 	scr_2d_matrix_set2() ;
-	box_disp( fade_work.col ) ;
+	box_disp( ScreenWork.color ) ;
 }
 
 /****************************************************************/

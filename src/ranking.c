@@ -7,7 +7,7 @@
 #include "rank.h"
 
 extern void *memcpy( void *s1, const void *s2, unsigned long n ) ;
-extern void sdStreamFadeOutN( Uint16 time ) ;
+extern void sdStreamFadeOutN( Uint16 timer ) ;
 
 extern RANK_DATA rank_def[8][11] ;	/* the rankings' defaults */
 
@@ -23,23 +23,23 @@ static Uint8 rank_chr_tbl[0x70] = {
 } ;
 
 static void rank_demo00( void ) ;
-static Sint8 rank_new_get( RANK_DATA *rd ) ;
+static Sint8 get_rankin( RANK_DATA *rd ) ;
 static void rank_demo01( void ) ;
 static void rank_demo02( void ) ;
 static void rank_demo03( void ) ;
 
 /****************************************************************/
-/*			The attract's ranking, each frame by Sys->scene_no	*/
+/*			The attract's ranking, each frame by Sys->r_no_2	*/
 /****************************************************************/
 void Ranking_demo( void )
 {
-	static void ( *ranking_jmp[] )( void ) = {
+	static void ( *rank_demo_jmp[] )( void ) = {
 		rank_demo00, rank_demo01, rank_demo02, rank_demo03,
 	} ;
 
-	ranking_jmp[Sys->scene_no]() ;
+	rank_demo_jmp[Sys->r_no_2]() ;
 	Work_move( 5 ) ;
-	SysTransSet( scene_disp_e ) ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -51,13 +51,13 @@ static void rank_demo00( void )
 	int i ;
 
 	load_init() ;
-	if( Sys->demo_no & 1 ){
+	if( Sys->demo_loop_cnt & 1 ){
 		play_demo_work_set() ;
 		scene_file_req( SCENE_STAGE ) ;
-		pl_data_req( &pl_work[0], pl_work[0].load_pl_type, 0 ) ;
-		pl_data_req( &pl_work[1], pl_work[1].load_pl_type, 0 ) ;
-		if( Sys->attract_load == 1 ){
-			Sys->attract_load = 2 ;
+		load_req_player( &player_work[0], player_work[0].load_pl_type, 0 ) ;
+		load_req_player( &player_work[1], player_work[1].load_pl_type, 0 ) ;
+		if( Sys->demo_init_load == 1 ){
+			Sys->demo_init_load = 2 ;
 			scene_file_req( SCENE_EFFECT ) ;
 			scene_file_req( SCENE_TITLE_SPR ) ;
 		}
@@ -65,18 +65,18 @@ static void rank_demo00( void )
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
-	cam_init( 0 ) ;
+	camera_init( 0 ) ;
 	scene_load( SCENE_RANKING ) ;
 	scene_load( SCENE_COMMON ) ;
-	Sys->scene_no ++ ;
-	Sys->routine_0 = Sys->routine_1 = Sys->routine_2 = Sys->routine_3 = Sys->exit_flag = 0 ;
-	Sys->timer0 = 180 ;
-	Sys->timer3 = 0 ;
-	Sys->timer4 = 0 ;
-	Sys->timer5 = 10 ;
-	Sys->timer6 = 10 ;
+	Sys->r_no_2 ++ ;
+	Sys->r_no_3 = Sys->r_no_4 = Sys->r_no_5 = Sys->r_no_6 = Sys->r_no_7 = 0 ;
+	Sys->cnt_0 = 180 ;
+	Sys->cnt_3 = 0 ;
+	Sys->cnt_4 = 0 ;
+	Sys->cnt_5 = 10 ;
+	Sys->cnt_6 = 10 ;
 	Dm08_set() ;
-	for( i = 0 ; i < 8 ; i ++ ) rank_data[i][10].new_flag = 0 ;
+	for( i = 0 ; i < 8 ; i ++ ) RankingWork[i][10].rankin = 0 ;
 #ifdef TARGET_DC
 	bgm_load( BGM_RANK ) ;
 #else
@@ -88,12 +88,12 @@ static void rank_demo00( void )
 /*			The place of the lowest new entry, counted from the	*/
 /*			last, rd; 0 for none								*/
 /*--------------------------------------------------------------*/
-static Sint8 rank_new_get( RANK_DATA *rd )
+static Sint8 get_rankin( RANK_DATA *rd )
 {
 	int i ;
 
 	for( i = 10 ; i > 0 ; i -- ){
-		if( rd->new_flag ) return i ;
+		if( rd->rankin ) return i ;
 		rd -- ;
 	}
 	return 0 ;
@@ -110,38 +110,38 @@ static void rank_demo01( void )
 	int i ;
 
 #ifdef TARGET_DC
-	if( !( Sys->demo_no & 1 ) ) rd = &rank_data[Sys->rank_kind][10] ;
-	else rd = &rank_data[Sys->rank_kind + 3][10] ;
+	if( !( Sys->demo_loop_cnt & 1 ) ) rd = &RankingWork[Sys->demo_rank_type][10] ;
+	else rd = &RankingWork[Sys->demo_rank_type + 3][10] ;
 #else
-	if( !( Sys->demo_no & 1 ) ) rd = &rank_data[Sys->battle_type][10] ;
-	else rd = &rank_data[Sys->battle_type + 3][10] ;
+	if( !( Sys->demo_loop_cnt & 1 ) ) rd = &RankingWork[Sys->battle_type][10] ;
+	else rd = &RankingWork[Sys->battle_type + 3][10] ;
 #endif
-	if( !Sys->routine_2 ){
-		Sys->timer3 -- ;
-		if( Sys->timer3 == 15 ) Sys->timer6 -- ;
-		if( Sys->timer3 <= 0 ){
-			Sys->timer3 = 32 ;
-			if( Sys->timer5 > 0 ) Set_rank_name( Sys->timer5 ) ;
-			Sys->timer5 -- ;
-			no = rank_new_get( rd ) ;
+	if( !Sys->r_no_5 ){
+		Sys->cnt_3 -- ;
+		if( Sys->cnt_3 == 15 ) Sys->cnt_6 -- ;
+		if( Sys->cnt_3 <= 0 ){
+			Sys->cnt_3 = 32 ;
+			if( Sys->cnt_5 > 0 ) Set_rank_name( Sys->cnt_5 ) ;
+			Sys->cnt_5 -- ;
+			no = get_rankin( rd ) ;
 			no = no / 5 * 5 ;
-			if( Sys->timer5 == no - 3 ){
-				Sys->routine_2 = 1 ;
-				Sys->timer4 = 120 ;
+			if( Sys->cnt_5 == no - 3 ){
+				Sys->r_no_5 = 1 ;
+				Sys->cnt_4 = 120 ;
 				SetGroove( rd, no ) ;
 				rd -= 10 - no ;
-				for( i = 0 ; i < 5 ; i ++ , rd ++ ) rd->new_flag = 0 ;
+				for( i = 0 ; i < 5 ; i ++ , rd ++ ) rd->rankin = 0 ;
 			}
-			if( Sys->timer5 == -3 ) Sys->routine_2 = -1 ;
+			if( Sys->cnt_5 == -3 ) Sys->r_no_5 = -1 ;
 		}
 	} else {
-		if( -- Sys->timer4 < 0 ){
-			if( Sys->routine_2 >= 0 ) Sys->routine_2 = 0 ;
+		if( -- Sys->cnt_4 < 0 ){
+			if( Sys->r_no_5 >= 0 ) Sys->r_no_5 = 0 ;
 			else {
-				Sys->scene_no ++ ;
-				Sys->timer0 = 780 ;
+				Sys->r_no_2 ++ ;
+				Sys->cnt_0 = 780 ;
 			}
-			Sys->timer4 = 0 ;
+			Sys->cnt_4 = 0 ;
 		}
 	}
 }
@@ -151,8 +151,8 @@ static void rank_demo01( void )
 /*--------------------------------------------------------------*/
 static void rank_demo02( void )
 {
-	if( -- Sys->timer0 == 0 ) Sys->scene_no ++ ;
-	if( Sys->timer0 == 60 ) sdStreamFadeOutN( 30 ) ;
+	if( -- Sys->cnt_0 == 0 ) Sys->r_no_2 ++ ;
+	if( Sys->cnt_0 == 60 ) sdStreamFadeOutN( 30 ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -167,17 +167,17 @@ static void rank_demo03( void )
 
 	sdStreamStopN() ;
 	Work_init_all() ;
-	Sys->task_step ++ ;
-	Sys->scene_no = Sys->routine_0 = Sys->routine_1 = Sys->routine_2 = Sys->routine_3 = Sys->exit_flag = 0 ;
-	Sys->demo_no ++ ;
-	if( !( Sys->demo_no & 1 ) ){
+	Sys->r_no_1 ++ ;
+	Sys->r_no_2 = Sys->r_no_3 = Sys->r_no_4 = Sys->r_no_5 = Sys->r_no_6 = Sys->r_no_7 = 0 ;
+	Sys->demo_loop_cnt ++ ;
+	if( !( Sys->demo_loop_cnt & 1 ) ){
 #ifdef CVS2_REV2
-		Sys->rank_turn ++ ;
-		if( Sys->rank_turn > 2 ) Sys->rank_turn = 0 ;
-		Sys->rank_kind = kind_tbl[Sys->rank_turn] ;
+		Sys->demo_rank_cnt ++ ;
+		if( Sys->demo_rank_cnt > 2 ) Sys->demo_rank_cnt = 0 ;
+		Sys->demo_rank_type = kind_tbl[Sys->demo_rank_cnt] ;
 #else
-		Sys->rank_kind ++ ;
-		if( Sys->rank_kind > 2 ) Sys->rank_kind = 0 ;
+		Sys->demo_rank_type ++ ;
+		if( Sys->demo_rank_type > 2 ) Sys->demo_rank_type = 0 ;
 #endif
 	}
 }
@@ -187,7 +187,7 @@ static void rank_demo03( void )
 /****************************************************************/
 void Rank_work_init( void )
 {
-	int i ;
+	int ctr ;
 
-	for( i = 0 ; i < 8 ; i ++ ) memcpy( rank_data[i], rank_def[i], sizeof( rank_data[0] ) ) ;
+	for( ctr = 0 ; ctr < 8 ; ctr ++ ) memcpy( RankingWork[ctr], rank_def[ctr], sizeof( RankingWork[0] ) ) ;
 }

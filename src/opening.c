@@ -20,17 +20,17 @@ static void ad_demo_move0a( void ) ;
 static void ad_demo_move0b( void ) ;
 static void ad_demo_exit( void ) ;
 static void ad_cam_set( int no ) ;
-static void cam_key_set( CAM_WORK *cw, const VEC3 *eye, const VEC3 *target, Uint32 *time, Sint8 no ) ;
-static void cam_key_move( CAM_WORK *cw, const VEC3 *eye, const VEC3 *target, Uint32 *time, Sint8 no ) ;
+static void cam_move_pos_tar_set( CAM_WORK *cw, const VEC3 *eye, const VEC3 *target, Uint32 *time, Sint8 no ) ;
+static void cam_move_pos_tar2( CAM_WORK *cw, const VEC3 *eye, const VEC3 *target, Uint32 *time, Sint8 no ) ;
 
 /* the board's clock and the timer as the music started */
-static Uint32 op_rtc_sec ;
-static Uint32 op_rtc_usec ;
-static Uint32 op_tmr_start ;
-static Uint32 unk_0C1C4610 ;
-static Uint32 unk_0C1C4614 ;
+static Uint32 keep_sec ;
+static Uint32 keep_usec ;
+static Uint32 keep_msec ;
+static Uint32 now_sec ;
+static Uint32 now_usec ;
 static Uint32 unk_0C1C4618 ;	/* never used */
-static Uint32 op_rtc_time ;	/* the clock then, in microseconds */
+static Uint32 keep_ck_sec ;	/* the clock then, in microseconds */
 
 /* each part's cameras: keys of where the eye is, the point it looks at and the roll, and the
    times they are reached (the frames, in the last part); the last time is never reached */
@@ -521,16 +521,16 @@ void AdDemoMain( void )
 	RTC_TIME tm ;
 #endif
 
-	if( Sys->scene_no >= 3 ){
-		op_time = tmr_micro_get() ;
+	if( Sys->r_no_2 >= 3 ){
+		ck_sec = tmr_micro_get() ;
 #ifdef TARGET_DC
-		op_time = ( Sint32 )( op_time - op_tmr_start ) < 0 ? -( Sint32 )( op_time - op_tmr_start )
-			: ( Sint32 )( op_time - op_tmr_start ) ;
+		ck_sec = ( Sint32 )( ck_sec - keep_msec ) < 0 ? -( Sint32 )( ck_sec - keep_msec )
+			: ( Sint32 )( ck_sec - keep_msec ) ;
 #else
-		op_time = op_time - op_tmr_start ;
+		ck_sec = ck_sec - keep_msec ;
 #endif
 	}
-	opening_jmp[Sys->scene_no]() ;
+	opening_jmp[Sys->r_no_2]() ;
 }
 
 /*==============================================================*/
@@ -542,28 +542,28 @@ static void ad_demo_init( void )
 
 	rtc_time_get( &tm ) ;
 	if( LoadBusyCheck() ) return ;
-	Sys->routine_0 = Sys->routine_1 = Sys->routine_2 = Sys->routine_3 = Sys->exit_flag = 0 ;
-	Sys->timer2 = 0 ;
+	Sys->r_no_3 = Sys->r_no_4 = Sys->r_no_5 = Sys->r_no_6 = Sys->r_no_7 = 0 ;
+	Sys->cnt_2 = 0 ;
 	screen_init() ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
-	op_rtc_sec = 0 ;
-	op_rtc_usec = 0 ;
-	unk_0C1C4610 = 0 ;
-	unk_0C1C4614 = 0 ;
-	op_rtc_time = 0 ;
-	op_time = 0 ;
-	cam_init( 0 ) ;
+	keep_sec = 0 ;
+	keep_usec = 0 ;
+	now_sec = 0 ;
+	now_usec = 0 ;
+	keep_ck_sec = 0 ;
+	ck_sec = 0 ;
+	camera_init( 0 ) ;
 	ad_cam_set( 0 ) ;
-	back_color_set( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 0 ) ;
 	op_sound_load() ;
-	Sys->scene_no ++ ;
+	Sys->r_no_2 ++ ;
 #ifdef TARGET_DC
-	Sys->timer2 = 240 ;
+	Sys->cnt_2 = 240 ;
 #else
-	Sys->timer2 = 4 ;
+	Sys->cnt_2 = 4 ;
 #endif
 }
 
@@ -576,17 +576,17 @@ static void ad_demo_init_wait( void )
 
 	rtc_time_get( &tm ) ;
 #ifdef TARGET_DC
-	if( Sys->timer2 == 240 ) scene_load( SCENE_OPENING_1 ) ;
-	if( Sys->timer2 == 239 ){
+	if( Sys->cnt_2 == 240 ) scene_load( SCENE_OPENING_1 ) ;
+	if( Sys->cnt_2 == 239 ){
 		bgm_load( BGM_OPEN ) ;
 		bgm_prepare() ;
 	}
 #else
-	if( Sys->timer2 == 4 ) scene_load( SCENE_OPENING_1 ) ;
+	if( Sys->cnt_2 == 4 ) scene_load( SCENE_OPENING_1 ) ;
 #endif
-	if( -- Sys->timer2 <= 0 ){
-		Sys->timer2 = 0 ;
-		Sys->scene_no ++ ;
+	if( -- Sys->cnt_2 <= 0 ){
+		Sys->cnt_2 = 0 ;
+		Sys->r_no_2 ++ ;
 	}
 }
 
@@ -604,42 +604,42 @@ static void ad_demo_move00( void )
 #ifdef TARGET_DC
 	ad_demo_set03() ;
 #endif
-	Sys->timer0 = 1400 ;
+	Sys->cnt_0 = 1400 ;
 #ifdef TARGET_DC
 	bgm_start() ;
 #else
 	bgm_req( BGM_OPEN ) ;
 #endif
 	rtc_time_get( &tm ) ;
-	op_rtc_sec = tm.sec ;
-	op_rtc_usec = tm.usec ;
-	op_rtc_time = tm.sec * 1000000 + tm.usec ;
-	op_tmr_start = tmr_micro_get() ;
-	unk_0C1C4610 = 0 ;
-	unk_0C1C4614 = 0 ;
-	Sys->scene_no ++ ;
+	keep_sec = tm.sec ;
+	keep_usec = tm.usec ;
+	keep_ck_sec = tm.sec * 1000000 + tm.usec ;
+	keep_msec = tmr_micro_get() ;
+	now_sec = 0 ;
+	now_usec = 0 ;
+	Sys->r_no_2 ++ ;
 }
 
 /*==============================================================*/
 static void ad_demo_move01( void )
 {
-	Sys->timer2 ++ ;
-	switch( Sys->routine_3 ){
+	Sys->cnt_2 ++ ;
+	switch( Sys->r_no_6 ){
 	case 0:
-		if( op_time >= 3083578 ){
+		if( ck_sec >= 3083578 ){
 			CpSnd_sl_vo_Req( 0, 8, 0 ) ;
-			Sys->routine_3 ++ ;
+			Sys->r_no_6 ++ ;
 		}
 		break ;
 	case 1:
-		if( op_time >= 19499528 ){
-			fade_set( -1, 6, 1 ) ;
-			Sys->routine_3 ++ ;
-			Sys->timer0 = 6 ;
+		if( ck_sec >= 19499528 ){
+			screen_fade_set( -1, 6, SCREEN_FADE_OUT ) ;
+			Sys->r_no_6 ++ ;
+			Sys->cnt_0 = 6 ;
 		}
 		break ;
 	case 2:
-		if( -- Sys->timer0 < 0 ) Sys->scene_no ++ ;
+		if( -- Sys->cnt_0 < 0 ) Sys->r_no_2 ++ ;
 		break ;
 	}
 	ad_cam_set( 1 ) ;
@@ -649,7 +649,7 @@ static void ad_demo_move01( void )
 #ifdef TARGET_DC
 	Work_move( 4 ) ;
 #endif
-	SysTransSet( scene_disp ) ;
+	GameTransSet( scene_disp ) ;
 }
 
 /*==============================================================*/
@@ -657,44 +657,44 @@ static void ad_demo_move01( void )
 /*==============================================================*/
 static void ad_demo_move02( void )
 {
-	Sys->timer2 = 0 ;
+	Sys->cnt_2 = 0 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
-	cam_init( 0 ) ;
+	camera_init( 0 ) ;
 	ad_cam_set( 2 ) ;
-	back_color_set( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 2 ) ;
 	scene_load( SCENE_OPENING_2 ) ;
 	ad_demo_set10() ;
 	ad_demo_set11() ;
-	Sys->timer0 = 750 ;
-	Sys->scene_no ++ ;
-	Sys->routine_3 = 0 ;
-	fade_set( -1, 4, 0 ) ;
+	Sys->cnt_0 = 750 ;
+	Sys->r_no_2 ++ ;
+	Sys->r_no_6 = 0 ;
+	screen_fade_set( -1, 4, SCREEN_FADE_IN ) ;
 }
 
 /*==============================================================*/
 static void ad_demo_move03( void )
 {
-	Sys->timer2 ++ ;
-	switch( Sys->routine_3 ){
+	Sys->cnt_2 ++ ;
+	switch( Sys->r_no_6 ){
 	case 0:
-		if( op_time >= 26650327 ){
-			fade_set( -1, 8, 1 ) ;
-			Sys->routine_3 ++ ;
-			Sys->timer0 = 8 ;
+		if( ck_sec >= 26650327 ){
+			screen_fade_set( -1, 8, SCREEN_FADE_OUT ) ;
+			Sys->r_no_6 ++ ;
+			Sys->cnt_0 = 8 ;
 		}
 		break ;
 	case 1:
-		if( -- Sys->timer0 < 0 ) Sys->scene_no ++ ;
+		if( -- Sys->cnt_0 < 0 ) Sys->r_no_2 ++ ;
 		break ;
 	}
 	ad_cam_set( 3 ) ;
 	Work_move( 0 ) ;
 	Work_move( 1 ) ;
-	dbg_disp() ;
-	SysTransSet( scene_disp ) ;
+	fog_move() ;
+	GameTransSet( scene_disp ) ;
 }
 
 /*==============================================================*/
@@ -702,92 +702,92 @@ static void ad_demo_move03( void )
 /*==============================================================*/
 static void ad_demo_move04( void )
 {
-	Sys->timer2 = 0 ;
+	Sys->cnt_2 = 0 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
-	cam_init( 0 ) ;
+	camera_init( 0 ) ;
 	ad_cam_set( 4 ) ;
-	back_color_set( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 2 ) ;
 	scene_load( SCENE_OPENING_3 ) ;
 	ad_demo_set20() ;
 	ad_demo_set21() ;
-	Sys->timer0 = 490 ;
-	Sys->scene_no ++ ;
-	Sys->exit_flag = 0 ;
-	Sys->routine_3 = 0 ;
-	fade_set( -1, 4, 0 ) ;
+	Sys->cnt_0 = 490 ;
+	Sys->r_no_2 ++ ;
+	Sys->r_no_7 = 0 ;
+	Sys->r_no_6 = 0 ;
+	screen_fade_set( -1, 4, SCREEN_FADE_IN ) ;
 }
 
 /*==============================================================*/
 static void ad_demo_move05( void )
 {
-	Sys->timer2 ++ ;
-	switch( Sys->routine_3 ){
+	Sys->cnt_2 ++ ;
+	switch( Sys->r_no_6 ){
 	case 0:
-		if( op_time >= 34650255 ){
-			fade_set( -1, 6, 1 ) ;
-			Sys->routine_3 ++ ;
-			Sys->timer0 = 6 ;
+		if( ck_sec >= 34650255 ){
+			screen_fade_set( -1, 6, SCREEN_FADE_OUT ) ;
+			Sys->r_no_6 ++ ;
+			Sys->cnt_0 = 6 ;
 		}
 		break ;
 	case 1:
-		if( -- Sys->timer0 < 0 ) Sys->scene_no ++ ;
+		if( -- Sys->cnt_0 < 0 ) Sys->r_no_2 ++ ;
 		break ;
 	}
 	ad_cam_set( 5 ) ;
 	Work_move( 0 ) ;
 	Work_move( 1 ) ;
 	Work_move( 4 ) ;
-	dbg_disp() ;
-	switch( Sys->exit_flag ){
+	fog_move() ;
+	switch( Sys->r_no_7 ){
 	case 0:
-		if( op_time >= 27692572 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_a ) ;
+		if( ck_sec >= 27692572 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_a ) ;
 		break ;
 	case 1:
-		if( op_time >= 28130360 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_b ) ;
+		if( ck_sec >= 28130360 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_b ) ;
 		break ;
 	case 2:
-		if( op_time >= 29005938 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_a ) ;
+		if( ck_sec >= 29005938 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_a ) ;
 		break ;
 	case 3:
-		if( op_time >= 29443726 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_b ) ;
+		if( ck_sec >= 29443726 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_b ) ;
 		break ;
 	case 4:
-		if( op_time >= 29881514 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_a ) ;
+		if( ck_sec >= 29881514 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_a ) ;
 		break ;
 	case 5:
-		if( op_time >= 30319302 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_b ) ;
+		if( ck_sec >= 30319302 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_b ) ;
 		break ;
 	case 6:
-		if( op_time >= 31218826 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_a ) ;
+		if( ck_sec >= 31218826 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_a ) ;
 		break ;
 	case 7:
-		if( op_time >= 31668587 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_b ) ;
+		if( ck_sec >= 31668587 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_b ) ;
 		break ;
 	case 8:
-		if( op_time >= 32118348 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_a ) ;
+		if( ck_sec >= 32118348 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_a ) ;
 		break ;
 	case 9:
-		if( op_time >= 32568109 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_b ) ;
+		if( ck_sec >= 32568109 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_b ) ;
 		break ;
 	case 10:
-		if( op_time >= 33467633 ) Sys->exit_flag ++ ;
-		SysTransSet( scene_disp_a ) ;
+		if( ck_sec >= 33467633 ) Sys->r_no_7 ++ ;
+		GameTransSet( scene_disp_a ) ;
 		break ;
 	case 11:
-		SysTransSet( scene_disp_b ) ;
+		GameTransSet( scene_disp_b ) ;
 		break ;
 	}
 }
@@ -797,49 +797,49 @@ static void ad_demo_move05( void )
 /*==============================================================*/
 static void ad_demo_move06( void )
 {
-	Sys->timer2 = 0 ;
+	Sys->cnt_2 = 0 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
-	cam_init( 0 ) ;
+	camera_init( 0 ) ;
 	ad_cam_set( 6 ) ;
-	back_color_set( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 2 ) ;
 	scene_load( SCENE_OPENING_4 ) ;
 	ad_demo_set30() ;
 	ad_demo_set31() ;
 	ad_demo_set32() ;
-	Sys->timer0 = 190 ;
-	Sys->scene_no ++ ;
-	Sys->routine_3 = 0 ;
-	fade_set( -1, 4, 0 ) ;
+	Sys->cnt_0 = 190 ;
+	Sys->r_no_2 ++ ;
+	Sys->r_no_6 = 0 ;
+	screen_fade_set( -1, 4, SCREEN_FADE_IN ) ;
 }
 
 /*==============================================================*/
 static void ad_demo_move07( void )
 {
-	Sys->timer2 ++ ;
-	switch( Sys->routine_3 ){
+	Sys->cnt_2 ++ ;
+	switch( Sys->r_no_6 ){
 	case 0:
-		if( op_time >= 39175929 ){
-			fade_set( -1, 6, 1 ) ;
-			Sys->routine_3 ++ ;
-			Sys->timer0 = 6 ;
+		if( ck_sec >= 39175929 ){
+			screen_fade_set( -1, 6, SCREEN_FADE_OUT ) ;
+			Sys->r_no_6 ++ ;
+			Sys->cnt_0 = 6 ;
 		}
 		break ;
 	case 1:
-		if( -- Sys->timer0 < 0 ) Sys->scene_no ++ ;
+		if( -- Sys->cnt_0 < 0 ) Sys->r_no_2 ++ ;
 		break ;
 	}
 	ad_cam_set( 7 ) ;
 	Work_move( 0 ) ;
 	Work_move( 1 ) ;
 	Work_move( 3 ) ;
-	dbg_disp() ;
+	fog_move() ;
 #ifdef TARGET_DC
-	SysTransSet( scene_disp_k ) ;
+	GameTransSet( scene_disp_k ) ;
 #else
-	SysTransSet( scene_disp ) ;
+	GameTransSet( scene_disp ) ;
 #endif
 }
 
@@ -848,49 +848,49 @@ static void ad_demo_move07( void )
 /*==============================================================*/
 static void ad_demo_move08( void )
 {
-	Sys->timer2 = 0 ;
+	Sys->cnt_2 = 0 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
-	cam_init( 0 ) ;
+	camera_init( 0 ) ;
 	ad_cam_set( 8 ) ;
-	back_color_set( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 1 ) ;
 	scene_load( SCENE_OPENING_5 ) ;
-	op4_set0() ;
+	ad_demo_set40() ;
 #ifdef TARGET_DC
 	ad_demo_set41() ;
 #endif
-	Sys->timer0 = 220 ;
-	Sys->scene_no ++ ;
-	Sys->routine_3 = 0 ;
-	fade_set( -1, 4, 0 ) ;
+	Sys->cnt_0 = 220 ;
+	Sys->r_no_2 ++ ;
+	Sys->r_no_6 = 0 ;
+	screen_fade_set( -1, 4, SCREEN_FADE_IN ) ;
 }
 
 /*==============================================================*/
 static void ad_demo_move09( void )
 {
-	Sys->timer2 ++ ;
-	switch( Sys->routine_3 ){
+	Sys->cnt_2 ++ ;
+	switch( Sys->r_no_6 ){
 	case 0:
-		if( op_time >= 41842929 ){
-			fade_set( -1, 6, 1 ) ;
-			Sys->routine_3 ++ ;
-			Sys->timer0 = 6 ;
+		if( ck_sec >= 41842929 ){
+			screen_fade_set( -1, 6, SCREEN_FADE_OUT ) ;
+			Sys->r_no_6 ++ ;
+			Sys->cnt_0 = 6 ;
 		}
 		break ;
 	case 1:
-		if( -- Sys->timer0 < 0 ) Sys->scene_no ++ ;
+		if( -- Sys->cnt_0 < 0 ) Sys->r_no_2 ++ ;
 		break ;
 	}
 	ad_cam_set( 9 ) ;
 	Work_move( 0 ) ;
 	Work_move( 1 ) ;
-	dbg_disp() ;
+	fog_move() ;
 #ifdef TARGET_DC
-	SysTransSet( scene_disp_j ) ;
+	GameTransSet( scene_disp_j ) ;
 #else
-	SysTransSet( scene_disp ) ;
+	GameTransSet( scene_disp ) ;
 #endif
 }
 
@@ -900,69 +900,69 @@ static void ad_demo_move09( void )
 /*==============================================================*/
 static void ad_demo_move0a( void )
 {
-	Sys->timer2 = 0 ;
+	Sys->cnt_2 = 0 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
-	cam_init( 0 ) ;
+	camera_init( 0 ) ;
 	ad_cam_set( 10 ) ;
-	back_color_set( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 1 ) ;
 	scene_load( SCENE_OPENING_6 ) ;
 	ad_demo_set50() ;
 	ad_demo_set51() ;
-	Sys->timer0 = 590 ;
-	Sys->scene_no ++ ;
-	Sys->routine_3 = 0 ;
-	fade_set( -1, 8, 0 ) ;
+	Sys->cnt_0 = 590 ;
+	Sys->r_no_2 ++ ;
+	Sys->r_no_6 = 0 ;
+	screen_fade_set( -1, 8, SCREEN_FADE_IN ) ;
 }
 
 /*==============================================================*/
 static void ad_demo_move0b( void )
 {
-	if( ++ Sys->timer2 > 60 ){
+	if( ++ Sys->cnt_2 > 60 ){
 		copyright_disp() ;
-		SysTransSet( attract_disp ) ;
+		GameTransSet( attract_disp ) ;
 		demo_insert_disp() ;
-		credit_disp() ;
+		demo_credit_disp() ;
 	}
-	switch( Sys->routine_3 ){
+	switch( Sys->r_no_6 ){
 	case 0:
-		if( op_time >= 42500000 ){
+		if( ck_sec >= 42500000 ){
 			CpSnd_sl_vo_Req( 4, 8, 0 ) ;
-			Sys->routine_3 ++ ;
+			Sys->r_no_6 ++ ;
 		}
 		break ;
 	case 1:
-		if( op_time >= 46016923 ){
+		if( ck_sec >= 46016923 ){
 			CpSnd_sl_vo_Req( 1, 8, 0 ) ;
-			Sys->routine_3 ++ ;
+			Sys->r_no_6 ++ ;
 		}
 		break ;
 	case 2:
-		if( op_time >= 49500000 ){
-			if( Sys->country == 0 ) CpSnd_sl_vo_Req( 2, 8, 0 ) ;
+		if( ck_sec >= 49500000 ){
+			if( Sys->country_flag == 0 ) CpSnd_sl_vo_Req( 2, 8, 0 ) ;
 			else CpSnd_sl_vo_Req( 3, 8, 0 ) ;
-			Sys->routine_3 ++ ;
+			Sys->r_no_6 ++ ;
 		}
 		break ;
 	case 3:
-		if( -- Sys->timer0 < 0 ){
-			fade_set( -1, 8, 1 ) ;
-			Sys->routine_3 ++ ;
-			Sys->timer0 = 8 ;
+		if( -- Sys->cnt_0 < 0 ){
+			screen_fade_set( -1, 8, SCREEN_FADE_OUT ) ;
+			Sys->r_no_6 ++ ;
+			Sys->cnt_0 = 8 ;
 		}
 		break ;
 	case 4:
-		if( -- Sys->timer0 < 0 ) Sys->scene_no ++ ;
+		if( -- Sys->cnt_0 < 0 ) Sys->r_no_2 ++ ;
 		break ;
 	}
 	ad_cam_set( 11 ) ;
 	Work_move( 0 ) ;
 	Work_move( 1 ) ;
 	Work_move( 5 ) ;
-	dbg_disp() ;
-	SysTransSet( scene_disp ) ;
+	fog_move() ;
+	GameTransSet( scene_disp ) ;
 }
 
 /*==============================================================*/
@@ -970,8 +970,8 @@ static void ad_demo_move0b( void )
 /*==============================================================*/
 static void ad_demo_exit( void )
 {
-	Sys->task_step ++ ;
-	Sys->scene_no = Sys->routine_0 = Sys->routine_1 = Sys->routine_2 = Sys->routine_3 = Sys->exit_flag = 0 ;
+	Sys->r_no_1 ++ ;
+	Sys->r_no_2 = Sys->r_no_3 = Sys->r_no_4 = Sys->r_no_5 = Sys->r_no_6 = Sys->r_no_7 = 0 ;
 	screen_init() ;
 }
 
@@ -998,354 +998,354 @@ static void ad_cam_set( int no )
 	case 0:
 #ifdef TARGET_DC
 		eye = op0_eye0 ;
-		cam_work[0].eye = *eye ;
+		cam_w[0].pos = *eye ;
 #else
-		cam_work[0].eye = op0_eye0[0] ;
+		cam_w[0].pos = op0_eye0[0] ;
 #endif
-		cam_work[0].target = op0_target0[0] ;
-		cam_work[0].fov = 60.0f ;
-		cam_work[0].shift_y = 0.0f ;
+		cam_w[0].tar = op0_target0[0] ;
+		cam_w[0].ang = 60.0f ;
+		cam_w[0].shift_y = 0.0f ;
 #ifdef TARGET_DC
-		cam_work[1].eye = *eye ;
-		cam_work[1].target = op0_target0[0] ;
-		cam_work[1].fov = 60.0f ;
+		cam_w[1].pos = *eye ;
+		cam_w[1].tar = op0_target0[0] ;
+		cam_w[1].ang = 60.0f ;
 #else
-		cam_work[1].eye = op0_eye1[0] ;
-		cam_work[1].target = op0_target1[0] ;
-		cam_work[1].fov = 55.0f ;
+		cam_w[1].pos = op0_eye1[0] ;
+		cam_w[1].tar = op0_target1[0] ;
+		cam_w[1].ang = 55.0f ;
 #endif
-		cam_work[1].shift_y = 0.0f ;
-		cw = &cam_work[2] ;
-		cw->eye = op0_eye2[0] ;
-		cw->target = op0_target2[0] ;
-		cw->fov = 60.0f ;
+		cam_w[1].shift_y = 0.0f ;
+		cw = &cam_w[2] ;
+		cw->pos = op0_eye2[0] ;
+		cw->tar = op0_target2[0] ;
+		cw->ang = 60.0f ;
 #ifndef TARGET_DC
 		if( 0 ){	/* left out of the build */
-			n = Sys->routine_2 ;
-			Sys->routine_3 = n * n * n * n * n * n * n * n * n * n * n ;
-			n = Sys->routine_2 ;
-			Sys->exit_flag = n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n ;
+			n = Sys->r_no_5 ;
+			Sys->r_no_6 = n * n * n * n * n * n * n * n * n * n * n ;
+			n = Sys->r_no_5 ;
+			Sys->r_no_7 = n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n ;
 		}
 #endif
 		cw->shift_y = 0.0f ;
 #ifdef TARGET_DC
-		cw = &cam_work[3] ;
-		cw->eye = op0_eye1[0] ;
-		cw->target = op0_target1[0] ;
-		cw->fov = 55.0f ;
+		cw = &cam_w[3] ;
+		cw->pos = op0_eye1[0] ;
+		cw->tar = op0_target1[0] ;
+		cw->ang = 55.0f ;
 		cw->shift_y = 0.0f ;
 #endif
-		Sys->routine_0 = 0 ;
-		Sys->routine_1 = 0 ;
-		Sys->routine_2 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->r_no_4 = 0 ;
+		Sys->r_no_5 = 0 ;
 		break ;
 	case 1:
-		if( op_time >= op0_time0[Sys->routine_0] ){
-			cam_key_set( &cam_work[0], op0_eye0, op0_target0, ( Uint32 * )op0_time0, Sys->routine_0 ) ;
-			Sys->routine_0 ++ ;
-		} else cam_key_move( &cam_work[0], op0_eye0, op0_target0, ( Uint32 * )op0_time0, Sys->routine_0 ) ;
+		if( ck_sec >= op0_time0[Sys->r_no_3] ){
+			cam_move_pos_tar_set( &cam_w[0], op0_eye0, op0_target0, ( Uint32 * )op0_time0, Sys->r_no_3 ) ;
+			Sys->r_no_3 ++ ;
+		} else cam_move_pos_tar2( &cam_w[0], op0_eye0, op0_target0, ( Uint32 * )op0_time0, Sys->r_no_3 ) ;
 #ifndef TARGET_DC
-		if( 0 ) f = op0_eye1[Sys->routine_2].x ;	/* left out of the build */
+		if( 0 ) f = op0_eye1[Sys->r_no_5].x ;	/* left out of the build */
 #endif
-		cam_work[0].eye.x *= 10.0f ;
-		cam_work[0].eye.y *= 10.0f ;
-		cam_work[0].eye.z *= 10.0f ;
-		cam_work[0].target.x *= 10.0f ;
-		cam_work[0].target.y *= 10.0f ;
-		cam_work[0].target.z *= 10.0f ;
+		cam_w[0].pos.x *= 10.0f ;
+		cam_w[0].pos.y *= 10.0f ;
+		cam_w[0].pos.z *= 10.0f ;
+		cam_w[0].tar.x *= 10.0f ;
+		cam_w[0].tar.y *= 10.0f ;
+		cam_w[0].tar.z *= 10.0f ;
 #ifdef TARGET_DC
 		/* the second camera follows the first; part 0's second keys move a fourth */
-		cam_work[1].eye = cam_work[0].eye ;
-		cam_work[1].target = cam_work[0].target ;
-		if( op_time >= op0_time1[Sys->routine_1] ){
-			cam_key_set( &cam_work[3], op0_eye1, op0_target1, ( Uint32 * )op0_time1, Sys->routine_1 ) ;
-			Sys->routine_1 ++ ;
-		} else cam_key_move( &cam_work[3], op0_eye1, op0_target1, ( Uint32 * )op0_time1, Sys->routine_1 ) ;
+		cam_w[1].pos = cam_w[0].pos ;
+		cam_w[1].tar = cam_w[0].tar ;
+		if( ck_sec >= op0_time1[Sys->r_no_4] ){
+			cam_move_pos_tar_set( &cam_w[3], op0_eye1, op0_target1, ( Uint32 * )op0_time1, Sys->r_no_4 ) ;
+			Sys->r_no_4 ++ ;
+		} else cam_move_pos_tar2( &cam_w[3], op0_eye1, op0_target1, ( Uint32 * )op0_time1, Sys->r_no_4 ) ;
 #else
-		if( op_time >= op0_time1[Sys->routine_1] ){
-			cam_key_set( &cam_work[1], op0_eye1, op0_target1, ( Uint32 * )op0_time1, Sys->routine_1 ) ;
-			Sys->routine_1 ++ ;
-		} else cam_key_move( &cam_work[1], op0_eye1, op0_target1, ( Uint32 * )op0_time1, Sys->routine_1 ) ;
+		if( ck_sec >= op0_time1[Sys->r_no_4] ){
+			cam_move_pos_tar_set( &cam_w[1], op0_eye1, op0_target1, ( Uint32 * )op0_time1, Sys->r_no_4 ) ;
+			Sys->r_no_4 ++ ;
+		} else cam_move_pos_tar2( &cam_w[1], op0_eye1, op0_target1, ( Uint32 * )op0_time1, Sys->r_no_4 ) ;
 #endif
-		if( op_time >= op0_time2[Sys->routine_2] ){
-			cam_key_set( &cam_work[2], op0_eye2, op0_target2, ( Uint32 * )op0_time2, Sys->routine_2 ) ;
-			Sys->routine_2 ++ ;
-		} else cam_key_move( &cam_work[2], op0_eye2, op0_target2, ( Uint32 * )op0_time2, Sys->routine_2 ) ;
-		cam_work[2].eye.x *= 10.0f ;
-		cam_work[2].eye.y *= 10.0f ;
-		cam_work[2].eye.z *= 10.0f ;
-		cam_work[2].target.x *= 10.0f ;
-		cam_work[2].target.y *= 10.0f ;
-		cam_work[2].target.z *= 10.0f ;
+		if( ck_sec >= op0_time2[Sys->r_no_5] ){
+			cam_move_pos_tar_set( &cam_w[2], op0_eye2, op0_target2, ( Uint32 * )op0_time2, Sys->r_no_5 ) ;
+			Sys->r_no_5 ++ ;
+		} else cam_move_pos_tar2( &cam_w[2], op0_eye2, op0_target2, ( Uint32 * )op0_time2, Sys->r_no_5 ) ;
+		cam_w[2].pos.x *= 10.0f ;
+		cam_w[2].pos.y *= 10.0f ;
+		cam_w[2].pos.z *= 10.0f ;
+		cam_w[2].tar.x *= 10.0f ;
+		cam_w[2].tar.y *= 10.0f ;
+		cam_w[2].tar.z *= 10.0f ;
 		break ;
 	case 2:
-		cam_work[0].eye = op1_eye0[0] ;
-		cam_work[0].target = op1_target0[0] ;
-		cam_work[0].roll_deg = op1_roll0[0] ;
-		cam_work[0].fov = 55.0f ;
-		cam_work[0].shift_y = 0.0f ;
+		cam_w[0].pos = op1_eye0[0] ;
+		cam_w[0].tar = op1_target0[0] ;
+		cam_w[0].roll_deg = op1_roll0[0] ;
+		cam_w[0].ang = 55.0f ;
+		cam_w[0].shift_y = 0.0f ;
 #ifndef TARGET_DC
-		if( 0 ) f = op1_target0[Sys->routine_2].x ;	/* left out of the build */
+		if( 0 ) f = op1_target0[Sys->r_no_5].x ;	/* left out of the build */
 #else
 		if( 0 ){	/* left out of the build */
-			n = Sys->routine_2 ;
-			Sys->timer0 = 0 ;
-			Sys->timer1 = 0 ;
-			Sys->timer2 = 0 ;
-			Sys->timer3 = 0 ;
-			Sys->routine_3 = n * n * n * n * n * n * n * n * n * n * n * n * n * n * n ;
-			n = Sys->routine_2 ;
-			Sys->exit_flag = n * n * n * n * n * n * n * n * n * n * n * n * n * n * n ;
+			n = Sys->r_no_5 ;
+			Sys->cnt_0 = 0 ;
+			Sys->cnt_1 = 0 ;
+			Sys->cnt_2 = 0 ;
+			Sys->cnt_3 = 0 ;
+			Sys->r_no_6 = n * n * n * n * n * n * n * n * n * n * n * n * n * n * n ;
+			n = Sys->r_no_5 ;
+			Sys->r_no_7 = n * n * n * n * n * n * n * n * n * n * n * n * n * n * n ;
 		}
 #endif
-		cw = &cam_work[1] ;
-		cw->eye = op1_eye1[0] ;
-		cw->target = op1_target1[0] ;
-		cw->fov = 140.0f ;
+		cw = &cam_w[1] ;
+		cw->pos = op1_eye1[0] ;
+		cw->tar = op1_target1[0] ;
+		cw->ang = 140.0f ;
 		cw->shift_y = 0.0f ;
 		cw->roll = DEG_ANG( 10.0f ) ;
-		Sys->routine_0 = 0 ;
-		Sys->routine_1 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->r_no_4 = 0 ;
 		break ;
 	case 3:
-		if( op_time >= op1_time0[Sys->routine_0] ){
-			cam_key_set( &cam_work[0], op1_eye0, op1_target0, ( Uint32 * )op1_time0, Sys->routine_0 ) ;
-			cam_work[0].roll_deg = op1_roll0[Sys->routine_0] ;
-			Sys->routine_0 ++ ;
+		if( ck_sec >= op1_time0[Sys->r_no_3] ){
+			cam_move_pos_tar_set( &cam_w[0], op1_eye0, op1_target0, ( Uint32 * )op1_time0, Sys->r_no_3 ) ;
+			cam_w[0].roll_deg = op1_roll0[Sys->r_no_3] ;
+			Sys->r_no_3 ++ ;
 		} else {
-			cam_key_move( &cam_work[0], op1_eye0, op1_target0, ( Uint32 * )op1_time0, Sys->routine_0 ) ;
-			cam_work[0].roll_deg = op1_roll0[Sys->routine_0 - 1] + ( op1_roll0[Sys->routine_0] - op1_roll0[Sys->routine_0 - 1] )
-				/ ( Float )( op1_time0[Sys->routine_0] - op1_time0[Sys->routine_0 - 1] ) * ( Float )( op_time - op1_time0[Sys->routine_0 - 1] ) ;
+			cam_move_pos_tar2( &cam_w[0], op1_eye0, op1_target0, ( Uint32 * )op1_time0, Sys->r_no_3 ) ;
+			cam_w[0].roll_deg = op1_roll0[Sys->r_no_3 - 1] + ( op1_roll0[Sys->r_no_3] - op1_roll0[Sys->r_no_3 - 1] )
+				/ ( Float )( op1_time0[Sys->r_no_3] - op1_time0[Sys->r_no_3 - 1] ) * ( Float )( ck_sec - op1_time0[Sys->r_no_3 - 1] ) ;
 		}
-		cam_work[0].roll = DEG_ANG( cam_work[0].roll_deg ) ;
-		cam_work[0].eye.x *= 10.0f ;
-		cam_work[0].eye.y *= 10.0f ;
-		cam_work[0].eye.z *= 10.0f ;
-		cam_work[0].target.x *= 10.0f ;
-		cam_work[0].target.y *= 10.0f ;
-		cam_work[0].target.z *= 10.0f ;
-		if( op_time >= op1_time1[Sys->routine_1] ){
-			cam_key_set( &cam_work[1], op1_eye1, op1_target1, ( Uint32 * )op1_time1, Sys->routine_1 ) ;
-			Sys->routine_1 ++ ;
-		} else cam_key_move( &cam_work[1], op1_eye1, op1_target1, ( Uint32 * )op1_time1, Sys->routine_1 ) ;
+		cam_w[0].roll = DEG_ANG( cam_w[0].roll_deg ) ;
+		cam_w[0].pos.x *= 10.0f ;
+		cam_w[0].pos.y *= 10.0f ;
+		cam_w[0].pos.z *= 10.0f ;
+		cam_w[0].tar.x *= 10.0f ;
+		cam_w[0].tar.y *= 10.0f ;
+		cam_w[0].tar.z *= 10.0f ;
+		if( ck_sec >= op1_time1[Sys->r_no_4] ){
+			cam_move_pos_tar_set( &cam_w[1], op1_eye1, op1_target1, ( Uint32 * )op1_time1, Sys->r_no_4 ) ;
+			Sys->r_no_4 ++ ;
+		} else cam_move_pos_tar2( &cam_w[1], op1_eye1, op1_target1, ( Uint32 * )op1_time1, Sys->r_no_4 ) ;
 		break ;
 	case 4:
-		cw = &cam_work[0] ;
-		cw->eye = op2_eye0[0] ;
-		cw->target = op2_target0[0] ;
+		cw = &cam_w[0] ;
+		cw->pos = op2_eye0[0] ;
+		cw->tar = op2_target0[0] ;
 		cw->roll_deg = op2_roll0[0] ;
-		cw->fov = 55.0f ;
+		cw->ang = 55.0f ;
 		cw->shift_y = 0.0f ;
-		cw = &cam_work[1] ;
-		cw->eye = op2_eye1[0] ;
-		cw->target = op2_target1[0] ;
+		cw = &cam_w[1] ;
+		cw->pos = op2_eye1[0] ;
+		cw->tar = op2_target1[0] ;
 		cw->roll_deg = op2_roll1[0] ;
-		cw->fov = 55.0f ;
+		cw->ang = 55.0f ;
 		cw->shift_y = 0.0f ;
-		Sys->routine_0 = 0 ;
-		Sys->routine_1 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->r_no_4 = 0 ;
 		break ;
 	case 5:
-		if( op_time >= op2_time0[Sys->routine_0] ){
-			cam_key_set( &cam_work[0], op2_eye0, op2_target0, ( Uint32 * )op2_time0, Sys->routine_0 ) ;
-			cam_work[0].roll_deg = op2_roll0[Sys->routine_0] ;
-			Sys->routine_0 ++ ;
+		if( ck_sec >= op2_time0[Sys->r_no_3] ){
+			cam_move_pos_tar_set( &cam_w[0], op2_eye0, op2_target0, ( Uint32 * )op2_time0, Sys->r_no_3 ) ;
+			cam_w[0].roll_deg = op2_roll0[Sys->r_no_3] ;
+			Sys->r_no_3 ++ ;
 		} else {
-			cam_key_move( &cam_work[0], op2_eye0, op2_target0, ( Uint32 * )op2_time0, Sys->routine_0 ) ;
-			cam_work[0].roll_deg = op2_roll0[Sys->routine_0 - 1] + ( op2_roll0[Sys->routine_0] - op2_roll0[Sys->routine_0 - 1] )
-				/ ( Float )( op2_time0[Sys->routine_0] - op2_time0[Sys->routine_0 - 1] ) * ( Float )( op_time - op2_time0[Sys->routine_0 - 1] ) ;
+			cam_move_pos_tar2( &cam_w[0], op2_eye0, op2_target0, ( Uint32 * )op2_time0, Sys->r_no_3 ) ;
+			cam_w[0].roll_deg = op2_roll0[Sys->r_no_3 - 1] + ( op2_roll0[Sys->r_no_3] - op2_roll0[Sys->r_no_3 - 1] )
+				/ ( Float )( op2_time0[Sys->r_no_3] - op2_time0[Sys->r_no_3 - 1] ) * ( Float )( ck_sec - op2_time0[Sys->r_no_3 - 1] ) ;
 		}
-		cam_work[0].roll = DEG_ANG( cam_work[0].roll_deg ) ;
-		cam_work[0].eye.x *= 10.0f ;
-		cam_work[0].eye.y *= 10.0f ;
-		cam_work[0].eye.z *= 10.0f ;
-		cam_work[0].target.x *= 10.0f ;
-		cam_work[0].target.y *= 10.0f ;
-		cam_work[0].target.z *= 10.0f ;
-		if( op_time >= op2_time1[Sys->routine_1] ){
-			cam_key_set( &cam_work[1], op2_eye1, op2_target1, ( Uint32 * )op2_time1, Sys->routine_1 ) ;
-			cam_work[1].roll_deg = op2_roll1[Sys->routine_1] ;
-			Sys->routine_1 ++ ;
+		cam_w[0].roll = DEG_ANG( cam_w[0].roll_deg ) ;
+		cam_w[0].pos.x *= 10.0f ;
+		cam_w[0].pos.y *= 10.0f ;
+		cam_w[0].pos.z *= 10.0f ;
+		cam_w[0].tar.x *= 10.0f ;
+		cam_w[0].tar.y *= 10.0f ;
+		cam_w[0].tar.z *= 10.0f ;
+		if( ck_sec >= op2_time1[Sys->r_no_4] ){
+			cam_move_pos_tar_set( &cam_w[1], op2_eye1, op2_target1, ( Uint32 * )op2_time1, Sys->r_no_4 ) ;
+			cam_w[1].roll_deg = op2_roll1[Sys->r_no_4] ;
+			Sys->r_no_4 ++ ;
 		} else {
-			cam_key_move( &cam_work[1], op2_eye1, op2_target1, ( Uint32 * )op2_time1, Sys->routine_1 ) ;
-			cam_work[1].roll_deg = op2_roll1[Sys->routine_1 - 1] + ( op2_roll1[Sys->routine_1] - op2_roll1[Sys->routine_1 - 1] )
-				/ ( Float )( op2_time1[Sys->routine_1] - op2_time1[Sys->routine_1 - 1] ) * ( Float )( op_time - op2_time1[Sys->routine_1 - 1] ) ;
+			cam_move_pos_tar2( &cam_w[1], op2_eye1, op2_target1, ( Uint32 * )op2_time1, Sys->r_no_4 ) ;
+			cam_w[1].roll_deg = op2_roll1[Sys->r_no_4 - 1] + ( op2_roll1[Sys->r_no_4] - op2_roll1[Sys->r_no_4 - 1] )
+				/ ( Float )( op2_time1[Sys->r_no_4] - op2_time1[Sys->r_no_4 - 1] ) * ( Float )( ck_sec - op2_time1[Sys->r_no_4 - 1] ) ;
 		}
 #ifdef TARGET_DC
 		if( 0 ){	/* left out of the build */
-			n = Sys->routine_2 ;
-			Sys->unk_20 = n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n ;
+			n = Sys->r_no_5 ;
+			Sys->test_test_flag = n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n ;
 		}
 #endif
-		cam_work[1].roll = DEG_ANG( cam_work[1].roll_deg ) ;
+		cam_w[1].roll = DEG_ANG( cam_w[1].roll_deg ) ;
 		break ;
 	case 6:
-		cw = &cam_work[0] ;
-		cw->eye = op3_eye0[0] ;
-		cw->target = op3_target0[0] ;
-		cw->eye.x *= 10.0f ;
-		cw->eye.y *= 10.0f ;
-		cw->eye.z *= 10.0f ;
-		cw->target.x *= 10.0f ;
-		cw->target.y *= 10.0f ;
-		cw->target.z *= 10.0f ;
-		cw->fov = 55.0f ;
+		cw = &cam_w[0] ;
+		cw->pos = op3_eye0[0] ;
+		cw->tar = op3_target0[0] ;
+		cw->pos.x *= 10.0f ;
+		cw->pos.y *= 10.0f ;
+		cw->pos.z *= 10.0f ;
+		cw->tar.x *= 10.0f ;
+		cw->tar.y *= 10.0f ;
+		cw->tar.z *= 10.0f ;
+		cw->ang = 55.0f ;
 		cw->shift_y = 0.0f ;
-		cam_work[1].eye = op3_eye1[0] ;
-		cam_work[1].target = op3_target1[0] ;
-		cam_work[1].roll_deg = op3_roll1[0] ;
-		cam_work[1].fov = 55.0f ;
-		cam_work[1].shift_y = 0.0f ;
-		cw = &cam_work[2] ;
-		cw->eye = op3_eye2[0] ;
-		cw->target = op3_target2[0] ;
-		cw->fov = 55.0f ;
+		cam_w[1].pos = op3_eye1[0] ;
+		cam_w[1].tar = op3_target1[0] ;
+		cam_w[1].roll_deg = op3_roll1[0] ;
+		cam_w[1].ang = 55.0f ;
+		cam_w[1].shift_y = 0.0f ;
+		cw = &cam_w[2] ;
+		cw->pos = op3_eye2[0] ;
+		cw->tar = op3_target2[0] ;
+		cw->ang = 55.0f ;
 		cw->shift_y = 0.0f ;
-		Sys->routine_0 = 0 ;
-		Sys->routine_1 = 0 ;
-		Sys->routine_2 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->r_no_4 = 0 ;
+		Sys->r_no_5 = 0 ;
 		break ;
 	case 7:
-		if( op_time >= op3_time0[Sys->routine_0] ){
+		if( ck_sec >= op3_time0[Sys->r_no_3] ){
 		key_0 :
-			cam_key_set( &cam_work[0], op3_eye0, op3_target0, ( Uint32 * )op3_time0, Sys->routine_0 ) ;
-			Sys->routine_0 ++ ;
-			if( op_time >= op3_time0[Sys->routine_0] ) goto key_0 ;	/* and every key passed since */
-		} else cam_key_move( &cam_work[0], op3_eye0, op3_target0, ( Uint32 * )op3_time0, Sys->routine_0 ) ;
+			cam_move_pos_tar_set( &cam_w[0], op3_eye0, op3_target0, ( Uint32 * )op3_time0, Sys->r_no_3 ) ;
+			Sys->r_no_3 ++ ;
+			if( ck_sec >= op3_time0[Sys->r_no_3] ) goto key_0 ;	/* and every key passed since */
+		} else cam_move_pos_tar2( &cam_w[0], op3_eye0, op3_target0, ( Uint32 * )op3_time0, Sys->r_no_3 ) ;
 #ifndef TARGET_DC
-		if( 0 ) f = op3_target0[Sys->routine_0].x + op3_eye1[Sys->routine_1].x + op3_target1[Sys->routine_2].x
-			+ op3_eye2[Sys->routine_3].x + op3_target2[Sys->exit_flag].x ;	/* left out of the build */
+		if( 0 ) f = op3_target0[Sys->r_no_3].x + op3_eye1[Sys->r_no_4].x + op3_target1[Sys->r_no_5].x
+			+ op3_eye2[Sys->r_no_6].x + op3_target2[Sys->r_no_7].x ;	/* left out of the build */
 #endif
-		cam_work[0].eye.x = cam_work[0].eye.x * 10.0f ;	/* the first of the six, written out */
-		cam_work[0].eye.y *= 10.0f ;
-		cam_work[0].eye.z *= 10.0f ;
-		cam_work[0].target.x *= 10.0f ;
-		cam_work[0].target.y *= 10.0f ;
-		cam_work[0].target.z *= 10.0f ;
-		if( op_time >= op3_time1[Sys->routine_1] ){
+		cam_w[0].pos.x = cam_w[0].pos.x * 10.0f ;	/* the first of the six, written out */
+		cam_w[0].pos.y *= 10.0f ;
+		cam_w[0].pos.z *= 10.0f ;
+		cam_w[0].tar.x *= 10.0f ;
+		cam_w[0].tar.y *= 10.0f ;
+		cam_w[0].tar.z *= 10.0f ;
+		if( ck_sec >= op3_time1[Sys->r_no_4] ){
 		key_1 :
-			cam_key_set( &cam_work[1], op3_eye1, op3_target1, ( Uint32 * )op3_time1, Sys->routine_1 ) ;
-			cam_work[1].roll_deg = op3_roll1[Sys->routine_1] ;
-			Sys->routine_1 ++ ;
-			if( op_time >= op3_time1[Sys->routine_1] ) goto key_1 ;	/* and every key passed since */
+			cam_move_pos_tar_set( &cam_w[1], op3_eye1, op3_target1, ( Uint32 * )op3_time1, Sys->r_no_4 ) ;
+			cam_w[1].roll_deg = op3_roll1[Sys->r_no_4] ;
+			Sys->r_no_4 ++ ;
+			if( ck_sec >= op3_time1[Sys->r_no_4] ) goto key_1 ;	/* and every key passed since */
 		} else {
-			cam_key_move( &cam_work[1], op3_eye1, op3_target1, ( Uint32 * )op3_time1, Sys->routine_1 ) ;
-			cam_work[1].roll_deg = op3_roll1[Sys->routine_1 - 1] + ( op3_roll1[Sys->routine_1] - op3_roll1[Sys->routine_1 - 1] )
-				/ ( Float )( op3_time1[Sys->routine_1] - op3_time1[Sys->routine_1 - 1] ) * ( Float )( op_time - op3_time1[Sys->routine_1 - 1] ) ;
+			cam_move_pos_tar2( &cam_w[1], op3_eye1, op3_target1, ( Uint32 * )op3_time1, Sys->r_no_4 ) ;
+			cam_w[1].roll_deg = op3_roll1[Sys->r_no_4 - 1] + ( op3_roll1[Sys->r_no_4] - op3_roll1[Sys->r_no_4 - 1] )
+				/ ( Float )( op3_time1[Sys->r_no_4] - op3_time1[Sys->r_no_4 - 1] ) * ( Float )( ck_sec - op3_time1[Sys->r_no_4 - 1] ) ;
 		}
-		cam_work[1].roll = DEG_ANG( cam_work[1].roll_deg ) ;
-		if( op_time >= op3_time2[Sys->routine_2] ){
+		cam_w[1].roll = DEG_ANG( cam_w[1].roll_deg ) ;
+		if( ck_sec >= op3_time2[Sys->r_no_5] ){
 		key_2 :
-			cam_key_set( &cam_work[2], op3_eye2, op3_target2, ( Uint32 * )op3_time2, Sys->routine_2 ) ;
-			Sys->routine_2 ++ ;
+			cam_move_pos_tar_set( &cam_w[2], op3_eye2, op3_target2, ( Uint32 * )op3_time2, Sys->r_no_5 ) ;
+			Sys->r_no_5 ++ ;
 #ifdef TARGET_DC
 		if( 0 ){	/* left out of the build */
-			n = Sys->routine_2 ;
+			n = Sys->r_no_5 ;
 			Sys->unk_23 = n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n ;
-			n = Sys->routine_2 ;
+			n = Sys->r_no_5 ;
 			Sys->no_bgm_flag = n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n * n ;
 		}
 #endif
-			if( op_time >= op3_time2[Sys->routine_2] ) goto key_2 ;	/* and every key passed since */
-		} else cam_key_move( &cam_work[2], op3_eye2, op3_target2, ( Uint32 * )op3_time2, Sys->routine_2 ) ;
+			if( ck_sec >= op3_time2[Sys->r_no_5] ) goto key_2 ;	/* and every key passed since */
+		} else cam_move_pos_tar2( &cam_w[2], op3_eye2, op3_target2, ( Uint32 * )op3_time2, Sys->r_no_5 ) ;
 		break ;
 	case 8:
 #ifdef TARGET_DC
 		/* the second camera starts where the first does */
 		eye = op4_eye0 ;
-		cam_work[0].eye = *eye ;
-		cam_work[0].target = op4_target0[0] ;
-		cam_work[0].roll_deg = op2_roll0[0] ;
-		cam_work[0].fov = 55.0f ;
-		cam_work[0].shift_y = 0.0f ;
-		cw = &cam_work[1] ;
-		cw->eye = *eye ;
+		cam_w[0].pos = *eye ;
+		cam_w[0].tar = op4_target0[0] ;
+		cam_w[0].roll_deg = op2_roll0[0] ;
+		cam_w[0].ang = 55.0f ;
+		cam_w[0].shift_y = 0.0f ;
+		cw = &cam_w[1] ;
+		cw->pos = *eye ;
 #else
-		cw = &cam_work[0] ;
-		cw->eye = op4_eye0[0] ;
+		cw = &cam_w[0] ;
+		cw->pos = op4_eye0[0] ;
 #endif
-		cw->target = op4_target0[0] ;
+		cw->tar = op4_target0[0] ;
 		cw->roll_deg = op2_roll0[0] ;
-		cw->fov = 55.0f ;
+		cw->ang = 55.0f ;
 		cw->shift_y = 0.0f ;
-		Sys->routine_0 = 0 ;
-		Sys->routine_1 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->r_no_4 = 0 ;
 		break ;
 	case 9:
-		if( op_time >= op4_time0[Sys->routine_0] ){
-			cam_key_set( &cam_work[0], op4_eye0, op4_target0, ( Uint32 * )op4_time0, Sys->routine_0 ) ;
-			cam_work[0].roll_deg = op4_roll0[Sys->routine_0] ;
-			Sys->routine_0 ++ ;
+		if( ck_sec >= op4_time0[Sys->r_no_3] ){
+			cam_move_pos_tar_set( &cam_w[0], op4_eye0, op4_target0, ( Uint32 * )op4_time0, Sys->r_no_3 ) ;
+			cam_w[0].roll_deg = op4_roll0[Sys->r_no_3] ;
+			Sys->r_no_3 ++ ;
 		} else {
-			cam_key_move( &cam_work[0], op4_eye0, op4_target0, ( Uint32 * )op4_time0, Sys->routine_0 ) ;
-			cam_work[0].roll_deg = op4_roll0[Sys->routine_0 - 1] + ( op4_roll0[Sys->routine_0] - op4_roll0[Sys->routine_0 - 1] )
-				/ ( Float )( op4_time0[Sys->routine_0] - op4_time0[Sys->routine_0 - 1] ) * ( Float )( op_time - op4_time0[Sys->routine_0 - 1] ) ;
+			cam_move_pos_tar2( &cam_w[0], op4_eye0, op4_target0, ( Uint32 * )op4_time0, Sys->r_no_3 ) ;
+			cam_w[0].roll_deg = op4_roll0[Sys->r_no_3 - 1] + ( op4_roll0[Sys->r_no_3] - op4_roll0[Sys->r_no_3 - 1] )
+				/ ( Float )( op4_time0[Sys->r_no_3] - op4_time0[Sys->r_no_3 - 1] ) * ( Float )( ck_sec - op4_time0[Sys->r_no_3 - 1] ) ;
 		}
-		cam_work[0].roll = DEG_ANG( cam_work[0].roll_deg ) ;
-		cam_work[0].eye.x *= 10.0f ;
-		cam_work[0].eye.y *= 10.0f ;
-		cam_work[0].eye.z *= 10.0f ;
-		cam_work[0].target.x *= 10.0f ;
-		cam_work[0].target.y *= 10.0f ;
-		cam_work[0].target.z *= 10.0f ;
+		cam_w[0].roll = DEG_ANG( cam_w[0].roll_deg ) ;
+		cam_w[0].pos.x *= 10.0f ;
+		cam_w[0].pos.y *= 10.0f ;
+		cam_w[0].pos.z *= 10.0f ;
+		cam_w[0].tar.x *= 10.0f ;
+		cam_w[0].tar.y *= 10.0f ;
+		cam_w[0].tar.z *= 10.0f ;
 #ifdef TARGET_DC
 		/* the second camera follows the first */
-		cam_work[1].eye.x = cam_work[0].eye.x ;
-		cam_work[1].eye.y = cam_work[0].eye.y ;
-		cam_work[1].eye.z = cam_work[0].eye.z ;
-		cam_work[1].target.x = cam_work[0].target.x ;
-		cam_work[1].target.y = cam_work[0].target.y ;
-		cam_work[1].target.z = cam_work[0].target.z ;
-		cam_work[1].roll = cam_work[0].roll ;
+		cam_w[1].pos.x = cam_w[0].pos.x ;
+		cam_w[1].pos.y = cam_w[0].pos.y ;
+		cam_w[1].pos.z = cam_w[0].pos.z ;
+		cam_w[1].tar.x = cam_w[0].tar.x ;
+		cam_w[1].tar.y = cam_w[0].tar.y ;
+		cam_w[1].tar.z = cam_w[0].tar.z ;
+		cam_w[1].roll = cam_w[0].roll ;
 #else
 		if( 0 ){	/* left out of the build */
-			n = Sys->task_no + Sys->task_step + Sys->scene_no + Sys->routine_0 + Sys->routine_1 + Sys->routine_2 + Sys->routine_3
-				+ Sys->exit_flag + Sys->unk_20 + Sys->unk_23 + Sys->no_bgm_flag + Sys->task_stop + Sys->demo_no ;
-			f = cam_work[0].fov + cam_work[1].fov ;
+			n = Sys->r_no_0 + Sys->r_no_1 + Sys->r_no_2 + Sys->r_no_3 + Sys->r_no_4 + Sys->r_no_5 + Sys->r_no_6
+				+ Sys->r_no_7 + Sys->test_test_flag + Sys->unk_23 + Sys->no_bgm_flag + Sys->stop_flag + Sys->demo_loop_cnt ;
+			f = cam_w[0].ang + cam_w[1].ang ;
 		}
 #endif
 		break ;
 	case 10:
-		cam_work[0].eye = op5_eye0[0] ;
-		cam_work[0].target = op5_target0[0] ;
-		cam_work[0].fov = 55.0f ;
-		cam_work[0].shift_y = 0.0f ;
-		cam_work[1].eye.x = 0.0f ;
-		cam_work[1].eye.y = 0.0f ;
-		cam_work[1].eye.z = 1.0f ;
-		cam_work[1].target.x = 0.0f ;
-		cam_work[1].target.y = 0.0f ;
-		cam_work[1].target.z = 0.0f ;
-		cam_work[1].bob.y = op5_key1[0].y ;
-		cam_work[1].fov = 90.0f ;
-		cam_work[1].shift_y = 0.0f ;
-		Sys->routine_0 = 0 ;
-		Sys->routine_1 = 0 ;
-		cam_work[0].timer = 0 ;
-		cam_work[0].eye.x *= 10.0f ;
-		cam_work[0].eye.y *= 10.0f ;
-		cam_work[0].eye.z *= 10.0f ;
-		cam_work[0].target.x *= 10.0f ;
-		cam_work[0].target.y *= 10.0f ;
-		cam_work[0].target.z *= 10.0f ;
+		cam_w[0].pos = op5_eye0[0] ;
+		cam_w[0].tar = op5_target0[0] ;
+		cam_w[0].ang = 55.0f ;
+		cam_w[0].shift_y = 0.0f ;
+		cam_w[1].pos.x = 0.0f ;
+		cam_w[1].pos.y = 0.0f ;
+		cam_w[1].pos.z = 1.0f ;
+		cam_w[1].tar.x = 0.0f ;
+		cam_w[1].tar.y = 0.0f ;
+		cam_w[1].tar.z = 0.0f ;
+		cam_w[1].bob.y = op5_key1[0].y ;
+		cam_w[1].ang = 90.0f ;
+		cam_w[1].shift_y = 0.0f ;
+		Sys->r_no_3 = 0 ;
+		Sys->r_no_4 = 0 ;
+		cam_w[0].timer0 = 0 ;
+		cam_w[0].pos.x *= 10.0f ;
+		cam_w[0].pos.y *= 10.0f ;
+		cam_w[0].pos.z *= 10.0f ;
+		cam_w[0].tar.x *= 10.0f ;
+		cam_w[0].tar.y *= 10.0f ;
+		cam_w[0].tar.z *= 10.0f ;
 		break ;
 	case 11:
-		if( ( cam_work[0].bob.x += 0.6f ) >= 360.0f ) cam_work[0].bob.x -= 360.0f ;
-		cam_work[0].eye.y = nlCos( DEG_ANG( cam_work[0].bob.x ) ) * 250.0f + 860.0f ;
-		cam_work[0].eye.y *= 10.0f ;
-		if( ++ cam_work[0].timer >= op5_frame0[Sys->routine_0] ){
-			Sys->routine_0 ++ ;
-			if( op5_frame0[Sys->routine_0] == 9999 ){
-				cam_work[0].timer = 1 ;
-				Sys->routine_0 = 1 ;
+		if( ( cam_w[0].bob.x += 0.6f ) >= 360.0f ) cam_w[0].bob.x -= 360.0f ;
+		cam_w[0].pos.y = nlCos( DEG_ANG( cam_w[0].bob.x ) ) * 250.0f + 860.0f ;
+		cam_w[0].pos.y *= 10.0f ;
+		if( ++ cam_w[0].timer0 >= op5_frame0[Sys->r_no_3] ){
+			Sys->r_no_3 ++ ;
+			if( op5_frame0[Sys->r_no_3] == 9999 ){
+				cam_w[0].timer0 = 1 ;
+				Sys->r_no_3 = 1 ;
 			}
 		}
-		if( op5_frame1[Sys->routine_1] != 9999 ){
-			if( cam_work[0].timer >= op5_frame1[Sys->routine_1] ) Sys->routine_1 ++ ;
-			cam_work[1].bob.y = op5_key1[Sys->routine_1 - 1].y + ( op5_key1[Sys->routine_1].y - op5_key1[Sys->routine_1 - 1].y )
-				/ ( Float )( op5_frame1[Sys->routine_1] - op5_frame1[Sys->routine_1 - 1] ) * ( Float )( cam_work[0].timer - op5_frame1[Sys->routine_1 - 1] ) ;
-			cam_work[1].eye.y += cam_work[1].bob.y ;
-			cam_work[1].target.y += cam_work[1].bob.y ;
+		if( op5_frame1[Sys->r_no_4] != 9999 ){
+			if( cam_w[0].timer0 >= op5_frame1[Sys->r_no_4] ) Sys->r_no_4 ++ ;
+			cam_w[1].bob.y = op5_key1[Sys->r_no_4 - 1].y + ( op5_key1[Sys->r_no_4].y - op5_key1[Sys->r_no_4 - 1].y )
+				/ ( Float )( op5_frame1[Sys->r_no_4] - op5_frame1[Sys->r_no_4 - 1] ) * ( Float )( cam_w[0].timer0 - op5_frame1[Sys->r_no_4 - 1] ) ;
+			cam_w[1].pos.y += cam_w[1].bob.y ;
+			cam_w[1].tar.y += cam_w[1].bob.y ;
 		}
 		break ;
 	}
@@ -1354,27 +1354,27 @@ static void ad_cam_set( int no )
 /*==============================================================*/
 /*	A camera at its key no										*/
 /*==============================================================*/
-static void cam_key_set( CAM_WORK *cw, const VEC3 *eye, const VEC3 *target, Uint32 *time, Sint8 no )
+static void cam_move_pos_tar_set( CAM_WORK *cw, const VEC3 *eye, const VEC3 *target, Uint32 *time, Sint8 no )
 {
-	cw->eye.x = eye[no].x ;
-	cw->eye.y = eye[no].y ;
-	cw->eye.z = eye[no].z ;
-	cw->target.x = target[no].x ;
-	cw->target.y = target[no].y ;
-	cw->target.z = target[no].z ;
+	cw->pos.x = eye[no].x ;
+	cw->pos.y = eye[no].y ;
+	cw->pos.z = eye[no].z ;
+	cw->tar.x = target[no].x ;
+	cw->tar.y = target[no].y ;
+	cw->tar.z = target[no].z ;
 }
 
 /*==============================================================*/
 /*	A camera between its keys no - 1 and no, at the time		*/
 /*==============================================================*/
-static void cam_key_move( CAM_WORK *cw, const VEC3 *eye, const VEC3 *target, Uint32 *time, Sint8 no )
+static void cam_move_pos_tar2( CAM_WORK *cw, const VEC3 *eye, const VEC3 *target, Uint32 *time, Sint8 no )
 {
-	cw->eye.x = eye[no - 1].x + ( eye[no].x - eye[no - 1].x ) * ( Float )( op_time - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
-	cw->eye.y = eye[no - 1].y + ( eye[no].y - eye[no - 1].y ) * ( Float )( op_time - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
-	cw->eye.z = eye[no - 1].z + ( eye[no].z - eye[no - 1].z ) * ( Float )( op_time - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
-	cw->target.x = target[no - 1].x + ( target[no].x - target[no - 1].x ) * ( Float )( op_time - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
-	cw->target.y = target[no - 1].y + ( target[no].y - target[no - 1].y ) * ( Float )( op_time - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
-	cw->target.z = target[no - 1].z + ( target[no].z - target[no - 1].z ) * ( Float )( op_time - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
+	cw->pos.x = eye[no - 1].x + ( eye[no].x - eye[no - 1].x ) * ( Float )( ck_sec - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
+	cw->pos.y = eye[no - 1].y + ( eye[no].y - eye[no - 1].y ) * ( Float )( ck_sec - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
+	cw->pos.z = eye[no - 1].z + ( eye[no].z - eye[no - 1].z ) * ( Float )( ck_sec - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
+	cw->tar.x = target[no - 1].x + ( target[no].x - target[no - 1].x ) * ( Float )( ck_sec - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
+	cw->tar.y = target[no - 1].y + ( target[no].y - target[no - 1].y ) * ( Float )( ck_sec - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
+	cw->tar.z = target[no - 1].z + ( target[no].z - target[no - 1].z ) * ( Float )( ck_sec - time[no - 1] ) / ( Float )( time[no] - time[no - 1] ) ;
 }
 
 /*==============================================================*/

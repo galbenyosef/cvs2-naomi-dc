@@ -1,7 +1,7 @@
 /* Haohmaru (fighter 43): the computer's play, its second scripts, attacking. A part of EM2B_DAT.BIN
-   on the Dreamcast; PL_ADRS's cpu_atck_adrs points here.
+   on the Dreamcast; PL_ADRS's bin_ema points here.
 
-   em43_atck_tbl         a picker for each of its ranks of play (em_rank; atck_reset)
+   em43_atck_tbl         a picker for each of its ranks of play (em_level; atck_reset)
    em43_atck_pick_NN     a picker (CPU_PICK): three rows of 32 numbers, a row for each em_pick_top
                          (0, 32 or 64, by the difficulty and the round), of which one is taken at
                          random

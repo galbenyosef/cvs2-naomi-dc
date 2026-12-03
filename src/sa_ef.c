@@ -40,7 +40,7 @@ static TBL_POINT *sa_sy_tbl[10] = { sa0_s, sa1_s, sa2_s, sa3_sy, sa4_s, sa5_s, s
 static TBL_POINT *sa_col_tbl[10] = { sa0_col, sa1_col, sa2_col, sa1_col, sa4_col, sa5_col, sa6_col, sa7_col, sa8_col, sa9_col } ;
 static Sint8 sa_s_cnt[10] = { 2, 3, 2, 3, 2, 2, 2, 2, 2, 3 } ;
 static Sint8 sa_col_cnt[10] = { 2, 2, 2, 2, 3, 2, 3, 3, 3, 4 } ;
-static Sint8 sa_end[10] = { 15, 60, 10, 30, 30, 16, 14, 16, 15, 30 } ;	/* each kind's last frame */
+static Sint8 set04_time_tbl[10] = { 15, 60, 10, 30, 30, 16, 14, 16, 15, 30 } ;	/* each kind's last frame */
 static Uint8 sa_no[10] = { 134, 147, 148, 140, 139, 132, 147, 134, 202, 139 } ;	/* and its picture */
 
 
@@ -63,10 +63,10 @@ void pl_spcom_ef2( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
 	int i, n ;
 
-	w->att_hit_ok = 0 ;
-	w->shot_hit_ok = 0 ;
-	if( w->groove_type == -1 ) return ;
-	if( w->groove_type < 3 ){
+	w->hit_flag = 0 ;
+	w->shl_hit_flag = 0 ;
+	if( w->gauge_type == -1 ) return ;
+	if( w->gauge_type < 3 ){
 		for( i = 0 ; i < 4 ; i ++ ) ef_comn_set( w, x, y, 0, i ) ;
 		ef_comn_set( w, x, y, 1, 0 ) ;
 		ef_comn_set( w, x, y, 2, 0 ) ;
@@ -98,7 +98,7 @@ void pl_oricom_ef( PLAYER_WORK *w, int x, int y )
 	ef_comn_set( w, x, y, 5, 0 ) ;
 	ef_comn_set( w, x, y, 6, 0 ) ;
 	ef_comn_set( w, x, y, 7, 0 ) ;
-	pl_sound64_set( w ) ;
+	pl_oricom_vc( w ) ;
 	pl_oricom_sd( w ) ;
 }
 
@@ -110,30 +110,30 @@ static void ef_comn_set( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = set04_mv ;
-	ew->disp_flag = 0 ;
-	ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+	ew->jmp_addr = set04_mv ;
+	ew->in_screen = 0 ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->pl_index ;
-	ew->obj_flag = 0 ;
+	ew->pl_no = w->pl_id ;
+	ew->draw_type = 0 ;
 	ew->type = kind ;
-	ew->sub_type = no ;
-	ew->prio = 0 ;
+	ew->type0 = no ;
+	ew->obj_prio = 0 ;
 	ew->xyz = w->xyz ;
-	if( !w->rl_flag ) ew->xyz.x.w.h += x ;
+	if( !w->chr_dir ) ew->xyz.x.w.h += x ;
 	else ew->xyz.x.w.h -= x ;
 	ew->xyz.y.w.h += y ;
 	ew->scale.x = 1.0f ;
 	ew->scale.y = 1.0f ;
 	ew->scale.z = 1.0f ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->disp_ang = 0 ;
-	ew->obj_flag |= OBJ_FADE ;
+	ew->draw_type |= OBJ_FADE ;
 	ew->col.r = ew->col.g = ew->col.b = 1.0f ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
-	ew->obj_flag |= OBJ_TRNSL_MODE ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
+	ew->draw_type |= OBJ_TRNSL_MODE ;
 }
 
 /*==============================================================*/
@@ -147,13 +147,13 @@ static void set04_mv( PLAYER_WORK *ew )
 		set04_type02, set04_type02, set04_type07, set04_type08, set04_type04,
 	} ;
 
-	if( !pl_work[0].sa_stop_flag && !pl_work[1].sa_stop_flag ){
+	if( !player_work[0].pl_special_req && !player_work[1].pl_special_req ){
 		Push_work( ew ) ;
 		return ;
 	}
 	switch( ew->routine_0 ){
 	case 0 :
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
 		ew->timer0 = 0 ;
 		ew->routine_3 = sa_no[ew->type] ;
@@ -179,20 +179,20 @@ static void set04_mv( PLAYER_WORK *ew )
 /*==============================================================*/
 static void set04_type00( PLAYER_WORK *ew )
 {
-	static Sint8 wait_tbl[4] = { 0, 6, 12, 18 } ;
+	static Sint8 timer_tbl[4] = { 0, 6, 12, 18 } ;
 
 	switch( ew->routine_1 ){
 	case 0 :
-		ew->timer1 = wait_tbl[ew->sub_type] ;
-		ew->disp_flag = 0 ;
+		ew->timer1 = timer_tbl[ew->type0] ;
+		ew->in_screen = 0 ;
 		ew->routine_1 ++ ;
 	case 1 :
 		ew->timer0 = 0 ;
 		if( -- ew->timer1 >= 0 ) break ;
 		ew->routine_1 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 2 :
-		if( ew->timer0 > sa_end[ew->type] ) ew->routine_0 = 2 ;
+		if( ew->timer0 > set04_time_tbl[ew->type] ) ew->routine_0 = 2 ;
 		break ;
 	}
 }
@@ -202,7 +202,7 @@ static void set04_type00( PLAYER_WORK *ew )
 /*==============================================================*/
 static void set04_type01( PLAYER_WORK *ew )
 {
-	if( ew->timer0 >= sa_end[ew->type] ) ew->timer0 = 0 ;
+	if( ew->timer0 >= set04_time_tbl[ew->type] ) ew->timer0 = 0 ;
 	ew->disp_ang += 0x400 ;
 }
 
@@ -211,7 +211,7 @@ static void set04_type01( PLAYER_WORK *ew )
 /*==============================================================*/
 static void set04_type02( PLAYER_WORK *ew )
 {
-	if( ew->timer0 > sa_end[ew->type] ) ew->routine_0 = 2 ;
+	if( ew->timer0 > set04_time_tbl[ew->type] ) ew->routine_0 = 2 ;
 }
 
 /*==============================================================*/
@@ -227,20 +227,20 @@ static void set04_type03( PLAYER_WORK *ew )
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->timer1 = 5 ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->routine_1 ++ ;
-		ew->disp_ang = rot_tbl[ew->sub_type] ;
+		ew->disp_ang = rot_tbl[ew->type0] ;
 	case 1 :
 		ew->timer0 = 0 ;
 		if( -- ew->timer1 >= 0 ) break ;
 		ew->routine_1 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		break ;
 	case 2 :
-		ew->disp_ang = rot_tbl[ew->sub_type] + ( ( Sint32 )( motion_float_liner( &swing_tbl[ew->sub_type / 3], ew->timer0 - 1, 2 ) / 16.0f * 6553600.0f / 360.0f + 0.5f ) & 0xffff ) ;
+		ew->disp_ang = rot_tbl[ew->type0] + ( ( Sint32 )( motion_float_liner( &swing_tbl[ew->type0 / 3], ew->timer0 - 1, 2 ) / 16.0f * 6553600.0f / 360.0f + 0.5f ) & 0xffff ) ;
 		ew->obj_no = ( Uint8 )ew->routine_3 + ( ew->timer0 & 3 ) ;
 		ew->obj = effect_head->obj[( Uint8 )ew->routine_3 + ( ew->timer0 & 3 )] ;
-		if( ew->timer0 > sa_end[ew->type] ) ew->routine_0 = 2 ;
+		if( ew->timer0 > set04_time_tbl[ew->type] ) ew->routine_0 = 2 ;
 		break ;
 	}
 }
@@ -255,30 +255,30 @@ static void set04_type04( PLAYER_WORK *ew )
 	/* its turn by frame, in sixteenths of a hundred degrees */
 	static TBL_POINT rot_l[2] = { { 57, 0 }, { 0, 40 } } ;
 	static TBL_POINT rot_r[2] = { { 0, 0 }, { 57, 40 } } ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_1 ){
 	case 0 :
-		ew->timer1 = wait_tbl[ew->sub_type] ;
-		ew->disp_flag = 0 ;
+		ew->timer1 = wait_tbl[ew->type0] ;
+		ew->in_screen = 0 ;
 		ew->routine_1 ++ ;
 		ew->disp_ang = 0 ;
-		ew->prio = 5 ;
+		ew->obj_prio = 5 ;
 	case 1 :
 		ew->timer0 = 0 ;
 		if( -- ew->timer1 >= 0 ) break ;
 		ew->routine_1 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		break ;
 	case 2 :
-		if( w->rl_flag ){
-			ew->obj_flag |= OBJ_ROT_Y ;
+		if( w->chr_dir ){
+			ew->draw_type |= OBJ_ROT_Y ;
 			ew->rot.y = 180.0f ;
 			ew->disp_ang = ( Sint32 )( motion_float_liner( rot_r, ew->timer0 - 1, 2 ) / 16.0f * 6553600.0f / 360.0f + 0.5f ) & 0xffff ;
 		} else {
 			ew->disp_ang = ( Sint32 )( motion_float_liner( rot_l, ew->timer0 - 1, 2 ) / 16.0f * 6553600.0f / 360.0f + 0.5f ) & 0xffff ;
 		}
-		if( ew->timer0 > sa_end[ew->type] ) ew->routine_0 = 2 ;
+		if( ew->timer0 > set04_time_tbl[ew->type] ) ew->routine_0 = 2 ;
 		break ;
 	}
 }
@@ -291,15 +291,15 @@ static void set04_type07( PLAYER_WORK *ew )
 	switch( ew->routine_1 ){
 	case 0 :
 		ew->timer1 = 16 ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->routine_1 ++ ;
 	case 1 :
 		ew->timer0 = 0 ;
 		if( -- ew->timer1 >= 0 ) break ;
 		ew->routine_1 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 2 :
-		if( ew->timer0 > sa_end[ew->type] ) ew->routine_0 = 2 ;
+		if( ew->timer0 > set04_time_tbl[ew->type] ) ew->routine_0 = 2 ;
 		break ;
 	}
 }
@@ -309,22 +309,22 @@ static void set04_type07( PLAYER_WORK *ew )
 /*==============================================================*/
 static void set04_type08( PLAYER_WORK *ew )
 {
-	static Sint8 wait_tbl[6] = { 0, 8, 16, 24, 32, 40 } ;
+	static Sint8 timer_tbl[6] = { 0, 8, 16, 24, 32, 40 } ;
 
 	switch( ew->routine_1 ){
 	case 0 :
-		ew->timer1 = wait_tbl[ew->sub_type] ;
-		ew->disp_flag = 0 ;
+		ew->timer1 = timer_tbl[ew->type0] ;
+		ew->in_screen = 0 ;
 		ew->routine_1 ++ ;
 		ew->disp_ang = 0 ;
 	case 1 :
 		ew->timer0 = 0 ;
 		if( -- ew->timer1 >= 0 ) break ;
 		ew->routine_1 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		break ;
 	case 2 :
-		if( ew->timer0 > sa_end[ew->type] ) ew->routine_0 = 2 ;
+		if( ew->timer0 > set04_time_tbl[ew->type] ) ew->routine_0 = 2 ;
 		break ;
 	}
 }

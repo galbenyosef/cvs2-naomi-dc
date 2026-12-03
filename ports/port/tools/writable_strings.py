@@ -33,7 +33,9 @@ def rewrite(text, module, pre):
         out.append(lines[i])
         i += 1
     table = f"{pre}port_strings_{module}"
-    out += ["", "\t.data"]
+    # port_text_MODULE: where the literals start, so that no datum's room (state_syms.py) runs into them; gcc orders
+    # them differently for each CPU
+    out += ["", "\t.data", "\t.balign 4", f"{pre}port_text_{module}:"]
     for lit in moved:
         out += ["\t.balign 4"] + lit
     out += ["\t.balign 4", f"\t.globl\t{table}", f"{table}:"]

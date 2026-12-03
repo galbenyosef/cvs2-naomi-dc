@@ -6,7 +6,7 @@
 #include "types.h"
 
 extern void AdDemoMain( void ) ;
-extern Uint32 op_time ;	/* the microseconds since the music started */
+extern Uint32 ck_sec ;	/* the microseconds since the music started */
 
 /* a key of the effects' tables: a time, and the value reached then (two in OP_KEY2, three in
    OP_KEY3, four in OP_KEY4, a turn and a place in OP_KEYTP, a size and a place in OP_KEYSP); a
@@ -86,7 +86,7 @@ extern void ad_demo_set21( void ) ;
 extern void ad_demo_set30( void ) ;
 extern void ad_demo_set31( void ) ;
 extern void ad_demo_set32( void ) ;
-extern void op4_set0( void ) ;
+extern void ad_demo_set40( void ) ;
 #ifdef TARGET_DC
 extern void ad_demo_set41( void ) ;
 #endif

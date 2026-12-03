@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	move_timer ;	/* 3c4: the time a Cannon Spike or a press goes on */
 	Uint8	drill_flag ;	/* 3c5: set for the Spiral Arrow from the air (the Cannon Drill) */
@@ -17,6 +17,6 @@ typedef struct {
 	Uint8	strike_level ;	/* 3d1: and its strength */
 	Uint8	unk_3d2[0x3d4 - 0x3d2] ;
 } PL0C_LOCAL ;
-#define	PL0C_LW( w )	( ( PL0C_LOCAL * )( w )->tlocal )
+#define	PL0C_LW( w )	( ( PL0C_LOCAL * )( w )->local_work )
 
 #endif

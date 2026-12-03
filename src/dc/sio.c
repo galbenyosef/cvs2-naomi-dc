@@ -79,7 +79,7 @@ Sint32 sio_init( char *buf, Uint32 size )
 	SCSCR2 = 0 ;
 	SCSPTR2 = 0 ;
 	sio_limit = 1000000 ;
-	sio_err_func = 0 ;
+	sio_err_func = NULL ;
 	INT_FUNC( 0x2a4 ) = sio_rx_int ;
 	INT_FUNC( 0x2a0 ) = sio_rx_int2 ;
 	INT_FUNC( 0x2a8 ) = sio_rx_int2 ;
@@ -169,7 +169,7 @@ Sint32 sio_put_now( Uint8 c )
 	start = syTmrGetCount() ;
 	while( !( SCFSR2 & 0x40 ) ){
 		if( syTmrDiffCount( start, syTmrGetCount() ) > sio_limit ){
-			if( ( func = sio_err_func ) != 0 ) func( -1 ) ;
+			if( ( func = sio_err_func ) != NULL ) func( -1 ) ;
 			return 0 ;
 		}
 	}

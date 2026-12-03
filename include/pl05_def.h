@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	move_timer ;	/* 3c4: a count of frames in his moves, as the teleport's time out of sight */
 	Uint8	unk_3c5 ;
@@ -18,6 +18,6 @@ typedef struct {
 	Float	warp_alpha ;	/* 3cc: how solid he is drawn as he goes and comes */
 #endif
 } PL05_LOCAL ;
-#define	PL05_LW( w )	( ( PL05_LOCAL * )( w )->tlocal )
+#define	PL05_LW( w )	( ( PL05_LOCAL * )( w )->local_work )
 
 #endif

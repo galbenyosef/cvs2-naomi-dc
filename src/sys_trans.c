@@ -36,7 +36,7 @@ static void ( *trans2_tbl[TRANS_MAX] )( void ) ;
 /****************************************************************/
 /*			Empty the queues									*/
 /****************************************************************/
-void SysTransReset( void )
+void GameTransReset( void )
 {
 	trans_cnt = 0 ;
 	str_cnt = 0 ;
@@ -45,7 +45,7 @@ void SysTransReset( void )
 /****************************************************************/
 /*			Queue a routine										*/
 /****************************************************************/
-void SysTransSet( void ( *func )( void ) )
+void GameTransSet( void ( *func )( void ) )
 {
 	if( trans_cnt == TRANS_MAX ) return ;
 	trans_tbl[trans_cnt] = func ;
@@ -55,21 +55,21 @@ void SysTransSet( void ( *func )( void ) )
 /****************************************************************/
 /*			Queue a line of text								*/
 /****************************************************************/
-void GTrPrint( Sint16 x, Sint16 y, Sint32 col, const char *fmt, ... )
+void GTrPrint( Sint16 cx, Sint16 cy, Sint32 pal, const char *fmt, ... )
 {
 	va_list ap ;
-	MES_WORK *mes ;
-	char *s ;
+	MES_WORK *ptr ;
+	char *cptr ;
 
 	if( str_cnt == STR_MAX ) return ;
 	VA_START( ap, fmt ) ;
-	mes = &str_buf[str_cnt] ;
-	mes->x = x ;
-	mes->y = y ;
-	mes->type = col ;
-	s = mes->str ;
-	s += vsprintf( mes->str, fmt, ap ) ;
-	*s = 0 ;
+	ptr = &str_buf[str_cnt] ;
+	ptr->x = cx ;
+	ptr->y = cy ;
+	ptr->type = pal ;
+	cptr = ptr->str ;
+	cptr += vsprintf( ptr->str, fmt, ap ) ;
+	*cptr = 0 ;
 	str_cnt ++ ;
 }
 
@@ -79,24 +79,24 @@ void GTrPrint( Sint16 x, Sint16 y, Sint32 col, const char *fmt, ... )
 /****************************************************************/
 void GameTrans( void )
 {
-	int i ;
-	MES_WORK *mes ;
-	void ( **func )( void ) ;
+	int tmp ;
+	MES_WORK *tbl ;
+	void ( **fptr )( void ) ;
 
-	i = trans_cnt ;
-	func = trans_tbl ;
-	while( i ){
-		( *func )() ;
-		i -- ;
-		func ++ ;
+	tmp = trans_cnt ;
+	fptr = trans_tbl ;
+	while( tmp ){
+		( *fptr )() ;
+		tmp -- ;
+		fptr ++ ;
 	}
 	mes_font_start() ;
-	i = str_cnt ;
-	mes = str_buf ;
-	while( i ){
-		FontPut( mes, 0.9f ) ;
-		i -- ;
-		mes ++ ;
+	tmp = str_cnt ;
+	tbl = str_buf ;
+	while( tmp ){
+		FontPut( tbl, 0.9f ) ;
+		tmp -- ;
+		tbl ++ ;
 	}
 	mes_font_end() ;
 }
@@ -113,7 +113,7 @@ void SysTransReset2( void )
 /****************************************************************/
 /*			Queue a routine on the second queue					*/
 /****************************************************************/
-void SysTransSet2( void ( *func )( void ) )
+void SysTransSet( void ( *func )( void ) )
 {
 	if( trans2_cnt == TRANS_MAX ) return ;
 	trans2_tbl[trans2_cnt] = func ;

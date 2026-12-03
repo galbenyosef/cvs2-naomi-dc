@@ -57,7 +57,7 @@ local function poke(o)
 end
 local trace = env("CVS2_HUNT_TRACE") ~= "" and io.open(env("CVS2_HUNT_TRACE"), "wb") or nil
 -- a game frame is a new value here: the vertical blanks' count, or what a timer op names
-local timer_addr = syms.sys_work + 0x18
+local timer_addr = syms.SystemWork + 0x18
 local pc, left, tracing, last, vbl, coin_left = 1, 0, false, -1, 0, 0
 local held = { 0, 0 }
 local kept = {}

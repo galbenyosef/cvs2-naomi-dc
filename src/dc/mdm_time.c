@@ -6,7 +6,7 @@ extern void tk_eff_release( PLAYER_WORK *w ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
 
 extern Sint8 net_menu3_state ;
-extern Sint32 net_frames_on ;	/* the frames connected */
+extern Sint32 isp_connect_timer ;	/* the frames connected */
 extern Sint32 net_mdm_mark_on ;
 
 /* the time connected, in hours, minutes and seconds */
@@ -18,9 +18,9 @@ static void net_time_str( Float a )
 	int n ;
 	int len ;
 
-	h = net_frames_on / 216000 ;
+	h = isp_connect_timer / 216000 ;
 	if( h > 9999 ) h = 9999 ;
-	t = net_frames_on % 216000 ;
+	t = isp_connect_timer % 216000 ;
 	m = t / 3600 ;
 	t %= 3600 ;
 	s = t / 60 ;
@@ -38,7 +38,7 @@ static void net_time_str( Float a )
 }
 
 /* the mark's work: it waits for the line to be quiet, fades the time in, and out again */
-void net_mdm_mark( PLAYER_WORK *w )
+void net_time_move( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0 :
@@ -65,7 +65,7 @@ void net_mdm_mark( PLAYER_WORK *w )
 		case 0 :
 			w->routine_1 ++ ;
 			w->timer0 = 16 ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 		case 1 :
 			if( -- w->timer0 == 0 ) w->routine_1 ++ ;
 			w->col.a = 1.0f - w->timer0 * 0.0625f ;
@@ -75,7 +75,7 @@ void net_mdm_mark( PLAYER_WORK *w )
 			if( net_menu3_state != 0 ){
 				w->routine_0 = 0 ;
 				w->routine_1 = 0 ;
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				w->col.a = 0.0f ;
 				net_time_str( w->col.a ) ;
 				break ;
@@ -101,7 +101,7 @@ void net_mdm_mark( PLAYER_WORK *w )
 		case 2 :
 			w->routine_0 = 0 ;
 			w->routine_1 = 0 ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 			break ;
 		}
 		break ;

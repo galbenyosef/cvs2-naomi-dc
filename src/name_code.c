@@ -49,7 +49,7 @@ int no2code( Sint8 *code, char *str )
 /****************************************************************/
 /*			The same, each code a letter						*/
 /****************************************************************/
-int name_decode2( Sint8 *code, char *str )
+int no2code2( Sint8 *code, char *str )
 {
 	Uint8 buf[8] ;
 	Sint8 i ;
@@ -72,7 +72,7 @@ int name_decode2( Sint8 *code, char *str )
 /****************************************************************/
 /*			One code's text										*/
 /****************************************************************/
-void name_char_decode( Uint8 c, char *str )
+void no2codeOne( Uint8 c, char *str )
 {
 	c += 32 ;
 	*str = c ;
@@ -112,7 +112,7 @@ void name_encode( Sint8 *code, char *str )
 /*			The next code as a letter is picked, up or down,	*/
 /*			past code 60										*/
 /****************************************************************/
-Sint8 name_char_next( int down, Sint8 c )
+Sint8 SelCharcode( int down, Sint8 c )
 {
 	if( !down ){
 		c = ( c + 1 ) % 91 ;
@@ -126,10 +126,10 @@ Sint8 name_char_next( int down, Sint8 c )
 }
 
 /****************************************************************/
-/*			Letter w->sub_no of the name of member no of the	*/
+/*			Letter w->id of the name of member no of the	*/
 /*			fighter w belongs to; w is hidden past its end		*/
 /****************************************************************/
-void name_chr_set( PLAYER_WORK *w, int no )
+void EndingNameSet( PLAYER_WORK *w, int no )
 {
 	char name[32] ;
 	char *p ;
@@ -143,27 +143,27 @@ void name_chr_set( PLAYER_WORK *w, int no )
 #endif
 
 #ifdef TARGET_DC
-	c = w->master_w->team_pl_type[no] ;
-	if( w->master_w->pl_color > 7 ) code = col_edit_name[c] ;
+	c = w->master_add->team_pl_type[no] ;
+	if( w->master_add->pl_color > 7 ) code = PlayerName[c] ;
 	else code = pl_name_code[c] ;
 	len = no2code( code, name ) ;
 	p = name ;
 #else
-	mw = w->master_w ;
+	mw = w->master_add ;
 	no = mw->team_pl_type[no] ;	/* no now the member's character, a byte */
 	p = name ;
-	if( !Sys->country ) strncpy( p, pl_name_jpn[( Sint8 )no], 8 ) ;
+	if( !Sys->country_flag ) strncpy( p, pl_name_jpn[( Sint8 )no], 8 ) ;
 	else strncpy( p, pl_name_etc[( Sint8 )no], 8 ) ;
 	p[8] = 0 ;
 	len = strlen( p ) ;
 #endif
-	if( len <= w->sub_no ){
-		w->disp_flag = 0 ;
+	if( len <= w->id ){
+		w->in_screen = 0 ;
 		return ;
 	}
-	w->disp_flag = 1 ;
-	if( w->sub_no ){
-		for( i = 0 ; i < w->sub_no ; i ++ ){
+	w->in_screen = 1 ;
+	if( w->id ){
+		for( i = 0 ; i < w->id ; i ++ ){
 			c = *p ;
 			if( c == '^' ) p ++ ;
 			p ++ ;
@@ -195,7 +195,7 @@ void EditNameSlangCheck( Sint8 *code, Sint8 chr )
 	char **p ;
 	int i, j ;
 
-	j = name_decode2( code, str ) ;
+	j = no2code2( code, str ) ;
 	str[j] = 0 ;
 	for( i = 0 ; str[i] != 0 ; i ++ ){
 		if( str[i] == ' ' ){

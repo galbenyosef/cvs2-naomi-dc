@@ -111,15 +111,15 @@ static NLCOLOR stg5_col[5] = {
 /****************************************************************/
 void st05_wk_move( PLAYER_WORK *ew )
 {
-	static void ( *stg5_ef_tbl[19] )( PLAYER_WORK *ew ) = {
+	static void ( *st05_wk_jmp_tbl[19] )( PLAYER_WORK *ew ) = {
 		st05_00_move, st05_01_move, st05_02_move, st05_03_move, st05_04_move,
 		st05_05_move, st05_06_move, st05_07_move, st05_08_move, st05_09_move,
 		st05_0A_move, st05_0B_move, st05_0C_move, st05_0D_move, st05_0E_move,
 		st05_0F_move, st05_10_move, st05_11_move, st05_12_move,
 	} ;
 
-	/* a stage effect's bytes: type its routine (stg5_ef_tbl); sub_type, dir and sub_no its routine's own (sub_no a swing's number) */
-	stg5_ef_tbl[ew->type]( ew ) ;
+	/* a stage effect's bytes: type its routine (st05_wk_jmp_tbl); type0, dir and id its routine's own (id a swing's number) */
+	st05_wk_jmp_tbl[ew->type]( ew ) ;
 }
 
 /* kind 8's bob, over 192 frames */
@@ -127,10 +127,10 @@ static Float stg5_bob[8] = {
 	0.0f, 1.0f, -1.0f, 0.5f, 0.0f, -0.5f, 0.0f, 0.0f,
 } ;
 
-/* the models run through by key_get */
+/* the models run through by stg_mdlmove_calc */
 static Sint16 stg5_key4[4] = { 0, 1, 2, 3, } ;
 
-/* kind 14's three swings, by sub_no, and their lengths */
+/* kind 14's three swings, by id, and their lengths */
 static Float stg5_swing0[16] = {
 	0.0f, -4.0f, -7.0f, 0.0f, 4.0f, 7.0f, 4.0f, -1.0f,
 	7.0f, 3.0f, -2.0f, -6.0f, 1.0f, -3.0f, 1.0f, -1.0f,
@@ -149,13 +149,13 @@ static Sint32 stg5_swing_time[3] = { 320, 448, 576, } ;
 /* kind 15's animations, by dir: each frame's length and model, and how many frames */
 static Sint16 stg5_anim0[2] = { 300, 229, } ;
 static Sint16 *stg5_anim[1] = { stg5_anim0, } ;
-static Sint8 stg5_anim_n[1] = { 1, } ;
+static Sint8 st05_0f_num[1] = { 1, } ;
 
 /* kind 16's bob, over 16 frames, and kind 17's rock, over 168 */
-static Float stg5_bob16[4] = {
+static Float st05_s215_pos[4] = {
 	0.0f, 0.5f, 0.0f, -0.5f,
 } ;
-static Float stg5_rock[7] = {
+static Float st05_s216_ang[7] = {
 	0.0f, 1.0f, 2.0f, 1.0f, 0.0f, -1.0f, -2.0f,
 } ;
 
@@ -281,7 +281,7 @@ static STG5_MOVE stg5_ef16[2] = {
 /*==============================================================*/
 static void st05_00_move( PLAYER_WORK *ew )
 {
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 }
 
 /*==============================================================*/
@@ -289,10 +289,10 @@ static void st05_00_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void ship_se_req( PLAYER_WORK *ew )
 {
-	if( ew->rate_y != Sys->round_no ){
-		ew->rate_y = Sys->round_no ;
+	if( ew->rate_y != Sys->round ){
+		ew->rate_y = Sys->round ;
 		CpSnd_sw_vo_Req( ew, 8 ) ;
-		stg_se_pan_req( ew, 8, 8 ) ;
+		CpSnd_st_pan_Req( ew, 8, 8 ) ;
 	}
 }
 
@@ -320,11 +320,11 @@ static void st05_01_move( PLAYER_WORK *ew )
 		ew->spd.y = ( 1.0f - ew->scale.x ) / 1020.0f ;
 		ew->timer1 = 1020 ;
 		ew->timer0 = 127 ;
-		ew->timer2 = 0 ;
+		ew->utimer = 0 ;
 		ew->rate_y = -1 ;
 		break ;
 	case 1 :
-		if( scr_work.stg_timer < 0 ){
+		if( scroll_work.timer0 < 0 ){
 			ew->routine_0 ++ ;
 			ship_se_req( ew ) ;
 		}
@@ -338,13 +338,13 @@ static void st05_01_move( PLAYER_WORK *ew )
 		ew->pos.z = ew->pos.z + ew->spd.z ;
 		if( ew->timer1 <= 654 ){
 			ew->routine_0 ++ ;
-			quake_set( 5 ) ;
+			cam_shake_set( 5 ) ;
 			CpSnd_sw_vo_Req( ew, 12 ) ;
 		}
 		if( -- ew->timer0 < 0 ){
 			ew->timer0 = 145 ;
-			ew->timer2 ++ ;
-			stg_se_pan_req( ew, 8, ew->timer2 + 8 ) ;
+			ew->utimer ++ ;
+			CpSnd_st_pan_Req( ew, 8, ew->utimer + 8 ) ;
 		}
 		break ;
 	case 3 :
@@ -364,8 +364,8 @@ static void st05_01_move( PLAYER_WORK *ew )
 		}
 		if( -- ew->timer0 < 0 ){
 			ew->timer0 = 145 ;
-			ew->timer2 ++ ;
-			stg_se_pan_req( ew, 8, ew->timer2 + 8 ) ;
+			ew->utimer ++ ;
+			CpSnd_st_pan_Req( ew, 8, ew->utimer + 8 ) ;
 		}
 		break ;
 	case 4 :
@@ -377,29 +377,29 @@ static void st05_01_move( PLAYER_WORK *ew )
 			vol = ( 1023.0f - vol ) / 8.0f ;
 		}
 		else vol = 0.0f ;
-		stg_se_vol_req( ew, 8, vol ) ;
+		CpSnd_st_vol_Req( ew, 8, vol ) ;
 	}
 }
 
 /*==============================================================*/
 /*			Kind 2: a part of kind 1's, with it; those with		*/
-/*			sub_type gone once it is in							*/
+/*			type0 gone once it is in							*/
 /*==============================================================*/
 static void st05_02_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->pos = w->pos ;
 	ew->scale = w->scale ;
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		if( w->routine_0 >= 4 ){
 			ew->routine_0 ++ ;
-			if( ew->sub_type ){
-				ew->disp_flag = 0 ;
+			if( ew->type0 ){
+				ew->in_screen = 0 ;
 				ew->routine_0 ++ ;
 			}
 		}
@@ -418,13 +418,13 @@ static void st05_02_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st05_03_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		if( w->routine_0 >= 4 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 1 ;
+			ew->in_screen = 1 ;
 			ew->timer0 = 240 ;
 			ew->scale.x = ( ew->spd.x - ew->pos.x ) / ew->timer0 ;
 			ew->scale.z = ( ew->spd.z - ew->pos.z ) / ew->timer0 ;
@@ -451,12 +451,12 @@ static void st05_03_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st05_04_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		break ;
 	case 1 :
 		if( w->routine_0 >= 1 ){
@@ -481,12 +481,12 @@ static void st05_04_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st05_05_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		if( w->routine_0 >= 4 ){
 			ew->routine_0 ++ ;
@@ -526,23 +526,23 @@ static void st05_05_move( PLAYER_WORK *ew )
 
 /*==============================================================*/
 /*			Kind 6: dims as kind 1's passes the z in its		*/
-/*			spd, and those with sub_type light again as it	*/
+/*			spd, and those with type0 light again as it	*/
 /*			passes the one in spd.y							*/
 /*==============================================================*/
 static void st05_06_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->acc.x = 0.4f ;
 		ew->acc.y = 0.55f ;
 		ew->acc.z = 0.75f ;
 	case 1 :
 		if( color_sub( ew, 80, w->pos.z, ew->spd.z ) ){
-			if( ew->sub_type == 0 ) ew->routine_0 = 3 ;
+			if( ew->type0 == 0 ) ew->routine_0 = 3 ;
 			else {
 				ew->routine_0 ++ ;
 				ew->routine_1 = 0 ;
@@ -560,16 +560,16 @@ static void st05_06_move( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Kind 7: moves to its spd over 50 frames as kind	*/
 /*			1's nears, and dims as it passes the z in its		*/
-/*			scale.z; those with sub_type go once it is in		*/
+/*			scale.z; those with type0 go once it is in		*/
 /*==============================================================*/
 static void st05_07_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->acc.x = 0.4f ;
 		ew->acc.y = 0.55f ;
 		ew->acc.z = 0.75f ;
@@ -593,9 +593,9 @@ static void st05_07_move( PLAYER_WORK *ew )
 		}
 		break ;
 	case 3 :
-		if( ew->sub_type ){
+		if( ew->type0 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		}
 		break ;
 	case 4 :
@@ -611,13 +611,13 @@ static void st05_07_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st05_08_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Float y ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		if( w->routine_0 >= 2 ){
 			ew->routine_0 ++ ;
@@ -646,14 +646,14 @@ static void st05_08_move( PLAYER_WORK *ew )
 			ew->routine_0 ++ ;
 		} else {
 			if( ++ ew->timer0 >= 192 ) ew->timer0 = 0 ;
-			y = key_curve( stg5_bob, 192, ew->timer0, 8 ) ;
+			y = stg_tblmove_calc( stg5_bob, 192, ew->timer0, 8 ) ;
 			ew->pos.y = y + ew->spd.y ;
 		}
 		break ;
 	case 4 :
 		if( w->pos.z < ew->scale.z ) break ;
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		break ;
 	case 5 :
 		break ;
@@ -669,7 +669,7 @@ static void st05_09_move( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->timer0 = 360 ;
 	case 1 :
 		ew->timer0 -- ;
@@ -705,13 +705,13 @@ static void st05_09_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st05_0A_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		if( w->pos.x > ew->acc.x ) break ;
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->timer0 = w->timer0 - 1 ;
 		ew->spd.x = ( ew->spd.x - ew->pos.x ) / ew->timer0 ;
 		ew->spd.y = ( ew->spd.y - ew->pos.y ) / ew->timer0 ;
@@ -729,7 +729,7 @@ static void st05_0A_move( PLAYER_WORK *ew )
 	case 2 :
 		if( w->routine_0 >= 2 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		}
 		break ;
 	case 3 :
@@ -751,7 +751,7 @@ static void st05_0B_move( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->timer0 = 20 ;
 		ew->spd.x = ( ew->spd.x - ew->pos.x ) / ew->timer0 ;
 		ew->spd.y = ( ew->spd.y - ew->pos.y ) / ew->timer0 ;
@@ -773,15 +773,15 @@ static void st05_0B_move( PLAYER_WORK *ew )
 		if( ew->timer1 ){
 			ew->routine_0 ++ ;
 			ew->timer0 = 0 ;
-			if( ew->sub_type == 1 ) CpSnd_sw_vo_Req( ew, 13 ) ;
+			if( ew->type0 == 1 ) CpSnd_sw_vo_Req( ew, 13 ) ;
 		}
 		break ;
 	case 3 :
 		if( ew->dir ){
-			w = ew->master_w ;
+			w = ew->master_add ;
 			if( w->routine_0 >= 4 ) ew->routine_0 ++ ;
 			else {
-				no = w->timer2 ;
+				no = w->utimer ;
 				no = no + ( Sint16 )ew->rate_x ;
 				ew->obj_no = no ;
 				ew->obj = stage_head->obj[no] ;
@@ -789,8 +789,8 @@ static void st05_0B_move( PLAYER_WORK *ew )
 		} else {
 			if( ++ ew->timer0 >= 24 ) ew->routine_0 ++ ;
 			else {
-				no = key_get( stg5_key4, 24, ew->timer0, 3 ) ;
-				ew->timer2 = no ;
+				no = stg_mdlmove_calc( stg5_key4, 24, ew->timer0, 3 ) ;
+				ew->utimer = no ;
 				no += ( Sint16 )ew->rate_x ;
 				ew->obj_no = no ;
 				ew->obj = stage_head->obj[no] ;
@@ -809,15 +809,15 @@ static void st05_0B_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st05_0C_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *ww = w->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *ww = w->master_add ;
 	Sint16 no ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		if( ww->routine_0 >= 2 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 1 ;
+			ew->in_screen = 1 ;
 			ew->timer0 = 50 ;
 			ew->spd.x = ( ew->spd.x - ew->pos.x ) / ew->timer0 ;
 			ew->spd.y = ( ew->spd.y - ew->pos.y ) / ew->timer0 ;
@@ -838,7 +838,7 @@ static void st05_0C_move( PLAYER_WORK *ew )
 	case 2 :
 		if( ++ ew->timer0 >= 24 ) ew->routine_0 ++ ;
 		else {
-			no = key_get( stg5_key4, 24, ew->timer0, 3 ) ;
+			no = stg_mdlmove_calc( stg5_key4, 24, ew->timer0, 3 ) ;
 			no += ( Sint16 )ew->rate_x ;
 			ew->obj_no = no ;
 			ew->obj = stage_head->obj[no] ;
@@ -851,22 +851,22 @@ static void st05_0C_move( PLAYER_WORK *ew )
 }
 
 /*==============================================================*/
-/*			Kind 13: with kind 1's, gone with those of sub_type	*/
+/*			Kind 13: with kind 1's, gone with those of type0	*/
 /*			once it is in										*/
 /*==============================================================*/
 static void st05_0D_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		if( w->routine_0 >= 4 ){
 			ew->routine_0 ++ ;
-			if( ew->sub_type ){
-				ew->disp_flag = 0 ;
+			if( ew->type0 ){
+				ew->in_screen = 0 ;
 				ew->routine_0 ++ ;
 			}
 		}
@@ -882,17 +882,17 @@ static void st05_0D_move( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Kind 14: on kind 11's, unseen; once kind 11's has	*/
 /*			moved it lets it and its second one run through		*/
-/*			their models, then swings on x by its sub_no		*/
+/*			their models, then swings on x by its id		*/
 /*==============================================================*/
 static void st05_0E_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		if( w->routine_0 >= 2 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			ew->timer0 = 50 ;
 		}
 		break ;
@@ -901,7 +901,7 @@ static void st05_0E_move( PLAYER_WORK *ew )
 		if( ew->timer0 < 0 ){
 			ew->routine_0 ++ ;
 			w->timer1 = 1 ;
-			if( ew->sub_no != 2 ){
+			if( ew->id != 2 ){
 				w = ew->ef_w ;
 				w->timer1 = 1 ;
 			}
@@ -916,11 +916,11 @@ static void st05_0E_move( PLAYER_WORK *ew )
 		ew->routine_0 ++ ;
 		ew->timer0 = 0 ;
 	case 4 :
-		if( ++ ew->timer0 >= stg5_swing_time[ew->sub_no] ){
+		if( ++ ew->timer0 >= stg5_swing_time[ew->id] ){
 			ew->routine_0 -- ;
 			break ;
 		}
-		ew->rot.x = key_curve( stg5_swing[ew->sub_no], stg5_swing_time[ew->sub_no], ew->timer0, 16 ) ;
+		ew->rot.x = stg_tblmove_calc( stg5_swing[ew->id], stg5_swing_time[ew->id], ew->timer0, 16 ) ;
 		break ;
 	}
 }
@@ -953,11 +953,11 @@ static void st05_0F_move( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_2 = 0 ;
 		ew->timer1 = 0 ;
 		ew->timer0 = 0 ;
-		ew->routine_3 = stg5_anim_n[ew->dir] ;
+		ew->routine_3 = st05_0f_num[ew->dir] ;
 	case 1 :
 		st05_0f_model_move( ew ) ;
 		break ;
@@ -978,7 +978,7 @@ static void st05_10_move( PLAYER_WORK *ew )
 		ew->routine_2 -- ;
 		if( ew->routine_2 > 0 ) break ;
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->timer1 = 0 ;
 		ew->spd.x = ( ew->spd.x - ew->pos.x ) / ew->timer0 ;
 		ew->spd.z = ( ew->spd.z - ew->pos.z ) / ew->timer0 ;
@@ -986,14 +986,14 @@ static void st05_10_move( PLAYER_WORK *ew )
 		ew->timer0 -- ;
 		if( ew->timer0 <= 0 ){
 			ew->routine_0 ++ ;
-			if( ew->sub_type == 0 ) st05_10_pull_sub() ;
+			if( ew->type0 == 0 ) st05_10_pull_sub() ;
 			break ;
 		}
 		ew->pos.x = ew->pos.x + ew->spd.x ;
 		ew->pos.z = ew->pos.z + ew->spd.z ;
 		ew->timer1 ++ ;
 		if( ew->timer1 >= 16 ) ew->timer1 = 0 ;
-		y = key_curve( stg5_bob16, 16, ew->timer1, 4 ) ;
+		y = stg_tblmove_calc( st05_s215_pos, 16, ew->timer1, 4 ) ;
 		ew->pos.y = y + ew->spd.y ;
 		break ;
 	case 2 :
@@ -1012,7 +1012,7 @@ static void st05_11_move( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->timer0 = 120 ;
 		ew->timer1 = 0 ;
 		ew->spd.y = ( ew->spd.y - ew->pos.y ) / ew->timer0 ;
@@ -1025,7 +1025,7 @@ static void st05_11_move( PLAYER_WORK *ew )
 	case 2 :
 		ew->timer1 ++ ;
 		if( ew->timer1 >= 168 ) ew->timer1 = 0 ;
-		x = key_curve( stg5_rock, 168, ew->timer1, 7 ) ;
+		x = stg_tblmove_calc( st05_s216_ang, 168, ew->timer1, 7 ) ;
 		ew->rot.x = x + ew->spd.y ;
 		break ;
 	}
@@ -1037,21 +1037,21 @@ static void st05_11_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st05_12_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Sint16 no ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		ew->rot.x = w->rot.x ;
 		if( ew->dir ){
 			if( ++ ew->timer0 >= 30 ) ew->timer0 = 0 ;
-			no = key_get( stg5_key4, 30, ew->timer0, 3 ) ;
+			no = stg_mdlmove_calc( stg5_key4, 30, ew->timer0, 3 ) ;
 		} else {
 			if( ++ ew->timer0 >= 40 ) ew->timer0 = 0 ;
-			no = key_get( stg5_key4, 40, ew->timer0, 4 ) ;
+			no = stg_mdlmove_calc( stg5_key4, 40, ew->timer0, 4 ) ;
 		}
 		no += ( Sint16 )ew->rate_x ;
 		ew->obj_no = no ;
@@ -1135,19 +1135,19 @@ static void st05_01_pull_sub( PLAYER_WORK *ew )
 	int i ;
 
 	for( i = 0 ; i < 10 ; i ++ ){
-		if( ( nw = Pull_work( ew, 7, 2 ) ) == 0 ) return ;
-		nw->work_func = stg_ef_main ;
+		if( ( nw = Pull_work( ew, 7, 2 ) ) == NULL ) return ;
+		nw->jmp_addr = stg_ef_main ;
 		nw->rate_x = stg5_part[i][0] ;
 		nw->obj_no = nw->rate_x ;
 		nw->obj = stage_head->obj[( Sint16 )nw->rate_x] ;
-		nw->sub_type = stg5_part[i][1] ;
+		nw->type0 = stg5_part[i][1] ;
 		nw->timer0 = 0 ;
-		nw->master_w = ew ;
-		nw->obj_flag = OBJ_POS | OBJ_SCALE ;
+		nw->master_add = ew ;
+		nw->draw_type = OBJ_POS | OBJ_SCALE ;
 		nw->pos = ew->pos ;
 		if( i == 1 ){
 			nw->type = 5 ;
-			nw->obj_flag |= OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ;
+			nw->draw_type |= OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ;
 			nw->rot = stg5_vec[0] ;
 		} else {
 			nw->type = 2 ;
@@ -1165,17 +1165,17 @@ static void st05_01_pull_sub2( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *nw ;
 
-	if( ( nw = Pull_work( ew, 7, 2 ) ) == 0 ) return ;
-	nw->work_func = stg_ef_main ;
+	if( ( nw = Pull_work( ew, 7, 2 ) ) == NULL ) return ;
+	nw->jmp_addr = stg_ef_main ;
 	nw->rate_x = 12 ;
 	nw->obj_no = nw->rate_x ;
 	nw->obj = stage_head->obj[( Sint16 )nw->rate_x] ;
 	nw->timer0 = 0 ;
-	nw->obj_flag = OBJ_POS ;
+	nw->draw_type = OBJ_POS ;
 	nw->type = 3 ;
 	nw->pos = stg5_ef3[0].pos ;
 	nw->spd = stg5_ef3[0].to ;
-	nw->master_w = ew ;
+	nw->master_add = ew ;
 	st05_01_pull_sub3( 0, nw ) ;
 }
 
@@ -1186,29 +1186,29 @@ static void st05_01_pull_sub3( Sint8 no, PLAYER_WORK *ew )
 {
 	PLAYER_WORK *nw ;
 
-	if( ( nw = Pull_work( ew, 7, 2 ) ) == 0 ) return ;
-	nw->work_func = stg_ef_main ;
+	if( ( nw = Pull_work( ew, 7, 2 ) ) == NULL ) return ;
+	nw->jmp_addr = stg_ef_main ;
 	nw->rate_x = no + 13 ;
 	nw->obj_no = nw->rate_x ;
 	nw->obj = stage_head->obj[( Sint16 )nw->rate_x] ;
 	nw->timer0 = 0 ;
-	nw->obj_flag = OBJ_POS | OBJ_FADE ;
+	nw->draw_type = OBJ_POS | OBJ_FADE ;
 	nw->type = 4 ;
 	nw->pos = stg5_ef4[no * 2].pos ;
 	nw->spd = stg5_ef4[no * 2].to ;
-	nw->master_w = ew ;
+	nw->master_add = ew ;
 	nw->col = stg5_col[0] ;
-	if( ( nw = Pull_work( ew, 7, 2 ) ) == 0 ) return ;
-	nw->work_func = stg_ef_main ;
+	if( ( nw = Pull_work( ew, 7, 2 ) ) == NULL ) return ;
+	nw->jmp_addr = stg_ef_main ;
 	nw->rate_x = no + 14 ;
 	nw->obj_no = nw->rate_x ;
 	nw->obj = stage_head->obj[( Sint16 )nw->rate_x] ;
 	nw->timer0 = 0 ;
-	nw->obj_flag = OBJ_POS | OBJ_FADE ;
+	nw->draw_type = OBJ_POS | OBJ_FADE ;
 	nw->type = 4 ;
 	nw->pos = stg5_ef4[no * 2 + 1].pos ;
 	nw->spd = stg5_ef4[no * 2 + 1].to ;
-	nw->master_w = ew ;
+	nw->master_add = ew ;
 	nw->col = stg5_col[0] ;
 }
 
@@ -1221,22 +1221,22 @@ static void st05_01_pull_sub4( PLAYER_WORK *ew )
 	Uint32 i ;
 
 	for( i = 0 ; i < 10 ; i ++ ){
-		if( ( nw = Pull_work( ew, 7, 2 ) ) == 0 ) return ;
-		nw->work_func = stg_ef_main ;
+		if( ( nw = Pull_work( ew, 7, 2 ) ) == NULL ) return ;
+		nw->jmp_addr = stg_ef_main ;
 		nw->rate_x = i + 15 ;
 		nw->obj_no = nw->rate_x ;
 		nw->obj = stage_head->obj[( Sint16 )nw->rate_x] ;
 		nw->timer0 = 0 ;
-		nw->obj_flag = OBJ_POS | OBJ_FADE ;
+		nw->draw_type = OBJ_POS | OBJ_FADE ;
 		nw->type = 6 ;
 		nw->pos = stg5_vec[0] ;
 		nw->spd.z = stg5_z6[i] ;
-		if( nw->rate_x >= 20 ) nw->sub_type = 0 ;
+		if( nw->rate_x >= 20 ) nw->type0 = 0 ;
 		else {
 			nw->spd.y = stg5_y6[i] ;
-			nw->sub_type = 1 ;
+			nw->type0 = 1 ;
 		}
-		nw->master_w = ew ;
+		nw->master_add = ew ;
 		nw->col = stg5_col[0] ;
 	}
 }
@@ -1250,19 +1250,19 @@ static void st05_01_pull_sub5( PLAYER_WORK *ew )
 	Uint32 i ;
 
 	for( i = 0 ; i < 24 ; i ++ ){
-		if( ( nw = Pull_work( ew, 7, 2 ) ) == 0 ) return ;
-		nw->work_func = stg_ef_main ;
+		if( ( nw = Pull_work( ew, 7, 2 ) ) == NULL ) return ;
+		nw->jmp_addr = stg_ef_main ;
 		nw->rate_x = i + 25 ;
 		nw->obj_no = nw->rate_x ;
 		nw->obj = stage_head->obj[( Sint16 )nw->rate_x] ;
 		nw->timer0 = 0 ;
-		nw->obj_flag = OBJ_POS | OBJ_FADE ;
+		nw->draw_type = OBJ_POS | OBJ_FADE ;
 		nw->type = 7 ;
-		nw->sub_type = stg5_ef7[i].flag ;
+		nw->type0 = stg5_ef7[i].flag ;
 		nw->pos = stg5_ef7[i].pos ;
 		nw->spd = stg5_ef7[i].to ;
 		nw->scale.z = stg5_ef7[i].z ;
-		nw->master_w = ew ;
+		nw->master_add = ew ;
 		nw->col = stg5_col[0] ;
 	}
 }
@@ -1276,18 +1276,18 @@ static void st05_01_pull_sub6( PLAYER_WORK *ew )
 	Uint32 i ;
 
 	for( i = 0 ; i < 3 ; i ++ ){
-		if( ( nw = Pull_work( ew, 7, 2 ) ) == 0 ) return ;
-		nw->work_func = stg_ef_main ;
+		if( ( nw = Pull_work( ew, 7, 2 ) ) == NULL ) return ;
+		nw->jmp_addr = stg_ef_main ;
 		nw->rate_x = i + 49 ;
 		nw->obj_no = nw->rate_x ;
 		nw->obj = stage_head->obj[( Sint16 )nw->rate_x] ;
 		nw->timer0 = 0 ;
-		nw->obj_flag = OBJ_POS | OBJ_FADE ;
+		nw->draw_type = OBJ_POS | OBJ_FADE ;
 		nw->type = 8 ;
 		nw->pos = stg5_ef8[i].pos ;
 		nw->spd = stg5_ef8[i].to ;
 		nw->scale.z = stg5_ef8[i].z ;
-		nw->master_w = ew ;
+		nw->master_add = ew ;
 		nw->col = stg5_col[0] ;
 	}
 }
@@ -1301,19 +1301,19 @@ static void st05_01_pull_sub7( PLAYER_WORK *ew )
 	int i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( nw = Pull_work( ew, 7, 2 ) ) == 0 ) return ;
-		nw->work_func = stg_ef_main ;
+		if( ( nw = Pull_work( ew, 7, 2 ) ) == NULL ) return ;
+		nw->jmp_addr = stg_ef_main ;
 		nw->rate_x = i + 104 ;
-		nw->sub_type = i ;
+		nw->type0 = i ;
 		nw->obj_no = nw->rate_x ;
 		nw->obj = stage_head->obj[( Sint16 )nw->rate_x] ;
 		nw->timer0 = 0 ;
-		nw->obj_flag = OBJ_POS ;
+		nw->draw_type = OBJ_POS ;
 		nw->type = 13 ;
 		nw->pos = stg5_vec[0] ;
-		nw->master_w = ew ;
+		nw->master_add = ew ;
 		if( i ){
-			nw->obj_flag |= OBJ_FADE ;
+			nw->draw_type |= OBJ_FADE ;
 			nw->col = stg5_col[4] ;
 		}
 	}
@@ -1333,34 +1333,34 @@ static void st05_05_pull_sub( PLAYER_WORK *ew )
 	mw = ew ;
 	mv = stg5_ef9a ;
 	for( i = 52 ; i < 54 ; i ++ ){
-		if( ( nw = Pull_work( mw, 7, 2 ) ) == 0 ) return ;
-		nw->work_func = stg_ef_main ;
+		if( ( nw = Pull_work( mw, 7, 2 ) ) == NULL ) return ;
+		nw->jmp_addr = stg_ef_main ;
 		nw->rate_x = i ;
 		nw->obj_no = nw->rate_x ;
 		nw->obj = stage_head->obj[OBJ_NO( nw )] ;
 		nw->timer0 = 0 ;
-		nw->obj_flag = OBJ_POS ;
+		nw->draw_type = OBJ_POS ;
 		nw->type = 9 ;
 		m = mv ++ ;
 		nw->pos = m->pos ;
 		nw->spd = m->to ;
-		nw->master_w = mw ;
+		nw->master_add = mw ;
 		nw->spd.x = ( nw->spd.x - nw->pos.x ) / 360.0f ;
 		nw->spd.y = ( nw->spd.y - nw->pos.y ) / 360.0f ;
 		nw->spd.z = ( nw->spd.z - nw->pos.z ) / 360.0f ;
 	}
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( w = Pull_work( mw, 7, 2 ) ) == 0 ) return ;
-		w->work_func = stg_ef_main ;
+		if( ( w = Pull_work( mw, 7, 2 ) ) == NULL ) return ;
+		w->jmp_addr = stg_ef_main ;
 		w->rate_x = i + 56 ;
 		w->obj_no = w->rate_x ;
 		w->obj = stage_head->obj[OBJ_NO( w )] ;
 		w->timer0 = 0 ;
-		w->obj_flag = OBJ_POS ;
+		w->draw_type = OBJ_POS ;
 		w->type = 9 ;
 		w->pos = stg5_ef9b[i].pos ;
 		w->spd = stg5_ef9b[i].to ;
-		w->master_w = mw ;
+		w->master_add = mw ;
 		w->timer0 = 359 ;
 		w->spd.x = ( w->spd.x - w->pos.x ) / 359.0f ;
 		w->spd.y = ( w->spd.y - w->pos.y ) / 359.0f ;
@@ -1369,19 +1369,19 @@ static void st05_05_pull_sub( PLAYER_WORK *ew )
 		k = 0 ;	/* twice j: a pair's models are numbered two apart */
 		dt = &stg5_ef10[i * 2] ;
 		while( j < 2 ){
-			if( ( nw = Pull_work( w, 7, 2 ) ) == 0 ) return ;
-			nw->work_func = stg_ef_main ;
+			if( ( nw = Pull_work( w, 7, 2 ) ) == NULL ) return ;
+			nw->jmp_addr = stg_ef_main ;
 			nw->rate_x = i + k + 58 ;
 			nw->obj_no = nw->rate_x ;
 			nw->obj = stage_head->obj[OBJ_NO( nw )] ;
 			nw->timer0 = 0 ;
-			nw->obj_flag = OBJ_POS ;
+			nw->draw_type = OBJ_POS ;
 			nw->type = 10 ;
 			d = dt ++ ;
 			nw->acc = d->at ;
 			nw->pos = d->pos ;
 			nw->spd = d->to ;
-			nw->master_w = w ;
+			nw->master_add = w ;
 			j ++ ;
 			k += 2 ;
 		}
@@ -1398,11 +1398,11 @@ static void st05_05_pull_sub2( void )
 	Uint8 i, j ;
 
 	for( i = 0 ; i < 3 ; i ++ ){
-		if( ( w = Pull_work( 0, 7, 1 ) ) == 0 ) return ;
-		w->work_func = stg_ef_main ;
-		w->sub_type = i ;
+		if( ( w = Pull_work( NULL, 7, 1 ) ) == NULL ) return ;
+		w->jmp_addr = stg_ef_main ;
+		w->type0 = i ;
 		w->timer0 = 0 ;
-		w->obj_flag = OBJ_POS ;
+		w->draw_type = OBJ_POS ;
 		w->type = 11 ;
 		w->rate_x = stg5_ef11[i].no ;
 		w->obj_no = w->rate_x ;
@@ -1411,44 +1411,44 @@ static void st05_05_pull_sub2( void )
 		w->spd = stg5_ef11[i].to ;
 		w->dir = 0 ;
 		if( i != 2 ){
-			if( ( w2 = Pull_work( w, 7, 2 ) ) == 0 ) return ;
-			w2->work_func = stg_ef_main ;
+			if( ( w2 = Pull_work( w, 7, 2 ) ) == NULL ) return ;
+			w2->jmp_addr = stg_ef_main ;
 			w2->timer0 = 0 ;
-			w2->obj_flag = OBJ_POS ;
+			w2->draw_type = OBJ_POS ;
 			w2->col = stg5_col[0] ;
 			w2->type = 11 ;
-			w2->sub_type = i ;
+			w2->type0 = i ;
 			w2->rate_x = stg5_ef11[i + 3].no ;
 			w2->obj_no = w2->rate_x ;
 			w2->obj = stage_head->obj[OBJ_NO( w2 )] ;
 			w2->pos = stg5_ef11[i + 3].pos ;
 			w2->spd = stg5_ef11[i + 3].to ;
 			w2->dir = 1 ;
-			w2->master_w = w ;
+			w2->master_add = w ;
 		}
-		if( ( sw = Pull_work( w, 7, 2 ) ) == 0 ) return ;
-		sw->work_func = stg_ef_main ;
+		if( ( sw = Pull_work( w, 7, 2 ) ) == NULL ) return ;
+		sw->jmp_addr = stg_ef_main ;
 		sw->type = 14 ;
-		sw->sub_no = i ;
+		sw->id = i ;
 		sw->rot = stg5_vec[i + 1] ;
-		sw->master_w = w ;
+		sw->master_add = w ;
 		if( i != 2 ) sw->ef_w = w2 ;
 		for( j = 0 ; j < stg5_n12[i] ; j ++ ){
-			if( ( nw = Pull_work( sw, 7, 2 ) ) == 0 ) return ;
-			nw->work_func = stg_ef_main ;
+			if( ( nw = Pull_work( sw, 7, 2 ) ) == NULL ) return ;
+			nw->jmp_addr = stg_ef_main ;
 			nw->rate_x = stg5_ef12[i * 4 + j].no ;
 			nw->obj_no = nw->rate_x ;
 			nw->obj = stage_head->obj[OBJ_NO( nw )] ;
 			nw->spd = stg5_ef12[i * 4 + j].to ;
 			nw->type = 12 ;
-			nw->sub_type = j ;
-			nw->sub_no = i ;
-			nw->obj_flag = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z | OBJ_FADE ;
+			nw->type0 = j ;
+			nw->id = i ;
+			nw->draw_type = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z | OBJ_FADE ;
 			nw->pos = stg5_pos12[i] ;
 			nw->acc = stg5_to12[i] ;
 			nw->rot = stg5_vec[i + 1] ;
 			nw->col = stg5_col[i + 1] ;
-			nw->master_w = sw ;
+			nw->master_add = sw ;
 		}
 	}
 }
@@ -1462,18 +1462,18 @@ static void st05_03_pull_sub( PLAYER_WORK *ew )
 	int i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( nw = Pull_work( 0, 7, 1 ) ) == 0 ) return ;
-		nw->work_func = stg_ef_main ;
+		if( ( nw = Pull_work( NULL, 7, 1 ) ) == NULL ) return ;
+		nw->jmp_addr = stg_ef_main ;
 		nw->rate_x = i + 107 ;
 		nw->obj_no = nw->rate_x ;
 		nw->obj = stage_head->obj[OBJ_NO( nw )] ;
 		nw->timer0 = 0 ;
-		nw->sub_type = i ;
-		nw->obj_flag = OBJ_POS ;
+		nw->type0 = i ;
+		nw->draw_type = OBJ_POS ;
 		nw->type = 16 ;
 		nw->pos = stg5_ef16[i].pos ;
 		nw->spd = stg5_ef16[i].to ;
-		nw->master_w = ew ;
+		nw->master_add = ew ;
 		nw->timer0 = i * 40 + 300 ;
 		nw->routine_2 = ( Sint16 )( i * 40 ) + 60 ;	/* the same product as timer0's */
 	}
@@ -1488,30 +1488,30 @@ static void st05_10_pull_sub( void )
 	PLAYER_WORK *w, *nw ;
 	int i ;
 
-	if( ( w = Pull_work( 0, 7, 1 ) ) == 0 ) return ;
-	w->work_func = stg_ef_main ;
+	if( ( w = Pull_work( NULL, 7, 1 ) ) == NULL ) return ;
+	w->jmp_addr = stg_ef_main ;
 	w->rate_x = 109 ;
 	w->obj_no = w->rate_x ;
 	w->obj = stage_head->obj[OBJ_NO( w )] ;
 	w->timer0 = 0 ;
-	w->obj_flag = OBJ_POS | OBJ_ROT_X ;
+	w->draw_type = OBJ_POS | OBJ_ROT_X ;
 	w->type = 17 ;
 	w->pos = stg5_vec[4] ;
 	w->spd = w->pos ;
 	w->pos.y += 30.0f ;
 	w->rot.x = 1.0f ;
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( nw = Pull_work( 0, 7, 1 ) ) == 0 ) return ;
-		nw->work_func = stg_ef_main ;
+		if( ( nw = Pull_work( NULL, 7, 1 ) ) == NULL ) return ;
+		nw->jmp_addr = stg_ef_main ;
 		nw->rate_x = i * 4 + 110 ;
 		nw->obj_no = nw->rate_x ;
 		nw->obj = stage_head->obj[OBJ_NO( nw )] ;
 		nw->timer0 = 0 ;
-		nw->sub_type = i ;
-		nw->obj_flag = OBJ_POS | OBJ_ROT_X | OBJ_BASE_MTX ;
+		nw->type0 = i ;
+		nw->draw_type = OBJ_POS | OBJ_ROT_X | OBJ_BASE_MTX ;
 		nw->type = 18 ;
 		nw->pos = stg5_vec[0] ;
-		nw->master_w = w ;
+		nw->master_add = w ;
 		nw->base_mtx = &w->obj_mtx ;
 		nw->timer0 = i * 40 + 300 ;
 		nw->dir = i ;

@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	kick2_no ;	/* 3c4: the heavy kick's second kick, an animation */
 	Uint8	kick2_sw ;	/* 3c5: the button that gives it, while it is held */
@@ -13,6 +13,6 @@ typedef struct {
 	Uint8	haki_level ;	/* 3c8: the Haki Kyaku's strength, kept */
 	Uint8	miss_timer ;	/* 3c9: set to 30 as the Houou Kyaku misses */
 } PL15_LOCAL ;
-#define	PL15_LW( w )	( ( PL15_LOCAL * )( w )->tlocal )
+#define	PL15_LW( w )	( ( PL15_LOCAL * )( w )->local_work )
 
 #endif

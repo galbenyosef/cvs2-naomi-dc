@@ -36,32 +36,32 @@ static const VEC3 title_cam_tbl[4] = {
 void TitleLogoDispInit( void )
 {
 	screen_init() ;
-	back_color_set( 1 ) ;
+	bg_set( 1 ) ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
 	fog_init( 0 ) ;
 	scene_load( SCENE_OPENING_6 ) ;
 	dm15_00_set() ;
-	cam_work[CAM_TURN].eye = title_cam_tbl[0] ;
-	cam_work[CAM_TURN].target = title_cam_tbl[1] ;
-	cam_work[CAM_TURN].fov = 55.0f ;
-	cam_work[CAM_TURN].shift_y = 0.0f ;
-	cam_work[CAM_TURN].roll = 0 ;
-	cam_work[CAM_TURN].eye.x *= 10.0f ;
-	cam_work[CAM_TURN].eye.y *= 10.0f ;
-	cam_work[CAM_TURN].eye.z *= 10.0f ;
-	cam_work[CAM_TURN].target.x *= 10.0f ;
-	cam_work[CAM_TURN].target.y *= 10.0f ;
-	cam_work[CAM_TURN].target.z *= 10.0f ;
-	cam_work[CAM_FLAT].eye = title_cam_tbl[2] ;
-	cam_work[CAM_FLAT].target = title_cam_tbl[3] ;
-	cam_work[CAM_FLAT].fov = 90.0f ;
-	cam_work[CAM_FLAT].shift_y = 0.0f ;
-	cam_work[CAM_FLAT].roll = 0 ;
-	Sys->routine_0 = 0 ;
-	Sys->routine_1 = 0 ;
-	cam_work[CAM_FLAT].timer = 0 ;
+	cam_w[CAM_TURN].pos = title_cam_tbl[0] ;
+	cam_w[CAM_TURN].tar = title_cam_tbl[1] ;
+	cam_w[CAM_TURN].ang = 55.0f ;
+	cam_w[CAM_TURN].shift_y = 0.0f ;
+	cam_w[CAM_TURN].roll = 0 ;
+	cam_w[CAM_TURN].pos.x *= 10.0f ;
+	cam_w[CAM_TURN].pos.y *= 10.0f ;
+	cam_w[CAM_TURN].pos.z *= 10.0f ;
+	cam_w[CAM_TURN].tar.x *= 10.0f ;
+	cam_w[CAM_TURN].tar.y *= 10.0f ;
+	cam_w[CAM_TURN].tar.z *= 10.0f ;
+	cam_w[CAM_FLAT].pos = title_cam_tbl[2] ;
+	cam_w[CAM_FLAT].tar = title_cam_tbl[3] ;
+	cam_w[CAM_FLAT].ang = 90.0f ;
+	cam_w[CAM_FLAT].shift_y = 0.0f ;
+	cam_w[CAM_FLAT].roll = 0 ;
+	Sys->r_no_3 = 0 ;
+	Sys->r_no_4 = 0 ;
+	cam_w[CAM_FLAT].timer0 = 0 ;
 }
 
 /*==============================================================*/
@@ -69,10 +69,10 @@ void TitleLogoDispInit( void )
 /*==============================================================*/
 void TitleLogoCamMove( void )
 {
-	cam_work[CAM_TURN].bob.x += 0.6f ;
-	if( cam_work[CAM_TURN].bob.x >= 360.0f ) cam_work[CAM_TURN].bob.x -= 360.0f ;
-	cam_work[CAM_TURN].eye.y = nlCos( DEG_ANG( cam_work[CAM_TURN].bob.x ) ) * 250.0f + 860.0f ;
-	cam_work[CAM_TURN].eye.y *= 10.0f ;
+	cam_w[CAM_TURN].bob.x += 0.6f ;
+	if( cam_w[CAM_TURN].bob.x >= 360.0f ) cam_w[CAM_TURN].bob.x -= 360.0f ;
+	cam_w[CAM_TURN].pos.y = nlCos( DEG_ANG( cam_w[CAM_TURN].bob.x ) ) * 250.0f + 860.0f ;
+	cam_w[CAM_TURN].pos.y *= 10.0f ;
 }
 
 /*==============================================================*/
@@ -98,18 +98,18 @@ static void dm15_00_set( void )
 	p = tbl ;
 	for( i = 0 ; i < 8 ; i ++ ){
 		if( p[7] == 0 ){
-			if( ( w = Pull_work( 0, CAM_FLAT, 1 ) ) == 0 ) return ;
+			if( ( w = Pull_work( NULL, CAM_FLAT, 1 ) ) == NULL ) return ;
 		} else {
-			if( ( w = Pull_work( 0, CAM_TURN, 1 ) ) == 0 ) return ;
+			if( ( w = Pull_work( NULL, CAM_TURN, 1 ) ) == NULL ) return ;
 		}
-		w->work_func = dm15_00_00 ;
+		w->jmp_addr = dm15_00_00 ;
 		/* a model's bytes: dir its model, type its routine and place */
 		w->dir = *p ++ ;
 		w->obj_no = w->dir ;
 		w->obj = scene_head->obj[w->dir] ;
 		w->type = *p ++ ;
-		w->sub_type = *p ++ ;
-		w->sub_no = *p ++ ;
+		w->type0 = *p ++ ;
+		w->id = *p ++ ;
 		w->pl_type = *p ++ ;
 		w->rate_x = *p ++ ;
 		w->rate_y = *p ++ ;
@@ -168,15 +168,15 @@ static void dm15_00_00( PLAYER_WORK *w )
 			w->col.r = title_tone_key[0].val.x ;
 			w->col.g = title_tone_key[0].val.y ;
 			w->col.b = title_tone_key[0].val.z ;
-			w->obj_flag |= OBJ_POS | OBJ_FADE ;
+			w->draw_type |= OBJ_POS | OBJ_FADE ;
 			w->timer0 = 0 ;
 			w->scroll_u = 0.0f ;
 			w->scroll_v = 0.0f ;
-			w->obj_flag |= OBJ_UV_SCROLL ;
+			w->draw_type |= OBJ_UV_SCROLL ;
 			w->scale.x = 10.0f ;
 			w->scale.y = 10.0f ;
 			w->scale.z = 10.0f ;
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_SCALE ;
 			w->pos.x *= 10.0f ;
 			w->pos.y *= 10.0f ;
 			w->pos.z *= 10.0f ;
@@ -185,36 +185,36 @@ static void dm15_00_00( PLAYER_WORK *w )
 			break ;
 		case 2:
 			w->pos = title_pos_tbl[w->type] ;
-			w->obj_flag |= OBJ_POS ;
-			w->obj_flag |= OBJ_TRNSL ;
+			w->draw_type |= OBJ_POS ;
+			w->draw_type |= OBJ_TRNSL ;
 			w->col.a = title_alpha_key[0].val ;
 			w->timer0 = 0 ;
 			w->scale.x = 10.0f ;
 			w->scale.y = 10.0f ;
 			w->scale.z = 10.0f ;
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_SCALE ;
 			w->pos.x *= 10.0f ;
 			w->pos.y *= 10.0f ;
 			w->pos.z *= 10.0f ;
 			break ;
 		case 4:
 			w->pos = title_pos_tbl[w->type] ;
-			if( Sys->country != 0 ){
+			if( Sys->country_flag != 0 ){
 				w->pos.x = 34.0f ;
 				w->pos.y = -74.25f ;
 			}
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_POS ;
 			if( w->rate_gx ){
 				w->scale.x = 10.0f ;
 				w->scale.y = 10.0f ;
 				w->scale.z = 10.0f ;
-				w->obj_flag |= OBJ_SCALE ;
+				w->draw_type |= OBJ_SCALE ;
 				w->pos.x *= 10.0f ;
 				w->pos.y *= 10.0f ;
 				w->pos.z *= 10.0f ;
 			}
 			if( w->obj_no == 6 ){
-				if( Sys->country != 0 ){
+				if( Sys->country_flag != 0 ){
 					w->obj_no = 7 ;
 					w->obj = scene_head->obj[7] ;
 				}
@@ -222,63 +222,63 @@ static void dm15_00_00( PLAYER_WORK *w )
 			break ;
 		case 6:
 			w->pos = title_pos_tbl[w->type] ;
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_POS ;
 			if( w->rate_gx ){
 				w->scale.x = 10.0f ;
 				w->scale.y = 10.0f ;
 				w->scale.z = 10.0f ;
-				w->obj_flag |= OBJ_SCALE ;
+				w->draw_type |= OBJ_SCALE ;
 				w->pos.x *= 10.0f ;
 				w->pos.y *= 10.0f ;
 				w->pos.z *= 10.0f ;
 			}
 			if( w->obj_no == 4 ){
-				if( Sys->country != 0 ){
+				if( Sys->country_flag != 0 ){
 					w->obj_no = 3 ;
 					w->obj = scene_head->obj[3] ;
 				}
 			}
-			w->trnsl_src = 1 ;
-			w->trnsl_dst = 1 ;
+			w->src_mode = 1 ;
+			w->dst_mode = 1 ;
 			w->col.r = 0.99f ;
 			w->col.g = 0.99f ;
 			w->col.b = 0.99f ;
-			w->obj_flag |= OBJ_TRNSL_MODE | OBJ_FADE ;
+			w->draw_type |= OBJ_TRNSL_MODE | OBJ_FADE ;
 			w->timer0 = 48 ;
 			break ;
 		case 7:
 			w->pos = title_pos_tbl[w->type] ;
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_POS ;
 			if( w->rate_gx ){
 				w->scale.x = 10.0f ;
 				w->scale.y = 10.0f ;
 				w->scale.z = 10.0f ;
-				w->obj_flag |= OBJ_SCALE ;
+				w->draw_type |= OBJ_SCALE ;
 				w->pos.x *= 10.0f ;
 				w->pos.y *= 10.0f ;
 				w->pos.z *= 10.0f ;
 			}
-			w->trnsl_src = 1 ;
-			w->trnsl_dst = 1 ;
+			w->src_mode = 1 ;
+			w->dst_mode = 1 ;
 			w->col.r = 0.99f ;
 			w->col.g = 0.99f ;
 			w->col.b = 0.99f ;
-			w->obj_flag |= OBJ_TRNSL_MODE | OBJ_FADE ;
+			w->draw_type |= OBJ_TRNSL_MODE | OBJ_FADE ;
 			break ;
 		case 5:
-			if( Sys->country != 0 ){
-				w->disp_flag = 0 ;
+			if( Sys->country_flag != 0 ){
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
 		default:
 			w->pos = title_pos_tbl[w->type] ;
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_POS ;
 			if( w->rate_gx ){
 				w->scale.x = 10.0f ;
 				w->scale.y = 10.0f ;
 				w->scale.z = 10.0f ;
-				w->obj_flag |= OBJ_SCALE ;
+				w->draw_type |= OBJ_SCALE ;
 				w->pos.x *= 10.0f ;
 				w->pos.y *= 10.0f ;
 				w->pos.z *= 10.0f ;
@@ -287,10 +287,10 @@ static void dm15_00_00( PLAYER_WORK *w )
 		}
 		if( w->rate_gx ){
 			w->rot.y = 360.0f ;
-			w->obj_flag |= OBJ_ROT_Y ;
+			w->draw_type |= OBJ_ROT_Y ;
 		}
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		break ;
 	case 1:
 		switch( w->type ){

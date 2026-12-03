@@ -91,7 +91,7 @@ void com_data_init( void )
 	font_w->line[1] = font_w->line[0] ;
 	font_w->char_size[1] = font_w->char_size[0] ;
 	font_w->data[1] = font_w->data[0] ;
-	sprite_keep_flag = 0 ;
+	FontON = 0 ;
 }
 
 /*==============================================================*/
@@ -113,7 +113,7 @@ static void font_data_set( Uint8 *adrs, int type, int no )
 /****************************************************************/
 void nfInit( int mode )
 {
-	sprite_keep_flag = 1 ;
+	FontON = 1 ;
 	switch( mode ){
 	case 0 :
 		font_w->unk_14b4 = 0.9f ;
@@ -129,7 +129,7 @@ void nfInit( int mode )
 		font_w->unk_14b4 = 11.91f ;
 		font_w->max = FONT_MAX ;
 		font_w->zoom = 1.2f ;
-		sprite_keep_flag = 2 ;
+		FontON = 2 ;
 		break ;
 	case 3 :
 		break ;
@@ -288,7 +288,7 @@ int font_free_get( void )
 /****************************************************************/
 int font_mode2_ck( void )
 {
-	return sprite_keep_flag == 2 ? 1 : 0 ;
+	return FontON == 2 ? 1 : 0 ;
 }
 
 /****************************************************************/

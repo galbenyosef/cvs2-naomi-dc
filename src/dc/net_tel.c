@@ -9,21 +9,21 @@ extern void *memset( void *s, int c, unsigned long n ) ;
 extern char *strcpy( char *s1, const char *s2 ) ;
 extern unsigned long strlen( const char *s ) ;
 
-extern void net_wk_obj_set( PLAYER_WORK *w, Sint16 no ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
-extern Sint8 net_sel_move( Uint8 *p, Uint8 a, int b ) ;	/* a choice moved by the keys */
+extern void tk_eff_change( PLAYER_WORK *w, Sint16 no ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
+extern Sint8 tk_lever_ck( Uint8 *p, Uint8 a, int b ) ;	/* a choice moved by the keys */
 extern void tk_bg_set( void ) ;
-extern Sint16 net_trg_ck( int key ) ;
+extern Sint16 tk_sw_on_ck( int key ) ;
 extern void net_kbd_read( void ) ;
-extern void net_wk_kill( void ) ;
+extern void Dcon_Work_Init( void ) ;
 extern void Sound_Heart_SYSTEM( int a, int b ) ;
-extern void kb_open( int x, int y, char *str, int max, int kind ) ;
-extern Sint32 kb_main( void ) ;
-extern void net_sw_read( void ) ;
+extern void kb_input_init( int x, int y, char *str, int max, int kind ) ;
+extern Sint32 kb_input_sub( void ) ;
+extern void tk_sw_set( void ) ;
 extern void pdKbdInit( void ) ;
-extern void card_init2( void ) ;
-extern int card_net_auto( Sint8 slot, Sint8 port ) ;
+extern void netfile_save_sub_init( void ) ;
+extern int netfile_save_sub( Sint8 slot, Sint8 port ) ;
 extern void font_zoom_set( Float x, Float y ) ;
 
 static char net_outside_buf[5] ;	/* the outside line's number, typed */
@@ -56,14 +56,14 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 	switch( file->routine_0 ){
 	case 0 :
 		file->routine_0 ++ ;
-		net_wk_kill() ;
+		Dcon_Work_Init() ;
 		pdKbdInit() ;
 		memset( net_outside_buf, 0, 5 ) ;
 		memcpy( net_outside_buf, net_outside_no, 5 ) ;
 		file->ans_no = net_dial_type ;
 		file->outside_ans = ( net_outside_flag + 1 ) & 1 ;
 		file->timer = 20 ;
-		fade_set( -1, 20, 0 ) ;
+		screen_fade_set( -1, 20, SCREEN_FADE_IN ) ;
 		tk_bg_set() ;
 		tk_eff_set( 3, 22, net_wk_stand ) ;
 		w = tk_eff_set( 5, 23, net_wk_stand ) ;
@@ -87,7 +87,7 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 		w->pos.z = 0.2f ;
 		break ;
 	case 1 :
-		net_sw_read() ;
+		tk_sw_set() ;
 		net_kbd_read() ;
 		switch( file->routine_1 ){
 		case 0 :
@@ -97,14 +97,14 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 		case 1 :	/* the list */
 			switch( file->routine_2 ){
 			case 0 :
-				net_sel_move( &file->list_no, 2, SEL_UD_STOP ) ;
-				if( net_trg_ck( 0x1010 ) ){
+				tk_lever_ck( &file->list_no, 2, SEL_UD_STOP ) ;
+				if( tk_sw_on_ck( 0x1010 ) ){
 					Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 					file->routine_2 ++ ;
 					file->timer = 16 ;
 					file->mes_no = 1 ;
 				}
-				else if( net_trg_ck( KEY_MK ) ){
+				else if( tk_sw_on_ck( KEY_MK ) ){
 					Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 					file->routine_0 = 3 ;
 					file->routine_1 = 0 ;
@@ -144,14 +144,14 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 		case 2 :	/* a setting's choice */
 			switch( file->routine_2 ){
 			case 0 :
-				net_sel_move( &file->sel_no, 1, SEL_LR_STOP ) ;
-				if( net_trg_ck( 0x1010 ) ){
+				tk_lever_ck( &file->sel_no, 1, SEL_LR_STOP ) ;
+				if( tk_sw_on_ck( 0x1010 ) ){
 					Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 					file->routine_2 ++ ;
 					file->timer = 16 ;
 					file->disp_kind = 1 ;
 				}
-				else if( net_trg_ck( KEY_MK ) ){
+				else if( tk_sw_on_ck( KEY_MK ) ){
 					Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 					file->disp_page = 0 ;
 					file->routine_0 = 1 ;
@@ -171,8 +171,8 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 				else file->outside_ans = file->sel_no ;
 				if( file->list_no == 1 && !file->sel_no ){
 					file->routine_2 ++ ;
-					kb_open( 0, 0, net_outside_buf, 4, 7 ) ;
-					kb_main() ;
+					kb_input_init( 0, 0, net_outside_buf, 4, 7 ) ;
+					kb_input_sub() ;
 				}
 				else {
 					file->disp_page = 0 ;
@@ -182,7 +182,7 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 				}
 				break ;
 			case 3 :	/* the outside line's number typed */
-				ret = kb_main() ;
+				ret = kb_input_sub() ;
 				if( ret == 1 ){
 					file->disp_page = 0 ;
 					file->routine_1 = 1 ;
@@ -211,14 +211,14 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 			}
 			else {
 				file->routine_1 ++ ;
-				card_init2() ;
-				memcpy( card_outside_no, net_outside_buf, 5 ) ;
-				card_dial_type = file->ans_no ;
-				card_outside_flag = ( file->outside_ans + 1 ) & 1 ;
+				netfile_save_sub_init() ;
+				memcpy( CS_outside_number, net_outside_buf, 5 ) ;
+				CS_tone_pulse = file->ans_no ;
+				CS_outside_flag = ( file->outside_ans + 1 ) & 1 ;
 			}
 			break ;
 		case 1 :
-			if( !( ret = card_net_auto( net_sys_port, net_sys_slot ) ) ) break ;
+			if( !( ret = netfile_save_sub( net_sys_port, net_sys_slot ) ) ) break ;
 			file->routine_1 ++ ;
 			if( ret < 0 ) break ;
 			memcpy( net_outside_no, net_outside_buf, 5 ) ;
@@ -228,12 +228,12 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 		case 2 :
 			file->routine_1 ++ ;
 			file->timer = 20 ;
-			fade_set( -1, 20, 1 ) ;
+			screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		case 3 :
 			if( -- file->timer ) break ;
 			file->routine_1 ++ ;
-			net_wk_kill() ;
+			Dcon_Work_Init() ;
 		case 4 :
 			return 0 ;
 		}
@@ -243,12 +243,12 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 		case 0 :
 			file->routine_1 = 1 ;
 			file->timer = 20 ;
-			fade_set( -1, 20, 1 ) ;
+			screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		case 1 :
 			if( -- file->timer ) break ;
 			file->routine_1 = 2 ;
-			net_wk_kill() ;
+			Dcon_Work_Init() ;
 		case 2 :
 			return -2 ;
 		}
@@ -282,17 +282,17 @@ void net_tel_value( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1 :
 		if( !w->type ){
 			if( w->timer0 != file->ans_no ){
 				w->timer0 = file->ans_no ;
-				net_wk_obj_set( w, file->ans_no + 30 ) ;
+				tk_eff_change( w, file->ans_no + 30 ) ;
 			}
 		}
 		else if( w->timer0 != file->outside_ans ){
 			w->timer0 = file->outside_ans ;
-			net_wk_obj_set( w, file->outside_ans + 32 ) ;
+			tk_eff_change( w, file->outside_ans + 32 ) ;
 		}
 		break ;
 	case 2 :
@@ -310,9 +310,9 @@ void tk_eff_cursor( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0 :
 		w->routine_0 ++ ;
-		if( !w->type ) w->disp_flag = 1 ;
+		if( !w->type ) w->in_screen = 1 ;
 		else {
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 			w->timer0 = file->disp_page ;
 		}
 	case 1 :
@@ -321,21 +321,21 @@ void tk_eff_cursor( PLAYER_WORK *w )
 			w->pos.y = list_pos[file->list_no * 2 + 1] ;
 		}
 		else {
-			if( file->disp_page ) w->disp_flag = 1 ;
-			else w->disp_flag = 0 ;
+			if( file->disp_page ) w->in_screen = 1 ;
+			else w->in_screen = 0 ;
 			if( w->timer0 != file->disp_page ){
 				w->timer0 = file->disp_page ;
-				net_wk_obj_set( w, file->list_no + 28 ) ;
+				tk_eff_change( w, file->list_no + 28 ) ;
 			}
 			w->pos.x = choice_pos[file->list_no * 2 + file->sel_no] ;
 			w->pos.y = choice_pos[file->list_no + 4] ;
 		}
 		if( ( file->mes_no && !w->type ) || ( file->disp_kind && w->type ) ) w->routine_0 ++ ;
-		else net_blink( w ) ;
+		else tk_bright_sub( w ) ;
 		break ;
 	case 2 :
 		if( ( !file->mes_no && !w->type ) || ( !file->disp_kind && w->type ) ) w->routine_0 = 1 ;
-		else net_flash( w ) ;
+		else tk_kettei_sub( w ) ;
 		break ;
 	}
 }

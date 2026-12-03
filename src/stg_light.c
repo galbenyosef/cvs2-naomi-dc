@@ -32,18 +32,18 @@ NLCOLOR light_amb_tbl[6] = {
 /****************************************************************/
 /*			The stage's light									*/
 /****************************************************************/
-void stg_light_set( void )
+void light_set_stage( void )
 {
 	int no ;
 
 	no = 0 ;
-	if( stage_no == 2 ) no = 2 ;
-	if( stage_no == 4 ){
-		if( Sys->round_no == 0 ) no = 3 ;
-		if( Sys->round_no >= 1 ) no = 4 ;
+	if( stage_type == 2 ) no = 2 ;
+	if( stage_type == 4 ){
+		if( Sys->round == 0 ) no = 3 ;
+		if( Sys->round >= 1 ) no = 4 ;
 	}
-	if( stage_no == 7 ){
-		if( Sys->round_no >= 2 ) no = 5 ;
+	if( stage_type == 7 ){
+		if( Sys->round >= 2 ) no = 5 ;
 	}
 	light_set( no ) ;
 }

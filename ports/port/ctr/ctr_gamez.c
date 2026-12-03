@@ -18,8 +18,8 @@
 #define EVENTS 10
 
 static const char* const fixed_names[GZ_MOVE_LIST] = {
-    "System_Main", "GameTrans", "SysTrans2", "load_main", "sound_vsync", "key_repeat", "vms_check", "col_send",
-    "GameMainMove", "all_work_move", "pl_work_move", "scr_move", "stage_frame", "pl_hit_work_set", "bg_move", "fog_init",
+    "System_Main", "GameTrans", "SysTrans2", "load_main", "sound_vsync", "CS_key_repeat", "vms_check", "col_send",
+    "GameMainMove", "all_work_move", "pl_work_move", "ScrollMainMove", "stage_frame", "pl_hit_work_set", "bg_move", "fog_init",
     "hit_ck0", "vs_sys_move", "flash_move", "disp_prio_clr", "pl_work_disp", "game_disp", "sprite_disp",
     "sprite_tex_set", "lz_unpack",
 };
@@ -91,7 +91,7 @@ static int event_index(PerfCounterRegister reg) {
 
 static const char* zone_name(int z, char* buf) {
     if (z >= GZ_DISP_LIST) {
-        sprintf(buf, "work_list_disp %d", z - GZ_DISP_LIST);
+        sprintf(buf, "Work_trans %d", z - GZ_DISP_LIST);
     } else if (z >= GZ_MOVE_LIST) {
         sprintf(buf, "Work_move %d", z - GZ_MOVE_LIST);
     } else {

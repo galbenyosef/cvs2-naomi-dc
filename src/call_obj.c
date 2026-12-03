@@ -43,7 +43,7 @@ typedef struct CALL_PIECE2 {
 } CALL_PIECE2 ;
 
 static void dm09_00_0000( PLAYER_WORK *w ) ;
-static void call_obj1( PLAYER_WORK *w ) ;
+static void dm09_00_0001( PLAYER_WORK *w ) ;
 static void dm09_00_100( PLAYER_WORK *w ) ;
 static void dm09_00_0002( PLAYER_WORK *w ) ;
 static void dm09_00_0003( PLAYER_WORK *w ) ;
@@ -62,25 +62,25 @@ static void dm09_ko_cube_set( PLAYER_WORK *pw ) ;
 static void dm09_ko_etc_set( PLAYER_WORK *pw ) ;
 static void dm09_dko_etc_set( PLAYER_WORK *pw ) ;
 static void dm09_dt_cube_set( PLAYER_WORK *pw ) ;
-static void call_word3_no_set( PLAYER_WORK *pw, Uint8 no ) ;
+static void dt_etc_set( PLAYER_WORK *pw, Uint8 no ) ;
 static void dt_etc_set_sub( PLAYER_WORK *pw, Sint32 no ) ;
 
 VEC3 call_base_pos = { 0.0f, 0.0f, -5.0f } ;
-/* how long a kind 1 work is shown, by its sub_no */
-Sint16 call_obj1_time[] = { 85, 0 } ;
+/* how long a kind 1 work is shown, by its id */
+Sint16 dm09_timer_tbl[] = { 85, 0 } ;
 
 /****************************************************************/
 /*			A call's work, by its kind							*/
 /****************************************************************/
 void dm09_00_move( PLAYER_WORK *w )
 {
-	static void ( *call_obj_jmp[] )( PLAYER_WORK *w ) = {
-		dm09_00_0000, call_obj1, dm09_00_0002, dm09_00_0003, dm09_00_0004, dm09_00_0005, dm09_00_0005, dm09_00_0005,
+	static void ( *dm09_00_move_jp[] )( PLAYER_WORK *w ) = {
+		dm09_00_0000, dm09_00_0001, dm09_00_0002, dm09_00_0003, dm09_00_0004, dm09_00_0005, dm09_00_0005, dm09_00_0005,
 		dm09_00_0008, dm09_00_0008, dm09_00_0008, dm09_00_0011, dm09_00_0012, dm09_00_0013,
 	} ;
 
-	/* a call's bytes: type its routine (call_obj_jmp), sub_type its part's, sub_no its part's time, dir set when it fades by its colour, not its alpha */
-	call_obj_jmp[w->type]( w ) ;
+	/* a call's bytes: type its routine (dm09_00_move_jp), type0 its part's, id its part's time, dir set when it fades by its colour, not its alpha */
+	dm09_00_move_jp[w->type]( w ) ;
 }
 
 /* the round's call: its pieces and its number, or its final */
@@ -94,19 +94,19 @@ static void dm09_00_0000( PLAYER_WORK *w )
 		w->timer0 = 0 ;
 		round_common_set( w ) ;
 #ifdef TARGET_DC
-		if( Sys->home_mode == HOME_SURVIVAL || Sys->home_mode == HOME_TRAINING ){
+		if( Sys->cs_mode_flag == HOME_SURVIVAL || Sys->cs_mode_flag == HOME_TRAINING ){
 			CpSnd_na_vo_Req( 137, 8 ) ;
 			round_etc_set( w, 2 ) ;
 			return ;
 		}
 #endif
-		if( Sys->final_round ){
+		if( Sys->final_round_flag ){
 			CpSnd_na_vo_Req( 131, 8 ) ;
 			round_etc_set( w, 1 ) ;
 		} else {
-			n = ( pl_work[0].pl_type + pl_work[1].pl_type + stage_no + Sys->round_no ) % 3 ;
+			n = ( player_work[0].pl_type + player_work[1].pl_type + stage_type + Sys->round ) % 3 ;
 			CpSnd_na_vo_Req( 128 + n, 8 ) ;
-			if( Sys->round_no >= 10 ) round_etc_set( w, 2 ) ;
+			if( Sys->round >= 10 ) round_etc_set( w, 2 ) ;
 			else round_etc_set( w, 0 ) ;
 		}
 		break ;
@@ -120,11 +120,11 @@ static void dm09_00_0000( PLAYER_WORK *w )
 	}
 }
 
-static void call_obj1( PLAYER_WORK *w )
+static void dm09_00_0001( PLAYER_WORK *w )
 {
-	static void ( *call_obj1_jmp[] )( PLAYER_WORK *w ) = { dm09_00_100, } ;
+	static void ( *dm09_00_0001_jp[] )( PLAYER_WORK *w ) = { dm09_00_100, } ;
 
-	call_obj1_jmp[( Uint8 )w->sub_type]( w ) ;
+	dm09_00_0001_jp[( Uint8 )w->type0]( w ) ;
 }
 
 /* a model shown at its place for a time */
@@ -133,15 +133,15 @@ static void dm09_00_100( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->timer0 = call_obj1_time[w->sub_no] ;
-		w->obj_flag |= OBJ_POS ;
+		w->in_screen = 1 ;
+		w->timer0 = dm09_timer_tbl[w->id] ;
+		w->draw_type |= OBJ_POS ;
 		break ;
 	case 1:
 		w->timer0 -- ;
 		if( w->timer0 <= 0 ){
 			w->routine_0 ++ ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		}
 		w->pos.x = w->acc.x ;
 		w->pos.y = w->acc.y ;
@@ -172,7 +172,7 @@ static void dm09_00_0002( PLAYER_WORK *w )
 	}
 }
 
-/* a round's other ends, by sub_type */
+/* a round's other ends, by type0 */
 static void dm09_00_0003( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
@@ -180,7 +180,7 @@ static void dm09_00_0003( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		w->timer0 = 0 ;
 		w->timer1 = 900 ;
-		switch( ( Uint8 )w->sub_type ){
+		switch( ( Uint8 )w->type0 ){
 		case 0:
 			dt_etc_set_sub( w, 22 ) ;
 			dm09_dt_cube_set( w ) ;
@@ -212,31 +212,31 @@ static void dm09_00_0003( PLAYER_WORK *w )
 	}
 }
 
-/* a finish, by sub_type */
+/* a finish, by type0 */
 static void dm09_00_0004( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
 		w->timer0 = 0 ;
-		switch( ( Uint8 )w->sub_type ){
+		switch( ( Uint8 )w->type0 ){
 		case 0:
 			w->timer1 = 900 ;
-			switch( Sys->finish_type ){
+			switch( Sys->akebono_type ){
 			case 0:
 				CpSnd_cm_sd_Req( 133, 8 ) ;
 				CpSnd_cm_sd_Req( 104, 8 ) ;
-				w->timer2 = 0 ;
+				w->utimer = 0 ;
 				break ;
 			case 2:
-				w->timer2 = 15 ;
+				w->utimer = 15 ;
 				break ;
 			case 4:
 			case 5:
-				w->timer2 = 0 ;
+				w->utimer = 0 ;
 				break ;
 			default:
-				w->timer2 = 0 ;
+				w->utimer = 0 ;
 				CpSnd_cm_sd_Req( 133, 8 ) ;
 				break ;
 			}
@@ -253,20 +253,20 @@ static void dm09_00_0004( PLAYER_WORK *w )
 		case 2:
 			w->timer1 = 900 ;
 			dm09_dt_cube_set( w ) ;
-			call_word3_no_set( w, 1 ) ;
+			dt_etc_set( w, 1 ) ;
 			break ;
 		case 3:
 			w->timer1 = 900 ;
 			CpSnd_na_vo_Req( 136, 8 ) ;
 			dm09_dt_cube_set( w ) ;
-			call_word3_no_set( w, 0 ) ;
+			dt_etc_set( w, 0 ) ;
 			break ;
 		}
 		break ;
 	case 1:
-		if( Sys->finish_type == 2 && w->timer2 ){
-			w->timer2 -- ;
-			if( w->timer2 == 0 ) CpSnd_cm_sd_Req( 133, 8 ) ;
+		if( Sys->akebono_type == 2 && w->utimer ){
+			w->utimer -- ;
+			if( w->utimer == 0 ) CpSnd_cm_sd_Req( 133, 8 ) ;
 		}
 		w->timer0 ++ ;
 		if( w->timer0 >= w->timer1 ) w->routine_0 ++ ;
@@ -281,13 +281,13 @@ static void dm09_00_0004( PLAYER_WORK *w )
    then fades: its colour to black if dir is set, else to nothing */
 static void dm09_00_0005( PLAYER_WORK *w )
 {
-	PLAYER_WORK *pw = w->master_w ;
+	PLAYER_WORK *pw = w->master_add ;
 
 	switch( w->routine_0 ){
 	case 0:
 		if( pw->timer0 < w->timer0 ) break ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->timer0 = pw->timer0 ;
 		switch( w->type ){
 		case 5:
@@ -305,7 +305,7 @@ static void dm09_00_0005( PLAYER_WORK *w )
 		else dm09_pos_add( &w->pos, &w->spd, &w->acc ) ;
 		break ;
 	case 2:
-		if( pw->timer0 < w->timer2 ) break ;
+		if( pw->timer0 < w->utimer ) break ;
 		w->timer0 = 5 ;
 		w->routine_0 ++ ;
 		if( w->dir ){
@@ -313,7 +313,7 @@ static void dm09_00_0005( PLAYER_WORK *w )
 			w->spd.y = w->col.g / w->timer0 ;
 			w->spd.z = w->col.b / w->timer0 ;
 		} else {
-			w->obj_flag |= OBJ_TRNSL ;
+			w->draw_type |= OBJ_TRNSL ;
 			w->col.a = 1.0f ;
 			w->spd.x = w->col.a / w->timer0 ;
 		}
@@ -321,7 +321,7 @@ static void dm09_00_0005( PLAYER_WORK *w )
 		w->timer0 -- ;
 		if( w->timer0 <= 0 ){
 			w->routine_0 ++ ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		} else if( w->dir ){
 			w->col.r = w->col.r - w->spd.x ;
 			w->col.g = w->col.g - w->spd.y ;
@@ -339,15 +339,15 @@ static void dm09_00_0005( PLAYER_WORK *w )
 /* the same, a model that grows or shrinks to its size (kinds 8 to 10) */
 static void dm09_00_0008( PLAYER_WORK *w )
 {
-	PLAYER_WORK *pw = w->master_w ;
+	PLAYER_WORK *pw = w->master_add ;
 
 	switch( w->routine_0 ){
 	case 0:
 		if( pw->timer0 < w->timer0 ) break ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->timer0 = pw->timer0 ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		switch( w->type ){
 		case 8:
 			dm09_sp_calc_us( &w->spd, &w->acc, dm09_dist_calc( w->scale, w->acc ), w->timer1 - w->timer0 ) ;
@@ -364,7 +364,7 @@ static void dm09_00_0008( PLAYER_WORK *w )
 		else dm09_pos_add( &w->scale, &w->spd, &w->acc ) ;
 		break ;
 	case 2:
-		if( pw->timer0 < w->timer2 ) break ;
+		if( pw->timer0 < w->utimer ) break ;
 		w->routine_0 ++ ;
 		if( w->rate_x == 14 ) w->timer0 = 20 ;
 		else w->timer0 = 5 ;
@@ -373,7 +373,7 @@ static void dm09_00_0008( PLAYER_WORK *w )
 			w->spd.y = w->col.g / w->timer0 ;
 			w->spd.z = w->col.b / w->timer0 ;
 		} else {
-			w->obj_flag |= OBJ_TRNSL ;
+			w->draw_type |= OBJ_TRNSL ;
 			w->col.a = 1.0f ;
 			w->spd.x = w->col.a / w->timer0 ;
 		}
@@ -381,7 +381,7 @@ static void dm09_00_0008( PLAYER_WORK *w )
 		w->timer0 -- ;
 		if( w->timer0 <= 0 ){
 			w->routine_0 ++ ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		} else if( w->dir ){
 			w->col.r = w->col.r - w->spd.x ;
 			w->col.g = w->col.g - w->spd.y ;
@@ -399,22 +399,22 @@ static void dm09_00_0008( PLAYER_WORK *w )
 /* a see-through copy of a word that grows to its size, then on, wider, and fades */
 static void dm09_00_0011( PLAYER_WORK *w )
 {
-	PLAYER_WORK *pw = w->master_w ;
+	PLAYER_WORK *pw = w->master_add ;
 
 	switch( w->routine_0 ){
 	case 0:
 		if( pw->timer0 < w->timer0 ) break ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->timer0 = pw->timer0 ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		dm09_sp_calc_us( &w->spd, &w->acc, dm09_dist_calc( w->scale, w->acc ), w->timer1 - w->timer0 ) ;
 		w->col.a = 0.8f ;
 	case 1:
 		if( pw->timer0 >= w->timer1 ){
 			w->routine_0 ++ ;
 			w->spd.x = ( 2.5f - w->scale.x ) / 10.0f ;
-			if( Sys->final_round ) w->timer0 = 4 ;
+			if( Sys->final_round_flag ) w->timer0 = 4 ;
 			else w->timer0 = 8 ;
 			w->spd.z = w->col.a / w->timer0 ;
 		} else {
@@ -425,7 +425,7 @@ static void dm09_00_0011( PLAYER_WORK *w )
 	case 2:
 		if( pw->timer0 > 65 ){
 			w->routine_0 ++ ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		} else {
 			w->scale.x = w->scale.x + w->spd.x ;
 			w->timer0 -- ;
@@ -441,15 +441,15 @@ static void dm09_00_0011( PLAYER_WORK *w )
 
 static void dm09_00_0012( PLAYER_WORK *w )
 {
-	PLAYER_WORK *pw = w->master_w ;
+	PLAYER_WORK *pw = w->master_add ;
 
 	switch( w->routine_0 ){
 	case 0:
 		if( pw->timer0 < w->timer0 ) break ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->timer0 = pw->timer0 ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		dm09_sp_calc_us( &w->spd, &w->acc, dm09_dist_calc( w->scale, w->acc ), w->timer1 - w->timer0 ) ;
 		w->col.a = 0.8f ;
 	case 1:
@@ -466,7 +466,7 @@ static void dm09_00_0012( PLAYER_WORK *w )
 	case 2:
 		if( pw->timer0 > 45 ){
 			w->routine_0 ++ ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		} else {
 			w->scale.x = w->scale.x + w->spd.x ;
 			w->timer0 -- ;
@@ -483,15 +483,15 @@ static void dm09_00_0012( PLAYER_WORK *w )
 /* the same, taller */
 static void dm09_00_0013( PLAYER_WORK *w )
 {
-	PLAYER_WORK *pw = w->master_w ;
+	PLAYER_WORK *pw = w->master_add ;
 
 	switch( w->routine_0 ){
 	case 0:
 		if( pw->timer0 < w->timer0 ) break ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->timer0 = pw->timer0 ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		dm09_sp_calc_us( &w->spd, &w->acc, dm09_dist_calc( w->scale, w->acc ), w->timer1 - w->timer0 ) ;
 		w->col.a = 0.8f ;
 	case 1:
@@ -508,7 +508,7 @@ static void dm09_00_0013( PLAYER_WORK *w )
 	case 2:
 		if( pw->timer0 > 40 ){
 			w->routine_0 ++ ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 		} else {
 			w->scale.y = w->scale.y + w->spd.y ;
 			w->timer0 -- ;
@@ -588,15 +588,15 @@ void dm09_round_set( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
 	w->type = 0 ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = 0 ;
+	w->draw_type = 0 ;
 }
 
 /* its seven pieces */
@@ -615,22 +615,22 @@ static void round_common_set( PLAYER_WORK *pw )
 	Sint8 i ;
 
 	for( i = 0 ; i < sizeof( call_round_piece ) / sizeof( call_round_piece[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-		w->work_func = dm09_00_move ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+		w->jmp_addr = dm09_00_move ;
+		w->in_screen = 0 ;
 		w->type = call_round_piece[i].kind ;
 		w->rate_x = call_round_piece[i].obj ;
 		w->timer0 = call_round_piece[i].start ;
 		w->timer1 = call_round_piece[i].end ;
 		w->pos = call_round_piece[i].pos ;
 		w->acc = call_round_piece[i].to ;
-		w->sub_no = i ;
+		w->id = i ;
 		w->dir = 0 ;
-		w->obj_flag = OBJ_POS ;
+		w->draw_type = OBJ_POS ;
 		w->obj_no = w->rate_x ;
 		w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-		w->master_w = pw ;
-		w->timer2 = 120 ;
+		w->master_add = pw ;
+		w->utimer = 120 ;
 	}
 }
 
@@ -639,7 +639,7 @@ static void round_common_set( PLAYER_WORK *pw )
 static void round_etc_set( PLAYER_WORK *pw, Uint8 no )
 {
 	round_etc_set_sub( pw, no + 10 ) ;
-	if( !no ) round_etc_set_sub( pw, Sys->round_no + 1 ) ;
+	if( !no ) round_etc_set_sub( pw, Sys->round + 1 ) ;
 }
 
 /* a word: the word, which grows into its size, its black shadow, and a see-through copy */
@@ -652,9 +652,9 @@ static void round_etc_set_sub( PLAYER_WORK *pw, Sint32 no )
 	} ;
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->type = 10 ;
 	w->rate_x = no ;
 	w->timer0 = 35 ;
@@ -662,35 +662,35 @@ static void round_etc_set_sub( PLAYER_WORK *pw, Sint32 no )
 	w->pos = call_word_pos[0] ;
 	w->scale = call_word_pos[1] ;
 	w->acc = call_word_pos[2] ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = OBJ_POS ;
+	w->draw_type = OBJ_POS ;
 	w->obj_no = w->rate_x ;
 	w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-	w->master_w = pw ;
-	w->timer2 = 95 ;
+	w->master_add = pw ;
+	w->utimer = 95 ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->type = 5 ;
 	w->rate_x = no ;
 	w->timer0 = 60 ;
 	w->timer1 = 61 ;
 	w->pos = call_word_pos[3] ;
 	w->acc = w->pos ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
 	w->col.r = w->col.g = w->col.b = 0.0f ;
-	w->obj_flag = OBJ_POS | OBJ_FADE ;
+	w->draw_type = OBJ_POS | OBJ_FADE ;
 	w->obj_no = w->rate_x ;
 	w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-	w->master_w = pw ;
-	w->timer2 = 95 ;
+	w->master_add = pw ;
+	w->utimer = 95 ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->type = 11 ;
 	w->rate_x = no ;
 	w->timer0 = 35 ;
@@ -698,14 +698,14 @@ static void round_etc_set_sub( PLAYER_WORK *pw, Sint32 no )
 	w->pos = call_word_pos[4] ;
 	w->scale = call_word_pos[5] ;
 	w->acc = call_word_pos[6] ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
+	w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
 	w->obj_no = w->rate_x ;
 	w->obj = common_head->obj[( Sint16 )w->rate_x] ;
 	w->col.a = 1.0f ;
-	w->master_w = pw ;
-	w->timer2 = 90 ;
+	w->master_add = pw ;
+	w->utimer = 90 ;
 }
 
 /****************************************************************/
@@ -715,15 +715,15 @@ void dm09_fight_set( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
 	w->type = 2 ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = 0 ;
+	w->draw_type = 0 ;
 }
 
 /* its word, its black shadow and its see-through copy */
@@ -738,33 +738,33 @@ static void fight_common_set( PLAYER_WORK *pw )
 	Sint8 i ;
 
 	for( i = 0 ; i < sizeof( call_fight_piece ) / sizeof( call_fight_piece[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-		w->work_func = dm09_00_move ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+		w->jmp_addr = dm09_00_move ;
+		w->in_screen = 0 ;
 		w->type = call_fight_piece[i].kind ;
 		w->rate_x = call_fight_piece[i].obj ;
 		w->timer0 = call_fight_piece[i].start ;
 		w->timer1 = call_fight_piece[i].end ;
 		w->pos = call_fight_piece[i].pos ;
 		w->acc = call_fight_piece[i].to ;
-		w->sub_no = 0 ;
+		w->id = 0 ;
 		w->dir = 0 ;
 		w->obj_no = w->rate_x ;
 		w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-		w->master_w = pw ;
+		w->master_add = pw ;
 		switch( i ){
 		case 0:
-			w->timer2 = 20 ;
-			w->obj_flag = OBJ_POS ;
+			w->utimer = 20 ;
+			w->draw_type = OBJ_POS ;
 			break ;
 		case 1:
-			w->obj_flag = OBJ_POS | OBJ_FADE ;
+			w->draw_type = OBJ_POS | OBJ_FADE ;
 			w->col.r = w->col.g = w->col.b = 0.0f ;
-			w->timer2 = 15 ;
+			w->utimer = 15 ;
 			break ;
 		case 2:
-			w->timer2 = 25 ;
-			w->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
+			w->utimer = 25 ;
+			w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
 			w->scale.x = 1.0f ;
 			w->scale.y = 1.0f ;
 			w->scale.z = 0.0f ;
@@ -778,25 +778,25 @@ static void fight_common_set( PLAYER_WORK *pw )
 }
 
 /****************************************************************/
-/*			A finish's call, by its kind (Sys->finish_type)			*/
+/*			A finish's call, by its kind (Sys->akebono_type)			*/
 /****************************************************************/
 void call_finish_set( Sint8 no )
 {
 	PLAYER_WORK *w ;
 
-	if( Sys->finish_type == 1 ) return ;
-	if( Sys->finish_type == 4 ) return ;
-	if( Sys->finish_type == 5 ) return ;
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( Sys->akebono_type == 1 ) return ;
+	if( Sys->akebono_type == 4 ) return ;
+	if( Sys->akebono_type == 5 ) return ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
 	w->type = 4 ;
-	w->sub_type = no ;
-	w->sub_no = 0 ;
+	w->type0 = no ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = 0 ;
+	w->draw_type = 0 ;
 }
 
 /****************************************************************/
@@ -806,80 +806,80 @@ void call_end0_set( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
 	w->type = 3 ;
-	w->sub_type = 0 ;
-	w->sub_no = 0 ;
+	w->type0 = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = 0 ;
+	w->draw_type = 0 ;
 }
 
 void call_end1_set( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
 	w->type = 3 ;
-	w->sub_type = 1 ;
-	w->sub_no = 0 ;
+	w->type0 = 1 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = 0 ;
+	w->draw_type = 0 ;
 }
 
 void call_end2_set( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
 	w->type = 3 ;
-	w->sub_type = 2 ;
-	w->sub_no = 0 ;
+	w->type0 = 2 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = 0 ;
+	w->draw_type = 0 ;
 }
 
 void call_end3_set( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
 	w->type = 3 ;
-	w->sub_type = 3 ;
-	w->sub_no = 0 ;
+	w->type0 = 3 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = 0 ;
+	w->draw_type = 0 ;
 }
 
 void dm09_result_set( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
 	w->type = 3 ;
-	w->sub_type = 4 ;
-	w->sub_no = 0 ;
+	w->type0 = 4 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = 0 ;
+	w->draw_type = 0 ;
 }
 
 /* a word: the word, its black shadow and a see-through copy that grows taller */
@@ -892,9 +892,9 @@ static void judgement_etc_set_sub( PLAYER_WORK *pw, Sint32 no )
 	} ;
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->type = 10 ;
 	w->rate_x = no ;
 	w->timer0 = 1 ;
@@ -902,35 +902,35 @@ static void judgement_etc_set_sub( PLAYER_WORK *pw, Sint32 no )
 	w->pos = call_word2_pos[0] ;
 	w->scale = call_word2_pos[1] ;
 	w->acc = call_word2_pos[2] ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = OBJ_POS ;
+	w->draw_type = OBJ_POS ;
 	w->obj_no = w->rate_x ;
 	w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-	w->master_w = pw ;
-	w->timer2 = 40 ;
+	w->master_add = pw ;
+	w->utimer = 40 ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->type = 5 ;
 	w->rate_x = no ;
 	w->timer0 = 1 ;
 	w->timer1 = 25 ;
 	w->pos = call_word2_pos[3] ;
 	w->acc = w->pos ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
 	w->col.r = w->col.g = w->col.b = 0.0f ;
-	w->obj_flag = OBJ_POS | OBJ_FADE ;
+	w->draw_type = OBJ_POS | OBJ_FADE ;
 	w->obj_no = w->rate_x ;
 	w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-	w->master_w = pw ;
-	w->timer2 = 40 ;
+	w->master_add = pw ;
+	w->utimer = 40 ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->type = 13 ;
 	w->rate_x = no ;
 	w->timer0 = 1 ;
@@ -938,14 +938,14 @@ static void judgement_etc_set_sub( PLAYER_WORK *pw, Sint32 no )
 	w->pos = call_word2_pos[4] ;
 	w->scale = call_word2_pos[5] ;
 	w->acc = call_word2_pos[6] ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
+	w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
 	w->obj_no = w->rate_x ;
 	w->obj = common_head->obj[( Sint16 )w->rate_x] ;
 	w->col.a = 1.0f ;
-	w->master_w = pw ;
-	w->timer2 = 20 ;
+	w->master_add = pw ;
+	w->utimer = 20 ;
 }
 
 /****************************************************************/
@@ -967,24 +967,24 @@ static void dm09_ko_cube_set( PLAYER_WORK *pw )
 	Sint8 i ;
 
 	for( i = 0 ; i < sizeof( call_finish_piece ) / sizeof( call_finish_piece[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-		w->work_func = dm09_00_move ;
-		w->disp_flag = 0 ;
-		w->sub_no = 0 ;
+		if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+		w->jmp_addr = dm09_00_move ;
+		w->in_screen = 0 ;
+		w->id = 0 ;
 		w->dir = 0 ;
 		w->type = 7 ;
 		w->rate_x = 20 ;
-		w->sub_type = pw->sub_type ;
+		w->type0 = pw->type0 ;
 		w->timer0 = call_finish_piece[i].start ;
 		w->timer1 = call_finish_piece[i].end ;
 		w->pos = call_finish_piece[i].pos ;
 		w->acc = call_finish_piece[i].to ;
-		w->obj_flag = OBJ_POS ;
+		w->draw_type = OBJ_POS ;
 		w->obj_no = w->rate_x ;
 		w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-		w->master_w = pw ;
-		if( w->sub_type ) w->timer2 = 70 ;
-		else w->timer2 = 110 ;
+		w->master_add = pw ;
+		if( w->type0 ) w->utimer = 70 ;
+		else w->utimer = 110 ;
 	}
 }
 
@@ -1001,14 +1001,14 @@ static void dm09_ko_etc_set( PLAYER_WORK *pw )
 	Sint8 i ;
 
 	for( i = 0 ; i < sizeof( call_finish_obj ) / sizeof( call_finish_obj[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-		w->work_func = dm09_00_move ;
-		w->disp_flag = 0 ;
-		w->sub_no = 0 ;
+		if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+		w->jmp_addr = dm09_00_move ;
+		w->in_screen = 0 ;
+		w->id = 0 ;
 		w->dir = 0 ;
 		w->type = call_finish_obj[i].kind ;
 		w->rate_x = call_finish_obj[i].obj ;
-		w->sub_type = pw->sub_type ;
+		w->type0 = pw->type0 ;
 		w->timer0 = call_finish_obj[i].start ;
 		w->timer1 = call_finish_obj[i].end ;
 		w->pos = call_finish_obj[i].pos ;
@@ -1016,20 +1016,20 @@ static void dm09_ko_etc_set( PLAYER_WORK *pw )
 		w->scale.x = w->scale.y = w->scale.z = 1.0f ;
 		switch( i ){
 		case 0:
-			w->obj_flag = OBJ_POS ;
+			w->draw_type = OBJ_POS ;
 			break ;
 		case 1:
 			w->col.r = w->col.g = w->col.b = 0.0f ;
-			w->obj_flag = OBJ_POS | OBJ_FADE ;
+			w->draw_type = OBJ_POS | OBJ_FADE ;
 			break ;
 		case 2:
-			w->obj_flag = OBJ_POS | OBJ_SCALE ;
+			w->draw_type = OBJ_POS | OBJ_SCALE ;
 			break ;
 		}
 		w->obj_no = w->rate_x ;
 		w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-		w->master_w = pw ;
-		w->timer2 = 110 ;
+		w->master_add = pw ;
+		w->utimer = 110 ;
 	}
 }
 
@@ -1045,14 +1045,14 @@ static void dm09_dko_etc_set( PLAYER_WORK *pw )
 	Sint8 i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-		w->work_func = dm09_00_move ;
-		w->disp_flag = 0 ;
-		w->sub_no = 0 ;
+		if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+		w->jmp_addr = dm09_00_move ;
+		w->in_screen = 0 ;
+		w->id = 0 ;
 		w->dir = 0 ;
 		w->type = call_finish2_obj[i].kind ;
 		w->rate_x = call_finish2_obj[i].obj ;
-		w->sub_type = pw->sub_type ;
+		w->type0 = pw->type0 ;
 		w->timer0 = call_finish2_obj[i].start ;
 		w->timer1 = call_finish2_obj[i].end ;
 		w->pos = call_finish2_obj[i].pos ;
@@ -1062,27 +1062,27 @@ static void dm09_dko_etc_set( PLAYER_WORK *pw )
 		w->scale.z = 1.0f ;
 		switch( i ){
 		case 0:
-			w->obj_flag = OBJ_POS | OBJ_SCALE ;
+			w->draw_type = OBJ_POS | OBJ_SCALE ;
 			break ;
 		case 1:
 			w->col.r = w->col.g = w->col.b = 0.0f ;
-			w->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
+			w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
 			break ;
 		}
 		w->obj_no = w->rate_x ;
 		w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-		w->master_w = pw ;
-		w->timer2 = 70 ;
+		w->master_add = pw ;
+		w->utimer = 70 ;
 	}
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-		w->work_func = dm09_00_move ;
-		w->disp_flag = 0 ;
-		w->sub_no = 0 ;
+		if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+		w->jmp_addr = dm09_00_move ;
+		w->in_screen = 0 ;
+		w->id = 0 ;
 		w->dir = 0 ;
 		w->type = call_finish_obj[i].kind ;
 		w->rate_x = call_finish_obj[i].obj ;
-		w->sub_type = pw->sub_type ;
+		w->type0 = pw->type0 ;
 		w->timer0 = call_finish_obj[i].start ;
 		w->timer1 = call_finish_obj[i].end ;
 		w->pos = call_finish_obj[i].pos ;
@@ -1092,17 +1092,17 @@ static void dm09_dko_etc_set( PLAYER_WORK *pw )
 		w->scale.z = 1.0f ;
 		switch( i ){
 		case 0:
-			w->obj_flag = OBJ_POS | OBJ_SCALE ;
+			w->draw_type = OBJ_POS | OBJ_SCALE ;
 			break ;
 		case 1:
 			w->col.r = w->col.g = w->col.b = 0.0f ;
-			w->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
+			w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
 			break ;
 		}
 		w->obj_no = w->rate_x ;
 		w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-		w->master_w = pw ;
-		w->timer2 = 70 ;
+		w->master_add = pw ;
+		w->utimer = 70 ;
 	}
 }
 
@@ -1125,29 +1125,29 @@ static void dm09_dt_cube_set( PLAYER_WORK *pw )
 	Sint8 i ;
 
 	for( i = 0 ; i < sizeof( call_end_piece ) / sizeof( call_end_piece[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-		w->work_func = dm09_00_move ;
-		w->disp_flag = 0 ;
-		w->sub_no = 0 ;
+		if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+		w->jmp_addr = dm09_00_move ;
+		w->in_screen = 0 ;
+		w->id = 0 ;
 		w->dir = 0 ;
 		w->type = 10 ;
 		w->rate_x = 20 ;
-		w->sub_type = pw->sub_type ;
+		w->type0 = pw->type0 ;
 		w->timer0 = call_end_piece[i].start ;
 		w->timer1 = call_end_piece[i].end ;
 		w->pos = call_end_piece[i].pos ;
 		w->scale = call_end_piece[i].scale ;
 		w->acc = call_end_piece[i].to ;
-		w->obj_flag = OBJ_POS | OBJ_SCALE ;
+		w->draw_type = OBJ_POS | OBJ_SCALE ;
 		w->obj_no = w->rate_x ;
 		w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-		w->master_w = pw ;
-		w->timer2 = 90 ;
+		w->master_add = pw ;
+		w->utimer = 90 ;
 	}
 }
 
 /* the word of model 18 + no */
-static void call_word3_no_set( PLAYER_WORK *pw, Uint8 no )
+static void dt_etc_set( PLAYER_WORK *pw, Uint8 no )
 {
 	Sint32 obj ;
 
@@ -1165,9 +1165,9 @@ static void dt_etc_set_sub( PLAYER_WORK *pw, Sint32 no )
 	} ;
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->type = 10 ;
 	w->rate_x = no ;
 	w->timer0 = 20 ;
@@ -1175,35 +1175,35 @@ static void dt_etc_set_sub( PLAYER_WORK *pw, Sint32 no )
 	w->pos = call_word3_pos[0] ;
 	w->scale = call_word3_pos[1] ;
 	w->acc = call_word3_pos[2] ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = OBJ_POS ;
+	w->draw_type = OBJ_POS ;
 	w->obj_no = w->rate_x ;
 	w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-	w->master_w = pw ;
-	w->timer2 = 90 ;
+	w->master_add = pw ;
+	w->utimer = 90 ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->type = 7 ;
 	w->rate_x = no ;
 	w->timer0 = 30 ;
 	w->timer1 = 35 ;
 	w->pos = call_word3_pos[3] ;
 	w->acc = call_word3_pos[4] ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
 	w->col.r = w->col.g = w->col.b = 0.0f ;
-	w->obj_flag = OBJ_POS | OBJ_FADE ;
+	w->draw_type = OBJ_POS | OBJ_FADE ;
 	w->obj_no = w->rate_x ;
 	w->obj = common_head->obj[( Sint16 )w->rate_x] ;
-	w->master_w = pw ;
-	w->timer2 = 90 ;
+	w->master_add = pw ;
+	w->utimer = 90 ;
 
-	if( ( w = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	w->work_func = dm09_00_move ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	w->jmp_addr = dm09_00_move ;
+	w->in_screen = 0 ;
 	w->type = 12 ;
 	w->rate_x = no ;
 	w->timer0 = 15 ;
@@ -1211,12 +1211,12 @@ static void dt_etc_set_sub( PLAYER_WORK *pw, Sint32 no )
 	w->pos = call_word3_pos[5] ;
 	w->scale = call_word3_pos[6] ;
 	w->acc = call_word3_pos[7] ;
-	w->sub_no = 0 ;
+	w->id = 0 ;
 	w->dir = 0 ;
-	w->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
+	w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
 	w->obj_no = w->rate_x ;
 	w->obj = common_head->obj[( Sint16 )w->rate_x] ;
 	w->col.a = 1.0f ;
-	w->master_w = pw ;
-	w->timer2 = 90 ;
+	w->master_add = pw ;
+	w->utimer = 90 ;
 }

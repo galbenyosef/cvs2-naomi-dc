@@ -2,21 +2,21 @@
    until his move ends. */
 #include "player.h"
 
-static void tatsu_set( PLAYER_WORK *w, Uint8 type ) ;
-static void tatsu_main( PLAYER_WORK *ew ) ;
-static void tatsu_init( PLAYER_WORK *ew ) ;
-static void tatsu_move( PLAYER_WORK *ew ) ;
-static void tatsu_die( PLAYER_WORK *ew ) ;
-static void tatsu_free( PLAYER_WORK *ew ) ;
+static void free_set( PLAYER_WORK *w, Uint8 type ) ;
+static void pls00_move( PLAYER_WORK *ew ) ;
+static void pls00_int( PLAYER_WORK *ew ) ;
+static void pls00_mov( PLAYER_WORK *ew ) ;
+static void pls00_die( PLAYER_WORK *ew ) ;
+static void pls00_ers( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
 /*			An effect of his, by its type						*/
 /****************************************************************/
-void shl00_ef_set( PLAYER_WORK *w, Uint8 type )
+void pls00_set( PLAYER_WORK *w, Uint8 type )
 {
 	switch( type ){
 	case 0 :
-		tatsu_set( w, 0 ) ;
+		free_set( w, 0 ) ;
 		break ;
 	}
 }
@@ -24,17 +24,17 @@ void shl00_ef_set( PLAYER_WORK *w, Uint8 type )
 /*==============================================================*/
 /*			The whirl's work									*/
 /*==============================================================*/
-static void tatsu_set( PLAYER_WORK *w, Uint8 type )
+static void free_set( PLAYER_WORK *w, Uint8 type )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = tatsu_main ;
-		ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = pls00_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 0 ;
-		ew->prio = 2 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 0 ;
+		ew->obj_prio = 2 ;
 		ew->type = type ;
 		ew->be_flag = 1 ;
 	}
@@ -43,98 +43,98 @@ static void tatsu_set( PLAYER_WORK *w, Uint8 type )
 /*==============================================================*/
 /*			Each frame: drawn as he is, just behind him, with	*/
 /*			OBJ_TRNSL_MODE, and its step run unless his		*/
-/*			opponent's sa_stop_flag is set; gone once his work	*/
+/*			opponent's pl_special_req is set; gone once his work	*/
 /*			is another fighter's								*/
 /*==============================================================*/
-static void tatsu_main( PLAYER_WORK *ew )
+static void pls00_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		tatsu_init,
-		tatsu_move,
-		tatsu_die,
-		tatsu_free
+		pls00_int,
+		pls00_mov,
+		pls00_die,
+		pls00_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->prio = w->prio ;
-	ew->sub_prio = w->sub_prio - 1 ;
-	ew->obj_flag = w->obj_flag | OBJ_TRNSL_MODE ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = w->prio_level - 1 ;
+	ew->draw_type = w->draw_type | OBJ_TRNSL_MODE ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	if( em->sa_stop_flag == 0 ) tbl[ew->routine_0]( ew ) ;
+	if( em->pl_special_req == 0 ) tbl[ew->routine_0]( ew ) ;
 }
 
 /*==============================================================*/
 /*			The first step: picture 0, below him on the floor	*/
 /*==============================================================*/
-static void tatsu_init( PLAYER_WORK *ew )
+static void pls00_int( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->table_bin = w->table_bin ;
 	ew->dir = 0 ;
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	ef_char_set( ew, tbl, 0 ) ;
 	ew->xyz = w->xyz ;
-	ew->xyz.y.w.h = w->ground_y ;
+	ew->xyz.y.w.h = w->land_pos ;
 	ew->xyz.y.w.l = 0 ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
-	ew->disp_flag = 1 ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
+	ew->in_screen = 1 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
 }
 
 /*==============================================================*/
-/*			Following him across; hidden once his damage_flag	*/
+/*			Following him across; hidden once his pl_damage_flag	*/
 /*			is set, picture 1 once his Shinkuu Tatsumaki's spin	*/
 /*			is over												*/
 /*==============================================================*/
-static void tatsu_move( PLAYER_WORK *ew )
+static void pls00_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	ef_char_move( ew ) ;
 	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	if( w->damage_flag ){
+	if( w->pl_damage_flag ){
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		return ;
 	}
 	if( w->routine_0 == 1 && w->routine_1 == 0 && w->routine_2 == 8 && w->routine_3 < 5 && w->pl_sp_kind == 5 ) return ;
 	ew->routine_0 ++ ;
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	ef_char_set( ew, tbl, 1 ) ;
 }
 
 /*==============================================================*/
 /*			The end: once its picture has run out				*/
 /*==============================================================*/
-static void tatsu_die( PLAYER_WORK *ew )
+static void pls00_die( PLAYER_WORK *ew )
 {
 	if( ew->cg_end_flag < 0 ){
 		ew->routine_0 ++ ;
-		tatsu_free( ew ) ;
+		pls00_ers( ew ) ;
 	}
 	else ef_char_move( ew ) ;
 }
 
-static void tatsu_free( PLAYER_WORK *ew )
+static void pls00_ers( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }

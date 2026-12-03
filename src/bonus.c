@@ -30,14 +30,14 @@ typedef struct BONUS_OBJ {
 
 #define ABS( a )	( ( a ) < 0 ? -( a ) : ( a ) )
 
-static PLAYER_WORK *pull_sign_sub( PLAYER_WORK *mw, Sint8 side, Sint8 line ) ;
+static PLAYER_WORK *pull_sign_sub( PLAYER_WORK *mw, Sint8 plno, Sint8 id ) ;
 static void gp_point_set( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void sign_mess_set( PLAYER_WORK *ew, Sint16 kind ) ;
+static void sign_mess_set( PLAYER_WORK *ew, Sint16 mes ) ;
 static void sign_pos_calc( PLAYER_WORK *ew ) ;
 static void sign_pos_calc_cw( PLAYER_WORK *ew, PLAYER_WORK *hw ) ;
 static void sign_num_set( PLAYER_WORK *ew, Sint32 n ) ;
 static void work_kill( PLAYER_WORK *lw ) ;
-static void bonus_req( PLAYER_WORK *mw, Uint8 kind, Sint32 pts ) ;
+static void push_q( PLAYER_WORK *mw, Uint8 code, Sint32 gp ) ;
 static void pull_q( PLAYER_WORK *mw, PLAYER_WORK *ew ) ;
 static void sign_control( PLAYER_WORK *mw ) ;
 static void add_gp_calc( PLAYER_WORK *ew ) ;
@@ -47,16 +47,16 @@ static void sign_type00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void sign_type01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void sign_type02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void sign_type06( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void bonus_work_main( PLAYER_WORK *ew ) ;
-static void bonus_ef_main( PLAYER_WORK *ew ) ;
+static void sign_mv( PLAYER_WORK *ew ) ;
+static void sign_pit_mv( PLAYER_WORK *ew ) ;
 static void sign_pit00_mv( PLAYER_WORK *ew ) ;
-static void bonus_ef_1( PLAYER_WORK *ew ) ;
-static void bonus_ef_2( PLAYER_WORK *ew ) ;
-static void bonus_ef_3( PLAYER_WORK *ew ) ;
-static void bonus_ef_4( PLAYER_WORK *ew ) ;
-static void bonus_ef_5( PLAYER_WORK *ew ) ;
+static void sign_pit01_mv( PLAYER_WORK *ew ) ;
+static void sign_pit02_mv( PLAYER_WORK *ew ) ;
+static void sign_pit03_mv( PLAYER_WORK *ew ) ;
+static void sign_pit04_mv( PLAYER_WORK *ew ) ;
+static void sign_pit05_mv( PLAYER_WORK *ew ) ;
 
-static PLAYER_WORK *bonus_w[2] ;	/* each side's work */
+static PLAYER_WORK *ctrl_work[2] ;	/* each side's work */
 static Sint32 finish_pts[6] ;		/* only element 5 is set and read: the finishing hit's points */
 static Sint32 round_pts[5] ;		/* the round's bonuses: vitality, a perfect, the combos, the stage, the last */
 static Sint32 bonus_unused2[3] ;	/* not used */
@@ -72,7 +72,7 @@ static Uint16 bonus_chr[43 * 2] = {
 } ;
 
 /* each line's place as it comes in, each side, and where it stops */
-static VEC3 bonus_line_pos[3 * 4] = {
+static VEC3 sign_pos_tbl[3 * 4] = {
 	{ -14.0f, 4.0f, -10.0f }, { 14.0f, 4.0f, -10.0f }, { -7.0f, 4.0f, -10.0f }, { 7.0f, 4.0f, -10.0f },
 	{ -14.0f, 2.8f, -10.0f }, { 14.0f, 2.8f, -10.0f }, { -7.0f, 2.8f, -10.0f }, { 7.0f, 2.8f, -10.0f },
 	{ -14.0f, 1.6f, -10.0f }, { 14.0f, 1.6f, -10.0f }, { -7.0f, 1.6f, -10.0f }, { 7.0f, 1.6f, -10.0f }
@@ -115,9 +115,9 @@ static Float combo_x[9] = {
 /****************************************************************/
 /*			The finishing hit's points, for its message			*/
 /****************************************************************/
-void bonus_finish_set( PLAYER_WORK *w, Sint32 pts )
+void bonus_gp_calc( PLAYER_WORK *w, Sint32 pts )
 {
-	if( w->cpu_flag == 0 ) finish_pts[5] = pts ;
+	if( w->pl_enemy_flag == 0 ) finish_pts[5] = pts ;
 }
 
 /****************************************************************/
@@ -127,69 +127,69 @@ void PullSign( void )
 {
 	PLAYER_WORK *ew, *lw ;
 
-	if( ( ew = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	bonus_w[0] = ew ;
-	ew->work_func = sign_control ;
-	ew->master_w = &pl_work[1] ;
-	ew->char_side = 0 ;
-	if( ( lw = pull_sign_sub( ew, 0, 2 ) ) == 0 ) return ;
+	if( ( ew = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	ctrl_work[0] = ew ;
+	ew->jmp_addr = sign_control ;
+	ew->master_add = &player_work[1] ;
+	ew->pl_no = 0 ;
+	if( ( lw = pull_sign_sub( ew, 0, 2 ) ) == NULL ) return ;
 	BONUS_WK( ew )->line[2] = lw ;
-	if( ( lw = pull_sign_sub( ew, 0, 1 ) ) == 0 ) return ;
+	if( ( lw = pull_sign_sub( ew, 0, 1 ) ) == NULL ) return ;
 	BONUS_WK( ew )->line[1] = lw ;
-	if( ( lw = pull_sign_sub( ew, 0, 0 ) ) == 0 ) return ;
+	if( ( lw = pull_sign_sub( ew, 0, 0 ) ) == NULL ) return ;
 	BONUS_WK( ew )->line[0] = lw ;
-	if( ( ew = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-	bonus_w[1] = ew ;
-	ew->work_func = sign_control ;
-	ew->master_w = &pl_work[0] ;
-	ew->char_side = 1 ;
-	if( ( lw = pull_sign_sub( ew, 1, 2 ) ) == 0 ) return ;
+	if( ( ew = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+	ctrl_work[1] = ew ;
+	ew->jmp_addr = sign_control ;
+	ew->master_add = &player_work[0] ;
+	ew->pl_no = 1 ;
+	if( ( lw = pull_sign_sub( ew, 1, 2 ) ) == NULL ) return ;
 	BONUS_WK( ew )->line[2] = lw ;
-	if( ( lw = pull_sign_sub( ew, 1, 1 ) ) == 0 ) return ;
+	if( ( lw = pull_sign_sub( ew, 1, 1 ) ) == NULL ) return ;
 	BONUS_WK( ew )->line[1] = lw ;
-	if( ( lw = pull_sign_sub( ew, 1, 0 ) ) == 0 ) return ;
+	if( ( lw = pull_sign_sub( ew, 1, 0 ) ) == NULL ) return ;
 	BONUS_WK( ew )->line[0] = lw ;
-	pl_work[0].finish_kind = -1 ;
-	pl_work[1].finish_kind = -1 ;
+	player_work[0].finish_kind = -1 ;
+	player_work[1].finish_kind = -1 ;
 }
 
 /*==============================================================*/
 /*			A line: twelve works, the message's two pictures,	*/
 /*			the combo's digits, the sign and the points			*/
 /*==============================================================*/
-static PLAYER_WORK *pull_sign_sub( PLAYER_WORK *mw, Sint8 side, Sint8 line )
+static PLAYER_WORK *pull_sign_sub( PLAYER_WORK *mw, Sint8 plno, Sint8 id )
 {
 	PLAYER_WORK *ew ;
 	PLAYER_WORK *bw ;
-	int i ;
+	int ctr ;
 
-	if( ( ew = Pull_work( mw, 6, 2 ) ) == 0 ) return 0 ;
-	ew->work_func = bonus_work_main ;
-	ew->master_w = &pl_work[1 - side] ;
-	ew->disp_flag = 0 ;
-	ew->obj_flag |= OBJ_POS ;
+	if( ( ew = Pull_work( mw, 6, 2 ) ) == NULL ) return NULL ;
+	ew->jmp_addr = sign_mv ;
+	ew->master_add = &player_work[1 - plno] ;
+	ew->in_screen = 0 ;
+	ew->draw_type |= OBJ_POS ;
 	BONUS_OBJ_WK( ew )->no = 0 ;
-	ew->char_side = side ;
-	BONUS_OBJ_WK( ew )->unk_03 = line ;
+	ew->pl_no = plno ;
+	BONUS_OBJ_WK( ew )->unk_03 = id ;
 	ew->ef_w = mw ;
-	if( side ){
-		ew->obj_flag |= OBJ_ROT_Y ;
+	if( plno ){
+		ew->draw_type |= OBJ_ROT_Y ;
 		ew->rot.y = 180.0f ;
 	}
 	mw = ew ;
-	for( i = 1 ; i <= 11 ; i ++ ){
+	for( ctr = 1 ; ctr <= 11 ; ctr ++ ){
 		bw = ew ;
-		if( ( ew = Pull_work( bw, 6, 2 ) ) == 0 ) return 0 ;
-		ew->work_func = bonus_work_main ;
-		ew->master_w = &pl_work[1 - side] ;
-		ew->disp_flag = 0 ;
-		ew->obj_flag |= OBJ_POS ;
-		BONUS_OBJ_WK( ew )->no = i ;
-		ew->char_side = side ;
-		BONUS_OBJ_WK( ew )->unk_03 = line ;
+		if( ( ew = Pull_work( bw, 6, 2 ) ) == NULL ) return NULL ;
+		ew->jmp_addr = sign_mv ;
+		ew->master_add = &player_work[1 - plno] ;
+		ew->in_screen = 0 ;
+		ew->draw_type |= OBJ_POS ;
+		BONUS_OBJ_WK( ew )->no = ctr ;
+		ew->pl_no = plno ;
+		BONUS_OBJ_WK( ew )->unk_03 = id ;
 		ew->ef_w = mw ;
-		if( ew->char_side && ( i == 0 || i == 5 ) ){
-			ew->obj_flag |= OBJ_ROT_Y ;
+		if( ew->pl_no && ( ctr == 0 || ctr == 5 ) ){
+			ew->draw_type |= OBJ_ROT_Y ;
 			ew->rot.y = 180.0f ;
 		}
 	}
@@ -204,18 +204,18 @@ static void gp_point_set( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	PLAYER_WORK *fw ;
 
-	if( !Sys->vs_flag && !w->em_w->cpu_flag && ( BONUS_OBJ_WK( ew )->kind < 4 || BONUS_OBJ_WK( ew )->kind > 17 )
+	if( !Sys->vs_flag && !w->vs_player->pl_enemy_flag && ( BONUS_OBJ_WK( ew )->kind < 4 || BONUS_OBJ_WK( ew )->kind > 17 )
 	 && !BONUS_WK( ew )->paid ){
 		BONUS_WK( ew )->paid = 1 ;
-		if( ( fw = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-		fw->work_func = bonus_ef_main ;
-		fw->disp_flag = 1 ;
+		if( ( fw = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+		fw->jmp_addr = sign_pit_mv ;
+		fw->in_screen = 1 ;
 		BONUS_OBJ_WK( fw )->unk_03 = 5 ;
 		BONUS_OBJ_WK( fw )->no = BONUS_OBJ_WK( ew )->unk_03 ;
 		BONUS_OBJ_WK( fw )->minus = BONUS_WK( ew )->pts < 0 ? 1 : 0 ;
-		fw->obj_flag |= OBJ_POS | OBJ_ROT_Y ;
-		if( ( fw->char_side = w->em_w->pl_index ) != 0 ) fw->rot.y = 180.0f ;
-		pl_gp_calc( w->em_w, BONUS_WK( ew )->pts, -1 ) ;
+		fw->draw_type |= OBJ_POS | OBJ_ROT_Y ;
+		if( ( fw->pl_no = w->vs_player->pl_id ) != 0 ) fw->rot.y = 180.0f ;
+		pl_gp_calc( w->vs_player, BONUS_WK( ew )->pts, -1 ) ;
 	}
 }
 
@@ -223,7 +223,7 @@ static void gp_point_set( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*			A work's picture by its place in the line: the		*/
 /*			message, the sign or a digit of the points			*/
 /*==============================================================*/
-static void sign_mess_set( PLAYER_WORK *ew, Sint16 kind )
+static void sign_mess_set( PLAYER_WORK *ew, Sint16 mes )
 {
 	int n ;
 	int no ;
@@ -231,24 +231,24 @@ static void sign_mess_set( PLAYER_WORK *ew, Sint16 kind )
 	int m, d ;	/* what is under the thousands, and the tens' digit */
 	PLAYER_WORK *w, *em ;
 
-	ew->obj_flag = ew->obj_flag & ~OBJ_SCALE ;
-	ew->disp_flag = 1 ;
+	ew->draw_type = ew->draw_type & ~OBJ_SCALE ;
+	ew->in_screen = 1 ;
 	ew->timer0 = 0 ;
 	n = ABS( BONUS_WK( ew )->pts ) / 100 ;
 	switch( BONUS_OBJ_WK( ew )->no ){
 	case 0 :
-		ew->pos = bonus_line_pos[ew->char_side + BONUS_OBJ_WK( ew )->unk_03 * 4] ;
+		ew->pos = sign_pos_tbl[ew->pl_no + BONUS_OBJ_WK( ew )->unk_03 * 4] ;
 #ifdef TARGET_DC
-		if( Sys->cable_type ) ew->pos.y -= 1.0f ;	/* lower on a television */
+		if( Sys->monitor_type ) ew->pos.y -= 1.0f ;	/* lower on a television */
 #endif
 	case 1 :
-		ew->obj_no = bonus_chr[kind * 2 + BONUS_OBJ_WK( ew )->no] ;
-		ew->obj = scene_head->obj[bonus_chr[kind * 2 + BONUS_OBJ_WK( ew )->no]] ;
+		ew->obj_no = bonus_chr[mes * 2 + BONUS_OBJ_WK( ew )->no] ;
+		ew->obj = scene_head->obj[bonus_chr[mes * 2 + BONUS_OBJ_WK( ew )->no]] ;
 		break ;
 	case 2 :
 	case 3 :
 	case 4 :
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		break ;
 	case 5 :
 		if( BONUS_WK( ew )->pts < 0 ){
@@ -261,7 +261,7 @@ static void sign_mess_set( PLAYER_WORK *ew, Sint16 kind )
 		break ;
 	case 6 :
 		if( n < 100 ){
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			break ;
 		}
 		if( n < 1000 ) goto sign ;
@@ -298,7 +298,7 @@ static void sign_mess_set( PLAYER_WORK *ew, Sint16 kind )
 		break ;
 	case 11 :
 		if( n < 1000 ){
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			break ;
 		}
 	sign :
@@ -311,9 +311,9 @@ static void sign_mess_set( PLAYER_WORK *ew, Sint16 kind )
 		}
 		break ;
 	}
-	w = ew->master_w ;
-	em = w->em_w ;
-	if( BONUS_OBJ_WK( ew )->no >= 5 && BONUS_OBJ_WK( ew )->no <= 11 && em->cpu_flag ) ew->disp_flag = 0 ;
+	w = ew->master_add ;
+	em = w->vs_player ;
+	if( BONUS_OBJ_WK( ew )->no >= 5 && BONUS_OBJ_WK( ew )->no <= 11 && em->pl_enemy_flag ) ew->in_screen = 0 ;
 }
 
 /*==============================================================*/
@@ -323,7 +323,7 @@ static void sign_pos_calc( PLAYER_WORK *ew )
 {
 	VEC3 *s ;
 
-	s = &bonus_line_pos[ew->char_side + BONUS_OBJ_WK( ew )->unk_03 * 4] ;
+	s = &sign_pos_tbl[ew->pl_no + BONUS_OBJ_WK( ew )->unk_03 * 4] ;
 	ew->pos.x += ( s[2].x - s[0].x ) / 6.0f ;
 	ew->pos.y += ( s[2].y - s[0].y ) / 6.0f ;
 	ew->pos.z += ( s[2].z - s[0].z ) / 6.0f ;
@@ -335,10 +335,10 @@ static void sign_pos_calc( PLAYER_WORK *ew )
 /*==============================================================*/
 static void sign_pos_calc_cw( PLAYER_WORK *ew, PLAYER_WORK *hw )
 {
-	ew->obj_flag &= ~OBJ_SCALE ;
-	ew->obj_flag |= hw->obj_flag & OBJ_SCALE ;
+	ew->draw_type &= ~OBJ_SCALE ;
+	ew->draw_type |= hw->draw_type & OBJ_SCALE ;
 	ew->scale = hw->scale ;
-	if( !ew->char_side ){
+	if( !ew->pl_no ){
 		ew->pos.x = hw->pos.x + bonus_ofs0[BONUS_OBJ_WK( ew )->no].x ;
 		ew->pos.y = hw->pos.y + bonus_ofs0[BONUS_OBJ_WK( ew )->no].y ;
 		ew->pos.z = hw->pos.z + bonus_ofs0[BONUS_OBJ_WK( ew )->no].z ;
@@ -355,28 +355,28 @@ static void sign_pos_calc_cw( PLAYER_WORK *ew, PLAYER_WORK *hw )
 static void sign_num_set( PLAYER_WORK *ew, Sint32 n )
 {
 	if( BONUS_OBJ_WK( ew )->kind != 3 ){
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		return ;
 	}
 	if( BONUS_OBJ_WK( ew )->no == 2 ){
-		ew->disp_flag = n >= 100 ? 1 : 0 ;
-		ew->obj_flag |= OBJ_SCALE ;
+		ew->in_screen = n >= 100 ? 1 : 0 ;
+		ew->draw_type |= OBJ_SCALE ;
 		ew->scale.x = 0.25f ;
 		ew->scale.y = 0.18f ;
 		ew->scale.z = 1.0f ;
 		ew->obj_no = n / 100 + 240 ;
 		ew->obj = scene_head->obj[n / 100 + 240] ;
 	} else if( BONUS_OBJ_WK( ew )->no == 3 ){
-		ew->disp_flag = n >= 10 ? 1 : 0 ;
-		ew->obj_flag |= OBJ_SCALE ;
+		ew->in_screen = n >= 10 ? 1 : 0 ;
+		ew->draw_type |= OBJ_SCALE ;
 		ew->scale.x = 0.25f ;
 		ew->scale.y = 0.18f ;
 		ew->scale.z = 1.0f ;
 		ew->obj_no = n / 10 % 10 + 240 ;
 		ew->obj = scene_head->obj[n / 10 % 10 + 240] ;
 	} else if( BONUS_OBJ_WK( ew )->no == 4 ){
-		ew->disp_flag = n == 0 ? 0 : 1 ;
-		ew->obj_flag |= OBJ_SCALE ;
+		ew->in_screen = n == 0 ? 0 : 1 ;
+		ew->draw_type |= OBJ_SCALE ;
 		ew->scale.x = 0.25f ;
 		ew->scale.y = 0.18f ;
 		ew->scale.z = 1.0f ;
@@ -399,8 +399,8 @@ static void work_kill( PLAYER_WORK *lw )
 /****************************************************************/
 int next_score_ck( void )
 {
-	PLAYER_WORK *p0 = &pl_work[0] ;
-	PLAYER_WORK *p1 = &pl_work[1] ;
+	PLAYER_WORK *p0 = &player_work[0] ;
+	PLAYER_WORK *p1 = &player_work[1] ;
 
 	if( pl_win_ck( p0 ) == 0 && pl_win_ck( p1 ) == 0 ) return 0 ;
 	if( p0->routine_0 == 1 && p0->routine_1 == 4 ) return 1 ;
@@ -424,22 +424,22 @@ void ClearBonusCalc( Sint8 side )
 
 	if( Sys->vs_flag ) return ;
 	if( side < 0 ) return ;
-	w = &pl_work[side] ;
+	w = &player_work[side] ;
 	w->score = 0 ;
-	if( w->cpu_flag ) return ;
+	if( w->pl_enemy_flag ) return ;
 	round_pts[1] = 0 ;
-	if( !w->vitality ) round_pts[0] = 30000 ;
-	else if( w->vitality <= w->pinch_vital ) round_pts[0] = 5000 ;
+	if( !w->damage_new ) round_pts[0] = 30000 ;
+	else if( w->damage_new <= w->pinch_vital ) round_pts[0] = 5000 ;
 	else{
-		vital = w->vitality ;
-		max = w->vital_max ;
+		vital = w->damage_new ;
+		max = w->damage_max ;
 		if( vital <= max / 4 * 3 ) round_pts[0] = 10000 ;
-		else if( w->vitality == w->vital_max ){
+		else if( w->damage_new == w->damage_max ){
 			round_pts[0] = 20000 ;
 			round_pts[1] = 50000 ;
 		}
 	}
-	for( i = 0, pts = 0 ; i < w->combo_cnt_max ; i ++ ){
+	for( i = 0, pts = 0 ; i < w->combo_max_cnt ; i ++ ){
 		if( i < 9 ) pts += 5000 ;
 		else if( i < 17 ) pts += 3000 ;
 		else pts += 1000 ;
@@ -447,8 +447,8 @@ void ClearBonusCalc( Sint8 side )
 	if( pts > 999999 ) pts = 999999 ;
 	round_pts[2] = pts ;
 	round_pts[3] = 0 ;
-	if( Sys->straight_flag ){
-		stage = Sys->straight_cnt ;
+	if( Sys->complete_flag ){
+		stage = Sys->complete_cnt ;
 		pts = stage * 10000 ;
 		if( stage == 7 ) pts += stage_pts[w->dm_rate * 2 + 1] ;
 		else pts += stage_pts[w->dm_rate * 2] ;
@@ -468,20 +468,20 @@ void SignBoardSet( Sint8 side, Uint8 last )
 
 	if( Sys->vs_flag ) return ;
 	if( side < 0 ) return ;
-	mw = bonus_w[side] ;
-	w = &pl_work[side] ;
-	if( w->cpu_flag ) return ;
+	mw = ctrl_work[side] ;
+	w = &player_work[side] ;
+	if( w->pl_enemy_flag ) return ;
 	if( last == 0 ){
-		bonus_req( mw, 27, round_pts[0] ) ;
-		if( round_pts[1] ) bonus_req( mw, 25, round_pts[1] ) ;
-		if( round_pts[2] ) bonus_req( mw, 29, round_pts[2] ) ;
+		push_q( mw, 27, round_pts[0] ) ;
+		if( round_pts[1] ) push_q( mw, 25, round_pts[1] ) ;
+		if( round_pts[2] ) push_q( mw, 29, round_pts[2] ) ;
 		work_kill( BONUS_WK( mw )->line[0] ) ;
 		work_kill( BONUS_WK( mw )->line[1] ) ;
 		work_kill( BONUS_WK( mw )->line[2] ) ;
 	} else {
-		if( round_pts[3] ) bonus_req( mw, 28, round_pts[3] ) ;
-		if( round_pts[4] ) bonus_req( mw, 30, round_pts[4] ) ;
-		if( Sys->ending_flag && Sys->ending_type >= 3 ) bonus_req( mw, 30, 300000 ) ;
+		if( round_pts[3] ) push_q( mw, 28, round_pts[3] ) ;
+		if( round_pts[4] ) push_q( mw, 30, round_pts[4] ) ;
+		if( Sys->next_ending && Sys->ending_type >= 3 ) push_q( mw, 30, 300000 ) ;
 #ifdef CVS2_REV2
 		/* the US disc and the Dreamcast end the lines after the last ones too */
 		work_kill( BONUS_WK( mw )->line[0] ) ;
@@ -499,7 +499,7 @@ void SignBoardErase( Sint8 side )
 	PLAYER_WORK *mw ;
 
 	if( side < 0 ) return ;
-	mw = bonus_w[side] ;
+	mw = ctrl_work[side] ;
 	work_kill( BONUS_WK( mw )->line[0] ) ;
 	work_kill( BONUS_WK( mw )->line[1] ) ;
 	work_kill( BONUS_WK( mw )->line[2] ) ;
@@ -509,28 +509,28 @@ void SignBoardErase( Sint8 side )
 /*			A message asked for: it takes the place of the same	*/
 /*			one shown, or waits									*/
 /*==============================================================*/
-static void bonus_req( PLAYER_WORK *mw, Uint8 kind, Sint32 pts )
+static void push_q( PLAYER_WORK *mw, Uint8 code, Sint32 gp )
 {
 	PLAYER_WORK *lw ;
 	int i ;
-	int k, n ;
+	int k, wk_suu ;
 
 	i = 0 ;
-	n = 2 ;	/* the first two lines; the third is never looked at */
+	wk_suu = 2 ;	/* the first two lines; the third is never looked at */
 	do {
 		lw = BONUS_WK( mw )->line[i] ;
-		if( lw->be_flag && BONUS_OBJ_WK( lw )->kind == kind ){
+		if( lw->be_flag && BONUS_OBJ_WK( lw )->kind == code ){
 			k = BONUS_OBJ_WK( lw )->kind ;
 			if( k == 20 || k == 22 || k == 21 || k == 3 ){
 				lw->routine_0 = 3 ;
-				BONUS_WK( lw )->next = pts ;
+				BONUS_WK( lw )->next = gp ;
 				return ;
 			}
 		}
 		i ++ ;
-	} while( -- n ) ;
-	BONUS_WK( mw )->kind[BONUS_WK( mw )->wr] = kind ;
-	BONUS_WK( mw )->req_pts[BONUS_WK( mw )->wr ++] = pts ;
+	} while( -- wk_suu ) ;
+	BONUS_WK( mw )->kind[BONUS_WK( mw )->wr] = code ;
+	BONUS_WK( mw )->req_pts[BONUS_WK( mw )->wr ++] = gp ;
 	BONUS_WK( mw )->wr &= 15 ;
 }
 
@@ -549,78 +549,78 @@ static void pull_q( PLAYER_WORK *mw, PLAYER_WORK *ew )
 /*==============================================================*/
 static void sign_control( PLAYER_WORK *mw )
 {
-	PLAYER_WORK *w = mw->master_w ;
-	PLAYER_WORK *em = w->em_w ;
-	int i ;
+	PLAYER_WORK *w = mw->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
+	int ctr ;
 	int kind ;
 
 	if( mw->routine_0 == 0 ){
 		mw->routine_0 ++ ;
-		for( i = 0 ; i < 16 ; i ++ ){
-			BONUS_WK( mw )->kind[i] = 0 ;
-			BONUS_WK( mw )->req_pts[i] = 0 ;
+		for( ctr = 0 ; ctr < 16 ; ctr ++ ){
+			BONUS_WK( mw )->kind[ctr] = 0 ;
+			BONUS_WK( mw )->req_pts[ctr] = 0 ;
 		}
 		BONUS_WK( mw )->rd = BONUS_WK( mw )->wr = 0 ;
 	}
-	if( !BONUS_OBJ_WK( mw )->first_paid && Sys->first_attack == w->pl_index + 1 ){
+	if( !BONUS_OBJ_WK( mw )->first_paid && Sys->first_attack == w->pl_id + 1 ){
 		BONUS_OBJ_WK( mw )->first_paid = 1 ;
-		bonus_req( mw, 0, bonus_pts[0] ) ;
+		push_q( mw, 0, bonus_pts[0] ) ;
 	}
-	if( w->counter_bonus ){
-		w->counter_bonus = 0 ;
-		bonus_req( mw, 1, bonus_pts[1] ) ;
+	if( w->counter_req ){
+		w->counter_req = 0 ;
+		push_q( mw, 1, bonus_pts[1] ) ;
 	}
-	if( em->gc_bonus ){
-		em->gc_bonus = 0 ;
+	if( em->grd_cancel_flag ){
+		em->grd_cancel_flag = 0 ;
 		if( em->routine_2 == 19 ){
-			if( em->dir >= 0 ) bonus_req( mw, 19, 500 ) ;
-			else bonus_req( mw, 19, -1000 ) ;
+			if( em->dir >= 0 ) push_q( mw, 19, 500 ) ;
+			else push_q( mw, 19, -1000 ) ;
 		}
-		else bonus_req( mw, 19, bonus_pts[19] ) ;
-	} else if( !em->cpu_flag && em->reversal_flag ){
-		bonus_req( mw, 2, bonus_pts[2] ) ;
+		else push_q( mw, 19, bonus_pts[19] ) ;
+	} else if( !em->pl_enemy_flag && em->reversal_flag ){
+		push_q( mw, 2, bonus_pts[2] ) ;
 	}
-	if( em->block_flag > 0 ){
-		em->block_flag = 0 ;
-		if( !Sys->country ) bonus_req( mw, 20, bonus_pts[20] ) ;
-		else bonus_req( mw, 21, bonus_pts[20] ) ;
-		if( em->cpu_flag ) pl_gp_calc( em->em_w, -50, 2 ) ;
+	if( em->pl_blk_flag > 0 ){
+		em->pl_blk_flag = 0 ;
+		if( !Sys->country_flag ) push_q( mw, 20, bonus_pts[20] ) ;
+		else push_q( mw, 21, bonus_pts[20] ) ;
+		if( em->pl_enemy_flag ) pl_gp_calc( em->vs_player, -50, 2 ) ;
 	}
-	if( em->block_flag < 0 ){
-		em->block_flag = 0 ;
-		bonus_req( mw, 22, bonus_pts[22] ) ;
-		if( em->cpu_flag ) pl_gp_calc( em->em_w, -50, 2 ) ;
+	if( em->pl_blk_flag < 0 ){
+		em->pl_blk_flag = 0 ;
+		push_q( mw, 22, bonus_pts[22] ) ;
+		if( em->pl_enemy_flag ) pl_gp_calc( em->vs_player, -50, 2 ) ;
 	}
-	if( em->escape_flag > 0 ){
-		em->escape_flag = 0 ;
-		bonus_req( mw, 18, bonus_pts[18] ) ;
+	if( em->pl_tech_flag > 0 ){
+		em->pl_tech_flag = 0 ;
+		push_q( mw, 18, bonus_pts[18] ) ;
 	}
 	if( em->atemi_bonus > 0 ){
 		em->atemi_bonus = 0 ;
-		bonus_req( mw, 18, 5000 ) ;
+		push_q( mw, 18, 5000 ) ;
 	}
 	if( em->atemi_bonus < 0 ){
 		em->atemi_bonus = 0 ;
-		bonus_req( mw, 18, 3000 ) ;
+		push_q( mw, 18, 3000 ) ;
 	}
-	if( w->guard_break_flag ) bonus_req( mw, 23, bonus_pts[23] ) ;
-	if( em->guard_break_flag ) bonus_req( mw, 24, bonus_pts[24] ) ;
-	if( w->combo_dm_cnt > mw->timer2 ){
-		mw->timer2 = w->combo_dm_cnt ;
-		if( w->combo_dm_cnt >= 2 && !BONUS_OBJ_WK( mw )->combo ){
-			bonus_req( mw, 3, 0 ) ;
+	if( w->guard_break_flag ) push_q( mw, 23, bonus_pts[23] ) ;
+	if( em->guard_break_flag ) push_q( mw, 24, bonus_pts[24] ) ;
+	if( w->dm_dm_cnt > mw->utimer ){
+		mw->utimer = w->dm_dm_cnt ;
+		if( w->dm_dm_cnt >= 2 && !BONUS_OBJ_WK( mw )->combo ){
+			push_q( mw, 3, 0 ) ;
 			BONUS_OBJ_WK( mw )->combo = 1 ;
-			mw->spr_x1_flag = mw->timer2 = w->combo_dm_cnt ;
+			mw->square_flag = mw->utimer = w->dm_dm_cnt ;
 		}
-	} else if( w->combo_dm_cnt < mw->timer2 ){
+	} else if( w->dm_dm_cnt < mw->utimer ){
 		BONUS_OBJ_WK( mw )->combo = 0 ;
-		mw->timer2 = 0 ;
+		mw->utimer = 0 ;
 	}
-	if( BONUS_OBJ_WK( mw )->combo && mw->timer2 > mw->spr_x1_flag ) mw->spr_x1_flag = mw->timer2 ;
+	if( BONUS_OBJ_WK( mw )->combo && mw->utimer > mw->square_flag ) mw->square_flag = mw->utimer ;
 	if( em->finish_kind == -1 ) return ;
 	kind = em->finish_kind ;
 	if( kind == 2 ){
-		switch( em->groove_type ){
+		switch( em->gauge_type ){
 		case 0 :
 		case 1 :
 		case 2 :
@@ -635,47 +635,47 @@ static void sign_control( PLAYER_WORK *mw )
 	}
 	if( kind == 5 ){
 		if( !Sys->vs_flag ){
-			if( !em->cpu_flag ){
-				Sys->big_finish[em->pl_index] ++ ;
-				if( Sys->big_finish[em->pl_index] > 99 ) Sys->big_finish[em->pl_index] = 99 ;
-				if( em->groove_type == 5 ){
-					Sys->k_finish[em->pl_index] ++ ;
-					if( Sys->k_finish[em->pl_index] > 99 ) Sys->k_finish[em->pl_index] = 99 ;
+			if( !em->pl_enemy_flag ){
+				Sys->charisma_cnt[em->pl_id] ++ ;
+				if( Sys->charisma_cnt[em->pl_id] > 99 ) Sys->charisma_cnt[em->pl_id] = 99 ;
+				if( em->gauge_type == 5 ){
+					Sys->sp_kcom_cnt[em->pl_id] ++ ;
+					if( Sys->sp_kcom_cnt[em->pl_id] > 99 ) Sys->sp_kcom_cnt[em->pl_id] = 99 ;
 				}
 			} else {
-				Sys->cpu_finish[w->pl_index] ++ ;
-				if( Sys->cpu_finish[w->pl_index] > 99 ) Sys->cpu_finish[w->pl_index] = 99 ;
+				Sys->sp_em_cnt[w->pl_id] ++ ;
+				if( Sys->sp_em_cnt[w->pl_id] > 99 ) Sys->sp_em_cnt[w->pl_id] = 99 ;
 			}
 		}
 #ifdef TARGET_DC
-		if( Sys->home_mode == HOME_SURVIVAL ) Sys->bonus_kind = 3 ;
+		if( Sys->cs_mode_flag == HOME_SURVIVAL ) Sys->finish_status = 3 ;
 #endif
 	} else if( kind >= 2 ){
 		if( !Sys->vs_flag ){
-			if( !em->cpu_flag ){
-				Sys->sa_finish[em->pl_index] ++ ;
-				if( Sys->sa_finish[em->pl_index] > 99 ) Sys->sa_finish[em->pl_index] = 99 ;
-				if( em->groove_type == 5 ){
-					Sys->k_finish[em->pl_index] ++ ;
-					if( Sys->k_finish[em->pl_index] > 99 ) Sys->k_finish[em->pl_index] = 99 ;
+			if( !em->pl_enemy_flag ){
+				Sys->sp_com_cnt[em->pl_id] ++ ;
+				if( Sys->sp_com_cnt[em->pl_id] > 99 ) Sys->sp_com_cnt[em->pl_id] = 99 ;
+				if( em->gauge_type == 5 ){
+					Sys->sp_kcom_cnt[em->pl_id] ++ ;
+					if( Sys->sp_kcom_cnt[em->pl_id] > 99 ) Sys->sp_kcom_cnt[em->pl_id] = 99 ;
 				}
 			} else {
-				Sys->cpu_finish[w->pl_index] ++ ;
-				if( Sys->cpu_finish[w->pl_index] > 99 ) Sys->cpu_finish[w->pl_index] = 99 ;
+				Sys->sp_em_cnt[w->pl_id] ++ ;
+				if( Sys->sp_em_cnt[w->pl_id] > 99 ) Sys->sp_em_cnt[w->pl_id] = 99 ;
 			}
 		}
 #ifdef TARGET_DC
-		if( Sys->home_mode == HOME_SURVIVAL ) Sys->bonus_kind = 2 ;
+		if( Sys->cs_mode_flag == HOME_SURVIVAL ) Sys->finish_status = 2 ;
 #endif
 	}
 #ifdef TARGET_DC
-	else if( kind == 1 ) Sys->bonus_kind = 1 ;
+	else if( kind == 1 ) Sys->finish_status = 1 ;
 #endif
 #ifdef TARGET_DC
-	bonus_req( mw, kind + 31, finish_pts[5] ) ;
+	push_q( mw, kind + 31, finish_pts[5] ) ;
 #else
-	if( !Sys->country ) bonus_req( mw, kind + 31, finish_pts[5] ) ;
-	else bonus_req( mw, kind + 37, finish_pts[5] ) ;
+	if( !Sys->country_flag ) push_q( mw, kind + 31, finish_pts[5] ) ;
+	else push_q( mw, kind + 37, finish_pts[5] ) ;
 #endif
 	em->finish_kind = -1 ;
 }
@@ -686,13 +686,13 @@ static void sign_control( PLAYER_WORK *mw )
 static void add_gp_calc( PLAYER_WORK *ew )
 {
 	Uint8 kind = BONUS_OBJ_WK( ew )->kind ;
-	int n ;
+	int dm_cnt ;
 	Uint8 no ;
 
 	if( kind == 3 ){
-		n = ew->spr_x1_flag ;
-		if( n > 15 ) n = 15 ;
-		if( n > 1 ) no = n + 2 ;
+		dm_cnt = ew->square_flag ;
+		if( dm_cnt > 15 ) dm_cnt = 15 ;
+		if( dm_cnt > 1 ) no = dm_cnt + 2 ;
 		else no = 3 ;
 		BONUS_WK( ew )->pts += bonus_pts[no] ;
 		if( BONUS_WK( ew )->pts > 999999 ) BONUS_WK( ew )->pts = 999999 ;
@@ -712,37 +712,37 @@ static void sign_type00_set( PLAYER_WORK *ew )
 	PLAYER_WORK *lw ;
 	PLAYER_WORK *em ;
 	PLAYER_WORK *w ;
-	int i ;
+	int ctr ;
 
 	ew->be_flag = 1 ;
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 	ew->timer0 = ew->timer1 = 0 ;
 	ew->scroll_u = ew->scroll_v = 0.0f ;
-	ew->obj_flag &= ~OBJ_SCALE ;
+	ew->draw_type &= ~OBJ_SCALE ;
 	ew->timer0 = 0 ;
 	BONUS_OBJ_WK( ew )->combo = 0 ;
 	ew->scale.x = 1.0f ;
 	ew->scale.y = 1.0f ;
 	ew->scale.z = 1.0f ;
-	ew->timer2 = 0 ;
+	ew->utimer = 0 ;
 	add_gp_calc( ew ) ;
 	sign_mess_set( ew, BONUS_OBJ_WK( ew )->kind ) ;
-	w = ew->master_w ;
-	em = w->em_w ;
+	w = ew->master_add ;
+	em = w->vs_player ;
 	lw = ew ;
-	for( i = 1 ; i <= 11 ; i ++ ){
-		lw = lw->behind_w ;
+	for( ctr = 1 ; ctr <= 11 ; ctr ++ ){
+		lw = lw->work_next ;
 		lw->be_flag = ew->be_flag ;
 		lw->routine_0 = 0 ;
 		lw->routine_1 = 0 ;
 		BONUS_OBJ_WK( lw )->kind = BONUS_OBJ_WK( ew )->kind ;
 		BONUS_OBJ_WK( lw )->combo = BONUS_OBJ_WK( ew )->combo ;
 		BONUS_WK( lw )->pts = BONUS_WK( ew )->pts ;
-		lw->timer2 = 0 ;
+		lw->utimer = 0 ;
 		sign_mess_set( lw, BONUS_OBJ_WK( lw )->kind ) ;
 		if( BONUS_OBJ_WK( lw )->no >= 2 ){
-			if( ( BONUS_OBJ_WK( lw )->kind >= 4 && BONUS_OBJ_WK( lw )->kind <= 17 ) || Sys->vs_flag || em->cpu_flag ) lw->disp_flag = 0 ;
-			else lw->disp_flag = 1 ;
+			if( ( BONUS_OBJ_WK( lw )->kind >= 4 && BONUS_OBJ_WK( lw )->kind <= 17 ) || Sys->vs_flag || em->pl_enemy_flag ) lw->in_screen = 0 ;
+			else lw->in_screen = 1 ;
 		}
 	}
 }
@@ -753,26 +753,26 @@ static void sign_type00_set( PLAYER_WORK *ew )
 static void sign_type00_end( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	PLAYER_WORK *lw ;
-	int i ;
+	int ctr ;
 
 	ew->be_flag = 0 ;
 	ew->routine_0 = 0 ;
 	ew->routine_1 = 0 ;
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 	ew->scale.y = 1.0f ;
-	ew->obj_flag &= ~OBJ_SCALE ;
+	ew->draw_type &= ~OBJ_SCALE ;
 	BONUS_OBJ_WK( ew )->combo = 0 ;
-	ew->timer2 = 0 ;
+	ew->utimer = 0 ;
 	lw = ew ;
-	for( i = 1 ; i <= 11 ; i ++ ){
-		lw = lw->behind_w ;
+	for( ctr = 1 ; ctr <= 11 ; ctr ++ ){
+		lw = lw->work_next ;
 		lw->be_flag = ew->be_flag ;
-		lw->disp_flag = ew->disp_flag ;
+		lw->in_screen = ew->in_screen ;
 		lw->routine_0 = 0 ;
 		lw->routine_1 = 0 ;
 		BONUS_OBJ_WK( lw )->kind = BONUS_OBJ_WK( ew )->kind ;
 		BONUS_OBJ_WK( lw )->combo = BONUS_OBJ_WK( ew )->combo ;
-		lw->timer2 = 0 ;
+		lw->utimer = 0 ;
 		BONUS_WK( lw )->pts = BONUS_WK( ew )->pts ;
 	}
 }
@@ -794,7 +794,7 @@ again :
 		ew->routine_1 = 0 ;
 		BONUS_WK( ew )->paid = 0 ;
 		pull_q( mw, ew ) ;
-		ew->spr_x1_flag = 0 ;
+		ew->square_flag = 0 ;
 		sign_type00_set( ew ) ;
 	} else if( ew->routine_0 == 2 ){
 		if( ew->be_flag ){
@@ -807,13 +807,13 @@ again :
 		ew->routine_0 = 1 ;
 		ew->routine_1 = 0 ;
 		BONUS_WK( ew )->paid = 0 ;
-		ew->spr_x1_flag = 0 ;
+		ew->square_flag = 0 ;
 		BONUS_WK( ew )->pts = BONUS_WK( ew )->next ;
 		sign_type00_set( ew ) ;
 	}
 	mw = ew->ef_w ;
 	if( BONUS_OBJ_WK( ew )->kind == 3 ){
-		if( ew->spr_x1_flag < 10 ){
+		if( ew->square_flag < 10 ){
 			ew->obj_no = 177 ;
 			ew->obj = scene_head->obj[177] ;
 		} else {
@@ -825,22 +825,22 @@ again :
 	case 0 :
 		ew->timer0 ++ ;
 		sign_pos_calc( ew ) ;
-		if( ( !BONUS_OBJ_WK( mw )->combo && !BONUS_OBJ_WK( ew )->combo ) || ( Sys->pose_end == 3 && Sys->round_over ) ) BONUS_OBJ_WK( ew )->combo = 1 ;
-		if( !BONUS_OBJ_WK( ew )->combo ) ew->spr_x1_flag = mw->spr_x1_flag ;
+		if( ( !BONUS_OBJ_WK( mw )->combo && !BONUS_OBJ_WK( ew )->combo ) || ( Sys->score_wait == 3 && Sys->round_clr_flag ) ) BONUS_OBJ_WK( ew )->combo = 1 ;
+		if( !BONUS_OBJ_WK( ew )->combo ) ew->square_flag = mw->square_flag ;
 		if( ew->timer0 > 6 ){
 			ew->timer0 = 0 ;
 			ew->routine_1 ++ ;
 		}
 		break ;
 	case 1 :
-		if( ( !BONUS_OBJ_WK( mw )->combo && !BONUS_OBJ_WK( ew )->combo ) || ( Sys->pose_end == 3 && Sys->round_over ) ) BONUS_OBJ_WK( ew )->combo = 1 ;
-		if( !BONUS_OBJ_WK( ew )->combo ) ew->spr_x1_flag = mw->spr_x1_flag ;
+		if( ( !BONUS_OBJ_WK( mw )->combo && !BONUS_OBJ_WK( ew )->combo ) || ( Sys->score_wait == 3 && Sys->round_clr_flag ) ) BONUS_OBJ_WK( ew )->combo = 1 ;
+		if( !BONUS_OBJ_WK( ew )->combo ) ew->square_flag = mw->square_flag ;
 		ew->timer0 ++ ;
 		if( ew->timer0 <= bonus_time[BONUS_OBJ_WK( ew )->kind] ) break ;
 		if( BONUS_OBJ_WK( ew )->kind == 3 && BONUS_OBJ_WK( mw )->combo && BONUS_OBJ_WK( ew )->combo == 0 ) break ;
 		ew->routine_1 ++ ;
 		ew->timer0 = 0 ;
-		ew->obj_flag |= OBJ_SCALE ;
+		ew->draw_type |= OBJ_SCALE ;
 		ew->scale.x = 1.0f ;
 		ew->scale.y = 1.0f ;
 		ew->scale.z = 1.0f ;
@@ -852,11 +852,11 @@ again :
 		ew->scale.y += ew->spd.x ;
 		if( ew->scale.y < 0.0f ) ew->scale.y = 0.0f ;
 		if( ew->timer0 == 5 ){
-			if( ( fw = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
-			fw->work_func = bonus_ef_main ;
-			fw->disp_flag = 1 ;
+			if( ( fw = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
+			fw->jmp_addr = sign_pit_mv ;
+			fw->in_screen = 1 ;
 			BONUS_OBJ_WK( fw )->unk_03 = 4 ;
-			fw->obj_flag |= OBJ_POS | OBJ_ROT_Z | OBJ_SCALE ;
+			fw->draw_type |= OBJ_POS | OBJ_ROT_Z | OBJ_SCALE ;
 			fw->pos = ew->pos ;
 			fw->scale.x = fw->scale.y = 0.0f ;
 			fw->scale.z = 1.0f ;
@@ -869,7 +869,7 @@ again :
 		break ;
 	case 3 :
 		if( BONUS_OBJ_WK( ew )->kind == 3 ){
-			n = ew->spr_x1_flag + 2 ;
+			n = ew->square_flag + 2 ;
 			if( n >= 13 ) n = 13 ;
 			BONUS_OBJ_WK( ew )->kind = n ;
 			ew->routine_1 = 0 ;
@@ -889,7 +889,7 @@ static void sign_type01( PLAYER_WORK *ew, PLAYER_WORK *w )
 	PLAYER_WORK *bw ;
 
 	if( ew->be_flag == 0 ) return ;
-	bw = ew->before_w ;
+	bw = ew->work_prev ;
 	ew->be_flag = bw->be_flag ;
 	hw = ew->ef_w ;
 	if( BONUS_OBJ_WK( ew )->no == 11 ){
@@ -898,8 +898,8 @@ static void sign_type01( PLAYER_WORK *ew, PLAYER_WORK *w )
 	}
 	sign_pos_calc_cw( ew, hw ) ;
 	if( BONUS_OBJ_WK( ew )->no == 1 && BONUS_OBJ_WK( ew )->kind == 3 ){
-		if( hw->spr_x1_flag < 10 ) ew->pos.x += -0.7f ;
-		else if( hw->spr_x1_flag < 100 ) ew->pos.x += -0.35f ;
+		if( hw->square_flag < 10 ) ew->pos.x += -0.7f ;
+		else if( hw->square_flag < 100 ) ew->pos.x += -0.35f ;
 	}
 }
 
@@ -913,28 +913,28 @@ static void sign_type02( PLAYER_WORK *ew, PLAYER_WORK *w )
 	int n ;
 
 	if( ew->be_flag == 0 ) return ;
-	bw = ew->before_w ;
+	bw = ew->work_prev ;
 	ew->be_flag = bw->be_flag ;
 	hw = ew->ef_w ;
-	ew->obj_flag &= ~OBJ_SCALE ;
-	ew->obj_flag |= hw->obj_flag & OBJ_SCALE ;
-	ew->obj_flag |= OBJ_FADE ;
+	ew->draw_type &= ~OBJ_SCALE ;
+	ew->draw_type |= hw->draw_type & OBJ_SCALE ;
+	ew->draw_type |= OBJ_FADE ;
 	ew->scale = hw->scale ;
 	ew->col.r = 1.0f ;
 	ew->col.g = 0.1875f ;
 	ew->col.b = 0.0f ;
-	if( hw->spr_x1_flag < 10 ) n = 6 ;
-	else if( hw->spr_x1_flag < 100 ) n = 3 ;
+	if( hw->square_flag < 10 ) n = 6 ;
+	else if( hw->square_flag < 100 ) n = 3 ;
 	else n = 0 ;
 	ew->pos.x = hw->pos.x + combo_x[BONUS_OBJ_WK( ew )->no + n - 2] ;
 	ew->pos.y = hw->pos.y + bonus_ofs0[BONUS_OBJ_WK( ew )->no].y ;
 	ew->pos.z = hw->pos.z + bonus_ofs0[BONUS_OBJ_WK( ew )->no].z ;
-	sign_num_set( ew, hw->spr_x1_flag ) ;
+	sign_num_set( ew, hw->square_flag ) ;
 	ew->scale.x = ew->scale.x * hw->scale.x ;
 	ew->scale.y = ew->scale.y * hw->scale.y ;
 	ew->scale.z = ew->scale.z * hw->scale.z ;
-	if( BONUS_OBJ_WK( ew )->no == 4 && ew->disp_flag && hw->timer2 < hw->spr_x1_flag ){
-		hw->timer2 = hw->spr_x1_flag ;
+	if( BONUS_OBJ_WK( ew )->no == 4 && ew->in_screen && hw->utimer < hw->square_flag ){
+		hw->utimer = hw->square_flag ;
 		add_gp_calc( hw ) ;
 	}
 }
@@ -948,10 +948,10 @@ static void sign_type06( PLAYER_WORK *ew, PLAYER_WORK *w )
 	PLAYER_WORK *bw ;
 
 	if( ew->be_flag == 0 ) return ;
-	bw = ew->before_w ;
+	bw = ew->work_prev ;
 	ew->be_flag = bw->be_flag ;
 	hw = ew->ef_w ;
-	if( ( BONUS_OBJ_WK( ew )->kind < 4 || BONUS_OBJ_WK( ew )->kind > 17 ) && !Sys->vs_flag && w->em_w->cpu_flag == 0 ){
+	if( ( BONUS_OBJ_WK( ew )->kind < 4 || BONUS_OBJ_WK( ew )->kind > 17 ) && !Sys->vs_flag && w->vs_player->pl_enemy_flag == 0 ){
 		BONUS_WK( ew )->pts = BONUS_WK( hw )->pts ;
 		sign_mess_set( ew, BONUS_OBJ_WK( ew )->kind ) ;
 	}
@@ -961,39 +961,39 @@ static void sign_type06( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 /*			A line's work, by its place in the line				*/
 /*==============================================================*/
-static void bonus_work_main( PLAYER_WORK *ew )
+static void sign_mv( PLAYER_WORK *ew )
 {
 	static void ( *main_tbl[12] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
 		sign_type00, sign_type01, sign_type02, sign_type02, sign_type02, sign_type01,
 		sign_type06, sign_type06, sign_type06, sign_type06, sign_type01, sign_type01
 	} ;
 
-	main_tbl[BONUS_OBJ_WK( ew )->no]( ew, ew->master_w ) ;
+	main_tbl[BONUS_OBJ_WK( ew )->no]( ew, ew->master_add ) ;
 }
 
 /*==============================================================*/
 /*			An effect of the messages, by its kind				*/
 /*==============================================================*/
-static void bonus_ef_main( PLAYER_WORK *ew )
+static void sign_pit_mv( PLAYER_WORK *ew )
 {
 	switch( BONUS_OBJ_WK( ew )->unk_03 ){
 	case 0 :
 		sign_pit00_mv( ew ) ;
 		break ;
 	case 1 :
-		bonus_ef_1( ew ) ;
+		sign_pit01_mv( ew ) ;
 		break ;
 	case 2 :
-		bonus_ef_2( ew ) ;
+		sign_pit02_mv( ew ) ;
 		break ;
 	case 3 :
-		bonus_ef_3( ew ) ;
+		sign_pit03_mv( ew ) ;
 		break ;
 	case 4 :
-		bonus_ef_4( ew ) ;
+		sign_pit04_mv( ew ) ;
 		break ;
 	case 5 :
-		bonus_ef_5( ew ) ;
+		sign_pit05_mv( ew ) ;
 		break ;
 	}
 }
@@ -1011,16 +1011,16 @@ static void sign_pit00_mv( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->rot.y = 0.0f ;
 		ew->pos.x = fly_pos0[BONUS_OBJ_WK( ew )->no * 2] ;
 		ew->pos.y = fly_pos0[BONUS_OBJ_WK( ew )->no * 2 + 1] ;
-		if( ew->char_side ){
+		if( ew->pl_no ){
 			ew->pos.x = -ew->pos.x ;
 			ew->rot.y = 180.0f ;
 		}
 		ew->timer0 = 4 ;
-		ew->obj_flag |= OBJ_POS | OBJ_ROT_Y | OBJ_ROT_Z ;
+		ew->draw_type |= OBJ_POS | OBJ_ROT_Y | OBJ_ROT_Z ;
 		ew->spd.x = ( fly_pos1[BONUS_OBJ_WK( ew )->no * 2] - fly_pos0[BONUS_OBJ_WK( ew )->no * 2] ) / 4.0f ;
 		ew->spd.y = ( fly_pos1[BONUS_OBJ_WK( ew )->no * 2 + 1] - fly_pos0[BONUS_OBJ_WK( ew )->no * 2 + 1] ) / 4.0f ;
 		ew->obj_no = 236 ;
@@ -1050,15 +1050,15 @@ static void sign_pit00_mv( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Kinds 1 to 3: nothing								*/
 /*==============================================================*/
-static void bonus_ef_1( PLAYER_WORK *ew )
+static void sign_pit01_mv( PLAYER_WORK *ew )
 {
 }
 
-static void bonus_ef_2( PLAYER_WORK *ew )
+static void sign_pit02_mv( PLAYER_WORK *ew )
 {
 }
 
-static void bonus_ef_3( PLAYER_WORK *ew )
+static void sign_pit03_mv( PLAYER_WORK *ew )
 {
 }
 
@@ -1066,7 +1066,7 @@ static void bonus_ef_3( PLAYER_WORK *ew )
 /*			Kind 4: a flash that grows, turns and fades, as a	*/
 /*			line folds away										*/
 /*==============================================================*/
-static void bonus_ef_4( PLAYER_WORK *ew )
+static void sign_pit04_mv( PLAYER_WORK *ew )
 {
 	if( ew->routine_0 == 0 ){
 		ew->routine_0 ++ ;
@@ -1076,7 +1076,7 @@ static void bonus_ef_4( PLAYER_WORK *ew )
 		ew->spd.z = 1.0f / ( ew->timer0 / 2 ) ;
 		ew->obj_no = 202 ;
 		ew->obj = scene_head->obj[202] ;
-		ew->obj_flag |= OBJ_TRNSL ;
+		ew->draw_type |= OBJ_TRNSL ;
 		ew->col.a = 0.0f ;
 	}
 	if( -- ew->timer0 < 0 ){
@@ -1093,7 +1093,7 @@ static void bonus_ef_4( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Kind 5: the points rising to the score and fading	*/
 /*==============================================================*/
-static void bonus_ef_5( PLAYER_WORK *ew )
+static void sign_pit05_mv( PLAYER_WORK *ew )
 {
 	Uint16 no ;
 
@@ -1109,7 +1109,7 @@ static void bonus_ef_5( PLAYER_WORK *ew )
 		ew->pos.z = -10.05f ;
 		ew->spd.y = -0.125f ;
 		ew->col.a = 1.0f ;
-		ew->obj_flag |= OBJ_TRNSL | OBJ_UV_SCROLL ;
+		ew->draw_type |= OBJ_TRNSL | OBJ_UV_SCROLL ;
 	}
 	if( -- ew->timer0 < 0 ){
 		Push_work( ew ) ;

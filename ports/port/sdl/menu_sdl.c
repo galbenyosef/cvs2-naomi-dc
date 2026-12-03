@@ -1,6 +1,7 @@
 /*
  * menu_sdl.c  The controls screen (F1): each player's keys and buttons, the picture's settings, full screen, the arcade's free play
- * or the Dreamcast's unlock, the sound's limiter, output and mode, the Dreamcast's language, the arcade disc (in a build with the US disc's game), and exit, over the paused game
+ * or the Dreamcast's unlock, the sound's limiter, output and mode, the Dreamcast's language, the arcade disc (in a build with the US disc's game), netplay
+ * (netmenu_sdl.c), and exit, over the paused game
  */
 
 #include <stdio.h>
@@ -14,6 +15,9 @@
 #include "input_sdl.h"
 #include "menu_sdl.h"
 #include "menu_font.h"
+#ifdef CVS2_NETPLAY
+#include "netmenu_sdl.h"
+#endif
 
 enum { SCALE = 2, CW = 6 * SCALE, CH = 16, LEFT = 32, TOP = 16 };     /* 29 lines, more a line closer */
 
@@ -46,7 +50,11 @@ enum {
 #ifdef CVS2_US
     ROW_DISC,
 #endif
-    ROW_DEFAULTS, ROW_DONE, ROW_EXIT, ROWS
+    ROW_DEFAULTS,
+#ifdef CVS2_NETPLAY
+    ROW_NETPLAY,
+#endif
+    ROW_DONE, ROW_EXIT, ROWS
 };
 
 /* the scaling (main_sdl.c's) and the borders round a picture smaller than the window */
@@ -351,6 +359,13 @@ int menu_active(void) {
     return open_;
 }
 
+#ifdef CVS2_NETPLAY
+void menu_open_join(const char* code) {
+    open_ = 1, player = 0, row = ROW_NETPLAY, waiting = 0;
+    netmenu_open_code(code);
+}
+#endif
+
 /* a controller's buttons by their usual letters */
 static const char* shown(const BINDING* b, char* buf, size_t size) {
     static const char* const buttons[SDL_GAMEPAD_BUTTON_COUNT] = {
@@ -378,6 +393,12 @@ void menu_draw(uint32_t* frame, int w, int h) {
     SDL_Gamepad* pad = input_pad(player);
     int i, a, n;
     dst = frame, dst_w = w, dst_h = h;
+#ifdef CVS2_NETPLAY
+    if (netmenu_active()) {
+        netmenu_draw(frame, w, h);
+        return;
+    }
+#endif
     n = row_line(ROWS) + 1;     /* the last line, the help's second */
     line_h = TOP + n * CH + 7 * SCALE <= h ? CH : (h - TOP - 7 * SCALE) / n;
     for (i = 0; i < w * h; i++) {
@@ -399,6 +420,12 @@ void menu_draw(uint32_t* frame, int w, int h) {
             draw_text(0, row_line(a), a == ROW_DONE ? "DONE" : "EXIT THE GAME", color);
             continue;
         }
+#ifdef CVS2_NETPLAY
+        if (a == ROW_NETPLAY) {
+            draw_text(0, row_line(a), "NETPLAY", color);
+            continue;
+        }
+#endif
 #ifdef CVS2_DC
         if (a == ROW_LANGUAGE) {
             draw_text(0, row_line(a), "DC LANGUAGE", color);
@@ -495,6 +522,10 @@ static void act(int up, int down, int left, int right, int enter, int reset, int
         close_menu();
     } else if (enter && row == ROW_DONE) {
         close_menu();
+#ifdef CVS2_NETPLAY
+    } else if (enter && row == ROW_NETPLAY) {
+        netmenu_open();
+#endif
     } else if (enter && row == ROW_EXIT) {
         SDL_Event quit = { SDL_EVENT_QUIT };
         close_menu();
@@ -525,6 +556,11 @@ int menu_event(const SDL_Event* e) {
         }
         return 0;
     }
+#ifdef CVS2_NETPLAY
+    if (netmenu_active()) {
+        return netmenu_event(e);
+    }
+#endif
     if (waiting) {
         BINDING b = { BIND_NONE, 0, 0 };
         if (e->type == SDL_EVENT_KEY_DOWN && !e->key.repeat) {

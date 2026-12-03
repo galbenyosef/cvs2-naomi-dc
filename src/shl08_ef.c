@@ -25,14 +25,14 @@ PLAYER_WORK *pls08_set( PLAYER_WORK *w, Uint8 type, Uint8 no )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = pls08_move ;
-		ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = pls08_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 0 ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 0 ;
 		ew->type = type ;
-		ew->sub_type = no ;
+		ew->type0 = no ;
 		ew->be_flag = 1 ;
 	}
 	return ew ;
@@ -40,26 +40,26 @@ PLAYER_WORK *pls08_set( PLAYER_WORK *w, Uint8 type, Uint8 no )
 
 /*==============================================================*/
 /*			Each frame: his look and size, and its type run		*/
-/*			unless his opponent's sa_stop_flag is set; gone		*/
+/*			unless his opponent's pl_special_req is set; gone		*/
 /*			once his work is another fighter's					*/
 /*==============================================================*/
 static void pls08_move( PLAYER_WORK *ew )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
+	static void ( *pls08_jmp_tbl[] )( PLAYER_WORK *ew ) = {
 		type00_move,
 		type01_move
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
 	if( ew->pl_type != w->pl_type ){
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	if( em->sa_stop_flag == 0 ) tbl[ew->type]( ew ) ;
+	if( em->pl_special_req == 0 ) pls08_jmp_tbl[ew->type]( ew ) ;
 }
 
 /*==============================================================*/
@@ -80,23 +80,23 @@ static void type00_move( PLAYER_WORK *ew )
 /* the first step: picture 5 at his place and way, in front of his priority */
 static void toss_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->table_bin = w->table_bin ;
 	ew->dir = 0 ;
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	ef_char_set( ew, tbl, 5 ) ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
-	ew->disp_flag = 1 ;
-	ew->prio = 0 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 5 ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
+	ew->in_screen = 1 ;
+	ew->obj_prio = 0 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 5 ;
 	ew->xyz = w->xyz ;
 }
 
@@ -116,8 +116,8 @@ static void toss_move( PLAYER_WORK *ew )
 /* in his hand until its frame's cg_type: then let go, thrown up towards his opponent */
 static void toss_wait( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 	Sint32 x ;
 
 	ef_char_move( ew ) ;
@@ -129,7 +129,7 @@ static void toss_wait( PLAYER_WORK *ew )
 		ew->rate_gx = 0 ;
 		ew->rate_y = 0x60000 ;
 		ew->rate_gy = -0x3000 ;
-		if( ew->rl_flag == 0 ) ew->xyz.x.w.h -= ( int )( ew->scale.x * 35.0f ) ;
+		if( ew->chr_dir == 0 ) ew->xyz.x.w.h -= ( int )( ew->scale.x * 35.0f ) ;
 		else ew->xyz.x.w.h += ( int )( ew->scale.x * 35.0f ) ;
 		ew->xyz.y.w.h += ( int )( ew->scale.y * 127.0f ) ;
 	}
@@ -138,17 +138,17 @@ static void toss_wait( PLAYER_WORK *ew )
 /* falling to the floor; picture 6 there, to lie 60 frames */
 static void toss_fall( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	pl_rate_add( ew ) ;
-	if( w->ground_y > ew->xyz.y.w.h ){
-		ew->xyz.y.w.h = w->ground_y ;
+	if( w->land_pos > ew->xyz.y.w.h ){
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->xyz.y.w.l = 0 ;
 		ew->routine_1 ++ ;
-		hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-		tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+		hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+		tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 		ef_char_set( ew, tbl, 6 ) ;
 		ew->timer0 = 60 ;
 	}
@@ -167,11 +167,11 @@ static void toss_lie( PLAYER_WORK *ew )
 /* fading out; hidden at the end */
 static void toss_fade( PLAYER_WORK *ew )
 {
-	ew->obj_flag |= OBJ_TRNSL ;
+	ew->draw_type |= OBJ_TRNSL ;
 	ew->col.a -= 1.0f / 30.0f ;
 	if( ew->timer0 -- == 0 ){
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 	}
 }
 
@@ -194,27 +194,27 @@ static void type01_move( PLAYER_WORK *ew )
 /* the first step: picture 0 high over him, falling; run at once */
 static void drop_init( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->table_bin = w->table_bin ;
 	ew->dir = 0 ;
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	ef_char_set( ew, tbl, 0 ) ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
-	ew->disp_flag = 1 ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
+	ew->in_screen = 1 ;
 	ew->xyz = w->xyz ;
 	ew->xyz.y.w.h += ( int )( ew->scale.y * 144.0f ) ;
 	ew->rate_y = -0x10000 ;
 	ew->rate_gy = 0 ;
-	ew->prio = 0 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 5 ;
+	ew->obj_prio = 0 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 5 ;
 	drop_move( ew ) ;
 }
 
@@ -232,7 +232,7 @@ static void drop_move( PLAYER_WORK *ew )
 /* falling until his frame's cg_type; picture 1 then */
 static void drop_fall( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
@@ -240,8 +240,8 @@ static void drop_fall( PLAYER_WORK *ew )
 	pl_rate_add_y( ew ) ;
 	if( w->cg_type ){
 		ew->routine_1 ++ ;
-		hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-		tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+		hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+		tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 		ef_char_set( ew, tbl, 1 ) ;
 	}
 }
@@ -259,7 +259,7 @@ static void drop_run( PLAYER_WORK *ew )
 static void ef08_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 }
 
 static void ef08_free( PLAYER_WORK *ew )

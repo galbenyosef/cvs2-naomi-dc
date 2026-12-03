@@ -56,14 +56,14 @@ typedef struct VMS_SYS_FILE {
 #define VMS_SYS_VER	30	/* the system file's version: a file of another is not read */
 #define VMS_SYS_SIZE	sizeof( VMS_SYS_FILE )
 
-/* the network file: the rivals met and the lobby's settings */
+/* the network file: the rivals met, the black lists and the lobby's settings */
 typedef struct VMS_NET_FILE {
-	Uint8	rec[0x640];	/* 000: card_rival_rec */
-	Uint8	unk_640[0x3c0];
-	Uint8	unk_a00[0x3c0];
-	Sint8	dial_type;	/* dc0: card_dial_type */
-	Sint8	outside_flag;	/* dc1: card_outside_flag */
-	char	outside_no[16];	/* dc2: card_outside_no */
+	Uint8	rec[0x640];	/* 000: CS_net_Tomodachi */
+	Uint8	black_list[0x3c0];	/* 640: CS_net_BlackList */
+	Uint8	black_list2[0x3c0];	/* a00: CS_net_BlackList2 */
+	Sint8	dial_type;	/* dc0: CS_tone_pulse */
+	Sint8	outside_flag;	/* dc1: CS_outside_flag */
+	char	outside_no[16];	/* dc2: CS_outside_number */
 	Uint8	unk_dd2[2];
 } VMS_NET_FILE ;
 #define VMS_NET_BUF	( ( VMS_NET_FILE * )VMS_BUF )
@@ -724,14 +724,14 @@ int vms_port_free_30( int port )
 int vms_sys_save( port )
 int port ;
 {
-	return vms_save_task( VMS_FILE_SYS, port, 0, 0 ) ;
+	return vms_save_task( VMS_FILE_SYS, port, NULL, 0 ) ;
 }
 
 /****************************************************************/
 int vms_net_save( port )
 int port ;
 {
-	return vms_save_task( VMS_FILE_NET, port, 0, 0 ) ;
+	return vms_save_task( VMS_FILE_NET, port, NULL, 0 ) ;
 }
 
 /****************************************************************/
@@ -739,7 +739,7 @@ int vms_rd_save( port, no )
 int port ;
 int no ;
 {
-	return vms_save_task( no + VMS_FILE_RD, port, 0, 0 ) ;
+	return vms_save_task( no + VMS_FILE_RD, port, NULL, 0 ) ;
 }
 
 /****************************************************************/
@@ -748,7 +748,7 @@ int port ;
 int x ;
 {
 	vms_col_no = x ;
-	return vms_save_task( 22, port, 0, 0 ) ;
+	return vms_save_task( 22, port, NULL, 0 ) ;
 }
 
 /****************************************************************/
@@ -757,14 +757,14 @@ int port ;
 int x ;
 {
 	vms_groove_no = x ;
-	return vms_save_task( 24, port, 0, 0 ) ;
+	return vms_save_task( 24, port, NULL, 0 ) ;
 }
 
 /****************************************************************/
 int vms_upl_save( port )
 int port ;
 {
-	return vms_save_task( VMS_FILE_UPL, port, 0, 0 ) ;
+	return vms_save_task( VMS_FILE_UPL, port, NULL, 0 ) ;
 }
 
 /****************************************************************/
@@ -773,14 +773,14 @@ int port ;
 int vms_sys_load( port )
 int port ;
 {
-	return vms_load_task( VMS_FILE_SYS, port, 0 ) ;
+	return vms_load_task( VMS_FILE_SYS, port, NULL ) ;
 }
 
 /****************************************************************/
 int vms_net_load( port )
 int port ;
 {
-	return vms_load_task( VMS_FILE_NET, port, 0 ) ;
+	return vms_load_task( VMS_FILE_NET, port, NULL ) ;
 }
 
 /****************************************************************/
@@ -788,7 +788,7 @@ int vms_rd_load( port, no )
 int port ;
 int no ;
 {
-	return vms_load_task( no + VMS_FILE_RD, port, 0 ) ;
+	return vms_load_task( no + VMS_FILE_RD, port, NULL ) ;
 }
 
 /****************************************************************/
@@ -799,7 +799,7 @@ int no ;
 #ifdef TARGET_US
 	vms_out_bit &= ~( 1 << port ) ;
 #endif
-	return vms_load_task( no + VMS_FILE_RD_HEAD, port, 0 ) ;
+	return vms_load_task( no + VMS_FILE_RD_HEAD, port, NULL ) ;
 }
 
 /****************************************************************/
@@ -808,7 +808,7 @@ int port ;
 int x ;
 {
 	vms_col_no = x ;
-	return vms_load_task( 22, port, 0 ) ;
+	return vms_load_task( 22, port, NULL ) ;
 }
 
 /****************************************************************/
@@ -817,7 +817,7 @@ int port ;
 int x ;
 {
 	vms_col_no = x ;
-	return vms_load_task( 23, port, 0 ) ;
+	return vms_load_task( 23, port, NULL ) ;
 }
 
 /****************************************************************/
@@ -826,7 +826,7 @@ int port ;
 int x ;
 {
 	vms_groove_no = x ;
-	return vms_load_task( 24, port, 0 ) ;
+	return vms_load_task( 24, port, NULL ) ;
 }
 
 /****************************************************************/
@@ -835,7 +835,7 @@ int port ;
 int x ;
 {
 	vms_groove_no = x ;
-	return vms_load_task( 25, port, 0 ) ;
+	return vms_load_task( 25, port, NULL ) ;
 }
 
 #ifdef TARGET_US
@@ -875,7 +875,7 @@ void vms_init( void )
 	}
 	syTmrGenSetClock( 4 ) ;
 	syTmrGenStart() ;
-	buInit( 122, 0xff, 0, vms_callback_set ) ;
+	buInit( 122, 0xff, NULL, vms_callback_set ) ;
 	if( 0 ) ;	/* left out of the build */
 	unk_0C1C4848[3] = unk_0C1C4848[2] = unk_0C1C4848[1] = unk_0C1C4848[0] = 0 ;
 	vms_groove_no = vms_col_no = unk_0C1C4850 = unk_0C1C484C = 0 ;
@@ -892,7 +892,6 @@ void vms_exit( void )
 /****************************************************************/
 void vms_main( int flag )
 {
-	VMS_SLOT *slot ;
 	int i, no ;
 	Sint32 ret ;
 
@@ -903,18 +902,16 @@ void vms_main( int flag )
 	if( vms_busy_bit ) return ;
 	i = 0 ;
 	do {
-		slot = vms_slot ;
-		if( slot[i].func == 18 && slot[i].result == 0xffff0000 ){
+		if( vms_slot[i].func == 18 && vms_slot[i].result == 0xffff0000 ){
 			if( ( no = vms_mount_port ) != -1 ){
-				ret = buUnmount( slot[no].port ) ;
+				ret = buUnmount( vms_slot[no].port ) ;
 				if( ret == 0 ){
 					vms_slot[vms_mount_port].func = 18 ;
 					vms_mount_port = -1 ;
 					return ;
 				}
 			} else {
-				if( 0 ) i ++ ;	/* left out of the build */
-				ret = buMountDisk( slot[i].port, vms_disk_work, ( slot[i].disk_blocks << 9 ) + 32 ) ;
+				ret = buMountDisk( vms_slot[i].port, vms_disk_work, ( vms_slot[i].disk_blocks << 9 ) + 32 ) ;
 				if( ret == 0 ){
 					vms_busy_bit |= 1 << i ;
 					break ;
@@ -1020,7 +1017,7 @@ static int vms_save_task( int no, int port, void *data, int size )
 
 	switch( vms_task_step ){
 	case 0:
-		Sys->vms_busy = 1 ;
+		Sys->vm_busy_flag = 1 ;
 		vms_task_flag = 1 ;
 		vms_task_port = port ;
 		vms_lcd_conv( vms_lcd_img2 ) ;
@@ -1107,7 +1104,7 @@ static int vms_save_task( int no, int port, void *data, int size )
 			vms_lcd_put( vms_task_port ) ;
 			vms_task_step = 0 ;
 			vms_task_flag = 0 ;
-			Sys->vms_busy = 0 ;
+			Sys->vm_busy_flag = 0 ;
 			return vms_slot[vms_task_port].result ;
 		}
 		return -1 ;
@@ -1122,7 +1119,7 @@ static int vms_save_task( int no, int port, void *data, int size )
 
 	switch( vms_task_step ){
 	case 0:
-		Sys->vms_busy = 1 ;
+		Sys->vm_busy_flag = 1 ;
 		vms_task_flag = 1 ;
 		vms_task_port = port ;
 		vms_lcd_conv( vms_lcd_img2 ) ;
@@ -1199,7 +1196,7 @@ static int vms_save_task( int no, int port, void *data, int size )
 			vms_lcd_put( vms_task_port ) ;
 			vms_task_step = 0 ;
 			vms_task_flag = 0 ;
-			Sys->vms_busy = 0 ;
+			Sys->vm_busy_flag = 0 ;
 			return vms_slot[vms_task_port].result ;
 		}
 		return -1 ;
@@ -1221,7 +1218,7 @@ void *data ;
 
 	switch( vms_task_step ){
 	case 0:
-		Sys->vms_busy = 1 ;
+		Sys->vm_busy_flag = 1 ;
 		vms_task_flag = 1 ;
 		vms_task_port = port ;
 		vms_lcd_conv( vms_lcd_img2 ) ;
@@ -1303,7 +1300,7 @@ void *data ;
 					vms_lcd_put( vms_task_port ) ;
 					vms_task_step = 0 ;
 					vms_task_flag = 0 ;
-					Sys->vms_busy = 0 ;
+					Sys->vm_busy_flag = 0 ;
 					return ret ;
 				}
 				else {
@@ -1311,7 +1308,7 @@ void *data ;
 					vms_lcd_put( vms_task_port ) ;
 					vms_task_step = 0 ;
 					vms_task_flag = 0 ;
-					Sys->vms_busy = 0 ;
+					Sys->vm_busy_flag = 0 ;
 					return ret ;
 				}
 			}
@@ -1320,7 +1317,7 @@ void *data ;
 				vms_lcd_put( vms_task_port ) ;
 				vms_task_step = 0 ;
 				vms_task_flag = 0 ;
-				Sys->vms_busy = 0 ;
+				Sys->vm_busy_flag = 0 ;
 				return vms_slot[vms_task_port].result ;
 			}
 		}
@@ -1331,7 +1328,7 @@ void *data ;
 			vms_lcd_put( vms_task_port ) ;
 			vms_task_step = 0 ;
 			vms_task_flag = 0 ;
-			Sys->vms_busy = 0 ;
+			Sys->vm_busy_flag = 0 ;
 			return vms_slot[vms_task_port].result ;
 		}
 		break ;
@@ -1478,7 +1475,7 @@ static Sint32 vms_callback( Sint32 port, Sint32 func, Sint32 result, Sint32 para
 			vms_task_flag = 0 ;
 		}
 #ifdef TARGET_DC
-		if( Sys->vms_file_flag && port == Sys->vms_drive ) Sys->vms_out = 1 ;	/* the card in use is gone */
+		if( Sys->auto_load_ok && port == Sys->auto_drive ) Sys->auto_check_out = 1 ;	/* the card in use is gone */
 #endif
 #ifdef TARGET_US
 		vms_out_bit |= 1 << port ;	/* its replays' heads are to be read again */
@@ -1487,9 +1484,7 @@ static Sint32 vms_callback( Sint32 port, Sint32 func, Sint32 result, Sint32 para
 		return 0 ;
 	case 11:
 		s->result = result ;
-#ifdef TARGET_DC
-		if( 0 ) ;	/* left out of the build */
-#else
+#ifndef TARGET_DC
 		if( 0 ) s->result = result ;	/* left out of the build */
 #endif
 		break ;
@@ -1660,16 +1655,16 @@ static int vms_file_unpack( int no, void *data )
 			vms_decode() ;
 			if( VMS_SYS_BUF->sum == vms_sum( VMS_BUF, &VMS_SYS_BUF->sum2 ) ){
 				if( VMS_SYS_BUF->ver != VMS_SYS_VER ) return VMS_ERR_FILE ;
-				stereo = option_w.stereo ;	/* the sound output stays the console's */
-				dst = ( Uint8 * )&option_w ;
+				stereo = CS_Option_Work.sound_type ;	/* the sound output stays the console's */
+				dst = ( Uint8 * )&CS_Option_Work ;
 				src = VMS_BUF ;
 				for( i = 0 ; i < sizeof( OPTION_WORK ) ; i ++ ) *dst ++ = *src ++ ;
-				option_w.stereo = stereo ;
-				for( i = 0 ; i < 8 ; i ++ ) memcpy( rank_data[i], VMS_SYS_BUF->rank[i], sizeof( rank_data[0] ) ) ;
-				for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( col_edit_pal[i], VMS_SYS_BUF->col[i], sizeof( col_edit_pal[i] ) ) ;
-				for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( col_edit_name[i], VMS_SYS_BUF->col_name[i], 8 ) ;
+				CS_Option_Work.sound_type = stereo ;
+				for( i = 0 ; i < 8 ; i ++ ) memcpy( RankingWork[i], VMS_SYS_BUF->rank[i], sizeof( RankingWork[0] ) ) ;
+				for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( EditColor[i], VMS_SYS_BUF->col[i], sizeof( EditColor[i] ) ) ;
+				for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( PlayerName[i], VMS_SYS_BUF->col_name[i], 8 ) ;
 				for( i = 0 ; i < 6 ; i ++ ) memcpy( quick_msg[i], VMS_SYS_BUF->msg[i], sizeof( quick_msg[i] ) ) ;
-				for( i = 0 ; i < 2 ; i ++ ) memcpy( &edit_groove[i], &VMS_SYS_BUF->groove[i], sizeof( EDIT_GROOVE ) ) ;
+				for( i = 0 ; i < 2 ; i ++ ) memcpy( &CS_Groove_Work[i], &VMS_SYS_BUF->groove[i], sizeof( EDIT_GROOVE ) ) ;
 				chr_open_bit[0] = VMS_SYS_BUF->chr_bit[0] ;
 				chr_open_bit[1] = VMS_SYS_BUF->chr_bit[1] ;
 				col_open_bit[0] = VMS_SYS_BUF->col_bit[0] ;
@@ -1682,12 +1677,12 @@ static int vms_file_unpack( int no, void *data )
 			p = head.data ;
 			size = head.size ;
 			memcpy( buf, p, size ) ;
-			memcpy( card_rival_rec, VMS_NET_BUF->rec, sizeof( card_rival_rec ) ) ;
-			memcpy( unk_8C2E196C, VMS_NET_BUF->unk_640, sizeof( unk_8C2E196C ) ) ;
-			memcpy( unk_8C2E1D2C, VMS_NET_BUF->unk_a00, sizeof( unk_8C2E1D2C ) ) ;
-			card_dial_type = VMS_NET_BUF->dial_type ;
-			card_outside_flag = VMS_NET_BUF->outside_flag ;
-			memcpy( card_outside_no, VMS_NET_BUF->outside_no, sizeof( card_outside_no ) ) ;
+			memcpy( CS_net_Tomodachi, VMS_NET_BUF->rec, sizeof( CS_net_Tomodachi ) ) ;
+			memcpy( CS_net_BlackList, VMS_NET_BUF->black_list, sizeof( CS_net_BlackList ) ) ;
+			memcpy( CS_net_BlackList2, VMS_NET_BUF->black_list2, sizeof( CS_net_BlackList2 ) ) ;
+			CS_tone_pulse = VMS_NET_BUF->dial_type ;
+			CS_outside_flag = VMS_NET_BUF->outside_flag ;
+			memcpy( CS_outside_number, VMS_NET_BUF->outside_no, sizeof( CS_outside_number ) ) ;
 			break ;
 		case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
 			if( img->size != VMS_RD_SIZE ) return VMS_ERR_FILE ;
@@ -1696,7 +1691,7 @@ static int vms_file_unpack( int no, void *data )
 			size = head.size ;
 			memcpy( buf, p, size ) ;
 			if( VMS_RD_BUF->sum2 != vms_sum2( VMS_RD_BUF->data, &VMS_RD_BUF->sum ) ) return VMS_ERR_FILE ;
-			if( VMS_RD_BUF->sum == vms_sum( VMS_RD_BUF->data, &VMS_RD_BUF->sum2 ) ) memcpy( &replay_file, VMS_RD_BUF, VMS_RD_SIZE ) ;
+			if( VMS_RD_BUF->sum == vms_sum( VMS_RD_BUF->data, &VMS_RD_BUF->sum2 ) ) memcpy( &ReplayWork, VMS_RD_BUF, VMS_RD_SIZE ) ;
 			else return VMS_ERR_FILE ;
 			break ;
 		case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21:
@@ -1718,13 +1713,13 @@ static int vms_file_unpack( int no, void *data )
 				if( VMS_SYS_BUF->sum != vms_sum( VMS_BUF, &VMS_SYS_BUF->sum2 ) ) return VMS_ERR_FILE ;
 				if( VMS_SYS_BUF->ver != VMS_SYS_VER ) return VMS_ERR_FILE ;
 				if( vms_col_no < 0 ){
-					for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( col_edit_pal[i], VMS_SYS_BUF->col[i], sizeof( col_edit_pal[i] ) ) ;
-					for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( col_edit_name[i], VMS_SYS_BUF->col_name[i], 8 ) ;
+					for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( EditColor[i], VMS_SYS_BUF->col[i], sizeof( EditColor[i] ) ) ;
+					for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( PlayerName[i], VMS_SYS_BUF->col_name[i], 8 ) ;
 					col_open_bit[0] = VMS_SYS_BUF->col_bit[0] ;
 					col_open_bit[1] = VMS_SYS_BUF->col_bit[1] ;
 				} else {
-					memcpy( col_edit_pal[vms_col_no], VMS_SYS_BUF->col[vms_col_no], sizeof( col_edit_pal[vms_col_no] ) ) ;
-					memcpy( &col_edit_name[vms_col_no][0], VMS_SYS_BUF->col_name[vms_col_no], 8 ) ;
+					memcpy( EditColor[vms_col_no], VMS_SYS_BUF->col[vms_col_no], sizeof( EditColor[vms_col_no] ) ) ;
+					memcpy( &PlayerName[vms_col_no][0], VMS_SYS_BUF->col_name[vms_col_no], 8 ) ;
 					if( vms_col_no < 32 ) col_open_bit[0] |= ( 1 << vms_col_no ) & VMS_SYS_BUF->col_bit[0] ;
 					else col_open_bit[1] |= ( 1 << ( vms_col_no - 32 ) ) & VMS_SYS_BUF->col_bit[1] ;
 				}
@@ -1741,14 +1736,14 @@ static int vms_file_unpack( int no, void *data )
 			if( VMS_SYS_BUF->sum == vms_sum( VMS_BUF, &VMS_SYS_BUF->sum2 ) ){
 				if( VMS_SYS_BUF->ver != VMS_SYS_VER ) return VMS_ERR_FILE ;
 				if( vms_col_no < 0 ){
-					for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( VMS_SYS_BUF->col[i], col_edit_pal[i], sizeof( VMS_SYS_BUF->col[i] ) ) ;
-					for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( VMS_SYS_BUF->col_name[i], col_edit_name[i], 8 ) ;
+					for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( VMS_SYS_BUF->col[i], EditColor[i], sizeof( VMS_SYS_BUF->col[i] ) ) ;
+					for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( VMS_SYS_BUF->col_name[i], PlayerName[i], 8 ) ;
 					VMS_SYS_BUF->col_bit[0] = col_open_bit[0] ;
 					VMS_SYS_BUF->col_bit[1] = col_open_bit[1] ;
 					VMS_SYS_BUF->ver = VMS_SYS_VER ;
 				} else {
-					memcpy( VMS_SYS_BUF->col[vms_col_no], col_edit_pal[vms_col_no], sizeof( VMS_SYS_BUF->col[vms_col_no] ) ) ;
-					memcpy( VMS_SYS_BUF->col_name[vms_col_no], col_edit_name[vms_col_no], 8 ) ;
+					memcpy( VMS_SYS_BUF->col[vms_col_no], EditColor[vms_col_no], sizeof( VMS_SYS_BUF->col[vms_col_no] ) ) ;
+					memcpy( VMS_SYS_BUF->col_name[vms_col_no], PlayerName[vms_col_no], 8 ) ;
 					if( vms_col_no < 32 ) VMS_SYS_BUF->col_bit[0] |= 1 << vms_col_no ;
 					else VMS_SYS_BUF->col_bit[1] |= 1 << ( vms_col_no - 32 ) ;
 					VMS_SYS_BUF->ver = VMS_SYS_VER ;
@@ -1766,9 +1761,9 @@ static int vms_file_unpack( int no, void *data )
 			if( VMS_SYS_BUF->sum == vms_sum( VMS_BUF, &VMS_SYS_BUF->sum2 ) ){
 				if( VMS_SYS_BUF->ver != VMS_SYS_VER ) return VMS_ERR_FILE ;
 				if( vms_groove_no < 0 ){
-					for( i = 0 ; i < 2 ; i ++ ) memcpy( &edit_groove[i], &VMS_SYS_BUF->groove[i], sizeof( EDIT_GROOVE ) ) ;
+					for( i = 0 ; i < 2 ; i ++ ) memcpy( &CS_Groove_Work[i], &VMS_SYS_BUF->groove[i], sizeof( EDIT_GROOVE ) ) ;
 				} else {
-					memcpy( &edit_groove[vms_groove_no], &VMS_SYS_BUF->groove[vms_groove_no], sizeof( EDIT_GROOVE ) ) ;
+					memcpy( &CS_Groove_Work[vms_groove_no], &VMS_SYS_BUF->groove[vms_groove_no], sizeof( EDIT_GROOVE ) ) ;
 				}
 			} else return VMS_ERR_FILE ;
 			break ;
@@ -1783,10 +1778,10 @@ static int vms_file_unpack( int no, void *data )
 			if( VMS_SYS_BUF->sum == vms_sum( VMS_BUF, &VMS_SYS_BUF->sum2 ) ){
 				if( VMS_SYS_BUF->ver != VMS_SYS_VER ) return VMS_ERR_FILE ;
 				if( vms_groove_no < 0 ){
-					for( i = 0 ; i < 2 ; i ++ ) memcpy( &VMS_SYS_BUF->groove[i], &edit_groove[i], sizeof( EDIT_GROOVE ) ) ;
+					for( i = 0 ; i < 2 ; i ++ ) memcpy( &VMS_SYS_BUF->groove[i], &CS_Groove_Work[i], sizeof( EDIT_GROOVE ) ) ;
 					VMS_SYS_BUF->ver = VMS_SYS_VER ;
 				} else {
-					memcpy( &VMS_SYS_BUF->groove[vms_groove_no], &edit_groove[vms_groove_no], sizeof( EDIT_GROOVE ) ) ;
+					memcpy( &VMS_SYS_BUF->groove[vms_groove_no], &CS_Groove_Work[vms_groove_no], sizeof( EDIT_GROOVE ) ) ;
 					VMS_SYS_BUF->ver = VMS_SYS_VER ;
 				}
 			} else return VMS_ERR_FILE ;
@@ -1826,7 +1821,7 @@ static int vms_file_unpack( int no, void *data )
 			size = head.size ;
 			memcpy( buf, p, size ) ;
 			if( VMS_RD_BUF->sum2 != vms_sum2( VMS_RD_BUF->data, &VMS_RD_BUF->sum ) ) return VMS_ERR_FILE ;
-			if( VMS_RD_BUF->sum == vms_sum( VMS_RD_BUF->data, &VMS_RD_BUF->sum2 ) ) memcpy( &replay_file, VMS_RD_BUF, VMS_RD_SIZE ) ;
+			if( VMS_RD_BUF->sum == vms_sum( VMS_RD_BUF->data, &VMS_RD_BUF->sum2 ) ) memcpy( &ReplayWork, VMS_RD_BUF, VMS_RD_SIZE ) ;
 			else return VMS_ERR_FILE ;
 			break ;
 		case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21:
@@ -1884,14 +1879,14 @@ static void vms_data_make( int no, void *data, int size )
 	switch( no ){
 	case VMS_FILE_SYS:
 		memset( VMS_BUF, 0, VMS_SYS_SIZE ) ;
-		src = ( Uint8 * )&option_w ;
+		src = ( Uint8 * )&CS_Option_Work ;
 		dst = VMS_BUF ;
 		for( i = 0 ; i < sizeof( OPTION_WORK ) ; i ++ ) *dst ++ = *src ++ ;
-		for( i = 0 ; i < 8 ; i ++ ) memcpy( VMS_SYS_BUF->rank[i], rank_data[i], sizeof( rank_data[0] ) ) ;
-		for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( VMS_SYS_BUF->col[i], col_edit_pal[i], sizeof( VMS_SYS_BUF->col[i] ) ) ;
-		for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( VMS_SYS_BUF->col_name[i], col_edit_name[i], 8 ) ;
+		for( i = 0 ; i < 8 ; i ++ ) memcpy( VMS_SYS_BUF->rank[i], RankingWork[i], sizeof( RankingWork[0] ) ) ;
+		for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( VMS_SYS_BUF->col[i], EditColor[i], sizeof( VMS_SYS_BUF->col[i] ) ) ;
+		for( i = 0 ; i < PL_MAX ; i ++ ) memcpy( VMS_SYS_BUF->col_name[i], PlayerName[i], 8 ) ;
 		for( i = 0 ; i < 6 ; i ++ ) memcpy( VMS_SYS_BUF->msg[i], quick_msg[i], sizeof( VMS_SYS_BUF->msg[i] ) ) ;
-		for( i = 0 ; i < 2 ; i ++ ) memcpy( &VMS_SYS_BUF->groove[i], &edit_groove[i], sizeof( EDIT_GROOVE ) ) ;
+		for( i = 0 ; i < 2 ; i ++ ) memcpy( &VMS_SYS_BUF->groove[i], &CS_Groove_Work[i], sizeof( EDIT_GROOVE ) ) ;
 		VMS_SYS_BUF->chr_bit[0] = chr_open_bit[0] ;
 		VMS_SYS_BUF->chr_bit[1] = chr_open_bit[1] ;
 		VMS_SYS_BUF->col_bit[0] = col_open_bit[0] ;
@@ -1910,16 +1905,16 @@ static void vms_data_make( int no, void *data, int size )
 		break ;
 	case VMS_FILE_NET:
 		memset( VMS_BUF, 0, VMS_NET_SIZE ) ;
-		memcpy( VMS_NET_BUF->rec, card_rival_rec, sizeof( VMS_NET_BUF->rec ) ) ;
-		memcpy( VMS_NET_BUF->unk_640, unk_8C2E196C, sizeof( VMS_NET_BUF->unk_640 ) ) ;
-		memcpy( VMS_NET_BUF->unk_a00, unk_8C2E1D2C, sizeof( VMS_NET_BUF->unk_a00 ) ) ;
-		VMS_NET_BUF->dial_type = card_dial_type ;
-		VMS_NET_BUF->outside_flag = card_outside_flag ;
-		memcpy( VMS_NET_BUF->outside_no, card_outside_no, sizeof( VMS_NET_BUF->outside_no ) ) ;
+		memcpy( VMS_NET_BUF->rec, CS_net_Tomodachi, sizeof( VMS_NET_BUF->rec ) ) ;
+		memcpy( VMS_NET_BUF->black_list, CS_net_BlackList, sizeof( VMS_NET_BUF->black_list ) ) ;
+		memcpy( VMS_NET_BUF->black_list2, CS_net_BlackList2, sizeof( VMS_NET_BUF->black_list2 ) ) ;
+		VMS_NET_BUF->dial_type = CS_tone_pulse ;
+		VMS_NET_BUF->outside_flag = CS_outside_flag ;
+		memcpy( VMS_NET_BUF->outside_no, CS_outside_number, sizeof( VMS_NET_BUF->outside_no ) ) ;
 		break ;
 	case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
 		memset( VMS_RD_BUF, 0, VMS_RD_SIZE ) ;
-		memcpy( VMS_RD_BUF, &replay_file, VMS_RD_SIZE ) ;
+		memcpy( VMS_RD_BUF, &ReplayWork, VMS_RD_SIZE ) ;
 		VMS_RD_BUF->sum = 0 ;
 		VMS_RD_BUF->sum_n = 0xff ;
 		VMS_RD_BUF->sum2 = 0 ;
@@ -1937,20 +1932,20 @@ static void vms_data_make( int no, void *data, int size )
 			if( i == 3 ) continue ;
 			if( i == 4 ) continue ;
 			if( i == 5 ) continue ;
-			r = rank_data[i] ;
+			r = RankingWork[i] ;
 			sprintf( p, "%1c%1c=%1c%1c%1c:%-3s:%-3s:%-3s:%07d:%1c:%03d:%1c:%08d:%1c:%04d,",
 					vms_rank_kind[i], n,
 					vms_name_chr[r->name[0]], vms_name_chr[r->name[1]], vms_name_chr[r->name[2]],
-					vms_chr_name[r->member[0]],
-					r->member[1] != 48 ? vms_chr_name[r->member[1]] : "XXX",
-					r->member[2] != 48 ? vms_chr_name[r->member[2]] : "XXX",
+					vms_chr_name[r->pl_type[0]],
+					r->pl_type[1] != 48 ? vms_chr_name[r->pl_type[1]] : "XXX",
+					r->pl_type[2] != 48 ? vms_chr_name[r->pl_type[2]] : "XXX",
 					r->score,
-					r->ending_flag & 0x80 ? ( ( r->ending_flag & 0x7f ) | 4 ) + '0' : r->ending_flag + '0',
-					r->win_cnt,
+					r->ending & 0x80 ? ( ( r->ending & 0x7f ) | 4 ) + '0' : r->ending + '0',
+					r->wins,
 					r->groove + '0',
-					r->surv_time,
-					r->rank_ng + '0',
-					r->surv_win_cnt ) ;
+					r->play_time,
+					r->default_flag + '0',
+					r->sv_wins ) ;
 			p = p + 51 ;
 			n = n + 1 ;
 		}
@@ -1970,7 +1965,7 @@ static void vms_data_make( int no, void *data, int size )
 		break ;
 	case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
 		memset( VMS_RD_BUF, 0, VMS_RD_SIZE ) ;
-		memcpy( VMS_RD_BUF, &replay_file, VMS_RD_SIZE ) ;
+		memcpy( VMS_RD_BUF, &ReplayWork, VMS_RD_SIZE ) ;
 		VMS_RD_BUF->sum = 0 ;
 		VMS_RD_BUF->sum_n = 0xff ;
 		VMS_RD_BUF->sum2 = 0 ;

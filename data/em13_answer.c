@@ -1,5 +1,5 @@
 /* Akuma (fighter 13): the computer's play, its answers to what the opponent does (em_eye_ck). A
-   part of EM0D_DAT.BIN on the Dreamcast; PL_ADRS's cpu_answer_adrs points here.
+   part of EM0D_DAT.BIN on the Dreamcast; PL_ADRS's bin_eme points here.
 
    em13_answer_tbl  a script for each answer, by its number (eye_reset)
    em13_answer_NN   a script, in cpu_cmd.h's commands: first what it does when the fighter gets up

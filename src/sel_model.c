@@ -6,7 +6,7 @@
 #include "select.h"
 
 static void sel_item00( PLAYER_WORK *w ) ;
-static void sel_obj1_move( PLAYER_WORK *w ) ;
+static void sel_item01( PLAYER_WORK *w ) ;
 static void sel_item02( PLAYER_WORK *w ) ;
 static void sel_item03( PLAYER_WORK *w ) ;
 static void sel_item04( PLAYER_WORK *w ) ;
@@ -437,15 +437,15 @@ static const Uint8 *sel_obj1_on_tbl[10] = {
 
 #ifdef TARGET_DC
 /* the edited groove a panel shows (groove 6 or 7), and whether a groove is an edited one */
-#define SEL_EDIT( w )	edit_groove[( w )->sub_no - 6]
+#define SEL_EDIT( w )	CS_Groove_Work[( w )->id - 6]
 #define SEL_IS_EDIT( g )	( ( g ) == 6 || ( g ) == 7 )
 /* a panel set from that groove's ability on its row: its light; its height leaving the old groove
    and coming to the new one, or both; and its last height and light */
-#define SEL_EDIT_ON( w, f )	( w )->disp_flag = SEL_EDIT( w ).f
+#define SEL_EDIT_ON( w, f )	( w )->in_screen = SEL_EDIT( w ).f
 #define SEL_EDIT_OLD( w, f )	( w )->acc.y = SEL_EDIT( w ).f ; ( w )->scale.y = ( w )->acc.y ; ( w )->rate_gy = SEL_EDIT( w ).f
 #define SEL_EDIT_NEW( w, f )	( w )->spd.y = SEL_EDIT( w ).f ; ( w )->rate_gy |= SEL_EDIT( w ).f
-#define SEL_EDIT_BOTH( w, f )	SEL_EDIT_OLD( w, f ) ; ( w )->sub_no = pl_work[( w )->pl_type].groove ; SEL_EDIT_NEW( w, f )
-#define SEL_EDIT_END( w, f )	( w )->scale.y = SEL_EDIT( w ).f ; ( w )->disp_flag = SEL_EDIT( w ).f
+#define SEL_EDIT_BOTH( w, f )	SEL_EDIT_OLD( w, f ) ; ( w )->id = player_work[( w )->pl_type].groove ; SEL_EDIT_NEW( w, f )
+#define SEL_EDIT_END( w, f )	( w )->scale.y = SEL_EDIT( w ).f ; ( w )->in_screen = SEL_EDIT( w ).f
 #endif
 
 /****************************************************************/
@@ -457,8 +457,8 @@ void sel_item00_set( void )
 	int i ;
 
 	for( i = 2 ; i >= 0 ; i -- ){
-		if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-		w->work_func = sel_item00 ;
+		if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+		w->jmp_addr = sel_item00 ;
 		w->type = i ;
 		w->obj_no = i ;
 		w->obj = common_head->obj[( Sint16 )i] ;	/* the model, by its number as obj_no holds it */
@@ -473,13 +473,13 @@ void net_item00_set( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-	w->work_func = sel_item00 ;
+	if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+	w->jmp_addr = sel_item00 ;
 	w->type = 0 ;
 	w->obj_no = 0 ;
 	w->obj = common_head->obj[0] ;
-	if( ( w = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-	w->work_func = sel_item00 ;
+	if( ( w = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+	w->jmp_addr = sel_item00 ;
 	w->type = 3 ;
 	w->obj_no = 1 ;
 	w->obj = common_head->obj[1] ;
@@ -496,15 +496,15 @@ void sel_item01_set( void )
 
 	p = sel_obj1_tbl ;
 	for( i = 0 ; i < 71 ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		w->work_func = sel_obj1_move ;
-		/* a model's bytes, here and in the other tables: dir its model, type its routine, sub_type its place, sub_no a common model or a groove shown */
+		if( ( w = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		w->jmp_addr = sel_item01 ;
+		/* a model's bytes, here and in the other tables: dir its model, type its routine, type0 its place, id a common model or a groove shown */
 		w->dir = *p ++ ;
 		w->obj_no = w->dir ;
 		w->obj = scene_head->obj[w->dir] ;
 		w->type = *p ++ ;
-		w->sub_type = *p ++ ;
-		w->sub_no = *p ++ ;
+		w->type0 = *p ++ ;
+		w->id = *p ++ ;
 		w->pl_type = *p ++ ;
 		w->pl_color = *p ++ ;
 		p += 2 ;
@@ -535,13 +535,13 @@ void sel_item02_set( void )
 	p = sel_obj2_tbl ;
 	for( i = 0 ; i < 10 ; i ++ ){
 #endif
-		if( ( w = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		w->work_func = sel_item02 ;
+		if( ( w = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		w->jmp_addr = sel_item02 ;
 		w->dir = *p ++ ;
 		w->obj_no = w->dir ;
 		w->obj = scene_head->obj[w->dir] ;
 		w->type = *p ++ ;
-		w->sub_type = *p ++ ;
+		w->type0 = *p ++ ;
 		w->pl_type = *p ++ ;
 	}
 }
@@ -555,8 +555,8 @@ void sel_item03_set( void )
 	int i ;
 
 	for( i = 0 ; i < 4 ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		w->work_func = sel_item03 ;
+		if( ( w = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		w->jmp_addr = sel_item03 ;
 		if( i < 2 ){
 			w->obj_no = 18 ;
 			w->obj = scene_head->obj[18] ;
@@ -579,13 +579,13 @@ void sel_item04_set( void )
 
 	p = sel_obj4_tbl ;
 	for( i = 0 ; i < 6 ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		w->work_func = sel_item04 ;
+		if( ( w = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		w->jmp_addr = sel_item04 ;
 		w->dir = *p ++ ;
 		w->obj_no = w->dir ;
 		w->obj = scene_head->obj[w->dir] ;
 		w->type = *p ++ ;
-		w->sub_type = *p ++ ;
+		w->type0 = *p ++ ;
 		w->pl_type = *p ++ ;
 	}
 }
@@ -601,13 +601,13 @@ void sel_item14_set( void )
 
 	p = sel_obj6_tbl ;
 	for( i = 0 ; i < 4 ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		w->work_func = sel_item04 ;
+		if( ( w = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		w->jmp_addr = sel_item04 ;
 		w->dir = *p ++ ;
 		w->obj_no = w->dir ;
 		w->obj = scene_head->obj[w->dir] ;
 		w->type = *p ++ ;
-		w->sub_type = *p ++ ;
+		w->type0 = *p ++ ;
 		w->pl_type = *p ++ ;
 	}
 }
@@ -623,13 +623,13 @@ void sel_item05_set( void )
 
 	p = sel_obj7_tbl ;
 	for( i = 0 ; i < 3 ; i ++ ){
-		if( ( w = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		w->work_func = sel_item05 ;
+		if( ( w = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		w->jmp_addr = sel_item05 ;
 		w->dir = *p ++ ;
 		w->obj_no = w->dir ;
 		w->obj = scene_head->obj[w->dir] ;
 		w->type = *p ++ ;
-		w->sub_type = *p ++ ;
+		w->type0 = *p ++ ;
 		w->pl_type = *p ++ ;
 	}
 }
@@ -643,35 +643,35 @@ static void sel_item00( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->timer1 = w->timer0 = 0 ;
-		w->timer2 = 0 ;
-		w->sub_no = 0 ;
+		w->utimer = 0 ;
+		w->id = 0 ;
 		w->rate_gy = 0 ;
 		switch( w->type ){
 		case 1:
-			w->obj_flag = OBJ_TRNSL ;
+			w->draw_type = OBJ_TRNSL ;
 			w->col.a = 1.0f ;
 			w->timer1 = 1 ;
 			break ;
 		case 2:
-			w->obj_flag = OBJ_TRNSL ;
+			w->draw_type = OBJ_TRNSL ;
 			w->col.a = 0.5f ;
 			w->timer0 = 4 ;
 			w->pos.z -= 0.05f ;
 			break ;
 		}
-		w->obj_flag |= OBJ_FADE ;
+		w->draw_type |= OBJ_FADE ;
 		w->col.r = 1.0f ;
 		w->col.g = 1.0f ;
 		w->col.b = 1.0f ;
 		if( w->type == 0 ){
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_POS ;
 			w->pos.x = -4.963f ;
 			w->pos.y = -14.49f ;
 			w->pos.z = -1000.0f ;
 		} else if( w->type <= 7 ){
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_POS ;
 			w->pos.x = -4.963f ;
 			w->pos.y = -446.16f ;
 			w->pos.z = -999.0f ;
@@ -684,23 +684,23 @@ static void sel_item00( PLAYER_WORK *w )
 			if( ++ w->timer0 >= 7 ){
 				w->timer0 = 0 ;
 				if( ++ w->timer1 >= 60 ) w->timer1 = 0 ;
-				w->sub_no = ( Uint8 )( sel_back_model[w->type] + w->timer1 % 6 ) ;
-				w->obj_no = w->sub_no ;
-				w->obj = common_head->obj[w->sub_no] ;
+				w->id = ( Uint8 )( sel_back_model[w->type] + w->timer1 % 6 ) ;
+				w->obj_no = w->id ;
+				w->obj = common_head->obj[w->id] ;
 			}
 			break ;
 		case 3:
 			if( ++ w->timer0 < 8 ) break ;
 			w->timer0 = 0 ;
 			if( ++ w->timer1 >= 60 ) w->timer1 = 0 ;
-			w->sub_no = sel_back_model[w->type] + w->timer1 % 6 ;
-			w->obj_no = w->sub_no ;
-			w->obj = common_head->obj[w->sub_no] ;
+			w->id = sel_back_model[w->type] + w->timer1 % 6 ;
+			w->obj_no = w->id ;
+			w->obj = common_head->obj[w->id] ;
 			break ;
 		}
-		w->rate_gy += sel_back_spd[w->timer2] ;
+		w->rate_gy += sel_back_spd[w->utimer] ;
 		if( w->rate_gy >= 90 ){
-			if( ++ w->timer2 >= 15 ) w->timer2 = 0 ;
+			if( ++ w->utimer >= 15 ) w->utimer = 0 ;
 			w->rate_gy = 0 ;
 		}
 		w->col.r = 0.1f * nlSin( ( Sint32 )( w->rate_gy * 262144.0f / 360.0f + 0.5f ) & 0xffff ) + 0.9f ;
@@ -716,79 +716,79 @@ static void sel_item00( PLAYER_WORK *w )
 /*			A panel's work: slid in, then lit by its side's		*/
 /*			groove and choice									*/
 /*==============================================================*/
-static void sel_obj1_move( PLAYER_WORK *w )
+static void sel_item01( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0:
-		w->pos.x = sel_obj1_pos0[w->sub_type].x ;
-		w->pos.y = sel_obj1_pos0[w->sub_type].y ;
-		w->pos.z = sel_obj1_pos0[w->sub_type].z ;
+		w->pos.x = sel_obj1_pos0[w->type0].x ;
+		w->pos.y = sel_obj1_pos0[w->type0].y ;
+		w->pos.z = sel_obj1_pos0[w->type0].z ;
 		switch( w->type ){
 		case 0:
-			if( sel_w.timer < 70 ) return ;
-			w->spd.x = ( sel_obj1_pos1[w->sub_type].x - sel_obj1_pos0[w->sub_type].x ) / 30.0f ;
-			w->spd.y = ( sel_obj1_pos1[w->sub_type].y - sel_obj1_pos0[w->sub_type].y ) / 30.0f ;
-			w->spd.z = ( sel_obj1_pos1[w->sub_type].z - sel_obj1_pos0[w->sub_type].z ) / 30.0f ;
-			if( ( w->rot.x = sel_obj1_rot[w->sub_type].x ) != 0.0f ) w->obj_flag |= OBJ_ROT_X ;
-			if( ( w->rot.y = sel_obj1_rot[w->sub_type].y ) != 0.0f ) w->obj_flag |= OBJ_ROT_Y ;
-			if( ( w->rot.z = sel_obj1_rot[w->sub_type].z ) != 0.0f ) w->obj_flag |= OBJ_ROT_Z ;
-			w->obj_flag |= OBJ_POS ;
-			w->obj_flag |= OBJ_FADE ;
+			if( SelectWork.sel_timer < 70 ) return ;
+			w->spd.x = ( sel_obj1_pos1[w->type0].x - sel_obj1_pos0[w->type0].x ) / 30.0f ;
+			w->spd.y = ( sel_obj1_pos1[w->type0].y - sel_obj1_pos0[w->type0].y ) / 30.0f ;
+			w->spd.z = ( sel_obj1_pos1[w->type0].z - sel_obj1_pos0[w->type0].z ) / 30.0f ;
+			if( ( w->rot.x = sel_obj1_rot[w->type0].x ) != 0.0f ) w->draw_type |= OBJ_ROT_X ;
+			if( ( w->rot.y = sel_obj1_rot[w->type0].y ) != 0.0f ) w->draw_type |= OBJ_ROT_Y ;
+			if( ( w->rot.z = sel_obj1_rot[w->type0].z ) != 0.0f ) w->draw_type |= OBJ_ROT_Z ;
+			w->draw_type |= OBJ_POS ;
+			w->draw_type |= OBJ_FADE ;
 			w->col.r = 0.0f ;
 			w->col.g = 0.0f ;
 			w->col.b = 0.0f ;
 			w->timer0 = 30 ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 			break ;
 		case 1:
-			if( sel_w.timer < 70 ) return ;
-			w->spd.x = ( sel_obj1_pos1[w->sub_type].x - sel_obj1_pos0[w->sub_type].x ) / 30.0f ;
-			w->spd.y = ( sel_obj1_pos1[w->sub_type].y - sel_obj1_pos0[w->sub_type].y ) / 30.0f ;
-			w->spd.z = ( sel_obj1_pos1[w->sub_type].z - sel_obj1_pos0[w->sub_type].z ) / 30.0f ;
-			w->obj_flag |= OBJ_POS ;
-			w->obj_flag |= OBJ_SCALE ;
+			if( SelectWork.sel_timer < 70 ) return ;
+			w->spd.x = ( sel_obj1_pos1[w->type0].x - sel_obj1_pos0[w->type0].x ) / 30.0f ;
+			w->spd.y = ( sel_obj1_pos1[w->type0].y - sel_obj1_pos0[w->type0].y ) / 30.0f ;
+			w->spd.z = ( sel_obj1_pos1[w->type0].z - sel_obj1_pos0[w->type0].z ) / 30.0f ;
+			w->draw_type |= OBJ_POS ;
+			w->draw_type |= OBJ_SCALE ;
 			w->scale.x = 1.0f ;
 			w->scale.y = 0.0f ;
 			w->scale.z = 1.0f ;
 			w->rate_gy = 18 ;
-			w->rate_gx = pl_work[w->pl_type].groove ;
+			w->rate_gx = player_work[w->pl_type].groove ;
 			w->obj_no = 93 ;
 			w->obj = scene_head->obj[93] ;
-			w->obj_flag |= OBJ_UV_SCROLL ;
+			w->draw_type |= OBJ_UV_SCROLL ;
 			w->scroll_u = 0.0f ;
 			w->scroll_v = 0.0f ;
-			w->timer1 = sel_obj1_wait[w->sub_no] ;
+			w->timer1 = sel_obj1_wait[w->id] ;
 			w->timer0 = 30 ;
 			w->rate_y = ( Rnd() & 0x78 ) + 30 ;
-			w->timer2 = 0 ;
-			w->disp_flag = 1 ;
+			w->utimer = 0 ;
+			w->in_screen = 1 ;
 			break ;
 		case 2:
-			if( sel_w.timer < 120 ) return ;
-			w->obj_flag |= OBJ_POS ;
-			w->obj_flag |= OBJ_SCALE ;
+			if( SelectWork.sel_timer < 120 ) return ;
+			w->draw_type |= OBJ_POS ;
+			w->draw_type |= OBJ_SCALE ;
 			w->scale.x = 1.0f ;
 			w->scale.y = 0.0f ;
 			w->scale.z = 1.0f ;
 			w->timer0 = 69 ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 			break ;
 		case 3:
-			if( sel_w.timer < 120 ) return ;
-			if( !( sys_work.new_side & ( 1 << w->pl_type ) ) ){
-				w->disp_flag = 0 ;
+			if( SelectWork.sel_timer < 120 ) return ;
+			if( !( SystemWork.sanka_flag & ( 1 << w->pl_type ) ) ){
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
-			w->obj_flag |= OBJ_POS ;
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_POS ;
+			w->draw_type |= OBJ_SCALE ;
 			w->scale.x = 1.0f ;
 			w->scale.y = 0.0f ;
 			w->scale.z = 1.0f ;
-			w->sub_no = pl_work[w->pl_type].groove ;
-			w->timer0 = sel_obj1_wait[w->sub_no] ;
+			w->id = player_work[w->pl_type].groove ;
+			w->timer0 = sel_obj1_wait[w->id] ;
 #ifdef TARGET_DC
-			if( SEL_IS_EDIT( w->sub_no ) ){
+			if( SEL_IS_EDIT( w->id ) ){
 				switch( w->pl_color ){
 				case 0: SEL_EDIT_ON( w, run ) ; break ;
 				case 1: SEL_EDIT_ON( w, gc_move ) ; break ;
@@ -804,49 +804,49 @@ static void sel_obj1_move( PLAYER_WORK *w )
 			}
 			else
 #endif
-			w->disp_flag = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+			w->in_screen = sel_obj1_on_tbl[w->pl_color][w->id] ;
 			break ;
 		case 4:
-			if( sel_w.timer < 130 ) return ;
-			w->obj_flag |= OBJ_UV_SCROLL ;
+			if( SelectWork.sel_timer < 130 ) return ;
+			w->draw_type |= OBJ_UV_SCROLL ;
 			w->scroll_u = 0.0f ;
 			w->scroll_v = 0.0f ;
 			if( w->dir == 20 ) w->pl_type = 0 ;
 			else w->pl_type = 1 ;
 			w->timer1 = 0 ;
-			w->spd.x = ( sel_obj1_pos1[w->sub_type].x - sel_obj1_pos0[w->sub_type].x ) / 10.0f ;
-			w->spd.y = ( sel_obj1_pos1[w->sub_type].y - sel_obj1_pos0[w->sub_type].y ) / 10.0f ;
-			w->spd.z = ( sel_obj1_pos1[w->sub_type].z - sel_obj1_pos0[w->sub_type].z ) / 10.0f ;
-			w->obj_flag |= OBJ_POS ;
+			w->spd.x = ( sel_obj1_pos1[w->type0].x - sel_obj1_pos0[w->type0].x ) / 10.0f ;
+			w->spd.y = ( sel_obj1_pos1[w->type0].y - sel_obj1_pos0[w->type0].y ) / 10.0f ;
+			w->spd.z = ( sel_obj1_pos1[w->type0].z - sel_obj1_pos0[w->type0].z ) / 10.0f ;
+			w->draw_type |= OBJ_POS ;
 			w->timer0 = 10 ;
-			w->disp_flag = 1 ;
-			if( !( sys_work.new_side & ( 1 << w->pl_type ) ) ){
-				w->disp_flag = 0 ;
+			w->in_screen = 1 ;
+			if( !( SystemWork.sanka_flag & ( 1 << w->pl_type ) ) ){
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
 			break ;
 		case 5:
-			if( sel_w.timer < 130 ) return ;
-			w->spd.x = ( sel_obj1_pos1[w->sub_type].x - sel_obj1_pos0[w->sub_type].x ) / 10.0f ;
-			w->spd.y = ( sel_obj1_pos1[w->sub_type].y - sel_obj1_pos0[w->sub_type].y ) / 10.0f ;
-			w->spd.z = ( sel_obj1_pos1[w->sub_type].z - sel_obj1_pos0[w->sub_type].z ) / 10.0f ;
-			w->obj_flag |= OBJ_POS ;
+			if( SelectWork.sel_timer < 130 ) return ;
+			w->spd.x = ( sel_obj1_pos1[w->type0].x - sel_obj1_pos0[w->type0].x ) / 10.0f ;
+			w->spd.y = ( sel_obj1_pos1[w->type0].y - sel_obj1_pos0[w->type0].y ) / 10.0f ;
+			w->spd.z = ( sel_obj1_pos1[w->type0].z - sel_obj1_pos0[w->type0].z ) / 10.0f ;
+			w->draw_type |= OBJ_POS ;
 			w->timer0 = 10 ;
-			w->disp_flag = 1 ;
-			if( !( sys_work.new_side & ( 1 << w->pl_type ) ) ){
-				w->disp_flag = 0 ;
+			w->in_screen = 1 ;
+			if( !( SystemWork.sanka_flag & ( 1 << w->pl_type ) ) ){
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
 			break ;
 		case 6:
 			if( w->pl_type ){
-				w->obj_flag |= OBJ_POS | OBJ_ROT_Z ;
+				w->draw_type |= OBJ_POS | OBJ_ROT_Z ;
 				w->rot.z = 180.0f ;
 			}
-			if( !( sys_work.new_side & ( 1 << w->pl_type ) ) ){
-				w->disp_flag = 0 ;
+			if( !( SystemWork.sanka_flag & ( 1 << w->pl_type ) ) ){
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
@@ -862,29 +862,29 @@ static void sel_obj1_move( PLAYER_WORK *w )
 			case 0:
 				if( -- w->timer0 <= 0 ){
 					w->routine_1 ++ ;
-					w->pos.x = sel_obj1_pos1[w->sub_type].x ;
-					w->pos.y = sel_obj1_pos1[w->sub_type].y ;
-					w->pos.z = sel_obj1_pos1[w->sub_type].z ;
-					w->obj_flag &= ~OBJ_SCALE ;
+					w->pos.x = sel_obj1_pos1[w->type0].x ;
+					w->pos.y = sel_obj1_pos1[w->type0].y ;
+					w->pos.z = sel_obj1_pos1[w->type0].z ;
+					w->draw_type &= ~OBJ_SCALE ;
 					if( w->type == 1 ) w->routine_1 = 98 ;
-					if( !( sys_work.new_side & ( 1 << w->pl_type ) ) ) w->routine_1 = 99 ;
+					if( !( SystemWork.sanka_flag & ( 1 << w->pl_type ) ) ) w->routine_1 = 99 ;
 				} else {
 					w->pos.x += w->spd.x ;
 					w->pos.y += w->spd.y ;
 					w->pos.z += w->spd.z ;
-					if( w->obj_flag & OBJ_SCALE ){
+					if( w->draw_type & OBJ_SCALE ){
 						if( w->timer1 <= 0 ){
 							w->scale.y += 0.25f ;
 							if( w->scale.y >= 1.0f ){
 								w->scale.y = 1.0f ;
-								w->obj_flag &= ~OBJ_SCALE ;
+								w->draw_type &= ~OBJ_SCALE ;
 							}
 						} else w->timer1 -- ;
 					}
 				}
 				break ;
 			case 1:
-				if( sel_w.end_side & ( 1 << w->pl_type ) ){
+				if( SelectWork.end_sel_pl & ( 1 << w->pl_type ) ){
 					w->routine_1 ++ ;
 					w->timer0 = 8 ;
 					w->col.r = 1.0f ;
@@ -911,17 +911,17 @@ static void sel_obj1_move( PLAYER_WORK *w )
 				}
 				break ;
 			case 98:
-				if( w->rate_gx != pl_work[w->pl_type].groove ){
-					w->rate_gx = pl_work[w->pl_type].groove ;
+				if( w->rate_gx != player_work[w->pl_type].groove ){
+					w->rate_gx = player_work[w->pl_type].groove ;
 					w->rate_gy = 8 ;
-					w->obj_flag |= ( Uint32 )OBJ_UV_SCROLL ;
+					w->draw_type |= ( Uint32 )OBJ_UV_SCROLL ;
 					w->obj_no = 93 ;
 					w->obj = scene_head->obj[93] ;
-				} else if( ++ w->timer2 > w->rate_y && w->pl_color == 0 ){
+				} else if( ++ w->utimer > w->rate_y && w->pl_color == 0 ){
 					w->rate_y = ( Rnd() & 0x87 ) + 80 ;
-					w->timer2 = 0 ;
+					w->utimer = 0 ;
 					w->rate_gy = 8 ;
-					w->obj_flag |= OBJ_UV_SCROLL ;
+					w->draw_type |= OBJ_UV_SCROLL ;
 					w->obj_no = 93 ;
 					w->obj = scene_head->obj[93] ;
 				}
@@ -933,12 +933,12 @@ static void sel_obj1_move( PLAYER_WORK *w )
 						w->rate_gy = 0 ;
 						w->obj_no = w->dir ;
 						w->obj = scene_head->obj[w->dir] ;
-						w->obj_flag &= ~OBJ_UV_SCROLL ;
+						w->draw_type &= ~OBJ_UV_SCROLL ;
 						w->scroll_u = 0.0f ;
 						w->scroll_v = 0.0f ;
 					} else {
-						w->scroll_u = sel_obj1_shake[sel_w.timer & 3][0] ;
-						w->scroll_v = sel_obj1_shake[sel_w.timer & 3][1] ;
+						w->scroll_u = sel_obj1_shake[SelectWork.sel_timer & 3][0] ;
+						w->scroll_v = sel_obj1_shake[SelectWork.sel_timer & 3][1] ;
 					}
 				}
 			}
@@ -950,11 +950,11 @@ static void sel_obj1_move( PLAYER_WORK *w )
 				if( w->scale.y >= 1.0f ){
 					w->scale.y = 1.0f ;
 					w->routine_1 ++ ;
-					w->obj_flag &= ~OBJ_SCALE ;
+					w->draw_type &= ~OBJ_SCALE ;
 					if( w->type == 3 ){
-						w->sub_no = pl_work[w->pl_type].groove ;
+						w->id = player_work[w->pl_type].groove ;
 #ifdef TARGET_DC
-						if( SEL_IS_EDIT( w->sub_no ) ){
+						if( SEL_IS_EDIT( w->id ) ){
 							switch( w->pl_color ){
 							case 0: SEL_EDIT_ON( w, run ) ; break ;
 							case 1: SEL_EDIT_ON( w, gc_move ) ; break ;
@@ -970,15 +970,15 @@ static void sel_obj1_move( PLAYER_WORK *w )
 						}
 						else
 #endif
-						w->disp_flag = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+						w->in_screen = sel_obj1_on_tbl[w->pl_color][w->id] ;
 					}
 				}
 				break ;
 			default:
-				if( w->type == 3 && w->sub_no != pl_work[w->pl_type].groove ){
-					w->sub_no = pl_work[w->pl_type].groove ;
+				if( w->type == 3 && w->id != player_work[w->pl_type].groove ){
+					w->id = player_work[w->pl_type].groove ;
 #ifdef TARGET_DC
-					if( SEL_IS_EDIT( w->sub_no ) ){
+					if( SEL_IS_EDIT( w->id ) ){
 						switch( w->pl_color ){
 						case 0: SEL_EDIT_ON( w, run ) ; break ;
 						case 1: SEL_EDIT_ON( w, gc_move ) ; break ;
@@ -994,7 +994,7 @@ static void sel_obj1_move( PLAYER_WORK *w )
 					}
 					else
 #endif
-					w->disp_flag = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+					w->in_screen = sel_obj1_on_tbl[w->pl_color][w->id] ;
 				}
 				break ;
 			}
@@ -1006,10 +1006,10 @@ static void sel_obj1_move( PLAYER_WORK *w )
 				if( w->scale.y >= 1.0f ){
 					w->scale.y = 1.0f ;
 					w->routine_1 ++ ;
-					w->obj_flag &= ~OBJ_SCALE ;
-					w->sub_no = pl_work[w->pl_type].groove ;
+					w->draw_type &= ~OBJ_SCALE ;
+					w->id = player_work[w->pl_type].groove ;
 #ifdef TARGET_DC
-					if( SEL_IS_EDIT( w->sub_no ) ){
+					if( SEL_IS_EDIT( w->id ) ){
 						switch( w->pl_color ){
 						case 0: SEL_EDIT_ON( w, run ) ; break ;
 						case 1: SEL_EDIT_ON( w, gc_move ) ; break ;
@@ -1025,14 +1025,14 @@ static void sel_obj1_move( PLAYER_WORK *w )
 					}
 					else
 #endif
-					w->disp_flag = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+					w->in_screen = sel_obj1_on_tbl[w->pl_color][w->id] ;
 				}
 				break ;
 			default:
-				if( w->sub_no != pl_work[w->pl_type].groove ){
+				if( w->id != player_work[w->pl_type].groove ){
 #ifdef TARGET_DC
-					if( ( w->sub_no == 6 && pl_work[w->pl_type].groove == 7 )
-					 || ( w->sub_no == 7 && pl_work[w->pl_type].groove == 6 ) ){
+					if( ( w->id == 6 && player_work[w->pl_type].groove == 7 )
+					 || ( w->id == 7 && player_work[w->pl_type].groove == 6 ) ){
 						switch( w->pl_color ){
 						case 0: SEL_EDIT_BOTH( w, run ) ; break ;
 						case 1: SEL_EDIT_BOTH( w, gc_move ) ; break ;
@@ -1045,8 +1045,8 @@ static void sel_obj1_move( PLAYER_WORK *w )
 						case 8: SEL_EDIT_BOTH( w, gc_attack ) ; break ;
 						case 9: SEL_EDIT_BOTH( w, dodge ) ; break ;
 						}
-					} else if( ( w->sub_no == 6 && pl_work[w->pl_type].groove != 7 )
-					 || ( w->sub_no == 7 && pl_work[w->pl_type].groove != 6 ) ){
+					} else if( ( w->id == 6 && player_work[w->pl_type].groove != 7 )
+					 || ( w->id == 7 && player_work[w->pl_type].groove != 6 ) ){
 						switch( w->pl_color ){
 						case 0: SEL_EDIT_OLD( w, run ) ; break ;
 						case 1: SEL_EDIT_OLD( w, gc_move ) ; break ;
@@ -1059,15 +1059,15 @@ static void sel_obj1_move( PLAYER_WORK *w )
 						case 8: SEL_EDIT_OLD( w, gc_attack ) ; break ;
 						case 9: SEL_EDIT_OLD( w, dodge ) ; break ;
 						}
-						w->sub_no = pl_work[w->pl_type].groove ;
-						w->spd.y = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
-						w->rate_gy |= sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
-					} else if( ( w->sub_no == 0 && pl_work[w->pl_type].groove == 7 )
-					 || ( w->sub_no == 5 && pl_work[w->pl_type].groove == 6 ) ){
-						w->acc.y = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+						w->id = player_work[w->pl_type].groove ;
+						w->spd.y = sel_obj1_on_tbl[w->pl_color][w->id] ;
+						w->rate_gy |= sel_obj1_on_tbl[w->pl_color][w->id] ;
+					} else if( ( w->id == 0 && player_work[w->pl_type].groove == 7 )
+					 || ( w->id == 5 && player_work[w->pl_type].groove == 6 ) ){
+						w->acc.y = sel_obj1_on_tbl[w->pl_color][w->id] ;
 						w->scale.y = w->acc.y ;
-						w->rate_gy = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
-						w->sub_no = pl_work[w->pl_type].groove ;
+						w->rate_gy = sel_obj1_on_tbl[w->pl_color][w->id] ;
+						w->id = player_work[w->pl_type].groove ;
 						switch( w->pl_color ){
 						case 0: SEL_EDIT_NEW( w, run ) ; break ;
 						case 1: SEL_EDIT_NEW( w, gc_move ) ; break ;
@@ -1081,32 +1081,32 @@ static void sel_obj1_move( PLAYER_WORK *w )
 						case 9: SEL_EDIT_NEW( w, dodge ) ; break ;
 						}
 					} else {
-						w->acc.y = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+						w->acc.y = sel_obj1_on_tbl[w->pl_color][w->id] ;
 						w->scale.y = w->acc.y ;
-						w->rate_gy = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
-						w->sub_no = pl_work[w->pl_type].groove ;
-						w->spd.y = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
-						w->rate_gy |= sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+						w->rate_gy = sel_obj1_on_tbl[w->pl_color][w->id] ;
+						w->id = player_work[w->pl_type].groove ;
+						w->spd.y = sel_obj1_on_tbl[w->pl_color][w->id] ;
+						w->rate_gy |= sel_obj1_on_tbl[w->pl_color][w->id] ;
 					}
 #else
-					w->acc.y = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+					w->acc.y = sel_obj1_on_tbl[w->pl_color][w->id] ;
 					w->scale.y = w->acc.y ;
-					w->rate_gy = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
-					w->sub_no = pl_work[w->pl_type].groove ;
-					w->spd.y = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
-					w->rate_gy |= sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+					w->rate_gy = sel_obj1_on_tbl[w->pl_color][w->id] ;
+					w->id = player_work[w->pl_type].groove ;
+					w->spd.y = sel_obj1_on_tbl[w->pl_color][w->id] ;
+					w->rate_gy |= sel_obj1_on_tbl[w->pl_color][w->id] ;
 #endif
-					w->disp_flag = w->rate_gy ;
-					if( w->disp_flag ){
+					w->in_screen = w->rate_gy ;
+					if( w->in_screen ){
 						w->routine_2 ++ ;
-						w->obj_flag |= OBJ_SCALE ;
+						w->draw_type |= OBJ_SCALE ;
 						w->timer1 = 8 ;
-					} else w->obj_flag &= ~OBJ_SCALE ;
+					} else w->draw_type &= ~OBJ_SCALE ;
 				}
 				if( w->timer1 != 0 ){
 					if( -- w->timer1 <= 0 ){
 #ifdef TARGET_DC
-						if( SEL_IS_EDIT( w->sub_no ) ){
+						if( SEL_IS_EDIT( w->id ) ){
 							switch( w->pl_color ){
 							case 0: SEL_EDIT_END( w, run ) ; break ;
 							case 1: SEL_EDIT_END( w, gc_move ) ; break ;
@@ -1121,14 +1121,14 @@ static void sel_obj1_move( PLAYER_WORK *w )
 							}
 						}
 						else {
-							w->scale.y = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
-							w->disp_flag = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+							w->scale.y = sel_obj1_on_tbl[w->pl_color][w->id] ;
+							w->in_screen = sel_obj1_on_tbl[w->pl_color][w->id] ;
 						}
 #else
-						w->scale.y = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
-						w->disp_flag = sel_obj1_on_tbl[w->pl_color][w->sub_no] ;
+						w->scale.y = sel_obj1_on_tbl[w->pl_color][w->id] ;
+						w->in_screen = sel_obj1_on_tbl[w->pl_color][w->id] ;
 #endif
-						w->obj_flag &= ~OBJ_SCALE ;
+						w->draw_type &= ~OBJ_SCALE ;
 						w->routine_2 = 0 ;
 					} else w->scale.y += ( w->spd.y - w->acc.y ) / 8.0f ;
 				}
@@ -1141,22 +1141,22 @@ static void sel_obj1_move( PLAYER_WORK *w )
 			case 0:
 				if( -- w->timer0 <= 0 ){
 					w->routine_1 ++ ;
-					w->pos.x = sel_obj1_pos1[w->sub_type].x ;
-					w->pos.y = sel_obj1_pos1[w->sub_type].y ;
-					w->pos.z = sel_obj1_pos1[w->sub_type].z ;
+					w->pos.x = sel_obj1_pos1[w->type0].x ;
+					w->pos.y = sel_obj1_pos1[w->type0].y ;
+					w->pos.z = sel_obj1_pos1[w->type0].z ;
 				} else {
 					w->pos.x += w->spd.x ;
 					w->pos.y += w->spd.y ;
 					w->pos.z += w->spd.z ;
 				}
 			}
-			if( pl_work[w->pl_type].groove != w->timer1 ){
-				w->timer1 = pl_work[w->pl_type].groove ;
+			if( player_work[w->pl_type].groove != w->timer1 ){
+				w->timer1 = player_work[w->pl_type].groove ;
 				if( w->type == 4 ) w->scroll_v = sel_obj1_scroll[w->timer1] ;
-				w->pos = sel_obj1_pos0[w->sub_type] ;
-				w->spd.x = ( sel_obj1_pos1[w->sub_type].x - sel_obj1_pos0[w->sub_type].x ) / 8.0f ;
-				w->spd.y = ( sel_obj1_pos1[w->sub_type].y - sel_obj1_pos0[w->sub_type].y ) / 8.0f ;
-				w->spd.z = ( sel_obj1_pos1[w->sub_type].z - sel_obj1_pos0[w->sub_type].z ) / 8.0f ;
+				w->pos = sel_obj1_pos0[w->type0] ;
+				w->spd.x = ( sel_obj1_pos1[w->type0].x - sel_obj1_pos0[w->type0].x ) / 8.0f ;
+				w->spd.y = ( sel_obj1_pos1[w->type0].y - sel_obj1_pos0[w->type0].y ) / 8.0f ;
+				w->spd.z = ( sel_obj1_pos1[w->type0].z - sel_obj1_pos0[w->type0].z ) / 8.0f ;
 				w->timer0 = 8 ;
 				w->routine_1 = 0 ;
 			} else SEL_NOP() ;
@@ -1164,16 +1164,16 @@ static void sel_obj1_move( PLAYER_WORK *w )
 		case 6:
 			switch( w->routine_1 ){
 			case 0:
-				if( sel_w.end_side & ( 1 << w->pl_type ) ){
+				if( SelectWork.end_sel_pl & ( 1 << w->pl_type ) ){
 					w->routine_1 ++ ;
-					w->disp_flag = 1 ;
+					w->in_screen = 1 ;
 					w->timer0 = 10 ;
 				}
 				break ;
 			case 1:
 				if( -- w->timer0 <= 0 ){
 					w->routine_1 ++ ;
-					w->disp_flag = 0 ;
+					w->in_screen = 0 ;
 				}
 				break ;
 			}
@@ -1202,8 +1202,8 @@ static void sel_item02( PLAYER_WORK *w )
 		case 5:
 		case 6:
 		case 7:
-			if( sel_w.timer < 125 ) return ;
-			w->obj_flag = OBJ_FADE ;
+			if( SelectWork.sel_timer < 125 ) return ;
+			w->draw_type = OBJ_FADE ;
 			w->col.r = 0.55f ;
 			w->col.g = 0.55f ;
 			w->col.b = 0.55f ;
@@ -1213,12 +1213,12 @@ static void sel_item02( PLAYER_WORK *w )
 #else
 			w->pos = sel_obj2_pos0[w->type] ;
 #endif
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_POS ;
 			break ;
 		case 8:
-			if( sel_w.timer < 125 ) return ;
-			w->dir = pl_work[w->pl_type].groove ;
-			w->obj_flag |= OBJ_FADE ;
+			if( SelectWork.sel_timer < 125 ) return ;
+			w->dir = player_work[w->pl_type].groove ;
+			w->draw_type |= OBJ_FADE ;
 			w->col.r = sel_obj2_col[w->dir].x ;
 			w->col.g = sel_obj2_col[w->dir].y ;
 			w->col.b = sel_obj2_col[w->dir].z ;
@@ -1228,19 +1228,19 @@ static void sel_item02( PLAYER_WORK *w )
 #else
 			w->pos = sel_obj2_pos1[w->dir] ;
 #endif
-			w->obj_flag |= OBJ_POS ;
-			w->obj_flag |= OBJ_TRNSL ;
+			w->draw_type |= OBJ_POS ;
+			w->draw_type |= OBJ_TRNSL ;
 			w->col.a = 1.0f ;
 			w->rate_gy = 8 ;
-			if( !( sys_work.new_side & ( 1 << w->pl_type ) ) ){
-				w->disp_flag = 0 ;
+			if( !( SystemWork.sanka_flag & ( 1 << w->pl_type ) ) ){
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
 			break ;
 		case 9:
-			if( sel_w.timer < 125 ) return ;
-			w->dir = pl_work[w->pl_type].groove ;
+			if( SelectWork.sel_timer < 125 ) return ;
+			w->dir = player_work[w->pl_type].groove ;
 #ifdef TARGET_DC
 			if( !Sys->edit_groove_flag ) w->pos.y = sel_obj2_y[w->dir] ;
 			else w->pos.y = sel_obj2_y_8[w->dir] ;
@@ -1256,31 +1256,31 @@ static void sel_item02( PLAYER_WORK *w )
 				w->col.g = 0.45f ;
 				w->col.b = 1.0f ;
 			}
-			w->obj_flag |= OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
+			w->draw_type |= OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
 			w->col.a = 1.0f ;
 			w->rate_gy = 8 ;
-			if( !( sys_work.new_side & ( 1 << w->pl_type ) ) ){
-				w->disp_flag = 0 ;
+			if( !( SystemWork.sanka_flag & ( 1 << w->pl_type ) ) ){
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
-			w->timer2 = 0 ;
+			w->utimer = 0 ;
 			w->scroll_u = 0.0f ;
 			w->scroll_v = 0.0f ;
-			w->obj_flag |= OBJ_UV_SCROLL ;
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_UV_SCROLL ;
+			w->draw_type |= OBJ_POS ;
 			w->pos.z = -12.75f ;
 #ifdef TARGET_DC
 			w->scale.x = 1.0f ;
 			w->scale.y = 0.85f ;
 			w->scale.z = 1.0f ;
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_SCALE ;
 #endif
 			break ;
 		}
 		w->timer0 = sel_obj2_wait[w->type] ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		break ;
 	case 1:
 		switch( w->type ){
@@ -1294,8 +1294,8 @@ static void sel_item02( PLAYER_WORK *w )
 		case 7:
 			switch( w->routine_1 ){
 			case 0:
-				if( ( pl_work[0].groove == w->type && ( Sys->new_side & ( 1 << pl_work[0].pl_index ) ) )
-				 || ( pl_work[1].groove == w->type && ( Sys->new_side & ( 1 << pl_work[1].pl_index ) ) ) ){
+				if( ( player_work[0].groove == w->type && ( Sys->sanka_flag & ( 1 << player_work[0].pl_id ) ) )
+				 || ( player_work[1].groove == w->type && ( Sys->sanka_flag & ( 1 << player_work[1].pl_id ) ) ) ){
 					w->col.r = 1.0f ;
 					w->col.g = 1.0f ;
 					w->col.b = 1.0f ;
@@ -1310,8 +1310,8 @@ static void sel_item02( PLAYER_WORK *w )
 		case 8:
 			switch( w->routine_1 ){
 			case 0:
-				if( pl_work[w->pl_type].groove != w->dir ){
-					w->dir = pl_work[w->pl_type].groove ;
+				if( player_work[w->pl_type].groove != w->dir ){
+					w->dir = player_work[w->pl_type].groove ;
 					w->col.r = sel_obj2_col[w->dir].x ;
 					w->col.g = sel_obj2_col[w->dir].y ;
 					w->col.b = sel_obj2_col[w->dir].z ;
@@ -1323,12 +1323,12 @@ static void sel_item02( PLAYER_WORK *w )
 #endif
 					break ;
 				}
-				if( sel_w.end_side & ( 1 << w->pl_type ) ){
+				if( SelectWork.end_sel_pl & ( 1 << w->pl_type ) ){
 					w->routine_1 ++ ;
 					w->timer0 = 4 ;
 					w->timer1 = 8 ;
 					w->col.a = 1.0f ;
-					w->obj_flag &= ~OBJ_TRNSL ;
+					w->draw_type &= ~OBJ_TRNSL ;
 					break ;
 				}
 				switch( w->routine_2 ){
@@ -1350,10 +1350,10 @@ static void sel_item02( PLAYER_WORK *w )
 				if( -- w->timer0 > 0 ) break ;
 				if( -- w->timer1 <= 0 ){
 					w->routine_1 ++ ;
-					w->disp_flag = 1 ;
+					w->in_screen = 1 ;
 				} else {
 					w->timer0 = 4 ;
-					w->disp_flag ^= 1 ;
+					w->in_screen ^= 1 ;
 				}
 				break ;
 			}
@@ -1361,8 +1361,8 @@ static void sel_item02( PLAYER_WORK *w )
 		case 9:
 			switch( w->routine_1 ){
 			case 0:
-				if( pl_work[w->pl_type].groove != w->dir ){
-					w->dir = pl_work[w->pl_type].groove ;
+				if( player_work[w->pl_type].groove != w->dir ){
+					w->dir = player_work[w->pl_type].groove ;
 #ifdef TARGET_DC
 					if( !Sys->edit_groove_flag ) w->pos.y = sel_obj2_y[w->dir] ;
 					else w->pos.y = sel_obj2_y_8[w->dir] ;
@@ -1370,27 +1370,27 @@ static void sel_item02( PLAYER_WORK *w )
 					w->pos.y = sel_obj2_y[w->dir] ;
 #endif
 				}
-				if( sel_w.end_side & ( 1 << w->pl_type ) ){
+				if( SelectWork.end_sel_pl & ( 1 << w->pl_type ) ){
 					w->routine_1 ++ ;
 					w->timer0 = 4 ;
 					w->timer1 = 8 ;
 					w->col.a = 1.0f ;
-					w->obj_flag &= ~OBJ_TRNSL ;
+					w->draw_type &= ~OBJ_TRNSL ;
 				}
 				break ;
 			case 1:
 				if( -- w->timer0 > 0 ) break ;
 				if( -- w->timer1 <= 0 ){
 					w->routine_1 ++ ;
-					w->disp_flag = 1 ;
+					w->in_screen = 1 ;
 				} else {
 					w->timer0 = 4 ;
-					w->disp_flag ^= 1 ;
+					w->in_screen ^= 1 ;
 				}
 			}
-			w->timer2 += 2 ;
-			if( w->timer2 >= 206 ) w->timer2 = 0 ;
-			w->scroll_u = w->timer2 / 256.0f ;
+			w->utimer += 2 ;
+			if( w->utimer >= 206 ) w->utimer = 0 ;
+			w->scroll_u = w->utimer / 256.0f ;
 			break ;
 		}
 		break ;
@@ -1407,8 +1407,8 @@ static void sel_item03( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0:
-		if( sel_w.timer < 140 ) return ;
-		w->dir = pl_work[w->type & 1].groove ;
+		if( SelectWork.sel_timer < 140 ) return ;
+		w->dir = player_work[w->type & 1].groove ;
 		w->pos.x = sel_obj3_pos0[w->type].x ;
 		w->pos.z = sel_obj3_pos0[w->type].z ;
 #ifdef TARGET_DC
@@ -1429,7 +1429,7 @@ static void sel_item03( PLAYER_WORK *w )
 		w->spd.y = ( sel_obj3_y[w->dir] - sel_obj3_y[w->dir] ) / 10.0f ;
 		w->spd.z = ( sel_obj3_pos1[w->type].z - sel_obj3_pos0[w->type].z ) / 10.0f ;
 #endif
-		w->obj_flag |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_FADE ;
+		w->draw_type |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_FADE ;
 		w->routine_0 ++ ;
 		w->col.r = sel_obj3_col[w->type].x ;
 		w->col.g = sel_obj3_col[w->type].y ;
@@ -1438,16 +1438,16 @@ static void sel_item03( PLAYER_WORK *w )
 		w->rot.x = 0.0f ;
 		w->rot.y = 0.0f ;
 		w->timer0 = 10 ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		if( w->type >= 2 ){
-			w->timer2 = 0 ;
+			w->utimer = 0 ;
 			w->scale.x = 1.0f ;
 			w->scale.y = 1.0f ;
 			w->scale.z = 1.0f ;
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_SCALE ;
 		}
-		if( !( sys_work.new_side & ( 1 << ( w->type & 1 ) ) ) ){
-			w->disp_flag = 0 ;
+		if( !( SystemWork.sanka_flag & ( 1 << ( w->type & 1 ) ) ) ){
+			w->in_screen = 0 ;
 			Push_work( w ) ;
 		}
 		break ;
@@ -1479,16 +1479,16 @@ static void sel_item03( PLAYER_WORK *w )
 			}
 			break ;
 		case 1:
-			if( pl_work[w->type & 1].groove != w->dir ){
+			if( player_work[w->type & 1].groove != w->dir ){
 #ifdef TARGET_DC
 				if( !Sys->edit_groove_flag ) w->pos.y = sel_obj3_y[w->dir] ;
 				else w->pos.y = sel_obj3_y_8[w->dir] ;
-				w->dir = pl_work[w->type & 1].groove ;
+				w->dir = player_work[w->type & 1].groove ;
 				if( !Sys->edit_groove_flag ) w->acc.y = sel_obj3_y[w->dir] ;
 				else w->acc.y = sel_obj3_y_8[w->dir] ;
 #else
 				w->pos.y = sel_obj3_y[w->dir] ;
-				w->dir = pl_work[w->type & 1].groove ;
+				w->dir = player_work[w->type & 1].groove ;
 				w->acc.y = sel_obj3_y[w->dir] ;
 #endif
 				w->spd.y = w->pos.y ;
@@ -1506,8 +1506,8 @@ static void sel_item03( PLAYER_WORK *w )
 		w->rot.x = w->timer1 * 2 ;
 		w->rot.y = w->timer1 ;
 		if( w->type >= 2 ){
-			if( ++ w->timer2 >= 8 ){
-				w->timer2 = 0 ;
+			if( ++ w->utimer >= 8 ){
+				w->utimer = 0 ;
 				w->scale.x = 1.0f ;
 				w->scale.y = 1.0f ;
 				w->scale.z = 1.0f ;
@@ -1537,26 +1537,26 @@ static void sel_item04( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0:
-		if( sel_w.timer < 130 ) return ;
-		w->pos = sel_obj4_pos[w->sub_type] ;
+		if( SelectWork.sel_timer < 130 ) return ;
+		w->pos = sel_obj4_pos[w->type0] ;
 		w->routine_0 ++ ;
 		w->timer0 = 76 ;
-		w->obj_flag |= OBJ_POS ;
+		w->draw_type |= OBJ_POS ;
 		if( w->type ) w->timer0 ++ ;
 		switch( w->type ){
 		case 1:
-			w->timer1 = Sys->timer3 % 60 / 6 ;
+			w->timer1 = Sys->cnt_3 % 60 / 6 ;
 			w->obj_no = w->dir + w->timer1 ;
 			w->obj = scene_head->obj[w->timer1 + w->dir] ;
 			goto col2 ;	/* to case 3's colour, through case 2 */
 		case 2:
-			w->timer1 = Sys->timer3 / 60 % 10 ;
+			w->timer1 = Sys->cnt_3 / 60 % 10 ;
 			w->obj_no = w->dir + w->timer1 ;
 			w->obj = scene_head->obj[w->timer1 + w->dir] ;
 col2 :
 			goto col3 ;
 		case 3:
-			w->timer1 = Sys->timer3 / 600 ;
+			w->timer1 = Sys->cnt_3 / 600 ;
 			w->obj_no = w->dir + w->timer1 ;
 			w->obj = scene_head->obj[w->timer1 + w->dir] ;
 col3 :
@@ -1567,30 +1567,30 @@ col3 :
 		default:
 			break ;
 		case 4:
-			if( sys_work.new_side & ( 1 << w->pl_type ) ) break ;
-			w->disp_flag = 0 ;
+			if( SystemWork.sanka_flag & ( 1 << w->pl_type ) ) break ;
+			w->in_screen = 0 ;
 			Push_work( w ) ;
 			return ;
 		}
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		break ;
 	case 1:
 		switch( w->type ){
 		case 1:
-			if( w->timer1 == Sys->timer3 % 60 / 6 ) break ;
-			w->timer1 = Sys->timer3 % 60 / 6 ;
+			if( w->timer1 == Sys->cnt_3 % 60 / 6 ) break ;
+			w->timer1 = Sys->cnt_3 % 60 / 6 ;
 			w->obj_no = w->dir + w->timer1 ;
 			w->obj = scene_head->obj[w->timer1 + w->dir] ;
 			break ;
 		case 2:
-			if( w->timer1 == Sys->timer3 / 60 % 10 ) break ;
-			w->timer1 = Sys->timer3 / 60 % 10 ;
+			if( w->timer1 == Sys->cnt_3 / 60 % 10 ) break ;
+			w->timer1 = Sys->cnt_3 / 60 % 10 ;
 			w->obj_no = w->dir + w->timer1 ;
 			w->obj = scene_head->obj[w->timer1 + w->dir] ;
 			break ;
 		case 3:
-			if( w->timer1 == Sys->timer3 / 600 ) break ;
-			w->timer1 = Sys->timer3 / 600 ;
+			if( w->timer1 == Sys->cnt_3 / 600 ) break ;
+			w->timer1 = Sys->cnt_3 / 600 ;
 			w->obj_no = w->dir + w->timer1 ;
 			w->obj = scene_head->obj[w->timer1 + w->dir] ;
 			break ;
@@ -1602,7 +1602,7 @@ col3 :
 			break ;
 		}
 		if( w->type >= 1 && w->type <= 3 ){
-			if( Sys->timer3 < 600 ) w->obj_flag |= OBJ_FADE ;
+			if( Sys->cnt_3 < 600 ) w->draw_type |= OBJ_FADE ;
 		}
 		break ;
 	case 2:
@@ -1622,25 +1622,25 @@ static void sel_item05( PLAYER_WORK *w )
 	case 0:
 		switch( w->type ){
 		case 0:
-			if( sel_w.timer < 20 ) return ;
+			if( SelectWork.sel_timer < 20 ) return ;
 			w->routine_0 ++ ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 			w->timer0 = 40 ;
 			w->pos.x = 0.0f ;
 			w->pos.y = 0.0f ;
 			w->pos.z = -8.925f ;
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_POS ;
 			break ;
 		default:
-			if( sel_w.timer < 0 ) return ;
+			if( SelectWork.sel_timer < 0 ) return ;
 			w->routine_0 ++ ;
-			w->obj_flag |= OBJ_FADE | OBJ_UV_SCROLL ;
+			w->draw_type |= OBJ_FADE | OBJ_UV_SCROLL ;
 			w->scroll_u = 0.0f ;
 			w->scroll_v = 0.0f ;
 			w->col.r = 1.0f ;
 			w->col.g = 1.0f ;
 			w->col.b = 1.0f ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 			if( w->type == 2 ) w->timer0 = 10 ;
 			else w->timer0 = 20 ;
 			n = w->timer0 + w->timer0 * ( w->timer0 - 1 ) / 2 ;
@@ -1650,7 +1650,7 @@ static void sel_item05( PLAYER_WORK *w )
 			w->pos.x = 0.1965f ;
 			w->pos.y = 0.2817f ;
 			w->pos.z = -10.989f ;
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_POS ;
 			break ;
 		}
 		break ;
@@ -1662,20 +1662,20 @@ static void sel_item05( PLAYER_WORK *w )
 				if( -- w->timer0 > 0 ) break ;
 				w->timer0 = 10 ;
 				w->col.a = 1.0f ;
-				w->obj_flag |= OBJ_TRNSL ;
+				w->draw_type |= OBJ_TRNSL ;
 				w->spd.x = 1.0f / w->timer0 ;
 				w->routine_1 ++ ;
 				break ;
 			case 1:
 				if( -- w->timer0 <= 0 ){
 					w->routine_0 ++ ;
-					w->disp_flag = 0 ;
+					w->in_screen = 0 ;
 				} else w->col.a -= w->spd.x ;
 				break ;
 			}
 			break ;
 		default:
-			if( !( sel_w.timer & 3 ) ) sel_spark_set( w ) ;
+			if( !( SelectWork.sel_timer & 3 ) ) sel_spark_set( w ) ;
 		switch( w->routine_1 ){
 		case 0:
 			if( -- w->timer0 <= 0 ){
@@ -1690,7 +1690,7 @@ static void sel_item05( PLAYER_WORK *w )
 		case 1:
 			if( -- w->timer0 <= 0 ){
 				w->routine_0 ++ ;
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 			} else {
 				w->col.r -= w->spd.x ;
 				w->col.g -= w->spd.x ;

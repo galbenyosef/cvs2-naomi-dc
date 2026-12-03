@@ -13,8 +13,8 @@ static void st09_03_move( PLAYER_WORK *ew ) ;
 static void st09_04_move( PLAYER_WORK *ew ) ;
 static void st09_05_move( PLAYER_WORK *ew ) ;
 
-/* kinds 3 and 4's sizes, by their place (stg_pos_no) */
-static VEC3 stg9_scale[16] = {
+/* kinds 3 and 4's sizes, by their place (stg_get_initpos) */
+static VEC3 st09_s018_scl[16] = {
 	{ 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f }, { 2.2f, 1.4f, 1.0f }, { 2.4f, 1.4f, 1.0f },
 	{ 2.6f, 1.3f, 1.0f }, { 3.2f, 1.3f, 1.0f }, { 3.2f, 1.3f, 1.0f }, { 3.2f, 1.3f, 1.0f },
 	{ 2.0f, 1.3f, 1.0f }, { 2.0f, 1.2f, 1.0f }, { 4.0f, 1.6f, 1.0f }, { 3.2f, 1.8f, 1.0f },
@@ -26,17 +26,17 @@ static VEC3 stg9_scale[16] = {
 /****************************************************************/
 void st09_wk_move( PLAYER_WORK *ew )
 {
-	static void ( *stg9_ef_tbl[6] )( PLAYER_WORK *ew ) = {
+	static void ( *st09_wk_jmp_tbl[6] )( PLAYER_WORK *ew ) = {
 		st09_00_move, st09_01_move, st09_02_move, st09_03_move, st09_04_move, st09_05_move,
 	} ;
 
-	ew->disp_flag = 1 ;
-	/* a stage effect's bytes: type its routine (stg9_ef_tbl), sub_no its first model; dir and sub_type its routine's own */
-	stg9_ef_tbl[ew->type]( ew ) ;
+	ew->in_screen = 1 ;
+	/* a stage effect's bytes: type its routine (st09_wk_jmp_tbl), id its first model; dir and type0 its routine's own */
+	st09_wk_jmp_tbl[ew->type]( ew ) ;
 }
 
 /* the bob of kinds 2 and 5, over 16 frames */
-static Float stg9_key[4] = { -0.18f, 0.0f, -0.18f, 0.0f, } ;
+static Float st09_s030_pos[4] = { -0.18f, 0.0f, -0.18f, 0.0f, } ;
 
 /*==============================================================*/
 /*			Kind 0: still										*/
@@ -57,20 +57,20 @@ static void st09_01_move( PLAYER_WORK *ew )
 		ew->routine_0 ++ ;
 		ew->rate_x = -1 ;
 	}
-	if( ew->rate_x != Sys->round_no ){
-		ew->rate_x = Sys->round_no ;
+	if( ew->rate_x != Sys->round ){
+		ew->rate_x = Sys->round ;
 		CpSnd_st_vo_Req( 8 ) ;
 	}
 	if( ++ ew->timer0 >= 360 ) ew->timer0 = 0 ;
 	c = nlSin( DEG_ANG( ew->timer0 * 4 ) ) * 0.25f + 0.75f ;
-	ew->obj_flag = OBJ_FADE | OBJ_UV_SCROLL ;
+	ew->draw_type = OBJ_FADE | OBJ_UV_SCROLL ;
 	ew->col.r = ew->col.g = ew->col.b = c ;
 	ew->scroll_u = ew->timer1 * 0.0005f ;
 	ew->scroll_v = 0.0f ;
 	if( ++ ew->timer1 >= 1000 ) ew->timer1 = 0 ;
-	if( ++ ew->timer2 >= 120 ){
-		ew->timer2 = 0 ;
-		stg_se_vol_req( ew, 8, 127 ) ;
+	if( ++ ew->utimer >= 120 ){
+		ew->utimer = 0 ;
+		CpSnd_st_vol_Req( ew, 8, 127 ) ;
 	}
 }
 
@@ -84,12 +84,12 @@ static void st09_02_move( PLAYER_WORK *ew )
 	ew->timer0 += ew->dir ;
 	if( ew->timer0 >= 360 ) ew->timer0 = 0 ;
 	c = nlSin( DEG_ANG( ew->timer0 * 4 ) ) * 0.1f + 0.9f ;
-	ew->obj_flag = OBJ_FADE ;
+	ew->draw_type = OBJ_FADE ;
 	ew->col.r = ew->col.g = ew->col.b = c ;
-	ew->obj_flag |= OBJ_POS ;
+	ew->draw_type |= OBJ_POS ;
 	if( ++ ew->routine_3 >= 16 ) ew->routine_3 = 0 ;
-	ew->pos.y = key_curve( stg9_key, 16, ew->routine_3, 4 ) ;
-	if( scr_work.stg_step1 ) ew->pos.y = ew->pos.y * 4.0f ;
+	ew->pos.y = stg_tblmove_calc( st09_s030_pos, 16, ew->routine_3, 4 ) ;
+	if( scroll_work.st_r_no_1 ) ew->pos.y = ew->pos.y * 4.0f ;
 }
 
 /*==============================================================*/
@@ -105,24 +105,24 @@ static void st09_03_move( PLAYER_WORK *ew )
 		ew->routine_0 ++ ;
 		ew->rate_x = -1 ;
 	}
-	if( ew->rate_x != Sys->round_no && ew->dir == 4 ){
-		ew->rate_x = Sys->round_no ;
+	if( ew->rate_x != Sys->round && ew->dir == 4 ){
+		ew->rate_x = Sys->round ;
 		CpSnd_st_vo_Req( 9 ) ;
-		vol = ( 192 - scr_work.center_x.w.h ) / 48 * 8 + 64 ;
+		vol = ( 192 - scroll_work.center_x.w.h ) / 48 * 8 + 64 ;
 		if( vol & 0x80 ) vol = 127 ;
-		stg_se_vol_req( ew, 9, vol ) ;
+		CpSnd_st_vol_Req( ew, 9, vol ) ;
 	}
-	ew->obj_flag = OBJ_POS | OBJ_SCALE ;
-	ew->scale = stg9_scale[stg_pos_no( ew->sub_type )] ;
+	ew->draw_type = OBJ_POS | OBJ_SCALE ;
+	ew->scale = st09_s018_scl[stg_get_initpos( ew->type0 )] ;
 	if( ++ ew->timer0 >= ew->dir * 16 ) ew->timer0 = 0 ;
-	ew->obj_no = ew->sub_no + ew->timer0 / ew->dir ;
-	ew->obj = stage_head->obj[ew->sub_no + ew->timer0 / ew->dir] ;
+	ew->obj_no = ew->id + ew->timer0 / ew->dir ;
+	ew->obj = stage_head->obj[ew->id + ew->timer0 / ew->dir] ;
 	if( ew->dir == 4 ){
-		if( ++ ew->timer2 >= 120 ){
-			ew->timer2 = 0 ;
-			vol = ( 192 - scr_work.center_x.w.h ) / 48 * 8 + 64 ;
+		if( ++ ew->utimer >= 120 ){
+			ew->utimer = 0 ;
+			vol = ( 192 - scroll_work.center_x.w.h ) / 48 * 8 + 64 ;
 			if( vol & 0x80 ) vol = 127 ;
-			stg_se_vol_req( ew, 9, vol ) ;
+			CpSnd_st_vol_Req( ew, 9, vol ) ;
 		}
 	}
 }
@@ -132,11 +132,11 @@ static void st09_03_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st09_04_move( PLAYER_WORK *ew )
 {
-	ew->obj_flag = OBJ_POS | OBJ_SCALE ;
-	ew->scale = stg9_scale[stg_pos_no( ew->sub_type )] ;
+	ew->draw_type = OBJ_POS | OBJ_SCALE ;
+	ew->scale = st09_s018_scl[stg_get_initpos( ew->type0 )] ;
 	if( ++ ew->timer0 >= ew->dir * 12 ) ew->timer0 = 0 ;
-	ew->obj_no = ew->sub_no + ew->timer0 / ew->dir ;
-	ew->obj = stage_head->obj[ew->sub_no + ew->timer0 / ew->dir] ;
+	ew->obj_no = ew->id + ew->timer0 / ew->dir ;
+	ew->obj = stage_head->obj[ew->id + ew->timer0 / ew->dir] ;
 }
 
 /*==============================================================*/
@@ -144,8 +144,8 @@ static void st09_04_move( PLAYER_WORK *ew )
 /*==============================================================*/
 static void st09_05_move( PLAYER_WORK *ew )
 {
-	ew->obj_flag = OBJ_POS ;
+	ew->draw_type = OBJ_POS ;
 	if( ++ ew->routine_3 >= 16 ) ew->routine_3 = 0 ;
-	ew->pos.y = key_curve( stg9_key, 16, ew->routine_3, 4 ) ;
-	if( scr_work.stg_step1 ) ew->pos.y = ew->pos.y * 4.0f ;
+	ew->pos.y = stg_tblmove_calc( st09_s030_pos, 16, ew->routine_3, 4 ) ;
+	if( scroll_work.st_r_no_1 ) ew->pos.y = ew->pos.y * 4.0f ;
 }

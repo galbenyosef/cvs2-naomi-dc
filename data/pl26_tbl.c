@@ -1,5 +1,5 @@
 /* Athena (fighter 38): the animations, PL26_TBL.BIN on the Dreamcast. PL_ADRS's
-   char_adrs points here, at its head (PL_CHAR_HEAD).
+   bin_tbl points here, at its head (PL_CHAR_HEAD).
 
    pl26_char_head     the head: the groups; a list of animations, mostly its throws' and
                          counters', that the program is not seen to read (unk_04); the shots'
@@ -29,7 +29,7 @@
      jphos     the height of its feet over its place
      own       a number for the fighter's own code
      guard     how it guards, -1 for no body
-     unk       the work's unk_b8
+     fm        its fm_no, copied to the work's
      catch_se  the sound of the one it holds
      catch     where a throw holds the one it throws (CATCH_POS)
      ef_pos    its places for the effects round it (ef_pos_tbl)
@@ -162,7 +162,7 @@ const Sint32 *const pl26_dm_tbl[] = {
 	pl26_dm_48, 0,
 };
 
-	/*        timer        flag   prm  type     no      se  hit  atck  act  jphos  own  guard  unk  catch_se  catch  ef_pos  back  front */
+	/*        timer        flag   prm  type     no      se  hit  atck  act  jphos  own  guard   fm  catch_se  catch  ef_pos  back  front */
 
 /* nml 58: pl_nage_on; nml 59: pl_nage_on */
 const Sint32 pl26_nml_50[] = {
@@ -170,7 +170,7 @@ const Sint32 pl26_nml_50[] = {
 	CG_NEXT( pl26_nml_00 ),
 };
 
-/* nml 0: pl26_win0, pl26_appear2, pl_init, pl_mv000, plxx_lost0, pl_finish_set, pl_time_over,
+/* nml 0: pl26_win0, pl26_appear2, pl_init, pl_mv000, plxx_lost0, pl_win_set, pl_time_over,
    pl_to_normal; nml 63: blocking_set (63 + no) */
 const Sint32 pl26_nml_00[] = {
 	CG_FRAME(     6,          0,    0,    0,   249,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -190,7 +190,7 @@ const Sint32 pl26_nml_01[] = {
 	CG_NEXT( pl26_nml_01 ),
 };
 
-/* nml 4: pl_mv013, pl_stand_set */
+/* nml 4: pl_mv012, pl_stand_set */
 const Sint32 pl26_nml_04[] = {
 	CG_FRAME(     2,          0,    0,    2,   308,     -1,   2,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
@@ -208,7 +208,7 @@ const Sint32 pl26_nml_06_loop[] = {
 	CG_NEXT( pl26_nml_06_loop ),
 };
 
-/* nml 7: pl_mv011, pl_sit_set */
+/* nml 7: pl_mv010, pl_sit_set */
 const Sint32 pl26_nml_07[] = {
 	CG_FRAME(     2,          0,    0,    2,   307,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
@@ -296,7 +296,7 @@ const Sint32 pl26_nml_16_loop[] = {
 	CG_NEXT( pl26_nml_16_loop ),
 };
 
-/* nml 17: pl_mv031, pl_mv033, pl_mv034, pl_mv036, dm_air_guard_2, pl_land_set */
+/* nml 17: pl_mv031, pl_mv033, pl_mv034, pl_mv036, pl_dm22, pl_land_set */
 const Sint32 pl26_nml_17[] = {
 	CG_FRAME(     2,          0,    0,    0,   283,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
@@ -381,7 +381,7 @@ const Sint32 pl26_nml_38[] = {
 	CG_NEXT( pl26_nml_00 ),
 };
 
-/* nml 21: cpu_guard_set, pl_mv064, pl_guard_set */
+/* nml 21: em_guard_set, pl_mv064, pl_guard_set */
 const Sint32 pl26_nml_21[] = {
 	CG_FRAME(     8,          0,    0,    0,   319,     -1,   1,    0,   3,     0,   0,     1,   0,        0,     0,      0,    0,     0 ),
 };
@@ -404,7 +404,7 @@ const Sint32 pl26_nml_23_loop[] = {
 	CG_NEXT( pl26_nml_23_loop ),
 };
 
-/* nml 24: cpu_guard_set, pl_mv064, pl_guard_set */
+/* nml 24: em_guard_set, pl_mv064, pl_guard_set */
 const Sint32 pl26_nml_24[] = {
 	CG_FRAME(     8,          0,    0,    0,   321,     -1,   2,    0,   3,     0,   0,     2,   0,        0,     0,      0,    0,     0 ),
 };
@@ -925,7 +925,7 @@ const Sint32 pl26_dm_19_loop[] = {
 	CG_NEXT( pl26_dm_19_loop ),
 };
 
-/* dm 20: dm_down_1 */
+/* dm 20: pl_dm41 */
 const Sint32 pl26_dm_20[] = {
 	CG_FRAME(     4,          0,    0,    0,   789,     -1,   6,    0,   3,     0,   0,     0,   0,        0,     0,     12,    0,     0 ),
 };
@@ -1003,7 +1003,7 @@ const Sint32 pl26_dm_44[] = {
 	CG_FRAME(    12,          0,    0,    0,   369,     -1,   2,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* dm 35: dm_air_guard_4 */
+/* dm 35: pl_dm24 */
 const Sint32 pl26_dm_35[] = {
 	CG_FRAME(    18,          0,    0,    0,   370,     -1,   2,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(    12,          0,    0,    0,   371,     -1,   2,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1125,7 +1125,7 @@ const Sint32 pl26_dm_47_loop[] = {
 	CG_NEXT( pl26_dm_47_loop ),
 };
 
-/* dm 48: dm_stand_1 */
+/* dm 48: pl_dm01 */
 const Sint32 pl26_dm_48[] = {
 	CG_FRAME(     2,          0,    0,    0,   767,     -1,   6,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(    16,          0,    0,    0,   806,     -1,   6,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1145,7 +1145,7 @@ const Sint32 pl26_dm_48_loop[] = {
 	CG_NEXT( pl26_dm_48_loop ),
 };
 
-/* own 1: pl26_catch_f0 */
+/* own 1: pl26_nage0 */
 const Sint32 pl26_own_01[] = {
 	CG_FRAME(    10,          0,    1,    0,   739,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     1,      0,   57,     0 ),
 	CG_FRAME(     8,          1,    2,    0,   740,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     2,      0,    0,     0 ),
@@ -1159,7 +1159,7 @@ const Sint32 pl26_own_01[] = {
 	CG_FRAME(     2,  FRAME_END,    0,    1,   747,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     6,      0,    0,     0 ),
 };
 
-/* own 2: pl26_catch_f0 */
+/* own 2: pl26_nage0 */
 const Sint32 pl26_own_02[] = {
 	CG_FRAME(     4,          0,    1,    0,   748, 0x302a,   1,    0,   3,     0,   0,     0,   0,        0,     7,      0,    0,     0 ),
 	CG_FRAME(     4,          0,    1,    0,   749,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     8,      0,    0,     0 ),
@@ -1179,7 +1179,7 @@ const Sint32 pl26_own_02[] = {
 	CG_FRAME(     2,  FRAME_END,    0,    1,   249,     -1,   1,    0,   3,     0,   0,     0,   0,        0,    16,      0,    0,     0 ),
 };
 
-/* own 3: pl26_catch_j0 */
+/* own 3: pl26_jnage0 */
 const Sint32 pl26_own_03[] = {
 	CG_FRAME(     4,          0,    0,    0,   557,     -1,   3,    0,   3,     0,   0,     0,   0,        0,    18,      0,    0,     0 ),
 	CG_FRAME(     4,          0,    0,    0,   757,     -1,   3,    0,   3,     0,   0,     0,   0,        0,    19,      0,    0,     0 ),
@@ -1208,7 +1208,7 @@ const Sint32 pl26_own_03_loop[] = {
 	CG_NEXT( pl26_own_03_loop ),
 };
 
-/* own 4: pl26_catch_j2 */
+/* own 4: pl26_jnage2 */
 const Sint32 pl26_own_04[] = {
 	CG_FRAME(     4,          0,    0,    0,   305,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     4,          0,    0,    0,   306,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1391,7 +1391,7 @@ const Sint32 pl26_own_63[] = {
 	CG_FRAME(     2,  FRAME_END,    0,    0,   311,     -1,   1,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 27: pl26_sa_bit0 */
+/* own 27: pl26_sp60 */
 const Sint32 pl26_own_27[] = {
 	CG_FRAME(     1,          0,    0,    0,   311,     -1,   9,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     2,          0,    0,    0,   310,     -1,   9,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1438,7 +1438,7 @@ const Sint32 pl26_own_29[] = {
 	CG_FRAME(     4,  FRAME_END,    0,    0,   249,     -1,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 31: pl26_sa_bit0 */
+/* own 31: pl26_sp60 */
 const Sint32 pl26_own_31[] = {
 	CG_FRAME(     1,          0,    0,    0,   311,     -1,   9,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     2,          0,    0,    0,   310,     -1,   9,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1485,7 +1485,7 @@ const Sint32 pl26_own_33[] = {
 	CG_FRAME(     4,  FRAME_END,    0,    0,   249,     -1,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 35: pl26_sa_bit0 */
+/* own 35: pl26_sp60 */
 const Sint32 pl26_own_35[] = {
 	CG_FRAME(     3,          0,    0,    0,   713,     -1,  11,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(    50,          0,    0,    1,   713,     -1,  11,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -1546,7 +1546,7 @@ const Sint32 pl26_own_39[] = {
 	CG_FRAME(     2,  FRAME_END,    0,    0,   249,     -1,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 };
 
-/* own 40: pl26_sa_bit0 */
+/* own 40: pl26_sp60 */
 const Sint32 pl26_own_40[] = {
 	CG_FRAME(     3,          0,    0,    0,   729,     -1,  11,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(    50,          0,    0,    1,   729,     -1,  11,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -2211,7 +2211,7 @@ const Sint32 pl26_atck_23_loop[] = {
 	CG_NEXT( pl26_atck_23_loop ),
 };
 
-/* atck 30: pl26_atck_p2 */
+/* atck 30: pl26_nml_p02 */
 const Sint32 pl26_atck_30[] = {
 	CG_FRAME(     3,          0,    0,    0,   582,     -1,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     3,          0,    0,    0,   583, 0x1224,   1,    0,   0,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
@@ -2245,7 +2245,7 @@ const Sint32 pl26_atck_31[] = {
 	CG_NEXT( pl26_nml_51 ),
 };
 
-/* atck 32: pl26_atck_j0 */
+/* atck 32: pl26_jatck00 */
 const Sint32 pl26_atck_32[] = {
 	CG_FRAME(     4,          0,    0,    0,   295,     -1,  62,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),
 	CG_FRAME(     4,          0,    0,    0,   296,     -1,  62,    0,   3,     0,   0,     0,   0,        0,     0,      0,    0,     0 ),

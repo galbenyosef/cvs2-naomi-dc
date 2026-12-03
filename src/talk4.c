@@ -64,12 +64,12 @@ static void dm24_work_mov03( PLAYER_WORK *ew ) ;
 static void dm24_work_mov04( PLAYER_WORK *ew ) ;
 static void dm24_work_mov05( PLAYER_WORK *ew ) ;
 static void dm24_work_mov06( PLAYER_WORK *ew ) ;
-static void talk4_obj_key( PLAYER_WORK *ew ) ;
-static void talk4_obj_free( PLAYER_WORK *ew ) ;
+static void dm24_work_mov( PLAYER_WORK *ew ) ;
+static void dm24_work_die( PLAYER_WORK *ew ) ;
 static void dm24_work_calc( PLAYER_WORK *ew ) ;
-static VEC3 talk4_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
-static NLCOLOR talk4_col_move( NLCOLOR *from, NLCOLOR *to, Sint32 n, Sint32 t ) ;
-static float talk4_float_move( float from, float to, Sint32 n, Sint32 t ) ;
+static VEC3 dm24_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
+static NLCOLOR dm24_calc_argb( NLCOLOR *from, NLCOLOR *to, Sint32 n, Sint32 t ) ;
+static float dm24_calc_point( float from, float to, Sint32 n, Sint32 t ) ;
 
 static VEC3 talk4_pos[] = {
 	{ 0.0f, 0.0f, 0.0f },
@@ -246,7 +246,7 @@ static TALK4_OBJ talk4_obj[] = {
 	{  10,   6,   0,   0 },
 	{  -1,   0,   0,   0 },
 } ;
-static TALK4_MSG talk4_msg[] = {
+static TALK4_MSG dm24_mes_tbl[] = {
 	{   150,   2, 13 },
 	{   180,   3, 25 },
 	{   180,   4, 25 },
@@ -259,36 +259,36 @@ static TALK4_MSG talk4_msg[] = {
 /****************************************************************/
 Sint32 Dm24_set( void )
 {
-	static void ( *talk4_jmp[] )( void ) = {
+	static void ( *dm24_main_jmp[] )( void ) = {
 		dm24_init, dm24_wait, dm24_move, dm24_exit,
 	} ;
 
-	talk4_jmp[Sys->exit_flag]() ;
-	if( Sys->exit_flag == 0 ) return 1 ;
-	if( CheckDemoCut( 1 ) ) Sys->exit_flag = 3 ;
-	if( !Sys->talk_skip ) Work_move( 5 ) ;
-	SysTransSet( scene_disp_c ) ;
+	dm24_main_jmp[Sys->r_no_7]() ;
+	if( Sys->r_no_7 == 0 ) return 1 ;
+	if( CheckDemoCut( 1 ) ) Sys->r_no_7 = 3 ;
+	if( !Sys->demo_cut_flag ) Work_move( 5 ) ;
+	GameTransSet( scene_disp_c ) ;
 	return 0 ;
 }
 
 /* the lines and the files; none once skipped */
 static void dm24_init( void )
 {
-	if( Sys->talk_skip ){
-		Sys->exit_flag = 0 ;
-		Sys->talk_skip = 0 ;
+	if( Sys->demo_cut_flag ){
+		Sys->r_no_7 = 0 ;
+		Sys->demo_cut_flag = 0 ;
 		return ;
 	}
-	Sys->exit_flag ++ ;
-	Sys->timer2 = Sys->timer6 = Sys->timer5 = Sys->timer4 = Sys->timer3 = 0 ;
-	Sys->entry_stop = 1 ;
-	Sys->name_stop = 1 ;
+	Sys->r_no_7 ++ ;
+	Sys->cnt_2 = Sys->cnt_6 = Sys->cnt_5 = Sys->cnt_4 = Sys->cnt_3 = 0 ;
+	Sys->no_attend_flag = 1 ;
+	Sys->name_entry_off = 1 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
 	load_init() ;
-	cam_init( 0 ) ;
-	back_color_set( 0 ) ;
+	camera_init( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 0 ) ;
 	light_set( 0 ) ;
 	dm24_mes_init() ;
@@ -296,43 +296,43 @@ static void dm24_init( void )
 	scene_file_set( SCENE_TALK_4 ) ;
 	country_file2_load() ;
 	scene_sound_load( 1 ) ;
-	Sys->timer6 = talk4_step[Sys->timer3].time ;
+	Sys->cnt_6 = talk4_step[Sys->cnt_3].time ;
 }
 
 /* once the files are in: the models, the fade in, the song and the narrator */
 static void dm24_wait( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->exit_flag ++ ;
+	Sys->r_no_7 ++ ;
 	dm24_work_set() ;
-	fade_set( 0xffff0000, 20, 0 ) ;
+	screen_fade_set( 0xffff0000, 20, SCREEN_FADE_IN ) ;
 	sdStreamStopN() ;
 #ifdef TARGET_DC
 	bgm_load( BGM_DM02 ) ;
 #else
 	bgm_req( BGM_DM02 ) ;
 #endif
-	Sys->timer2 = 1 ;
-	if( talk4_step[Sys->timer3].na >= 0 ){
-		CpSnd_sl_vo_Req( talk4_step[Sys->timer3].na, 8, 0 ) ;
+	Sys->cnt_2 = 1 ;
+	if( talk4_step[Sys->cnt_3].na >= 0 ){
+		CpSnd_sl_vo_Req( talk4_step[Sys->cnt_3].na, 8, 0 ) ;
 	}
 }
 
 /* the steps, to the last */
 static void dm24_move( void )
 {
-	if( -- Sys->timer6 <= 0 ){
-		Sys->timer3 ++ ;
-		Sys->timer6 = talk4_step[Sys->timer3].time ;
-		if( talk4_step[Sys->timer3].fade != 0 ){
-			fade_set( 0xff101010, 60, 1 ) ;
+	if( -- Sys->cnt_6 <= 0 ){
+		Sys->cnt_3 ++ ;
+		Sys->cnt_6 = talk4_step[Sys->cnt_3].time ;
+		if( talk4_step[Sys->cnt_3].fade != 0 ){
+			screen_fade_set( 0xff101010, 60, SCREEN_FADE_OUT ) ;
 			ending_sl_vo_init( 0, 2, 60 ) ;
 		}
-		if( talk4_step[Sys->timer3].na >= 0 ){
-			CpSnd_sl_vo_Req( talk4_step[Sys->timer3].na, 8, 0 ) ;
+		if( talk4_step[Sys->cnt_3].na >= 0 ){
+			CpSnd_sl_vo_Req( talk4_step[Sys->cnt_3].na, 8, 0 ) ;
 		}
-		if( Sys->timer6 == -1 ){
-			Sys->exit_flag ++ ;
+		if( Sys->cnt_6 == -1 ){
+			Sys->r_no_7 ++ ;
 			return ;
 		}
 	}
@@ -344,14 +344,14 @@ static void dm24_move( void )
    too otherwise, and the models freed */
 static void dm24_exit( void )
 {
-	if( fade_cnt() ) return ;
-	Sys->exit_flag = 0 ;
-	Sys->timer6 = Sys->timer5 = Sys->timer4 = Sys->timer3 = 0 ;
-	Sys->talk_bgm_flag = 0 ;
-	if( Sys->timer2 ) Sys->talk_bgm_flag = 1 ;
+	if( screen_fade_ck() ) return ;
+	Sys->r_no_7 = 0 ;
+	Sys->cnt_6 = Sys->cnt_5 = Sys->cnt_4 = Sys->cnt_3 = 0 ;
+	Sys->bgm_noreq_flag = 0 ;
+	if( Sys->cnt_2 ) Sys->bgm_noreq_flag = 1 ;
 	CpSnd_sl_vo_Req( 3, 8, 0 ) ;
-	if( !Sys->talk_bgm_flag ) sdStreamStopN() ;
-	Sys->talk_skip = 0 ;
+	if( !Sys->bgm_noreq_flag ) sdStreamStopN() ;
+	Sys->demo_cut_flag = 0 ;
 	Work_chain_init( 5 ) ;
 }
 
@@ -360,8 +360,8 @@ static void dm24_exit( void )
 /****************************************************************/
 static void dm24_mes_init( void )
 {
-	Sys->timer5 = 0 ;
-	Sys->timer4 = talk4_msg[Sys->timer5].time ;
+	Sys->cnt_5 = 0 ;
+	Sys->cnt_4 = dm24_mes_tbl[Sys->cnt_5].time ;
 	nfInit( 0 ) ;
 }
 
@@ -369,15 +369,15 @@ static void dm24_mes_move( void )
 {
 	Sint16 line ;
 
-	if( Sys->timer4 < 0 ) return ;
-	if( -- Sys->timer4 == 0 ){
-		Sys->timer5 ++ ;
-		Sys->timer4 = talk4_msg[Sys->timer5].time ;
-		if( Sys->timer4 < 0 ) return ;
+	if( Sys->cnt_4 < 0 ) return ;
+	if( -- Sys->cnt_4 == 0 ){
+		Sys->cnt_5 ++ ;
+		Sys->cnt_4 = dm24_mes_tbl[Sys->cnt_5].time ;
+		if( Sys->cnt_4 < 0 ) return ;
 	}
-	if( talk4_msg[Sys->timer5].pos >= 0 ){
-		line = talk4_msg[Sys->timer5].no + 15 ;
-		if( talk4_msg[Sys->timer5].pos == 13 ) dm_mes_put00( line, 2, 3 ) ;
+	if( dm24_mes_tbl[Sys->cnt_5].pos >= 0 ){
+		line = dm24_mes_tbl[Sys->cnt_5].no + 15 ;
+		if( dm24_mes_tbl[Sys->cnt_5].pos == 13 ) dm_mes_put00( line, 2, 3 ) ;
 		else dm_mes_put00( line, 4, 10 ) ;
 	}
 }
@@ -392,8 +392,8 @@ static void dm24_work_set( void )
 
 	for( i = 0 ; ; i ++ ){
 		if( talk4_obj[i].obj < 0 ) return ;
-		if( ( ew = Pull_work( 0, 5, 0 ) ) == 0 ) break ;
-		ew->work_func = dm24_work_move ;
+		if( ( ew = Pull_work( NULL, 5, 0 ) ) == NULL ) break ;
+		ew->jmp_addr = dm24_work_move ;
 		ew->rate_y = i ;
 		dm24_work_ini( ew ) ;
 	}
@@ -408,29 +408,29 @@ static void dm24_work_ini( PLAYER_WORK *ew )
 	ew->rate_x = 0 ;
 	obj = &talk4_obj[ew->rate_y] ;
 	key = &talk4_key_tbl[obj->key][ew->rate_x] ;
-	ew->obj_flag = OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
+	ew->draw_type = OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
 	ew->pos = talk4_pos[key->pos] ;
 	ew->spd = ew->pos ;
 	ew->col = talk4_col[key->col] ;
-	/* type: its routine (talk4_obj_jmp); sub_no its number */
+	/* type: its routine (talk4_obj_jmp); id its number */
 	ew->type = obj->kind ;
-	ew->sub_no = obj->no ;
+	ew->id = obj->no ;
 	ew->obj_no = obj->obj ;
 	ew->obj = scene_head->obj[obj->obj] ;
 	ew->timer0 = key->time ;
-	ew->disp_flag = key->disp ;
+	ew->in_screen = key->disp ;
 }
 
 /* its keys, then by how it moves */
 static void dm24_work_move( PLAYER_WORK *ew )
 {
-	static void ( *talk4_obj_jmp[] )( PLAYER_WORK *ew ) = {
+	static void ( *dm24_work_move_jp[] )( PLAYER_WORK *ew ) = {
 		dm24_work_mov00, dm24_work_mov01, dm24_work_mov02, dm24_work_mov03, dm24_work_mov04,
 		dm24_work_mov05, dm24_work_mov06,
 	} ;
 
-	talk4_obj_key( ew ) ;
-	talk4_obj_jmp[ew->type]( ew ) ;
+	dm24_work_mov( ew ) ;
+	dm24_work_move_jp[ew->type]( ew ) ;
 }
 
 /* by its keys alone */
@@ -491,14 +491,14 @@ static void dm24_work_mov03( PLAYER_WORK *ew )
 {
 	if( ew->routine_0 == 0 ){
 		ew->routine_0 ++ ;
-		ew->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_TRNSL_MODE | OBJ_FADE ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 1 ;
+		ew->draw_type = OBJ_POS | OBJ_SCALE | OBJ_TRNSL_MODE | OBJ_FADE ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 1 ;
 		ew->col = talk4_col[3] ;
 		ew->scale = talk4_scale[2] ;
 		ew->timer1 = 60 ;
 		ew->rate_gx = 20 ;
-		ew->rate_gy = ew->sub_no * 30 ;
+		ew->rate_gy = ew->id * 30 ;
 	}
 	switch( ew->rate_x ){
 	case 0:
@@ -513,7 +513,7 @@ static void dm24_work_mov03( PLAYER_WORK *ew )
 			ew->timer1 = 60 ;
 			ew->scale = talk4_scale[2] ;
 		} else {
-			ew->scale = talk4_vec_move( &talk4_scale[2], &talk4_scale[3], 60, 60 - ew->timer1 ) ;
+			ew->scale = dm24_calc_point3( &talk4_scale[2], &talk4_scale[3], 60, 60 - ew->timer1 ) ;
 		}
 		switch( ew->routine_1 ){
 		case 0:
@@ -523,7 +523,7 @@ static void dm24_work_mov03( PLAYER_WORK *ew )
 				ew->col = talk4_col[0] ;
 				break ;
 			}
-			ew->col = talk4_col_move( &talk4_col[3], &talk4_col[0], 20, 20 - ew->rate_gx ) ;
+			ew->col = dm24_calc_argb( &talk4_col[3], &talk4_col[0], 20, 20 - ew->rate_gx ) ;
 			break ;
 		case 1:
 			if( -- ew->rate_gx <= 0 ){
@@ -538,7 +538,7 @@ static void dm24_work_mov03( PLAYER_WORK *ew )
 				ew->col = talk4_col[3] ;
 				break ;
 			}
-			ew->col = talk4_col_move( &talk4_col[0], &talk4_col[3], 30, 30 - ew->rate_gx ) ;
+			ew->col = dm24_calc_argb( &talk4_col[0], &talk4_col[3], 30, 30 - ew->rate_gx ) ;
 			break ;
 		}
 		break ;
@@ -559,9 +559,9 @@ static void dm24_work_mov04( PLAYER_WORK *ew )
 	size = n * 60 ;
 	if( ew->routine_0 == 0 ){
 		ew->routine_0 ++ ;
-		ew->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_TRNSL_MODE | OBJ_FADE ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 1 ;
+		ew->draw_type = OBJ_POS | OBJ_SCALE | OBJ_TRNSL_MODE | OBJ_FADE ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 1 ;
 		ew->col = talk4_col[3] ;
 		ew->scale = talk4_scale[2] ;
 		ew->timer1 = size ;
@@ -582,7 +582,7 @@ static void dm24_work_mov04( PLAYER_WORK *ew )
 			ew->timer1 = 60 ;
 			ew->scale = talk4_scale[2] ;
 		} else {
-			ew->scale = talk4_vec_move( &talk4_scale[2], &talk4_scale[4], size, size - ew->timer1 ) ;
+			ew->scale = dm24_calc_point3( &talk4_scale[2], &talk4_scale[4], size, size - ew->timer1 ) ;
 		}
 		switch( ew->routine_2 ){
 		case 0:
@@ -592,7 +592,7 @@ static void dm24_work_mov04( PLAYER_WORK *ew )
 				ew->col = talk4_col[0] ;
 				break ;
 			}
-			ew->col = talk4_col_move( &talk4_col[3], &talk4_col[0], dark, dark - ew->rate_gx ) ;
+			ew->col = dm24_calc_argb( &talk4_col[3], &talk4_col[0], dark, dark - ew->rate_gx ) ;
 			break ;
 		case 1:
 			if( -- ew->rate_gx <= 0 ){
@@ -607,7 +607,7 @@ static void dm24_work_mov04( PLAYER_WORK *ew )
 				ew->col = talk4_col[3] ;
 				break ;
 			}
-			ew->col = talk4_col_move( &talk4_col[0], &talk4_col[3], light, light - ew->rate_gx ) ;
+			ew->col = dm24_calc_argb( &talk4_col[0], &talk4_col[3], light, light - ew->rate_gx ) ;
 			break ;
 		}
 		break ;
@@ -622,7 +622,7 @@ static void dm24_work_mov05( PLAYER_WORK *ew )
 
 	if( ew->routine_0 == 0 ){
 		ew->routine_0 ++ ;
-		ew->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
+		ew->draw_type = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
 		ew->spd = ew->pos ;
 		ew->rate_gx = 0 ;
 		ew->timer1 = 30 ;
@@ -642,9 +642,9 @@ static void dm24_work_mov05( PLAYER_WORK *ew )
 			ew->rate_gx ^= 1 ;
 		}
 		if( ew->rate_gx == 0 ){
-			ew->col = talk4_col_move( &talk4_col[6], &talk4_col[7], 30, 30 - ew->timer1 ) ;
+			ew->col = dm24_calc_argb( &talk4_col[6], &talk4_col[7], 30, 30 - ew->timer1 ) ;
 		} else {
-			ew->col = talk4_col_move( &talk4_col[7], &talk4_col[6], 30, 30 - ew->timer1 ) ;
+			ew->col = dm24_calc_argb( &talk4_col[7], &talk4_col[6], 30, 30 - ew->timer1 ) ;
 		}
 		if( ew->rate_x > 1 ){
 			n = ( ew->timer1 / 2 ) % 2 ;
@@ -673,14 +673,14 @@ static void dm24_work_mov06( PLAYER_WORK *ew )
 }
 
 /* its keys while the talk runs, then freed */
-static void talk4_obj_key( PLAYER_WORK *ew )
+static void dm24_work_mov( PLAYER_WORK *ew )
 {
 	TALK4_OBJ *obj ;
 	TALK4_KEY *key ;
 
-	if( Sys->exit_flag == 0 ){
-		ew->disp_flag = 0 ;
-		talk4_obj_free( ew ) ;
+	if( Sys->r_no_7 == 0 ){
+		ew->in_screen = 0 ;
+		dm24_work_die( ew ) ;
 		return ;
 	}
 	obj = &talk4_obj[ew->rate_y] ;
@@ -688,15 +688,15 @@ static void talk4_obj_key( PLAYER_WORK *ew )
 		ew->rate_x ++ ;
 		key = &talk4_key_tbl[obj->key][ew->rate_x] ;
 		ew->timer0 = key->time ;
-		ew->disp_flag = key->disp ;
+		ew->in_screen = key->disp ;
 		if( ew->timer0 < 0 ){
-			ew->disp_flag = 0 ;
-			talk4_obj_free( ew ) ;
+			ew->in_screen = 0 ;
+			dm24_work_die( ew ) ;
 		}
 	}
 }
 
-static void talk4_obj_free( PLAYER_WORK *ew )
+static void dm24_work_die( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }
@@ -722,45 +722,45 @@ static void dm24_work_calc( PLAYER_WORK *ew )
 	t = n = key->time ;
 	t -= ew->timer0 ;
 	if( old->pos != key->pos ){
-		ew->pos = talk4_vec_move( &talk4_pos[old->pos], &talk4_pos[key->pos], n, t ) ;
+		ew->pos = dm24_calc_point3( &talk4_pos[old->pos], &talk4_pos[key->pos], n, t ) ;
 	}
 	if( old->col != key->col ){
-		ew->col.a = talk4_float_move( talk4_col[old->col].a, talk4_col[key->col].a, n, t ) ;
-		ew->col.r = talk4_float_move( talk4_col[old->col].r, talk4_col[key->col].r, n, t ) ;
-		ew->col.g = talk4_float_move( talk4_col[old->col].g, talk4_col[key->col].g, n, t ) ;
-		ew->col.b = talk4_float_move( talk4_col[old->col].b, talk4_col[key->col].b, n, t ) ;
+		ew->col.a = dm24_calc_point( talk4_col[old->col].a, talk4_col[key->col].a, n, t ) ;
+		ew->col.r = dm24_calc_point( talk4_col[old->col].r, talk4_col[key->col].r, n, t ) ;
+		ew->col.g = dm24_calc_point( talk4_col[old->col].g, talk4_col[key->col].g, n, t ) ;
+		ew->col.b = dm24_calc_point( talk4_col[old->col].b, talk4_col[key->col].b, n, t ) ;
 	}
 	if( old->scale != key->scale ){
 		tbl = talk4_scale ;
-		ew->scale = talk4_vec_move( &tbl[old->scale], &tbl[key->scale], n, t ) ;
+		ew->scale = dm24_calc_point3( &tbl[old->scale], &tbl[key->scale], n, t ) ;
 	}
 }
 
 /* the place t frames of n from one place to another */
-static VEC3 talk4_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
+static VEC3 dm24_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
 {
 	VEC3 v ;
 
-	v.x = talk4_float_move( from->x, to->x, n, t ) ;
-	v.y = talk4_float_move( from->y, to->y, n, t ) ;
-	v.z = talk4_float_move( from->z, to->z, n, t ) ;
+	v.x = dm24_calc_point( from->x, to->x, n, t ) ;
+	v.y = dm24_calc_point( from->y, to->y, n, t ) ;
+	v.z = dm24_calc_point( from->z, to->z, n, t ) ;
 	return v ;
 }
 
 /* a colour */
-static NLCOLOR talk4_col_move( NLCOLOR *from, NLCOLOR *to, Sint32 n, Sint32 t )
+static NLCOLOR dm24_calc_argb( NLCOLOR *from, NLCOLOR *to, Sint32 n, Sint32 t )
 {
 	NLCOLOR c ;
 
-	c.a = talk4_float_move( from->a, to->a, n, t ) ;
-	c.r = talk4_float_move( from->r, to->r, n, t ) ;
-	c.g = talk4_float_move( from->g, to->g, n, t ) ;
-	c.b = talk4_float_move( from->b, to->b, n, t ) ;
+	c.a = dm24_calc_point( from->a, to->a, n, t ) ;
+	c.r = dm24_calc_point( from->r, to->r, n, t ) ;
+	c.g = dm24_calc_point( from->g, to->g, n, t ) ;
+	c.b = dm24_calc_point( from->b, to->b, n, t ) ;
 	return c ;
 }
 
 /* and a value */
-static float talk4_float_move( float from, float to, Sint32 n, Sint32 t )
+static float dm24_calc_point( float from, float to, Sint32 n, Sint32 t )
 {
 	return ( to - from ) / n * t + from ;
 }

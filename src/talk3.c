@@ -1,4 +1,4 @@
-/* A talk of one camera, by the talk's kind (Sys->talk_no, as Sys->timer1): its models moved by
+/* A talk of one camera, by the talk's kind (Sys->boss_talk_no, as Sys->cnt_1): its models moved by
    their keys, the camera shaken at some keys, and its lines; Start skips it in the first kind. */
 #include "system.h"
 #include "nl.h"
@@ -67,28 +67,28 @@ extern void ending_sl_vo_init( Sint8 in, Uint8 no, Sint16 time ) ;
 extern void ending_sl_vo_move( void ) ;
 extern void dm_mes_put00( Sint32 no, Sint32 pos, Sint32 col ) ;
 
-static void talk3_init( void ) ;
-static void talk3_init2( void ) ;
-static void talk3_move( void ) ;
-static void talk3_end( void ) ;
-static void talk3_cam_init( void ) ;
-static void talk3_cam_move( void ) ;
-static void talk3_cam_shake( void ) ;
-static void talk3_msg_init( void ) ;
-static void talk3_msg_move( void ) ;
-static void talk3_obj_set( void ) ;
-static void talk3_obj_init( PLAYER_WORK *ew ) ;
-static void talk3_obj_move( PLAYER_WORK *ew ) ;
-static void talk3_obj_still( PLAYER_WORK *ew ) ;
-static void talk3_obj_wait( PLAYER_WORK *ew ) ;
-static void talk3_obj_slide( PLAYER_WORK *ew ) ;
-static void talk3_obj_pulse( PLAYER_WORK *ew ) ;
-static void talk3_obj_key( PLAYER_WORK *ew ) ;
-static void talk3_obj_free( PLAYER_WORK *ew ) ;
-static void talk3_obj_key_move( PLAYER_WORK *ew ) ;
-static VEC3 talk3_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
-static NLCOLOR talk3_col_move( NLCOLOR *from, NLCOLOR *to, Sint32 n, Sint32 t ) ;
-static float talk3_float_move( float from, float to, Sint32 n, Sint32 t ) ;
+static void dm23_init( void ) ;
+static void dm23_wait( void ) ;
+static void dm23_move( void ) ;
+static void dm23_exit( void ) ;
+static void dm23_cam_init( void ) ;
+static void dm23_cam_move( void ) ;
+static void dm23_cam_shake_mov( void ) ;
+static void dm23_mes_init( void ) ;
+static void dm23_mes_move( void ) ;
+static void dm23_work_set( void ) ;
+static void dm23_work_ini( PLAYER_WORK *ew ) ;
+static void dm23_work_move( PLAYER_WORK *ew ) ;
+static void dm23_work_mov00( PLAYER_WORK *ew ) ;
+static void dm23_work_mov01( PLAYER_WORK *ew ) ;
+static void dm23_work_mov02( PLAYER_WORK *ew ) ;
+static void dm23_work_mov03( PLAYER_WORK *ew ) ;
+static void dm23_work_mov( PLAYER_WORK *ew ) ;
+static void dm23_work_die( PLAYER_WORK *ew ) ;
+static void dm23_work_calc( PLAYER_WORK *ew ) ;
+static VEC3 dm23_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
+static NLCOLOR dm23_calc_fade( NLCOLOR *from, NLCOLOR *to, Sint32 n, Sint32 t ) ;
+static float dm23_calc_point( float from, float to, Sint32 n, Sint32 t ) ;
 
 static VEC3 talk3_cam_pos[] = {
 	{ 0.0f, 0.0f, 0.0f },
@@ -444,53 +444,53 @@ static TALK3_MSG *talk3_msg_tbl[] = {
 /****************************************************************/
 /*			The talk: 1 once it has ended						*/
 /****************************************************************/
-Sint32 talk3_main( void )
+Sint32 Dm23_set( void )
 {
 	Sint32 mode ;
 	static void ( *talk3_jmp[] )( void ) = {
-		talk3_init, talk3_init2, talk3_move, talk3_end,
+		dm23_init, dm23_wait, dm23_move, dm23_exit,
 	} ;
 
-	talk3_jmp[Sys->exit_flag]() ;
-	if( Sys->exit_flag == 0 ) return 1 ;
-	if( Sys->timer1 == 0 ){
-		if( Sys->timer4 < 3 ) mode = 1 ;
+	talk3_jmp[Sys->r_no_7]() ;
+	if( Sys->r_no_7 == 0 ) return 1 ;
+	if( Sys->cnt_1 == 0 ){
+		if( Sys->cnt_4 < 3 ) mode = 1 ;
 		else mode = 2 ;
-		if( CheckDemoCut( mode ) ) Sys->exit_flag = 3 ;
+		if( CheckDemoCut( mode ) ) Sys->r_no_7 = 3 ;
 	}
-	if( !Sys->talk_skip ){
+	if( !Sys->demo_cut_flag ){
 		Work_move( 5 ) ;
 		Work_move( 3 ) ;
 		Work_move( 6 ) ;
 	}
-	SysTransSet( scene_disp_c ) ;
+	GameTransSet( scene_disp_c ) ;
 	return 0 ;
 }
 
 /* the talk's kind, its camera and lines, and its files; none once skipped */
-static void talk3_init( void )
+static void dm23_init( void )
 {
-	if( Sys->talk_skip ){
-		Sys->exit_flag = 0 ;
+	if( Sys->demo_cut_flag ){
+		Sys->r_no_7 = 0 ;
 		return ;
 	}
-	Sys->exit_flag ++ ;
-	Sys->timer5 = Sys->timer6 = Sys->timer2 = Sys->timer3 = Sys->timer4 = 0 ;
-	if( Sys->talk_no == 0 ) Sys->timer1 = 1 ;
-	else if( Sys->talk_no == 1 ) Sys->timer1 = 2 ;
-	else Sys->timer1 = 0 ;
-	Sys->entry_stop = 1 ;
-	Sys->name_stop = 1 ;
+	Sys->r_no_7 ++ ;
+	Sys->cnt_5 = Sys->cnt_6 = Sys->cnt_2 = Sys->cnt_3 = Sys->cnt_4 = 0 ;
+	if( Sys->boss_talk_no == 0 ) Sys->cnt_1 = 1 ;
+	else if( Sys->boss_talk_no == 1 ) Sys->cnt_1 = 2 ;
+	else Sys->cnt_1 = 0 ;
+	Sys->no_attend_flag = 1 ;
+	Sys->name_entry_off = 1 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
 	load_init() ;
-	cam_init( 0 ) ;
-	back_color_set( 0 ) ;
+	camera_init( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 0 ) ;
 	light_set( 0 ) ;
-	talk3_cam_init() ;
-	talk3_msg_init() ;
+	dm23_cam_init() ;
+	dm23_mes_init() ;
 	ending_sl_vo_work_init() ;
 	country_file2_load() ;
 	scene_sound_load( 0 ) ;
@@ -498,12 +498,12 @@ static void talk3_init( void )
 }
 
 /* once the files are in: the models, the song in the later kinds, the fade in and the narrator */
-static void talk3_init2( void )
+static void dm23_wait( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->exit_flag ++ ;
-	talk3_obj_set() ;
-	if( Sys->timer1 ){
+	Sys->r_no_7 ++ ;
+	dm23_work_set() ;
+	if( Sys->cnt_1 ){
 		sdStreamStopN() ;
 #ifdef TARGET_DC
 		bgm_load( BGM_END2 ) ;
@@ -511,58 +511,58 @@ static void talk3_init2( void )
 		bgm_req( BGM_END2 ) ;
 #endif
 	}
-	fade_set( -1, 20, 0 ) ;
-	if( talk3_cam_key_tbl[Sys->timer1][Sys->timer4].na >= 0 ){
-		CpSnd_sl_vo_Req( talk3_cam_key_tbl[Sys->timer1][Sys->timer4].na, 8, 0 ) ;
+	screen_fade_set( -1, 20, SCREEN_FADE_IN ) ;
+	if( talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4].na >= 0 ){
+		CpSnd_sl_vo_Req( talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4].na, 8, 0 ) ;
 	}
 }
 
 /* the camera's keys, to the last */
-static void talk3_move( void )
+static void dm23_move( void )
 {
-	if( -- Sys->timer2 <= 0 ){
-		Sys->timer4 ++ ;
-		Sys->timer2 = talk3_cam_key_tbl[Sys->timer1][Sys->timer4].time ;
-		if( talk3_cam_key_tbl[Sys->timer1][Sys->timer4].fade ){
-			if( Sys->timer1 == 0 ){
-				fade_set( 0xffff0000, 175, 1 ) ;
+	if( -- Sys->cnt_2 <= 0 ){
+		Sys->cnt_4 ++ ;
+		Sys->cnt_2 = talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4].time ;
+		if( talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4].fade ){
+			if( Sys->cnt_1 == 0 ){
+				screen_fade_set( 0xffff0000, 175, SCREEN_FADE_OUT ) ;
 				sdStreamFadeOutN( 191 ) ;
 			} else {
-				fade_set( 0xffff0000, 60, 1 ) ;
+				screen_fade_set( 0xffff0000, 60, SCREEN_FADE_OUT ) ;
 				sdStreamFadeOutN( 60 ) ;
 			}
 			ending_sl_vo_init( 0, 2, 60 ) ;
 		}
-		if( talk3_cam_key_tbl[Sys->timer1][Sys->timer4].na >= 0 ){
-			CpSnd_sl_vo_Req( talk3_cam_key_tbl[Sys->timer1][Sys->timer4].na, 8, 0 ) ;
+		if( talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4].na >= 0 ){
+			CpSnd_sl_vo_Req( talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4].na, 8, 0 ) ;
 		}
-		if( Sys->timer2 == -1 ){
-			Sys->exit_flag ++ ;
+		if( Sys->cnt_2 == -1 ){
+			Sys->r_no_7 ++ ;
 			return ;
 		}
 	}
 	ending_sl_vo_move() ;
-	talk3_cam_move() ;
-	talk3_msg_move() ;
+	dm23_cam_move() ;
+	dm23_mes_move() ;
 }
 
 /* the fade out: the talk marked seen if it ran to its end in the first kind, the music stopped
    otherwise, the models freed */
-static void talk3_end( void )
+static void dm23_exit( void )
 {
-	if( fade_cnt() ) return ;
-	if( Sys->talk_skip && Sys->timer1 == 0 ){
-		if( Sys->timer4 < 3 ) Sys->talk_bgm_flag = 1 ;
+	if( screen_fade_ck() ) return ;
+	if( Sys->demo_cut_flag && Sys->cnt_1 == 0 ){
+		if( Sys->cnt_4 < 3 ) Sys->bgm_noreq_flag = 1 ;
 		else {
-			Sys->talk_bgm_flag = 0 ;
+			Sys->bgm_noreq_flag = 0 ;
 			sdStreamStopN() ;
 		}
 	} else {
 		sdStreamStopN() ;
-		Sys->talk_bgm_flag = 0 ;
+		Sys->bgm_noreq_flag = 0 ;
 	}
-	Sys->exit_flag = 0 ;
-	Sys->timer1 = Sys->timer5 = Sys->timer6 = Sys->timer2 = Sys->timer3 = Sys->timer4 = 0 ;
+	Sys->r_no_7 = 0 ;
+	Sys->cnt_1 = Sys->cnt_5 = Sys->cnt_6 = Sys->cnt_2 = Sys->cnt_3 = Sys->cnt_4 = 0 ;
 	Work_chain_init( 5 ) ;
 	Work_chain_init( 3 ) ;
 }
@@ -570,56 +570,56 @@ static void talk3_end( void )
 /****************************************************************/
 /*			The camera											*/
 /****************************************************************/
-static void talk3_cam_init( void )
+static void dm23_cam_init( void )
 {
 	TALK3_CAM_KEY *key ;
 	CAM_WORK *cam ;
 	Sint16 pos, tgt, time ;
 
-	Sys->timer4 = 0 ;
-	key = &talk3_cam_key_tbl[Sys->timer1][Sys->timer4] ;
+	Sys->cnt_4 = 0 ;
+	key = &talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4] ;
 	pos = key->pos ;
 	tgt = key->tgt ;
 	time = key->time ;
-	cam = cam_work ;
-	cam->eye = talk3_cam_pos[pos] ;
-	cam->target = talk3_cam_tgt[tgt] ;
-	if( 0 ) cam->target = talk3_cam_tgt[tgt] ;	/* left out of the build */
-	Sys->timer2 = time ;
+	cam = cam_w ;
+	cam->pos = talk3_cam_pos[pos] ;
+	cam->tar = talk3_cam_tgt[tgt] ;
+	if( 0 ) cam->tar = talk3_cam_tgt[tgt] ;	/* left out of the build */
+	Sys->cnt_2 = time ;
 }
 
-static void talk3_cam_move( void )
+static void dm23_cam_move( void )
 {
 	TALK3_CAM_KEY *key, *old ;
 	Sint32 n, t ;
 	int j, i ;
 	VEC3 *tbl ;
 
-	old = &talk3_cam_key_tbl[Sys->timer1][Sys->timer4 - 1] ;
-	key = &talk3_cam_key_tbl[Sys->timer1][Sys->timer4] ;
+	old = &talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4 - 1] ;
+	key = &talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4] ;
 	n = key->time ;
-	t = key->time - Sys->timer2 ;
+	t = key->time - Sys->cnt_2 ;
 	if( key->jump ){
-		cam_work[0].eye = talk3_cam_pos[key->pos] ;
-		cam_work[0].target = talk3_cam_tgt[key->tgt] ;
+		cam_w[0].pos = talk3_cam_pos[key->pos] ;
+		cam_w[0].tar = talk3_cam_tgt[key->tgt] ;
 		return ;
 	}
 	if( old->pos != key->pos ){
 		i = old->pos ;
 		j = key->pos ;
 		tbl = talk3_cam_pos ;
-		cam_work[0].eye = talk3_vec_move( &tbl[i], &tbl[j], n, t ) ;
+		cam_w[0].pos = dm23_calc_point3( &tbl[i], &tbl[j], n, t ) ;
 	}
 	i = old->tgt ;
 	j = key->tgt ;
 	tbl = talk3_cam_tgt ;
-	cam_work[0].target = talk3_vec_move( &tbl[i], &tbl[j], n, t ) ;
-	talk3_cam_shake() ;
+	cam_w[0].tar = dm23_calc_point3( &tbl[i], &tbl[j], n, t ) ;
+	dm23_cam_shake_mov() ;
 }
 
 /* the point looked at shaken, from one step of the shake to the next every four frames; at a
    key of 2 the shake dies away */
-static void talk3_cam_shake( void )
+static void dm23_cam_shake_mov( void )
 {
 	Sint8 x_tbl[8] = { 0, -1, 2, 1, -2, 0, -2, 0 } ;
 	Sint8 y_tbl[8] = { 3, -2, -5, 4, -2, 3, -4, 3 } ;
@@ -628,52 +628,52 @@ static void talk3_cam_shake( void )
 	Float rate ;	/* frames per degree */
 	Sint8 n, m ;
 
-	if( talk3_cam_key_tbl[Sys->timer1][Sys->timer4].shake == 0 ) return ;
-	n = Sys->timer2 / 4 % 7 + 1 ;
+	if( talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4].shake == 0 ) return ;
+	n = Sys->cnt_2 / 4 % 7 + 1 ;
 	n = 8 - n ;
-	m = Sys->timer2 % 4 ;
+	m = Sys->cnt_2 % 4 ;
 	from.x = x_tbl[n - 1] * 0.01f ;
 	to.x = x_tbl[n] * 0.01f ;
 	from.y = y_tbl[n - 1] * 0.01f ;
 	to.y = y_tbl[n] * 0.01f ;
-	from.x = talk3_float_move( from.x, to.x, 4, 4 - m ) ;
-	from.y = talk3_float_move( from.y, to.y, 4, 4 - m ) ;
-	if( talk3_cam_key_tbl[Sys->timer1][Sys->timer4].shake < 2 ){
-		cam_work[0].target.x += from.x ;
-		cam_work[0].target.y = cam_work[0].target.y + from.y ;
+	from.x = dm23_calc_point( from.x, to.x, 4, 4 - m ) ;
+	from.y = dm23_calc_point( from.y, to.y, 4, 4 - m ) ;
+	if( talk3_cam_key_tbl[Sys->cnt_1][Sys->cnt_4].shake < 2 ){
+		cam_w[0].tar.x += from.x ;
+		cam_w[0].tar.y = cam_w[0].tar.y + from.y ;
 	} else {
 		rate = 1.9444444f ;
-		deg = Sys->timer2 / rate ;
+		deg = Sys->cnt_2 / rate ;
 		to.x = nlSin( DEG_ANG( deg ) ) * from.x ;
 		to.y = nlSin( DEG_ANG( deg ) ) * from.y ;
-		cam_work[0].target.x += to.x ;
-		cam_work[0].target.y = cam_work[0].target.y + to.y ;
+		cam_w[0].tar.x += to.x ;
+		cam_w[0].tar.y = cam_w[0].tar.y + to.y ;
 	}
 }
 
 /****************************************************************/
 /*			The lines, by the talk's kind						*/
 /****************************************************************/
-static void talk3_msg_init( void )
+static void dm23_mes_init( void )
 {
-	Sys->timer5 = 0 ;
-	Sys->timer6 = talk3_msg_tbl[Sys->timer1][Sys->timer5].time ;
+	Sys->cnt_5 = 0 ;
+	Sys->cnt_6 = talk3_msg_tbl[Sys->cnt_1][Sys->cnt_5].time ;
 	nfInit( 0 ) ;
 }
 
-static void talk3_msg_move( void )
+static void dm23_mes_move( void )
 {
 	Sint16 line, pos, col ;
 
-	if( Sys->timer6 < 0 ) return ;
-	if( -- Sys->timer6 == 0 ){
-		Sys->timer5 ++ ;
-		Sys->timer6 = talk3_msg_tbl[Sys->timer1][Sys->timer5].time ;
-		if( Sys->timer6 < 0 ) return ;
+	if( Sys->cnt_6 < 0 ) return ;
+	if( -- Sys->cnt_6 == 0 ){
+		Sys->cnt_5 ++ ;
+		Sys->cnt_6 = talk3_msg_tbl[Sys->cnt_1][Sys->cnt_5].time ;
+		if( Sys->cnt_6 < 0 ) return ;
 	}
-	if( talk3_msg_tbl[Sys->timer1][Sys->timer5].pos >= 0 ){
-		line = talk3_msg_tbl[Sys->timer1][Sys->timer5].no ;
-		pos = talk3_msg_tbl[Sys->timer1][Sys->timer5].pos ;
+	if( talk3_msg_tbl[Sys->cnt_1][Sys->cnt_5].pos >= 0 ){
+		line = talk3_msg_tbl[Sys->cnt_1][Sys->cnt_5].no ;
+		pos = talk3_msg_tbl[Sys->cnt_1][Sys->cnt_5].pos ;
 		if( pos == 1 ) col = 0 ;
 		else col = 3 ;
 		dm_mes_put00( line, pos, col ) ;
@@ -684,7 +684,7 @@ static void talk3_msg_move( void )
 /*			The models											*/
 /****************************************************************/
 /* those of the talk's kind */
-static void talk3_obj_set( void )
+static void dm23_work_set( void )
 {
 	Sint8 list[4] = { 3, 5, 6, 6 } ;
 	TALK3_OBJ *obj ;
@@ -692,78 +692,78 @@ static void talk3_obj_set( void )
 	int i ;
 
 	for( i = 0 ; ; i ++ ){
-		obj = &talk3_obj_tbl[Sys->timer1][i] ;
+		obj = &talk3_obj_tbl[Sys->cnt_1][i] ;
 		if( obj->obj < 0 ) return ;
-		if( ( ew = Pull_work( 0, list[obj->list], 1 ) ) == 0 ) return ;
+		if( ( ew = Pull_work( NULL, list[obj->list], 1 ) ) == NULL ) return ;
 		TALK3_WK( ew )->obj = obj->obj ;
-		ew->work_func = talk3_obj_move ;
-		ew->sub_no = obj->no ;
+		ew->jmp_addr = dm23_work_move ;
+		ew->id = obj->no ;
 		TALK3_WK( ew )->no = i ;
 		ew->type = obj->kind ;
-		ew->disp_flag = 0 ;
-		talk3_obj_init( ew ) ;
+		ew->in_screen = 0 ;
+		dm23_work_ini( ew ) ;
 	}
 }
 
 /* at its first key */
-static void talk3_obj_init( PLAYER_WORK *ew )
+static void dm23_work_ini( PLAYER_WORK *ew )
 {
 	TALK3_OBJ *obj ;
 	TALK3_KEY *key ;
 
 	ew->dir = 0 ;
-	obj = &talk3_obj_tbl[Sys->timer1][TALK3_WK( ew )->no] ;
+	obj = &talk3_obj_tbl[Sys->cnt_1][TALK3_WK( ew )->no] ;
 	key = &talk3_key_tbl[obj->key][ew->dir] ;
 	ew->pos = talk3_pos[key->pos] ;
 	ew->scale = talk3_scale[key->scale] ;
 	ew->rot = talk3_rot[key->rot] ;
 	ew->col = talk3_col[key->col] ;
-	ew->obj_flag = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z | OBJ_SCALE | OBJ_FADE ;
+	ew->draw_type = OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z | OBJ_SCALE | OBJ_FADE ;
 	ew->obj_no = obj->obj ;
 	ew->obj = scene_head->obj[obj->obj] ;
 	ew->timer0 = key->time ;
-	ew->disp_flag = key->disp ;
+	ew->in_screen = key->disp ;
 }
 
 /* by how it moves */
-static void talk3_obj_move( PLAYER_WORK *ew )
+static void dm23_work_move( PLAYER_WORK *ew )
 {
-	static void ( *talk3_obj_jmp[] )( PLAYER_WORK *ew ) = {
-		talk3_obj_still, talk3_obj_wait, talk3_obj_slide, talk3_obj_pulse, talk3_obj_key,
+	static void ( *dm23_work_move_jp[] )( PLAYER_WORK *ew ) = {
+		dm23_work_mov00, dm23_work_mov01, dm23_work_mov02, dm23_work_mov03, dm23_work_mov,
 	} ;
 
-	/* a model's bytes: type its routine (talk3_obj_jmp), sub_no its place, dir the key reached */
-	talk3_obj_jmp[ew->type]( ew ) ;
+	/* a model's bytes: type its routine (dm23_work_move_jp), id its place, dir the key reached */
+	dm23_work_move_jp[ew->type]( ew ) ;
 }
 
 /* by its keys alone */
-static void talk3_obj_still( PLAYER_WORK *ew )
+static void dm23_work_mov00( PLAYER_WORK *ew )
 {
-	talk3_obj_key( ew ) ;
+	dm23_work_mov( ew ) ;
 }
 
-static void talk3_obj_wait( PLAYER_WORK *ew )
+static void dm23_work_mov01( PLAYER_WORK *ew )
 {
-	talk3_obj_key( ew ) ;
+	dm23_work_mov( ew ) ;
 	switch( ew->dir ){
 	}
 }
 
 /* and slid from the first of its pair of places to the second at its third key */
-static void talk3_obj_slide( PLAYER_WORK *ew )
+static void dm23_work_mov02( PLAYER_WORK *ew )
 {
 	TALK3_OBJ *obj ;
 	TALK3_KEY *key ;
 	Sint32 t ;
 
-	talk3_obj_key( ew ) ;
+	dm23_work_mov( ew ) ;
 	switch( ew->routine_0 ){
 	case 0:
 		ew->routine_0 ++ ;
 		/* its pair of places, from the third */
-		ew->pos = ew->acc = talk3_pos[ew->sub_no * 2 + 2] ;
-		ew->spd = talk3_pos[ew->sub_no * 2 + 1 + 2] ;
-		obj = &talk3_obj_tbl[Sys->timer1][TALK3_WK( ew )->no] ;
+		ew->pos = ew->acc = talk3_pos[ew->id * 2 + 2] ;
+		ew->spd = talk3_pos[ew->id * 2 + 1 + 2] ;
+		obj = &talk3_obj_tbl[Sys->cnt_1][TALK3_WK( ew )->no] ;
 		key = &talk3_key_tbl[obj->key][2] ;
 		TALK3_WK( ew )->slide = key->time ;
 		break ;
@@ -775,7 +775,7 @@ static void talk3_obj_slide( PLAYER_WORK *ew )
 		case 2:
 			/* the frames gone, read through the fighter's field, then the slide's own */
 			t = ew->rate_gy - ew->timer0 ;
-			ew->pos = talk3_vec_move( &ew->acc, &ew->spd, TALK3_WK( ew )->slide, t ) ;
+			ew->pos = dm23_calc_point3( &ew->acc, &ew->spd, TALK3_WK( ew )->slide, t ) ;
 			break ;
 		case 3:
 			ew->routine_0 ++ ;
@@ -786,17 +786,17 @@ static void talk3_obj_slide( PLAYER_WORK *ew )
 }
 
 /* and swelling and shrinking every other frame */
-static void talk3_obj_pulse( PLAYER_WORK *ew )
+static void dm23_work_mov03( PLAYER_WORK *ew )
 {
 	Sint32 size[4] = { 100, 130, 105, 120 } ;
 	Sint8 n ;
 	float f ;
 
-	talk3_obj_key( ew ) ;
+	dm23_work_mov( ew ) ;
 	switch( ew->routine_0 ){
 	case 0:
 		ew->routine_0 ++ ;
-		ew->obj_flag |= OBJ_SCALE ;
+		ew->draw_type |= OBJ_SCALE ;
 		ew->scale.x = ew->scale.y = ew->scale.z = 1.0f ;
 		break ;
 	}
@@ -806,49 +806,49 @@ static void talk3_obj_pulse( PLAYER_WORK *ew )
 }
 
 /* its keys while the talk runs, then freed */
-static void talk3_obj_key( PLAYER_WORK *ew )
+static void dm23_work_mov( PLAYER_WORK *ew )
 {
 	TALK3_OBJ *obj ;
 	TALK3_KEY *key ;
 
-	if( Sys->exit_flag != 2 ){
-		ew->disp_flag = 0 ;
-		talk3_obj_free( ew ) ;
+	if( Sys->r_no_7 != 2 ){
+		ew->in_screen = 0 ;
+		dm23_work_die( ew ) ;
 		return ;
 	}
-	obj = &talk3_obj_tbl[Sys->timer1][TALK3_WK( ew )->no] ;
+	obj = &talk3_obj_tbl[Sys->cnt_1][TALK3_WK( ew )->no] ;
 	key = &talk3_key_tbl[obj->key][ew->dir] ;
-	ew->disp_flag = key->disp ;
-	obj = &talk3_obj_tbl[Sys->timer1][TALK3_WK( ew )->no] ;
+	ew->in_screen = key->disp ;
+	obj = &talk3_obj_tbl[Sys->cnt_1][TALK3_WK( ew )->no] ;
 	if( -- ew->timer0 <= 0 ){
 		ew->dir ++ ;
 		key = &talk3_key_tbl[obj->key][ew->dir] ;
 		ew->timer0 = key->time ;
 		if( ew->timer0 < 0 ){
-			ew->disp_flag = 0 ;
-			talk3_obj_free( ew ) ;
+			ew->in_screen = 0 ;
+			dm23_work_die( ew ) ;
 			return ;
 		}
-		if( key->col == 0 ) ew->obj_flag |= OBJ_TRNSL ;
-		ew->disp_flag = key->disp ;
+		if( key->col == 0 ) ew->draw_type |= OBJ_TRNSL ;
+		ew->in_screen = key->disp ;
 	}
-	talk3_obj_key_move( ew ) ;
+	dm23_work_calc( ew ) ;
 }
 
-static void talk3_obj_free( PLAYER_WORK *ew )
+static void dm23_work_die( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }
 
 /* at its key, or moved to its place, size, turn and colour from the key before */
-static void talk3_obj_key_move( PLAYER_WORK *ew )
+static void dm23_work_calc( PLAYER_WORK *ew )
 {
 	TALK3_OBJ *obj ;
 	TALK3_KEY *key, *old ;
 	Sint32 n, t ;
 	VEC3 *tbl ;
 
-	obj = &talk3_obj_tbl[Sys->timer1][TALK3_WK( ew )->no] ;
+	obj = &talk3_obj_tbl[Sys->cnt_1][TALK3_WK( ew )->no] ;
 	key = &talk3_key_tbl[obj->key][ew->dir] ;
 	if( key->jump ){
 		ew->pos = talk3_pos[key->pos] ;
@@ -863,46 +863,46 @@ static void talk3_obj_key_move( PLAYER_WORK *ew )
 	t = key->time - ew->timer0 ;
 	if( old->pos != key->pos ){
 		tbl = talk3_pos ;
-		ew->pos = talk3_vec_move( &tbl[old->pos], &tbl[key->pos], n, t ) ;
+		ew->pos = dm23_calc_point3( &tbl[old->pos], &tbl[key->pos], n, t ) ;
 	}
 	if( old->scale != key->scale ){
 		tbl = talk3_scale ;
-		ew->scale = talk3_vec_move( &tbl[old->scale], &tbl[key->scale], n, t ) ;
+		ew->scale = dm23_calc_point3( &tbl[old->scale], &tbl[key->scale], n, t ) ;
 	}
 	if( old->rot != key->rot ){
 		tbl = talk3_rot ;
-		ew->rot = talk3_vec_move( &tbl[old->rot], &tbl[key->rot], n, t ) ;
+		ew->rot = dm23_calc_point3( &tbl[old->rot], &tbl[key->rot], n, t ) ;
 	}
 	if( old->col != key->col ){
-		ew->col = talk3_col_move( &talk3_col[old->col], &talk3_col[key->col], n, t ) ;
+		ew->col = dm23_calc_fade( &talk3_col[old->col], &talk3_col[key->col], n, t ) ;
 	}
 }
 
 /* the place t frames of n from one place to another */
-static VEC3 talk3_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
+static VEC3 dm23_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
 {
 	VEC3 v ;
 
-	v.x = talk3_float_move( from->x, to->x, n, t ) ;
-	v.y = talk3_float_move( from->y, to->y, n, t ) ;
-	v.z = talk3_float_move( from->z, to->z, n, t ) ;
+	v.x = dm23_calc_point( from->x, to->x, n, t ) ;
+	v.y = dm23_calc_point( from->y, to->y, n, t ) ;
+	v.z = dm23_calc_point( from->z, to->z, n, t ) ;
 	return v ;
 }
 
 /* a colour */
-static NLCOLOR talk3_col_move( NLCOLOR *from, NLCOLOR *to, Sint32 n, Sint32 t )
+static NLCOLOR dm23_calc_fade( NLCOLOR *from, NLCOLOR *to, Sint32 n, Sint32 t )
 {
 	NLCOLOR c ;
 
-	c.a = talk3_float_move( from->a, to->a, n, t ) ;
-	c.r = talk3_float_move( from->r, to->r, n, t ) ;
-	c.g = talk3_float_move( from->g, to->g, n, t ) ;
-	c.b = talk3_float_move( from->b, to->b, n, t ) ;
+	c.a = dm23_calc_point( from->a, to->a, n, t ) ;
+	c.r = dm23_calc_point( from->r, to->r, n, t ) ;
+	c.g = dm23_calc_point( from->g, to->g, n, t ) ;
+	c.b = dm23_calc_point( from->b, to->b, n, t ) ;
 	return c ;
 }
 
 /* and a value */
-static float talk3_float_move( float from, float to, Sint32 n, Sint32 t )
+static float dm23_calc_point( float from, float to, Sint32 n, Sint32 t )
 {
 	return ( to - from ) / n * t + from ;
 }

@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	move_timer ;	/* 3c4: a move's count, as the Oni-Musou's flight time */
 	Uint8	throw_step ;	/* 3c5: the throw's step */
@@ -13,6 +13,6 @@ typedef struct {
 	Uint8	keep_flag ;	/* 3ca: set when a punch keeps the slaps going */
 	Uint8	unk_3cb ;
 } PL06_LOCAL ;
-#define	PL06_LW( w )	( ( PL06_LOCAL * )( w )->tlocal )
+#define	PL06_LW( w )	( ( PL06_LOCAL * )( w )->local_work )
 
 #endif

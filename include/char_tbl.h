@@ -12,11 +12,11 @@
 
 /* a fighter's frame (FRAME_DATA, 0x14 bytes): its timer, its flags, the work's cg_prm and cg_type,
    its picture and sound, its body boxes, attack and frame_act, its feet's height, its own number,
-   its guard, the work's unk_b8, the held one's sound, the hold, its effects' places, and the parts
+   its guard, its fm_no, the held one's sound, the hold, its effects' places, and the parts
    drawn behind and in front */
-#define CG_FRAME( timer, flag, prm, type, no, se, hit, atck, act, jphos, own, guard, unk, catch_se, catch_pos, ef_pos, back, front ) \
+#define CG_FRAME( timer, flag, prm, type, no, se, hit, atck, act, jphos, own, guard, fm_no, catch_se, catch_pos, ef_pos, back, front ) \
 	CG_BYTES( timer, flag, prm, type ), CG_HALVES( no, se ), CG_BYTES( hit, atck, act, jphos ), \
-	CG_BYTES( own, guard, unk, catch_se ), CG_BYTES( catch_pos, ef_pos, back, front )
+	CG_BYTES( own, guard, fm_no, catch_se ), CG_BYTES( catch_pos, ef_pos, back, front )
 
 /* an effect's short frame (EF_FRAME): the first eight bytes of a fighter's */
 #define CG_EF_FRAME( timer, flag, prm, type, no, se )	CG_BYTES( timer, flag, prm, type ), CG_HALVES( no, se )

@@ -31,6 +31,16 @@ if(CVS2_OSC)
         link_libraries(pthread)
     endif()
 endif()
+# two players over UDP with rollback or delay-based (port/net, GekkoNet in port/ext/gekkonet: C++20), on the PC, Linux
+# and the MiSTer
+option(CVS2_NETPLAY "netplay (PC, Linux and MiSTer)" ON)
+# Linux: netplay's code (port/net, GekkoNet, the relay) with ASan and UBSan, the game's own C without, for
+# tools/maint/net_attack.sh
+option(CVS2_NET_SAN "netplay's code with ASan and UBSan (Linux, tests)" OFF)
+set(NET_SAN)
+if(CVS2_NET_SAN)
+    set(NET_SAN -fsanitize=address,undefined -fno-omit-frame-pointer)
+endif()
 # the MiSTer (DE10-Nano, 32-bit ARM Linux): no SDL, its own front end (port/mister), drawn on the Pinedra GPU core by
 # its OpenGL (rd_gl1), its libGL.so.1 loaded at run time, so linked dynamically
 option(CVS2_MISTER "the MiSTer front end" OFF)
@@ -223,7 +233,7 @@ file(GLOB ARC_SOURCES CONFIGURE_DEPENDS ${GAME}/src/*.c)
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS ${GAME}/src/test/*.c)
 # the host runs each program's main() as a coroutine
 set_source_files_properties(${GAME}/src/system.c ${GAME}/src/test/main.c PROPERTIES COMPILE_DEFINITIONS main=naomi_main)
-# the 3DS: no loop's pointer made as a symbol less a fixed RAM address (vms.c's copies between rank_data and
+# the 3DS: no loop's pointer made as a symbol less a fixed RAM address (vms.c's copies between RankingWork and
 # VMS_SYS_BUF were): a 3dsx's relocation can't hold an address below its base, and the Homebrew Launcher's loader
 # refuses the whole file (port/tools/check_3dsx.py)
 if(NINTENDO_3DS)
@@ -284,10 +294,10 @@ if(NINTENDO_3DS AND CVS2_PROF)
     if(CVS2_PROF_GAMEZ)
         add_compile_definitions(CVS2_PROF_GAMEZ)
         # the calls between the game's modules to these go through port/ctr/ctr_gamez_wrap.c, inside each program
-        foreach(fn System_Main GameTrans SysTrans2 load_main sound_vsync key_repeat vms_check col_send GameMainMove
-                   all_work_move pl_work_move scr_move stage_frame pl_hit_work_set bg_move fog_init hit_ck0 vs_sys_move
+        foreach(fn System_Main GameTrans SysTrans2 load_main sound_vsync CS_key_repeat vms_check col_send GameMainMove
+                   all_work_move pl_work_move ScrollMainMove stage_frame pl_hit_work_set bg_move fog_init hit_ck0 vs_sys_move
                    flash_move disp_prio_clr pl_work_disp game_disp sprite_disp sprite_tex_set lz_unpack
-                   Work_move work_list_disp)
+                   Work_move Work_trans)
             list(APPEND PROGRAM_WRAPS -Wl,--wrap=${fn})
         endforeach()
         list(APPEND PROGRAM_WRAP_SOURCES ${PORT}/ctr/ctr_gamez_wrap.c)
@@ -433,8 +443,9 @@ elseif(NOT NINTENDO_3DS)
     set(SDL_LIBS SDL2::SDL2main SDL2::SDL2)
     target_link_libraries(cvs2_port PRIVATE SDL2::SDL2)
 endif()
-# the coroutines and the division by zero, which keep their state when the rest starts again
-add_library(cvs2_sys OBJECT ${SYS_SOURCES})
+# the coroutines and the division by zero, which keep their state when the rest starts again; and the game's state
+# for rollback, which outlasts a restart too
+add_library(cvs2_sys OBJECT ${SYS_SOURCES} ${PORT}/naomi/naomi_state.c ${PORT}/naomi/state_undo.c ${PORT}/sys/state_watch.c)
 target_include_directories(cvs2_sys PRIVATE ${PORT}/include ${PORT}/sys)
 target_compile_options(cvs2_sys PRIVATE -O2 -std=gnu17 -Wall ${HOST_FLOAT})
 # the names that bracket a relocatable's .data and .bss, linked first and last in it (port/sys/restart.c)
@@ -667,7 +678,35 @@ function(cvs2_program NAME)
                 ${OUT}/gen_objects.rsp ${OUT}/span_end.rsp
         COMMENT "Making the ${P_PROGRAM} program one relocatable")
     set_source_files_properties(${CMAKE_BINARY_DIR}/${NAME}.o PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+    # its names, for the state checksum that every host makes the same (port/tools/state_syms.py)
+    add_custom_command(OUTPUT ${OUT}/state_syms.c
+        COMMAND Python3::Interpreter ${PORT}/tools/state_syms.py ${CMAKE_NM} ${OUT}/state_syms.c ${NAME}
+                ${CMAKE_BINARY_DIR}/${NAME}.o ${OUT}/game_objects.rsp ${OUT}/gen_objects.rsp
+        DEPENDS ${CMAKE_BINARY_DIR}/${NAME}.o ${PORT}/tools/state_syms.py
+        COMMENT "Listing the ${P_PROGRAM} program's names for the state checksum")
 endfunction()
+
+# the game's code id (port/tools/game_id.py): every file that shapes how the game plays, on every host
+file(GLOB_RECURSE ID_GAME CONFIGURE_DEPENDS ${GAME}/src/*.c ${GAME}/src/*.h ${GAME}/src/*.src ${GAME}/include/*.h)
+file(GLOB ID_LIB CONFIGURE_DEPENDS ${GAME}/symbols*.txt ${GAME}/cvs2*.sub)
+file(GLOB ID_PORT CONFIGURE_DEPENDS ${PORT}/game/*.c ${PORT}/naomi/*.c ${PORT}/nl/*.c ${PORT}/snd/*.c ${PORT}/dc/*.c
+     ${PORT}/sys/*.c ${PORT}/include/*.h ${PORT}/data/*.tsv ${PORT}/data/*.txt ${PORT}/tools/fmac.py
+     ${PORT}/tools/gen_host.py ${PORT}/tools/pointers_for.py ${PORT}/tools/writable_strings.py)
+set(ID_ROWS)
+foreach(f ${ID_GAME} ${ID_LIB})
+    string(APPEND ID_ROWS "game\t${GAME}\t${f}\n")
+endforeach()
+foreach(f ${ID_PORT})
+    string(APPEND ID_ROWS "port\t${PORT}\t${f}\n")
+endforeach()
+file(WRITE ${GEN}/game_id_files.txt "${ID_ROWS}")
+# the build's own choices that change how the game plays, hashed with the files
+set(ID_OPTIONS "fmac=${CVS2_FMAC}")
+add_custom_command(OUTPUT ${GEN}/game_id.h
+    COMMAND Python3::Interpreter ${PORT}/tools/game_id.py ${GEN}/game_id.h ${GEN}/game_id_files.txt ${ID_OPTIONS}
+    DEPENDS ${ID_GAME} ${ID_LIB} ${ID_PORT} ${GEN}/game_id_files.txt ${PORT}/tools/game_id.py
+    COMMENT "Hashing the game's code for its id")
+add_custom_target(cvs2_game_id DEPENDS ${GEN}/game_id.h)
 
 # the arcade's programs: the game (0C021000) and the test program (0C020000), whose cache.src is the board's
 # cache_inv; the Dreamcast controllers and memory cards the game's VMS setting asks for are none (maple.c). With
@@ -739,6 +778,36 @@ add_library(cvs2_chdr STATIC ${CHDR_SOURCES} ${CHDR}/deps/lzma-26.02/src/LzmaDec
 target_compile_definitions(cvs2_chdr PRIVATE MINIZ_NO_ARCHIVE_APIS MINIZ_NO_DEFLATE_APIS MINIZ_NO_STDIO MINIZ_NO_TIME
                            WANT_RAW_DATA_SECTOR=0 WANT_SUBCODE=0 VERIFY_BLOCK_CRC=0 LOWRAM_TARGET=0)
 target_compile_options(cvs2_chdr PRIVATE -O2 -w ${HOST_ABI} ${HOST_FLOAT})
+if(CVS2_NETPLAY AND NOT NINTENDO_3DS AND NOT PSP)
+    enable_language(CXX)
+    set(GEKKO ${PORT}/ext/gekkonet)
+    file(GLOB GEKKO_SOURCES ${GEKKO}/src/*.cpp)
+    add_library(cvs2_gekkonet STATIC ${GEKKO_SOURCES})
+    target_compile_features(cvs2_gekkonet PRIVATE cxx_std_20)
+    target_include_directories(cvs2_gekkonet PUBLIC ${GEKKO}/include
+                               PRIVATE ${GEKKO}/include/private ${GEKKO}/thirdparty)
+    # its packets go through port/net/net_udp.c, not asio
+    target_compile_definitions(cvs2_gekkonet PUBLIC GEKKONET_STATIC GEKKONET_NO_ASIO PRIVATE NDEBUG)
+    target_compile_options(cvs2_gekkonet PRIVATE -O2 -w ${NET_SAN})
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 11)
+        target_compile_options(cvs2_gekkonet PRIVATE -include ${PORT}/net/bit_cast.h)
+    endif()
+    if(WIN32)
+        target_link_libraries(cvs2_gekkonet PUBLIC ws2_32 iphlpapi)
+    endif()
+    if(NOT CVS2_MISTER)
+        # the relay a host may go through (port/relay), for a server of anyone's
+        add_executable(cvs2-relay ${PORT}/relay/cvs2_relay.c)
+        target_include_directories(cvs2-relay PRIVATE ${PORT}/net ${GEKKO}/include)
+        target_compile_options(cvs2-relay PRIVATE -O2 -Wall ${NET_SAN})
+        target_link_options(cvs2-relay PRIVATE ${NET_SAN})
+        if(WIN32)
+            target_link_libraries(cvs2-relay PRIVATE ws2_32)
+        endif()
+    endif()
+else()
+    set(CVS2_NETPLAY OFF)
+endif()
 
 # package art made into DIR by port/tools/art.py, each NAME:KIND (its sources in port/data/art)
 function(cvs2_art DIR)
@@ -768,6 +837,9 @@ function(cvs2_executable TARGET)
     set(DEFS)
     foreach(p ${ARGN})
         list(APPEND OBJECTS ${CMAKE_BINARY_DIR}/${p}.o)
+        if(CVS2_NETPLAY AND NOT p STREQUAL "test")
+            list(APPEND OBJECTS ${GEN}/${p}/state_syms.c)     # netplay's checksum alone needs the names
+        endif()
         if(p STREQUAL "dc")
             list(APPEND HOST_LIBS cvs2_dc)
             list(APPEND DEFS CVS2_DC)
@@ -798,13 +870,31 @@ function(cvs2_executable TARGET)
         DEPENDS ${HOST_DEPENDS} ${HOST_RSP}
         COMMENT "Making the host's layers one relocatable for ${TARGET}")
     set_source_files_properties(${CMAKE_BINARY_DIR}/${TARGET}_host.o PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
-    add_executable(${TARGET} ${OBJECTS} ${FRONT_SOURCES} ${PORT}/sys/restart.c)
+    add_executable(${TARGET} ${OBJECTS} ${FRONT_SOURCES} ${PORT}/sys/restart.c ${PORT}/naomi/state_syms.c)
     if(CVS2_PGO_LINK)
         target_link_options(${TARGET} PRIVATE ${CVS2_PGO_LINK})
     endif()
     target_include_directories(${TARGET} PRIVATE ${PORT}/include ${PORT}/render ${PORT}/snd)
     target_compile_definitions(${TARGET} PRIVATE ${DEFS})
     target_link_libraries(${TARGET} PRIVATE cvs2_chdr)
+    if(CVS2_NETPLAY)
+        set(NET_SOURCES ${PORT}/net/net_play.c ${PORT}/net/net_udp.c ${PORT}/net/net_code.c ${PORT}/net/net_relay.c
+            ${PORT}/ext/monocypher/monocypher.c)
+        if(CVS2_MISTER)
+            target_sources(${TARGET} PRIVATE ${PORT}/mister/mister_net.c ${NET_SOURCES})
+        else()
+            target_sources(${TARGET} PRIVATE ${PORT}/sdl/netplay.c ${PORT}/sdl/netmenu_sdl.c ${NET_SOURCES})
+        endif()
+        if(CVS2_NET_SAN)
+            set_source_files_properties(${NET_SOURCES} ${PORT}/sdl/netplay.c PROPERTIES COMPILE_OPTIONS "${NET_SAN}")
+            target_link_options(${TARGET} PRIVATE ${NET_SAN})
+        endif()
+        target_include_directories(${TARGET} PRIVATE ${PORT}/net ${PORT}/ext/monocypher ${GEN})
+        add_dependencies(${TARGET} cvs2_game_id)
+        target_compile_definitions(${TARGET} PRIVATE CVS2_NETPLAY)
+        target_link_libraries(${TARGET} PRIVATE cvs2_gekkonet)
+        target_link_options(${TARGET} PRIVATE -static-libstdc++ -static-libgcc)
+    endif()
     target_compile_options(${TARGET} PRIVATE -O2 -std=gnu17 -Wall ${HOST_FLOAT})
     foreach(p ${ARGN})
         # the addresses of the names the program keeps in place (NAME.sys_font_thd)
@@ -1023,6 +1113,14 @@ elseif(NOT NINTENDO_3DS AND NOT PSP)
 endif()
 if(NOT NINTENDO_3DS AND NOT PSP)
     install(FILES ${PORT}/dist/PLAYING.md DESTINATION .)
+endif()
+if(CVS2_NETPLAY)
+    install(FILES ${PORT}/ext/gekkonet/LICENSE DESTINATION licenses RENAME GekkoNet.txt)
+    install(FILES ${PORT}/ext/gekkonet/thirdparty/zpp/LICENSE DESTINATION licenses RENAME zpp_bits.txt)
+    install(FILES ${PORT}/ext/monocypher/LICENCE.md DESTINATION licenses RENAME Monocypher.txt)
+endif()
+if(TARGET cvs2-relay)
+    install(TARGETS cvs2-relay RUNTIME DESTINATION .)
 endif()
 
 # the Media Engine test (port/psp/me_test.c): its own EBOOT, in me/, for a test folder of its own

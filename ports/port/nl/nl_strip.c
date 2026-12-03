@@ -183,3 +183,10 @@ void nlDispStripTexOfs(int num, const NLVERTEX03* vt, int txtnum) {
 void nlDispStripTexOfsTrnsl(int num, const NLVERTEX03* vt, int txtnum) {
     strip_tex(num, vt, txtnum, 1, 1);
 }
+
+void nl_strip_state(void (*add)(void* p, size_t n, const char* name)) {
+    add(&disp_coord, sizeof disp_coord, "strip disp_coord");
+    add(&disp_palette, sizeof disp_palette, "strip disp_palette");
+    add(&trnsl_src, sizeof trnsl_src, "strip trnsl_src");
+    add(&trnsl_dst, sizeof trnsl_dst, "strip trnsl_dst");
+}

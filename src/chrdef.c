@@ -11,7 +11,7 @@ const Uint8 pl_unused_tbl0[PL_MAX] = {
 	1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 2, 1,
 } ;
 
-/* by character, 1 for one drawn at its own width (spr_x1_flag) */
+/* by character, 1 for one drawn at its own width (square_flag) */
 const Uint8 pl_spr_x1_tbl[PL_MAX] = {
 	0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0,
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -19,7 +19,7 @@ const Uint8 pl_spr_x1_tbl[PL_MAX] = {
 } ;
 
 /* by character, 1 for one that jumps off the walls */
-const Uint8 wall_jump_tbl[PL_MAX] = {
+const Uint8 pl_delta_tbl[PL_MAX] = {
 	0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -84,11 +84,11 @@ const Sint8 pl_guard_rec2[32] = {
 } ;
 
 /* the charge's frames for each level, and the same once weak */
-const Sint8 sp_gauge_time_tbl[16] = {
+const Sint8 sp_gauge_tbl[16] = {
 	4, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1,
 } ;
 
-const Sint8 sp_gauge_pinch_tbl[16] = {
+const Sint8 sp_gauge_tbl2[16] = {
 	6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1,
 } ;
 

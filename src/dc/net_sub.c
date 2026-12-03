@@ -5,9 +5,9 @@
 #include "shinobi.h"
 #include "scr.h"
 
-extern Sint8 net_my_side ;	/* in a network game, the side that is this console's */
+extern Sint8 USER_PL_ID ;	/* in a network game, the side that is this console's */
 extern void net_item00_set( void ) ;
-extern void sdStreamFadeOutN( Uint16 time ) ;
+extern void sdStreamFadeOutN( Uint16 timer ) ;
 extern void s3l_fade_in_set( Uint16 time ) ;
 
 static Sint16 net_sel_rep, net_sel_rep2, net_sel_rep_side ;	/* the frames before each choice's key repeats */
@@ -16,9 +16,9 @@ static Sint16 net_sel_rep_tab ;
 static Sint16 net_grid_rep[3] ;
 static Sint16 net_sel_rep_shut ;
 extern Uint8 net_mes_state, net_kbd_open ;
-extern Uint8 net_bg_flag ;	/* the background is up */
+extern Uint8 bg_set_flag ;	/* the background is up */
 
-Sint16 net_mode_name_no[20] = {	/* the modes' names' models */
+Sint16 rank_set_tbl[20] = {	/* the modes' names' models */
 	88, 87, 86, 85, 84, 83, 82, 81, 80, 79,
 	78, 77, 76, 75, 74, 73, 72, 71, 70, 69,
 } ;
@@ -538,8 +538,8 @@ VEC3 net_pos6[44] = {
 	{ 0.0f, 0.0f, 0.25f },
 } ;
 
-Sint16 net_trg_ck( int key ) ;
-Sint16 net_on_ck( int key ) ;
+Sint16 tk_sw_on_ck( int key ) ;
+Sint16 tk_sw_new_ck( int key ) ;
 Sint16 net_side_trg_ck( Uint8 side, int key ) ;
 Sint16 net_side_on_ck( Uint8 side, int key ) ;
 void Sound_Heart_SYSTEM( int side, int no ) ;
@@ -582,10 +582,10 @@ PLAYER_WORK *tk_eff_set( Sint8 kind, Sint16 no, void ( *func )( PLAYER_WORK *w )
 {
 	PLAYER_WORK *w ;
 
-	if( !( w = Pull_work( 0, 3, 1 ) ) ) return 0 ;
-	w->disp_flag = 1 ;
-	w->work_func = func ;
-	w->obj_flag = 1 ;
+	if( !( w = Pull_work( NULL, 3, 1 ) ) ) return NULL ;
+	w->in_screen = 1 ;
+	w->jmp_addr = func ;
+	w->draw_type = 1 ;
 	w->col.r = 1.0f ;
 	w->col.g = 1.0f ;
 	w->col.b = 1.0f ;
@@ -600,10 +600,10 @@ PLAYER_WORK *tk_eff_set2( Sint16 no, void ( *func )( PLAYER_WORK *w ) )
 {
 	PLAYER_WORK *w ;
 
-	if( !( w = Pull_work( 0, 3, 0 ) ) ) return 0 ;
-	w->disp_flag = 1 ;
-	w->work_func = func ;
-	w->obj_flag = 1 ;
+	if( !( w = Pull_work( NULL, 3, 0 ) ) ) return NULL ;
+	w->in_screen = 1 ;
+	w->jmp_addr = func ;
+	w->draw_type = 1 ;
 	w->col.r = 1.0f ;
 	w->col.g = 1.0f ;
 	w->col.b = 1.0f ;
@@ -613,14 +613,14 @@ PLAYER_WORK *tk_eff_set2( Sint16 no, void ( *func )( PLAYER_WORK *w ) )
 }
 
 /* the model drawn */
-void net_wk_obj_set( PLAYER_WORK *w, Sint16 no )
+void tk_eff_change( PLAYER_WORK *w, Sint16 no )
 {
 	w->obj_no = no ;
 	w->obj = scene_head->obj[no] ;
 }
 
 /* and of the second scene */
-void net_wk_obj_set2( PLAYER_WORK *w, Sint16 no )
+void tk_eff_change2( PLAYER_WORK *w, Sint16 no )
 {
 	w->obj_no = no ;
 	w->obj = join_head->obj[no] ;
@@ -632,24 +632,24 @@ void tk_eff_release( PLAYER_WORK *w )
 }
 
 /* the mode's name put up */
-void net_mode_name_set( Sint8 no, Float x, Float y )
+void tk_rank_set( Sint8 no, Float x, Float y )
 {
 	PLAYER_WORK *w ;
 
 	if( no >= 20 ) no = 19 ;
-	w = tk_eff_set( 1, net_mode_name_no[no], tk_eff_dummy ) ;
+	w = tk_eff_set( 1, rank_set_tbl[no], tk_eff_dummy ) ;
 	w->pos.x = x ;
 	w->pos.y = y ;
 }
 
 /* the game's winner: a side, or -1 none */
-Sint32 net_winner_get( void )
+Sint32 win_player_ck( void )
 {
-	return Sys->winner ;
+	return Sys->win_player ;
 }
 
 /* the blink or flash started again */
-void net_blink_init( PLAYER_WORK *w )
+void netInit_Cursor( PLAYER_WORK *w )
 {
 	NET_OBJ *ow = NET_OBJ_WK( w ) ;
 
@@ -658,7 +658,7 @@ void net_blink_init( PLAYER_WORK *w )
 }
 
 /* a work's slow blink, its colour from half to whole and back */
-void net_blink( PLAYER_WORK *w )
+void tk_bright_sub( PLAYER_WORK *w )
 {
 	NET_OBJ *ow = NET_OBJ_WK( w ) ;
 
@@ -666,7 +666,7 @@ void net_blink( PLAYER_WORK *w )
 	case 0 :
 		ow->step ++ ;
 		ow->timer = 0 ;
-		w->obj_flag |= OBJ_FADE ;
+		w->draw_type |= OBJ_FADE ;
 		w->col.r = w->col.g = w->col.b = 0.5f ;
 	}
 	ow->timer ++ ;
@@ -674,7 +674,7 @@ void net_blink( PLAYER_WORK *w )
 }
 
 /* a work's flash once chosen: 1 once it has flashed */
-Sint32 net_flash( PLAYER_WORK *w )
+Sint32 tk_kettei_sub( PLAYER_WORK *w )
 {
 	NET_OBJ *ow = NET_OBJ_WK( w ) ;
 
@@ -682,7 +682,7 @@ Sint32 net_flash( PLAYER_WORK *w )
 	case 0 :
 		ow->step ++ ;
 		ow->timer = 16 ;
-		w->obj_flag |= OBJ_FADE ;
+		w->draw_type |= OBJ_FADE ;
 		break ;
 	case 1 :
 		ow->timer -- ;
@@ -702,7 +702,7 @@ Sint32 net_flash( PLAYER_WORK *w )
 
 /* a choice from 0 to max moved by the pad, up and down (mode 0 and 2) or left and right (1 and 3),
    round from one end to the other (0 and 1) or stopped there (2 and 3): 1 when it moved */
-Sint32 net_sel_move( Uint8 *p, Uint8 max, Uint8 mode )
+Sint32 tk_lever_ck( Uint8 *p, Uint8 max, Uint8 mode )
 {
 	int key[2] ;
 
@@ -714,11 +714,11 @@ Sint32 net_sel_move( Uint8 *p, Uint8 max, Uint8 mode )
 		key[0] = KEY_LEFT ;
 		key[1] = KEY_RIGHT ;
 	}
-	if( net_trg_ck( key[0] ) ){
+	if( tk_sw_on_ck( key[0] ) ){
 		net_sel_rep = 20 ;
 		goto dec ;
 	}
-	if( net_trg_ck( key[1] ) ){
+	if( tk_sw_on_ck( key[1] ) ){
 		net_sel_rep = 20 ;
 		goto inc ;
 	}
@@ -726,11 +726,11 @@ Sint32 net_sel_move( Uint8 *p, Uint8 max, Uint8 mode )
 		net_sel_rep -- ;
 		return 0 ;
 	}
-	if( net_on_ck( key[0] ) ){
+	if( tk_sw_new_ck( key[0] ) ){
 		net_sel_rep = 10 ;
 		goto dec ;
 	}
-	if( !net_on_ck( key[1] ) ) return 0 ;
+	if( !tk_sw_new_ck( key[1] ) ) return 0 ;
 	net_sel_rep = 10 ;
 inc :
 	if( mode < SEL_UD_STOP ){
@@ -758,7 +758,7 @@ moved :
 }
 
 /* the same, without the sound */
-Sint32 net_sel_move2( Uint8 *p, Uint8 max, Uint8 mode )
+Sint32 tk_ns_lever_ck( Uint8 *p, Uint8 max, Uint8 mode )
 {
 	int key[2] ;
 
@@ -770,11 +770,11 @@ Sint32 net_sel_move2( Uint8 *p, Uint8 max, Uint8 mode )
 		key[0] = KEY_LEFT ;
 		key[1] = KEY_RIGHT ;
 	}
-	if( net_trg_ck( key[0] ) ){
+	if( tk_sw_on_ck( key[0] ) ){
 		net_sel_rep2 = 20 ;
 		goto dec ;
 	}
-	if( net_trg_ck( key[1] ) ){
+	if( tk_sw_on_ck( key[1] ) ){
 		net_sel_rep2 = 20 ;
 		goto inc ;
 	}
@@ -782,11 +782,11 @@ Sint32 net_sel_move2( Uint8 *p, Uint8 max, Uint8 mode )
 		net_sel_rep2 -- ;
 		return 0 ;
 	}
-	if( net_on_ck( key[0] ) ){
+	if( tk_sw_new_ck( key[0] ) ){
 		net_sel_rep2 = 10 ;
 		goto dec ;
 	}
-	if( !net_on_ck( key[1] ) ) return 0 ;
+	if( !tk_sw_new_ck( key[1] ) ) return 0 ;
 	net_sel_rep2 = 10 ;
 inc :
 	if( mode < SEL_UD_STOP ){
@@ -867,7 +867,7 @@ moved :
 }
 
 /* the same, by the pad or the keyboard's arrows */
-Sint32 net_sel_move_kbd( Uint8 *p, Uint8 max, Uint8 mode )
+Sint32 tk_lever_ck3( Uint8 *p, Uint8 max, Uint8 mode )
 {
 	int key[4] ;
 	Uint16 *t ;
@@ -886,11 +886,11 @@ Sint32 net_sel_move_kbd( Uint8 *p, Uint8 max, Uint8 mode )
 		key[3] = PDD_KEYUS_RIGHT ;
 		t = &net_sel_rep_kbd[1] ;
 	}
-	if( net_trg_ck( key[0] ) || net_kbd.key == key[2] ){
+	if( tk_sw_on_ck( key[0] ) || net_kbd.key == key[2] ){
 		*t = 20 ;
 		goto dec ;
 	}
-	if( net_trg_ck( key[1] ) || net_kbd.key == key[3] ){
+	if( tk_sw_on_ck( key[1] ) || net_kbd.key == key[3] ){
 		*t = 20 ;
 		goto inc ;
 	}
@@ -898,11 +898,11 @@ Sint32 net_sel_move_kbd( Uint8 *p, Uint8 max, Uint8 mode )
 		*t = *t - 1 ;
 		return 0 ;
 	}
-	if( net_on_ck( key[0] ) || net_kbd.now == key[2] ){
+	if( tk_sw_new_ck( key[0] ) || net_kbd.now == key[2] ){
 		*t = 10 ;
 		goto dec ;
 	}
-	if( !( net_on_ck( key[1] ) || net_kbd.now == key[3] ) ) return 0 ;
+	if( !( tk_sw_new_ck( key[1] ) || net_kbd.now == key[3] ) ) return 0 ;
 	*t = 10 ;
 inc :
 	if( mode < SEL_UD_STOP ){
@@ -932,11 +932,11 @@ moved :
 /* a choice from 0 to max moved up and down, round, by the pad, the arrows or the tab key */
 Sint32 net_sel_move_tab( Sint8 *p, Sint8 max )
 {
-	if( net_trg_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
+	if( tk_sw_on_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
 		net_sel_rep_tab = 20 ;
 		goto dec ;
 	}
-	if( net_trg_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN || net_kbd.key == PDD_KEYUS_TAB ){
+	if( tk_sw_on_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN || net_kbd.key == PDD_KEYUS_TAB ){
 		net_sel_rep_tab = 20 ;
 		goto inc ;
 	}
@@ -944,11 +944,11 @@ Sint32 net_sel_move_tab( Sint8 *p, Sint8 max )
 		net_sel_rep_tab -- ;
 		return 0 ;
 	}
-	if( net_on_ck( KEY_UP ) || net_kbd.now == PDD_KEYUS_UP || net_kbd.now == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
+	if( tk_sw_new_ck( KEY_UP ) || net_kbd.now == PDD_KEYUS_UP || net_kbd.now == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
 		net_sel_rep_tab = 10 ;
 		goto dec ;
 	}
-	if( net_on_ck( KEY_DOWN ) || net_kbd.now == PDD_KEYUS_DOWN || net_kbd.now == PDD_KEYUS_TAB ){
+	if( tk_sw_new_ck( KEY_DOWN ) || net_kbd.now == PDD_KEYUS_DOWN || net_kbd.now == PDD_KEYUS_TAB ){
 		net_sel_rep_tab = 10 ;
 		goto inc ;
 	}
@@ -967,7 +967,7 @@ moved :
 
 /* a cursor on a grid two wide, moved by the pad, the arrows or the tab key, past the places shut:
    1 when it moved */
-Sint32 net_grid_move( Uint8 *x, Uint8 *y, Uint8 cols, Uint8 rows, Sint8 *shut )
+Sint32 tk_lever_ck_tou( Uint8 *x, Uint8 *y, Uint8 cols, Uint8 rows, Sint8 *shut )
 {
 	int key ;
 	Uint8 no ;
@@ -1012,28 +1012,28 @@ Sint32 net_grid_move( Uint8 *x, Uint8 *y, Uint8 cols, Uint8 rows, Sint8 *shut )
 			goto next ;
 		}
 	}
-	if( net_trg_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP ){
+	if( tk_sw_on_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP ){
 		net_grid_rep[1] = 20 ;
 		goto up ;
 	}
-	if( net_trg_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN ){
+	if( tk_sw_on_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN ){
 		net_grid_rep[1] = 20 ;
 		goto down ;
 	}
 	if( net_grid_rep[1] ) net_grid_rep[1] -- ;
-	else if( net_on_ck( KEY_UP ) || net_kbd.now == PDD_KEYUS_UP ){
+	else if( tk_sw_new_ck( KEY_UP ) || net_kbd.now == PDD_KEYUS_UP ){
 		net_grid_rep[1] = 10 ;
 		goto up ;
 	}
-	else if( net_on_ck( KEY_DOWN ) || net_kbd.now == PDD_KEYUS_DOWN ){
+	else if( tk_sw_new_ck( KEY_DOWN ) || net_kbd.now == PDD_KEYUS_DOWN ){
 		net_grid_rep[1] = 10 ;
 		goto down ;
 	}
-	if( net_trg_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
+	if( tk_sw_on_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
 		net_grid_rep[2] = 20 ;
 		goto left ;
 	}
-	if( net_trg_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
+	if( tk_sw_on_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
 		net_grid_rep[2] = 20 ;
 		goto right ;
 	}
@@ -1043,11 +1043,11 @@ Sint32 net_grid_move( Uint8 *x, Uint8 *y, Uint8 cols, Uint8 rows, Sint8 *shut )
 		if( 0 ) goto back ;	/* left out of the build */
 		return 0 ;
 	}
-	if( net_on_ck( KEY_LEFT ) || net_kbd.now == PDD_KEYUS_LEFT ){
+	if( tk_sw_new_ck( KEY_LEFT ) || net_kbd.now == PDD_KEYUS_LEFT ){
 		net_grid_rep[2] = 10 ;
 		goto left ;
 	}
-	if( !( net_on_ck( KEY_RIGHT ) || net_kbd.now == PDD_KEYUS_RIGHT ) ) return 0 ;
+	if( !( tk_sw_new_ck( KEY_RIGHT ) || net_kbd.now == PDD_KEYUS_RIGHT ) ) return 0 ;
 	net_grid_rep[2] = 10 ;
 	goto right ;
 next :
@@ -1070,17 +1070,17 @@ found :
 	if( old == no ) goto none ;
 	if( 0 ) ;	/* left out of the build */
 	*x = no & 1 ;
-	no >>= 1 ;
-	if( 0 ) goto moved ;	/* left out of the build */
-	*y = no ;
+	*y = no >> 1 ;
 	goto moved ;
 down :
 	if( *y == rows - 1 ) *y = 0 ;
 	else {
 		( *y ) ++ ;
 		no = *y * 2 + *x ;
-		if( shut[no] ) *x = 0 ;
-		if( 0 ) { ; } else { ; }	/* left out of the build */
+		if( shut[no] ){
+			*x = 0 ;
+			goto moved ;
+		}
 	}
 	goto moved ;
 none :
@@ -1099,11 +1099,10 @@ right :
 		( *x ) ++ ;
 check :
 		no = *y * 2 + *x ;
-		if( shut[no] ) *x = 0 ;
+		if( shut[no] != 0 ) *x = 0 ;
 	}
 	goto moved ;
 left :
-	if( 0 ) ;	/* left out of the build */
 	if( !*x ) *x = cols - 1 ;
 	else ( *x ) -- ;
 moved :
@@ -1111,8 +1110,8 @@ moved :
 	return 1 ;
 }
 
-/* a choice from 0 to max moved by the pad as net_sel_move's, past those shut */
-Sint32 net_sel_move_shut( Uint8 *p, Uint8 max, Uint8 mode, Sint8 *shut )
+/* a choice from 0 to max moved by the pad as tk_lever_ck's, past those shut */
+Sint32 tk_lever_ck4( Uint8 *p, Uint8 max, Uint8 mode, Sint8 *shut )
 {
 	int key[2] ;
 	Uint8 no ;
@@ -1126,11 +1125,11 @@ Sint32 net_sel_move_shut( Uint8 *p, Uint8 max, Uint8 mode, Sint8 *shut )
 		key[0] = KEY_LEFT ;
 		key[1] = KEY_RIGHT ;
 	}
-	if( net_trg_ck( key[0] ) ){
+	if( tk_sw_on_ck( key[0] ) ){
 		net_sel_rep_shut = 20 ;
 		goto dec ;
 	}
-	if( net_trg_ck( key[1] ) ){
+	if( tk_sw_on_ck( key[1] ) ){
 		net_sel_rep_shut = 20 ;
 		goto inc ;
 	}
@@ -1138,11 +1137,11 @@ Sint32 net_sel_move_shut( Uint8 *p, Uint8 max, Uint8 mode, Sint8 *shut )
 		net_sel_rep_shut -- ;
 		return 0 ;
 	}
-	if( net_on_ck( key[0] ) ){
+	if( tk_sw_new_ck( key[0] ) ){
 		net_sel_rep_shut = 10 ;
 		goto dec ;
 	}
-	if( net_on_ck( key[1] ) ){
+	if( tk_sw_new_ck( key[1] ) ){
 		net_sel_rep_shut = 10 ;
 		goto inc ;
 	}
@@ -1201,8 +1200,8 @@ void tk_bg_set( void )
 {
 	PLAYER_WORK *w ;
 
-	if( !net_bg_flag ){
-		net_bg_flag = 1 ;
+	if( !bg_set_flag ){
+		bg_set_flag = 1 ;
 		net_item00_set() ;
 		w = tk_eff_set( 1, 10, tk_eff_dummy ) ;
 		w->pos.z = -1.0f ;
@@ -1221,21 +1220,21 @@ Sint32 tk_sw_OK_ck( void )
 }
 
 /* the cancel button or the escape key */
-Sint32 net_cancel_ck( void )
+Sint32 tk_sw_CANCEL_ck( void )
 {
 	if( net_pad[0].trg & KEY_MK || net_kbd.key == PDD_KEYUS_ESC ) return 1 ;
 	return 0 ;
 }
 
 /* the buttons key pressed this frame */
-Sint16 net_trg_ck( int key )
+Sint16 tk_sw_on_ck( int key )
 {
 	if( net_pad[0].trg & key ) return 1 ;
 	return 0 ;
 }
 
 /* and held */
-Sint16 net_on_ck( int key )
+Sint16 tk_sw_new_ck( int key )
 {
 	if( net_pad[0].on & key ) return 1 ;
 	return 0 ;
@@ -1302,31 +1301,31 @@ void net_sub_dummy_4( void )
 /* this side */
 Sint8 net_side_get( void )
 {
-	return net_my_side ;
+	return USER_PL_ID ;
 }
 
 /* the menus' works taken away */
-void net_wk_kill( void )
+void Dcon_Work_Init( void )
 {
 	net_mes_state = 0 ;
 	net_kbd_open = 0 ;
-	net_bg_flag = 0 ;
+	bg_set_flag = 0 ;
 	Work_chain_init( 3 ) ;
 	Work_chain_init( 5 ) ;
-	back_color_set( 0 ) ;
+	bg_set( 0 ) ;
 }
 
-void net_bgm_fade_out( Uint16 time )
+void CpSnd_BGM_fade_out( Uint16 time )
 {
 	sdStreamFadeOutN( time ) ;
 }
 
-void net_bgm_fade_out2( Uint16 time )
+void CpSnd_BGM_fade_out2( Uint16 time )
 {
 	sdStreamFadeOutN( time ) ;
 }
 
-void net_bgm_fade_in( Uint16 time )
+void CpSnd_BGM_fade_in( Uint16 time )
 {
 	s3l_fade_in_set( time ) ;
 }

@@ -66,8 +66,8 @@ void font_puts( FONT_WORK *fw, Float x, Float y, Float z, const char *str )
 
 	nlSetTrnslMode( 4, 5 ) ;
 #ifdef TARGET_DC
-	x += adjust_x ;
-	y += adjust_y ;
+	x += CS_Adjust_X ;
+	y += CS_Adjust_Y ;
 #endif
 	spr.y = y ;
 	spr.u0 = spr.v0 = 0.0f ;

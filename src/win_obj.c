@@ -1,5 +1,5 @@
 /* The win screen after a fight: the winners' models, each a work of list 5 set from a table and run by
-   its kind, moved along key frames by the frames the screen has run (Sys->timer3), with the winning
+   its kind, moved along key frames by the frames the screen has run (Sys->cnt_3), with the winning
    side's score or wins. */
 #include "nl.h"
 #include "work.h"
@@ -22,14 +22,14 @@ typedef struct {
 /* the value a part t of the way from a to b */
 #define WIN_LERP( a, b, t )	( ( a ) + ( ( b ) - ( a ) ) * ( t ) )
 
-extern Sint16 win_mes_kind ;	/* the winner's words: 0 to its partner, 1 about a boss, 2 its own */
+extern Sint16 mes_kind ;	/* the winner's words: 0 to its partner, 1 about a boss, 2 its own */
 
-static void win_key_cnt( PLAYER_WORK *w, Sint16 *key ) ;
-static void win_key_get( PLAYER_WORK *w, Sint16 *key ) ;
-static void win_pos_set( PLAYER_WORK *w, Sint16 no ) ;
-static void win_pos_move( PLAYER_WORK *w ) ;
-static void win_rot_move( PLAYER_WORK *w ) ;
-static void win_scale_move( PLAYER_WORK *w ) ;
+static void get_tbl_num( PLAYER_WORK *w, Sint16 *key ) ;
+static void get_seq_idx( PLAYER_WORK *w, Sint16 *key ) ;
+static void dm06_tbl_set( PLAYER_WORK *w, Sint16 no ) ;
+static void dm06_pos_set( PLAYER_WORK *w ) ;
+static void dm06_ang_set( PLAYER_WORK *w ) ;
+static void dm06_scl_set( PLAYER_WORK *w ) ;
 static void dm06_mv( PLAYER_WORK *w ) ;
 static void dm06_id00( PLAYER_WORK *w ) ;
 static void dm06_id00_init( PLAYER_WORK *w ) ;
@@ -42,24 +42,24 @@ static void dm06_id02_init( PLAYER_WORK *w ) ;
 static void dm06_id02_move( PLAYER_WORK *w ) ;
 static void dm06_id03( PLAYER_WORK *w ) ;
 static void dm06_id03_init( PLAYER_WORK *w ) ;
-static void win_obj3_1( PLAYER_WORK *w ) ;
+static void dm06_id03_move( PLAYER_WORK *w ) ;
 static void dm06_id04( PLAYER_WORK *w ) ;
 static void dm06_id04_init( PLAYER_WORK *w ) ;
 static void dm06_id04_move( PLAYER_WORK *w ) ;
-static void win_obj5( PLAYER_WORK *w ) ;
+static void dm06_id05( PLAYER_WORK *w ) ;
 static void dm06_id05_init( PLAYER_WORK *w ) ;
 static void dm06_id05_move( PLAYER_WORK *w ) ;
 static void dm06_id09( PLAYER_WORK *w ) ;
-static void win_obj9_0( PLAYER_WORK *w ) ;
-static void win_obj9_1( PLAYER_WORK *w ) ;
+static void dm06_id09_init( PLAYER_WORK *w ) ;
+static void dm06_id09_move( PLAYER_WORK *w ) ;
 static void dm06_id0a( PLAYER_WORK *w ) ;
 static void dm06_id0a_init( PLAYER_WORK *w ) ;
 static void dm06_id0a_move( PLAYER_WORK *w ) ;
 static void dm06_id0b( PLAYER_WORK *w ) ;
 static void dm06_id0b_init( PLAYER_WORK *w ) ;
-static void win_obj12( PLAYER_WORK *w ) ;
+static void dm06_id0c( PLAYER_WORK *w ) ;
 static void dm06_id0c_init( PLAYER_WORK *w ) ;
-static void win_obj13( PLAYER_WORK *w ) ;
+static void dm06_id0d( PLAYER_WORK *w ) ;
 static void dm06_id0d_init( PLAYER_WORK *w ) ;
 static void dm06_id0d_move( PLAYER_WORK *w ) ;
 static void dm06_id0e( PLAYER_WORK *w ) ;
@@ -69,11 +69,11 @@ static void dm06_id0f( PLAYER_WORK *w ) ;
 static void dm06_id0f_init( PLAYER_WORK *w ) ;
 static void dm06_id0f_move( PLAYER_WORK *w ) ;
 static void dm06_id10( PLAYER_WORK *w ) ;
-static void win_obj16_0( PLAYER_WORK *w ) ;
+static void dm06_id10_init( PLAYER_WORK *w ) ;
 static void dm06_id10_move( PLAYER_WORK *w ) ;
 static void dm06_id11( PLAYER_WORK *w ) ;
 static void dm06_id11_init( PLAYER_WORK *w ) ;
-static void win_obj17_1( PLAYER_WORK *w ) ;
+static void dm06_id11_move( PLAYER_WORK *w ) ;
 /* the screen's models */
 WIN_OBJ win_obj_tbl[] = {
 	{ 34, 0, 0, 0, 0, 1 },
@@ -419,45 +419,45 @@ void Dm06_set( void )
 
 	ot = win_obj_tbl ;
 	for( i = 0 ; i < 55 ; i ++ , ot ++ ){
-		w = Pull_work( 0, 5, 1 ) ;
-		w->work_func = dm06_mv ;
-		w->disp_flag = 0 ;
+		w = Pull_work( NULL, 5, 1 ) ;
+		w->jmp_addr = dm06_mv ;
+		w->in_screen = 0 ;
 		w->routine_3 = ot->obj ;
 		w->obj_no = ot->obj ;
 		w->obj = scene_head->obj[ot->obj] ;
-		/* a model's bytes: type its row of places, sub_type of turns, sub_no its kind, dir the key reached */
+		/* a model's bytes: type its row of places, type0 of turns, id its kind, dir the key reached */
 		w->type = ot->pos ;
-		w->sub_type = ot->rot ;
+		w->type0 = ot->rot ;
 		VS_WK( w )->start = w->timer0 = ot->time ;
-		w->sub_no = ot->kind ;
+		w->id = ot->kind ;
 		w->dir = 0 ;
-		w->obj_flag |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ;
+		w->draw_type |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ;
 		VS_WK( w )->key = win_key_tbl[ot->key] ;
 	}
 	for( j = 0 ; j < 16 ; j ++ ){
-		w = Pull_work( 0, 5, 1 ) ;
-		w->work_func = dm06_mv ;
-		w->disp_flag = 0 ;
-		w->sub_no = 4 ;
+		w = Pull_work( NULL, 5, 1 ) ;
+		w->jmp_addr = dm06_mv ;
+		w->in_screen = 0 ;
+		w->id = 4 ;
 		w->type = j / 8 ;
-		w->sub_type = j % 8 ;
+		w->type0 = j % 8 ;
 		w->timer0 = j / 8 ? 40 : 42 ;
-		w->timer0 += w->sub_type * 3 ;
-		w->obj_flag |= OBJ_POS | OBJ_SCALE ;
+		w->timer0 += w->type0 * 3 ;
+		w->draw_type |= OBJ_POS | OBJ_SCALE ;
 	}
-	w = Pull_work( 0, 5, 1 ) ;
-	w->work_func = dm06_mv ;
-	w->disp_flag = 0 ;
-	w->sub_no = 2 ;
+	w = Pull_work( NULL, 5, 1 ) ;
+	w->jmp_addr = dm06_mv ;
+	w->in_screen = 0 ;
+	w->id = 2 ;
 	w->timer0 = 88 ;
-	pl = &pl_work[Sys->winner] ;
-	rank_num_set( pl->gp_point < 0 ? -pl->gp_point : pl->gp_point, 7 ) ;
+	pl = &player_work[Sys->win_player] ;
+	rank_set_sub( pl->gp_point < 0 ? -pl->gp_point : pl->gp_point, 7 ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			A model's keys, counted								*/
 /*--------------------------------------------------------------*/
-static void win_key_cnt( PLAYER_WORK *w, Sint16 *key )
+static void get_tbl_num( PLAYER_WORK *w, Sint16 *key )
 {
 	Sint32 i ;
 	Sint32 n ;
@@ -472,36 +472,36 @@ static void win_key_cnt( PLAYER_WORK *w, Sint16 *key )
 /*			The key the screen's frame is in, the frames into	*/
 /*			it (timer0) and its length (timer1)					*/
 /*--------------------------------------------------------------*/
-static void win_key_get( PLAYER_WORK *w, Sint16 *key )
+static void get_seq_idx( PLAYER_WORK *w, Sint16 *key )
 {
 	Sint32 i ;
 
-	if( Sys->timer3 < key[0] ){
+	if( Sys->cnt_3 < key[0] ){
 		w->timer1 = key[0] - VS_WK( w )->start ;
-		w->timer0 = Sys->timer3 - VS_WK( w )->start ;
+		w->timer0 = Sys->cnt_3 - VS_WK( w )->start ;
 		w->dir = 0 ;
 	} else {
 		for( i = 0 ; i < VS_WK( w )->keys ; i ++ ){
-			if( Sys->timer3 >= key[i] && Sys->timer3 < *( key + i + 1 ) ){
-				w->timer0 = Sys->timer3 - key[i] ;
+			if( Sys->cnt_3 >= key[i] && Sys->cnt_3 < *( key + i + 1 ) ){
+				w->timer0 = Sys->cnt_3 - key[i] ;
 				w->timer1 = *( key + i + 1 ) - key[i] ;
 				w->dir = i + 1 ;
 				return ;
 			}
 		}
 		w->dir = VS_WK( w )->keys ;
-		w->timer1 = Sys->timer3 ;
-		w->timer0 = Sys->timer3 ;
+		w->timer1 = Sys->cnt_3 ;
+		w->timer0 = Sys->cnt_3 ;
 	}
 }
 
 /*--------------------------------------------------------------*/
 /*			A model put at its key no							*/
 /*--------------------------------------------------------------*/
-static void win_pos_set( PLAYER_WORK *w, Sint16 no )
+static void dm06_tbl_set( PLAYER_WORK *w, Sint16 no )
 {
 	w->pos = win_pos_tbl[w->type][no] ;
-	if( w->sub_type != 0xff ) w->rot = win_rot_tbl[w->sub_type][no] ;
+	if( w->type0 != 0xff ) w->rot = win_rot_tbl[w->type0][no] ;
 	else {
 		w->rot.x = 0.0f ;
 		w->rot.y = 0.0f ;
@@ -512,7 +512,7 @@ static void win_pos_set( PLAYER_WORK *w, Sint16 no )
 /*--------------------------------------------------------------*/
 /*			A model's place between its keys					*/
 /*--------------------------------------------------------------*/
-static void win_pos_move( PLAYER_WORK *w )
+static void dm06_pos_set( PLAYER_WORK *w )
 {
 	VEC3 *now, *next ;
 	Float t ;
@@ -528,14 +528,14 @@ static void win_pos_move( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 /*			Its turn											*/
 /*--------------------------------------------------------------*/
-static void win_rot_move( PLAYER_WORK *w )
+static void dm06_ang_set( PLAYER_WORK *w )
 {
 	VEC3 *now, *next ;
 	Float t ;
 
-	if( w->sub_type != 0xff ){
-		now = &win_rot_tbl[w->sub_type][w->dir] ;
-		next = &win_rot_tbl[w->sub_type][w->dir + 1] ;
+	if( w->type0 != 0xff ){
+		now = &win_rot_tbl[w->type0][w->dir] ;
+		next = &win_rot_tbl[w->type0][w->dir + 1] ;
 		t = ( Float )w->timer0 / w->timer1 ;
 		w->rot.x = WIN_LERP( now->x, next->x, t ) ;
 		w->rot.y = WIN_LERP( now->y, next->y, t ) ;
@@ -550,13 +550,13 @@ static void win_rot_move( PLAYER_WORK *w )
 /*--------------------------------------------------------------*/
 /*			Its size											*/
 /*--------------------------------------------------------------*/
-static void win_scale_move( PLAYER_WORK *w )
+static void dm06_scl_set( PLAYER_WORK *w )
 {
 	VEC3 *now, *next ;
 	Float t ;
 
-	now = &win_rot_tbl[w->sub_type][w->dir] ;
-	next = &win_rot_tbl[w->sub_type][w->dir + 1] ;
+	now = &win_rot_tbl[w->type0][w->dir] ;
+	next = &win_rot_tbl[w->type0][w->dir + 1] ;
 	t = ( Float )w->timer0 / w->timer1 ;
 	w->scale.x = WIN_LERP( now->x, next->x, t ) ;
 	w->scale.y = WIN_LERP( now->y, next->y, t ) ;
@@ -569,20 +569,20 @@ static void win_scale_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_mv( PLAYER_WORK *w )
 {
-	static void ( *win_obj_jmp[] )( PLAYER_WORK *w ) = {
-		dm06_id00, dm06_id01, dm06_id02, dm06_id03, dm06_id04, win_obj5, win_obj5, win_obj5, win_obj5, dm06_id09,
-		dm06_id0a, dm06_id0b, win_obj12, win_obj13, dm06_id0e, dm06_id0f, dm06_id10, dm06_id11,
+	static void ( *dm06_id_jmp[] )( PLAYER_WORK *w ) = {
+		dm06_id00, dm06_id01, dm06_id02, dm06_id03, dm06_id04, dm06_id05, dm06_id05, dm06_id05, dm06_id05, dm06_id09,
+		dm06_id0a, dm06_id0b, dm06_id0c, dm06_id0d, dm06_id0e, dm06_id0f, dm06_id10, dm06_id11,
 	} ;
 
-	if( Sys->timer3 < 0 ){
+	if( Sys->cnt_3 < 0 ){
 		Push_work( w ) ;
 		return ;
 	}
-	if( w->sub_no < 13 && Sys->timer3 > 300 ){
+	if( w->id < 13 && Sys->cnt_3 > 300 ){
 		Push_work( w ) ;
 		return ;
 	}
-	win_obj_jmp[w->sub_no]( w ) ;
+	dm06_id_jmp[w->id]( w ) ;
 }
 
 /*==============================================================*/
@@ -590,19 +590,19 @@ static void dm06_mv( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id00( PLAYER_WORK *w )
 {
-	static void ( *win_obj0_jmp[] )( PLAYER_WORK *w ) = { dm06_id00_init, dm06_id00_move, } ;
+	static void ( *dm06_id00_jmp[] )( PLAYER_WORK *w ) = { dm06_id00_init, dm06_id00_move, } ;
 
-	win_obj0_jmp[w->routine_0]( w ) ;
+	dm06_id00_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id00_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
-	win_key_cnt( w, VS_WK( w )->key ) ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	win_key_get( w, VS_WK( w )->key ) ;
-	win_pos_move( w ) ;
-	win_rot_move( w ) ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm06_pos_set( w ) ;
+	dm06_ang_set( w ) ;
 }
 
 static void dm06_id00_move( PLAYER_WORK *w )
@@ -610,13 +610,13 @@ static void dm06_id00_move( PLAYER_WORK *w )
 	Sint16 *key ;
 
 	if( w->routine_1 == 0 ){
-		win_key_get( w, VS_WK( w )->key ) ;
-		win_pos_move( w ) ;
-		win_rot_move( w ) ;
-		w->disp_flag = 1 ;
+		get_seq_idx( w, VS_WK( w )->key ) ;
+		dm06_pos_set( w ) ;
+		dm06_ang_set( w ) ;
+		w->in_screen = 1 ;
 		if( w->timer0 == w->timer1 ){
 			key = VS_WK( w )->key ;
-			if( key[w->dir + 1] < 0 ) w->disp_flag = 0 ;
+			if( key[w->dir + 1] < 0 ) w->in_screen = 0 ;
 		}
 	}
 }
@@ -626,16 +626,16 @@ static void dm06_id00_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id01( PLAYER_WORK *w )
 {
-	static void ( *win_obj1_jmp[] )( PLAYER_WORK *w ) = { dm06_id01_init, dm06_id01_move, } ;
+	static void ( *dm06_id01_jmp[] )( PLAYER_WORK *w ) = { dm06_id01_init, dm06_id01_move, } ;
 
-	win_obj1_jmp[w->routine_0]( w ) ;
+	dm06_id01_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id01_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	win_pos_set( w, 0 ) ;
+	dm06_tbl_set( w, 0 ) ;
 }
 
 static void dm06_id01_move( PLAYER_WORK *w )
@@ -647,13 +647,13 @@ static void dm06_id01_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id02( PLAYER_WORK *w )
 {
-	static void ( *win_obj2_jmp[] )( PLAYER_WORK *w ) = { dm06_id02_init, dm06_id02_move, } ;
+	static void ( *dm06_id02_jmp[] )( PLAYER_WORK *w ) = { dm06_id02_init, dm06_id02_move, } ;
 
-	win_obj2_jmp[w->routine_0]( w ) ;
+	dm06_id02_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id02_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	sel_item00_set() ;
 	w->routine_0 ++ ;
 }
@@ -668,15 +668,15 @@ static void dm06_id02_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id03( PLAYER_WORK *w )
 {
-	static void ( *win_obj3_jmp[] )( PLAYER_WORK *w ) = { dm06_id03_init, win_obj3_1, } ;
+	static void ( *dm06_id03_jmp[] )( PLAYER_WORK *w ) = { dm06_id03_init, dm06_id03_move, } ;
 
-	win_obj3_jmp[w->routine_0]( w ) ;
+	dm06_id03_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id03_init( PLAYER_WORK *w )
 {
 }
 
-static void win_obj3_1( PLAYER_WORK *w )
+static void dm06_id03_move( PLAYER_WORK *w )
 {
 }
 
@@ -685,26 +685,26 @@ static void win_obj3_1( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id04( PLAYER_WORK *w )
 {
-	static void ( *win_obj4_jmp[] )( PLAYER_WORK *w ) = { dm06_id04_init, dm06_id04_move, } ;
+	static void ( *dm06_id04_jmp[] )( PLAYER_WORK *w ) = { dm06_id04_init, dm06_id04_move, } ;
 
-	win_obj4_jmp[w->routine_0]( w ) ;
+	dm06_id04_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id04_init( PLAYER_WORK *w )
 {
 	static Float win_bar_y[] = { 3.25f, 2.45f, 1.65f, 0.85f, 0.05f, -0.75f, -1.55f, -2.35f, } ;
 	static Float win_bar_x[] = { -4.5f, -3.7f, -2.9f, -2.1f, -1.3f, -0.5f, 0.3f, 1.1f, } ;
 
-	if( Sys->timer3 < w->timer0 ) return ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
 	if( !w->type ){
 		w->pos.x = 3.0f ;
-		w->pos.y = win_bar_y[w->sub_type] ;
+		w->pos.y = win_bar_y[w->type0] ;
 		w->pos.z = -5.0f ;
 		w->timer1 = 67 - w->timer0 ;
 		w->timer0 = 67 ;
 	} else {
-		w->pos.x = win_bar_x[w->sub_type] ;
+		w->pos.x = win_bar_x[w->type0] ;
 		w->pos.y = -2.0f ;
 		w->pos.z = -5.0f ;
 		w->timer1 = 65 - w->timer0 ;
@@ -722,18 +722,18 @@ static void dm06_id04_move( PLAYER_WORK *w )
 {
 	if( !w->type ) w->scale.y += w->spd.x ;
 	else w->scale.x += w->spd.x ;
-	if( -- w->timer1 < 0 || w->timer0 <= Sys->timer3 ) Push_work( w ) ;
+	if( -- w->timer1 < 0 || w->timer0 <= Sys->cnt_3 ) Push_work( w ) ;
 }
 
 /*==============================================================*/
 /*			Kinds 5 to 8: a member of the winning team, kept	*/
 /*			or not by the team's members and the scene's choice	*/
 /*==============================================================*/
-static void win_obj5( PLAYER_WORK *w )
+static void dm06_id05( PLAYER_WORK *w )
 {
-	static void ( *win_obj5_jmp[] )( PLAYER_WORK *w ) = { dm06_id05_init, dm06_id05_move, } ;
+	static void ( *dm06_id05_jmp[] )( PLAYER_WORK *w ) = { dm06_id05_init, dm06_id05_move, } ;
 
-	win_obj5_jmp[w->routine_0]( w ) ;
+	dm06_id05_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id05_init( PLAYER_WORK *w )
 {
@@ -741,30 +741,30 @@ static void dm06_id05_init( PLAYER_WORK *w )
 	Sint16 *key ;
 	Sint16 add ;
 
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	add = 0 ;
-	if( !Sys->winner ) pl = pl_work ;
-	else pl = &pl_work[1] ;
+	if( !Sys->win_player ) pl = player_work ;
+	else pl = &player_work[1] ;
 	if( pl->team_cnt == 1 || Sys->battle_type == BATTLE_SINGLE ){
-		if( w->sub_no != 5 ){
+		if( w->id != 5 ){
 			Push_work( w ) ;
 			return ;
 		}
-	} else if( win_mes_kind ){
-		if( w->sub_no == 8 ){
+	} else if( mes_kind ){
+		if( w->id == 8 ){
 			Push_work( w ) ;
 			return ;
 		}
-		if( w->sub_no != 5 ){
+		if( w->id != 5 ){
 			if( pl->team_cnt == 2 ){
-				if( w->sub_no == 7 ){
+				if( w->id == 7 ){
 					Push_work( w ) ;
 					return ;
 				}
 				w->type ++ ;
 				add = 2 ;
 			} else if( pl->team_cnt == 3 ){
-				if( w->sub_no == 6 ){
+				if( w->id == 6 ){
 					Push_work( w ) ;
 					return ;
 				}
@@ -776,35 +776,35 @@ static void dm06_id05_init( PLAYER_WORK *w )
 			return ;
 		}
 	} else {
-		if( w->sub_no == 5 ){
+		if( w->id == 5 ){
 			Push_work( w ) ;
 			return ;
 		}
-		if( w->sub_no != 8 ){
+		if( w->id != 8 ){
 			if( pl->team_cnt == 2 ){
-				if( w->sub_no == 7 ){
+				if( w->id == 7 ){
 					Push_work( w ) ;
 					return ;
 				}
-			} else if( pl->team_cnt == 3 && w->sub_no == 6 ){
+			} else if( pl->team_cnt == 3 && w->id == 6 ){
 				Push_work( w ) ;
 				return ;
 			}
 		}
 	}
-	win_key_cnt( w, VS_WK( w )->key ) ;
-	win_key_get( w, VS_WK( w )->key ) ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
 	key = VS_WK( w )->key ;
 	w->timer1 = key[w->dir] - w->timer0 ;
 	w->timer0 = 0 ;
-	w->disp_flag = 1 ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_SCALE ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_SCALE ;
 	w->obj_no = w->routine_3 + add ;
 	w->obj = scene_head->obj[( Sint16 )( w->routine_3 + add )] ;
 	w->pos = win_member_pos[w->type] ;
-	win_scale_move( w ) ;
+	dm06_scl_set( w ) ;
 }
 
 static void dm06_id05_move( PLAYER_WORK *w )
@@ -813,8 +813,8 @@ static void dm06_id05_move( PLAYER_WORK *w )
 
 	if( w->routine_1 ) return ;
 	w->timer0 ++ ;
-	win_key_get( w, VS_WK( w )->key ) ;
-	win_scale_move( w ) ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm06_scl_set( w ) ;
 	if( w->timer0 >= w->timer1 ){
 		w->dir ++ ;
 		w->timer0 = 0 ;
@@ -831,21 +831,21 @@ static void dm06_id05_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id09( PLAYER_WORK *w )
 {
-	static void ( *win_obj9_jmp[] )( PLAYER_WORK *w ) = { win_obj9_0, win_obj9_1, } ;
+	static void ( *win_obj9_jmp[] )( PLAYER_WORK *w ) = { dm06_id09_init, dm06_id09_move, } ;
 
 	win_obj9_jmp[w->routine_0]( w ) ;
 }
-static void win_obj9_0( PLAYER_WORK *w )
+static void dm06_id09_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	w->routine_0 ++ ;
-	w->disp_flag = 1 ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_UV_SCROLL ;
-	win_obj9_1( w ) ;
+	w->in_screen = 1 ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_UV_SCROLL ;
+	dm06_id09_move( w ) ;
 }
 
-static void win_obj9_1( PLAYER_WORK *w )
+static void dm06_id09_move( PLAYER_WORK *w )
 {
 	static Uint8 win_obj9_tbl[] = { 0, 7, } ;
 
@@ -858,7 +858,7 @@ static void win_obj9_1( PLAYER_WORK *w )
 			break ;
 		case 1:
 			if( -- w->timer0 < 0 ){
-				w->disp_flag ^= 1 ;
+				w->in_screen ^= 1 ;
 				w->timer0 = 20 ;
 			}
 			break ;
@@ -872,36 +872,36 @@ static void win_obj9_1( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id0a( PLAYER_WORK *w )
 {
-	static void ( *win_obj10_jmp[] )( PLAYER_WORK *w ) = { dm06_id0a_init, dm06_id0a_move, } ;
+	static void ( *dm06_id0a_jmp[] )( PLAYER_WORK *w ) = { dm06_id0a_init, dm06_id0a_move, } ;
 
-	win_obj10_jmp[w->routine_0]( w ) ;
+	dm06_id0a_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id0a_init( PLAYER_WORK *w )
 {
-	if( !Sys->play_side ){
+	if( !Sys->entry_flag ){
 		Push_work( w ) ;
 		return ;
 	}
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	w->routine_0 ++ ;
-	w->disp_flag = 1 ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	if( !win_mes_kind ) w->type ++ ;
-	win_key_cnt( w, VS_WK( w )->key ) ;
-	win_key_get( w, VS_WK( w )->key ) ;
-	win_pos_move( w ) ;
+	w->in_screen = 1 ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	if( !mes_kind ) w->type ++ ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm06_pos_set( w ) ;
 }
 
 static void dm06_id0a_move( PLAYER_WORK *w )
 {
 	Sint16 *key ;
 
-	win_key_get( w, VS_WK( w )->key ) ;
-	win_pos_move( w ) ;
-	if( w->sub_no != 12 ) w->disp_flag = 1 ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm06_pos_set( w ) ;
+	if( w->id != 12 ) w->in_screen = 1 ;
 	if( w->timer0 == w->timer1 ){
 		key = VS_WK( w )->key ;
-		if( key[w->dir + 1] < 0 ) w->disp_flag = 0 ;
+		if( key[w->dir + 1] < 0 ) w->in_screen = 0 ;
 	}
 }
 
@@ -910,23 +910,23 @@ static void dm06_id0a_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id0b( PLAYER_WORK *w )
 {
-	static void ( *win_obj11_jmp[] )( PLAYER_WORK *w ) = { dm06_id0b_init, dm06_id0a_move, } ;
+	static void ( *dm06_id0b_jmp[] )( PLAYER_WORK *w ) = { dm06_id0b_init, dm06_id0a_move, } ;
 
-	win_obj11_jmp[w->routine_0]( w ) ;
+	dm06_id0b_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id0b_init( PLAYER_WORK *w )
 {
 	PLAYER_WORK *pl ;
 
-	if( !Sys->play_side ){
+	if( !Sys->entry_flag ){
 		Push_work( w ) ;
 		return ;
 	}
 	dm06_id0a_init( w ) ;
-	if( Sys->timer3 >= w->timer0 ){
+	if( Sys->cnt_3 >= w->timer0 ){
 		if( Sys->vs_flag ){
-			if( !Sys->winner ) pl = pl_work ;
-			else pl = &pl_work[1] ;
+			if( !Sys->win_player ) pl = player_work ;
+			else pl = &player_work[1] ;
 			if( pl->win_cnt > 1 ) w->routine_3 = 69 ;
 			else w->routine_3 += 1 ;
 			w->obj_no = ( Uint8 )w->routine_3 ;
@@ -938,33 +938,33 @@ static void dm06_id0b_init( PLAYER_WORK *w )
 /*==============================================================*/
 /*			Kind 12: a digit of the score, or of the wins		*/
 /*==============================================================*/
-static void win_obj12( PLAYER_WORK *w )
+static void dm06_id0c( PLAYER_WORK *w )
 {
-	static void ( *win_obj12_jmp[] )( PLAYER_WORK *w ) = { dm06_id0c_init, dm06_id0a_move, } ;
+	static void ( *dm06_id0c_jmp[] )( PLAYER_WORK *w ) = { dm06_id0c_init, dm06_id0a_move, } ;
 
-	win_obj12_jmp[w->routine_0]( w ) ;
+	dm06_id0c_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id0c_init( PLAYER_WORK *w )
 {
 	PLAYER_WORK *pl ;
 	Sint8 n ;
 
-	if( !Sys->play_side ){
+	if( !Sys->entry_flag ){
 		Push_work( w ) ;
 		return ;
 	}
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	w->routine_0 ++ ;
-	w->disp_flag = 1 ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_UV_SCROLL ;
-	if( !win_mes_kind ) w->type ++ ;
-	win_key_cnt( w, VS_WK( w )->key ) ;
-	win_key_get( w, VS_WK( w )->key ) ;
-	win_pos_move( w ) ;
+	w->in_screen = 1 ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_UV_SCROLL ;
+	if( !mes_kind ) w->type ++ ;
+	get_tbl_num( w, VS_WK( w )->key ) ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm06_pos_set( w ) ;
 	if( !Sys->vs_flag ){
-		pl = &pl_work[Sys->winner] ;
-		switch( w->sub_type ){
+		pl = &player_work[Sys->win_player] ;
+		switch( w->type0 ){
 		case 0:
 			if( pl->gp_point < 0 ) w->scroll_v = 0.546875f ;
 			else Push_work( w ) ;
@@ -976,25 +976,25 @@ static void dm06_id0c_init( PLAYER_WORK *w )
 		case 5:
 		case 6:
 		case 7:
-			n = rank_num_get( w->sub_type - 1 ) ;
+			n = get_gp_pts( w->type0 - 1 ) ;
 			if( n < 0 ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				break ;
 			}
 			w->scroll_v = n * 0.0546875f ;
 			break ;
 		}
 	} else {
-		if( !Sys->winner ) pl = pl_work ;
-		else pl = &pl_work[1] ;
-		switch( w->sub_type ){
+		if( !Sys->win_player ) pl = player_work ;
+		else pl = &player_work[1] ;
+		switch( w->type0 ){
 		case 0:
-			if( pl->win_cnt < 100 ) w->disp_flag = 0 ;
+			if( pl->win_cnt < 100 ) w->in_screen = 0 ;
 			n = pl->win_cnt / 100 ;
 			w->scroll_v = n * 0.0546875f ;
 			break ;
 		case 1:
-			if( pl->win_cnt < 10 ) w->disp_flag = 0 ;
+			if( pl->win_cnt < 10 ) w->in_screen = 0 ;
 			n = pl->win_cnt % 100 / 10 ;
 			w->scroll_v = n * 0.0546875f ;
 			break ;
@@ -1016,26 +1016,26 @@ static void dm06_id0c_init( PLAYER_WORK *w )
 /*==============================================================*/
 /*			Kind 13: a texture that circles, then flickers		*/
 /*==============================================================*/
-static void win_obj13( PLAYER_WORK *w )
+static void dm06_id0d( PLAYER_WORK *w )
 {
-	static void ( *win_obj13_jmp[] )( PLAYER_WORK *w ) = { dm06_id0d_init, dm06_id0d_move, } ;
+	static void ( *dm06_id0d_jmp[] )( PLAYER_WORK *w ) = { dm06_id0d_init, dm06_id0d_move, } ;
 
-	win_obj13_jmp[w->routine_0]( w ) ;
+	dm06_id0d_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id0d_init( PLAYER_WORK *w )
 {
-	static Float win_obj13_z[] = { -10.0f, -9.98f, -9.98f, } ;
+	static Float id0d_pos_tbl[] = { -10.0f, -9.98f, -9.98f, } ;
 
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	w->routine_0 ++ ;
 	w->timer0 = 4 ;
 	w->timer1 = 0 ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
-	w->obj_flag |= OBJ_POS | OBJ_UV_SCROLL ;
-	w->disp_flag = 1 ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type |= OBJ_POS | OBJ_UV_SCROLL ;
+	w->in_screen = 1 ;
 	w->spd.x = 0.00390625f ;
 	w->spd.y = 0.00390625f ;
-	w->pos.z = win_obj13_z[w->type] ;
+	w->pos.z = id0d_pos_tbl[w->type] ;
 }
 
 static void dm06_id0d_move( PLAYER_WORK *w )
@@ -1046,24 +1046,24 @@ static void dm06_id0d_move( PLAYER_WORK *w )
 		w->scroll_v = w->spd.y * nlCos( DEG_ANG( w->timer1 ) ) * 16.0f ;
 		w->timer1 += 0x200 ;
 		if( -- w->timer0 < 0 ){
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 			w->routine_1 ++ ;
 			w->timer0 = 16 ;
 		}
 		break ;
 	case 1:
-		if( Sys->timer3 < 308 ) break ;
+		if( Sys->cnt_3 < 308 ) break ;
 		w->routine_1 ++ ;
 	case 2:
 		w->scroll_u = w->spd.x * nlSin( DEG_ANG( w->timer1 ) ) * 16.0f ;
 		w->scroll_v = w->spd.y * nlCos( DEG_ANG( w->timer1 ) ) * 16.0f ;
 		w->timer1 += 0x200 ;
-		if( !( Rnd() & 3 ) ) w->disp_flag = 1 ;
-		else w->disp_flag = 0 ;
+		if( !( Rnd() & 3 ) ) w->in_screen = 1 ;
+		else w->in_screen = 0 ;
 		if( -- w->timer0 < 0 ){
 			w->routine_1 ++ ;
 			w->timer0 = 0 ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 		}
 		break ;
 	case 3:
@@ -1079,22 +1079,22 @@ static void dm06_id0d_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id0e( PLAYER_WORK *w )
 {
-	static void ( *win_obj14_jmp[] )( PLAYER_WORK *w ) = { dm06_id0e_init, dm06_id0e_move, } ;
+	static void ( *dm06_id0e_jmp[] )( PLAYER_WORK *w ) = { dm06_id0e_init, dm06_id0e_move, } ;
 
-	win_obj14_jmp[w->routine_0]( w ) ;
+	dm06_id0e_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id0e_init( PLAYER_WORK *w )
 {
-	if( Sys->timer3 < w->timer0 ) return ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
 	w->routine_0 ++ ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
-	w->obj_flag &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
+	w->draw_type &= ~( OBJ_ROT_X | OBJ_ROT_Y | OBJ_ROT_Z ) ;
 #ifdef TARGET_DC
-	w->obj_flag |= OBJ_POS ;
+	w->draw_type |= OBJ_POS ;
 	w->pos.z = -10.0f ;
 #endif
-	w->disp_flag = 1 ;
+	w->in_screen = 1 ;
 	w->spd.y = 0.03125f ;
 	w->spd.x = 0.1171875f ;
 }
@@ -1115,17 +1115,17 @@ static void dm06_id0e_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id0f( PLAYER_WORK *w )
 {
-	static void ( *win_obj15_jmp[] )( PLAYER_WORK *w ) = { dm06_id0f_init, dm06_id0f_move, } ;
+	static void ( *dm06_id0f_jmp[] )( PLAYER_WORK *w ) = { dm06_id0f_init, dm06_id0f_move, } ;
 
-	win_obj15_jmp[w->routine_0]( w ) ;
+	dm06_id0f_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id0f_init( PLAYER_WORK *w )
 {
 	static Float win_obj15_x[] = { -25.0f, 30.0f, -45.0f, 55.0f, } ;
 	static Float win_obj15_z[] = { -30.0f, -34.0f, -33.0f, -31.0f, } ;
 
-	if( Sys->timer3 < w->timer0 ) return ;
-	w->disp_flag = 1 ;
+	if( Sys->cnt_3 < w->timer0 ) return ;
+	w->in_screen = 1 ;
 	w->routine_0 ++ ;
 	w->timer1 = 480 ;
 	w->spd.x = win_obj15_x[w->type - 17] / w->timer1 ;
@@ -1143,11 +1143,11 @@ static void dm06_id0f_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id10( PLAYER_WORK *w )
 {
-	static void ( *win_obj16_jmp[] )( PLAYER_WORK *w ) = { win_obj16_0, dm06_id10_move, } ;
+	static void ( *dm06_id10_jmp[] )( PLAYER_WORK *w ) = { dm06_id10_init, dm06_id10_move, } ;
 
-	win_obj16_jmp[w->routine_0]( w ) ;
+	dm06_id10_jmp[w->routine_0]( w ) ;
 }
-static void win_obj16_0( PLAYER_WORK *w )
+static void dm06_id10_init( PLAYER_WORK *w )
 {
 	dm06_id00_init( w ) ;
 }
@@ -1156,22 +1156,22 @@ static void dm06_id10_move( PLAYER_WORK *w )
 {
 	Sint16 *key ;
 
-	win_key_get( w, VS_WK( w )->key ) ;
-	win_pos_move( w ) ;
-	win_rot_move( w ) ;
-	w->disp_flag = 1 ;
+	get_seq_idx( w, VS_WK( w )->key ) ;
+	dm06_pos_set( w ) ;
+	dm06_ang_set( w ) ;
+	w->in_screen = 1 ;
 	if( w->timer0 == w->timer1 ){
 		key = VS_WK( w )->key ;
-		if( key[w->dir + 1] < 0 ) w->disp_flag = 0 ;
+		if( key[w->dir + 1] < 0 ) w->in_screen = 0 ;
 	}
 	if( !w->routine_1 ){
-		if( Sys->timer3 >= 59 ){
+		if( Sys->cnt_3 >= 59 ){
 			w->routine_1 ++ ;
 			w->spd.x = ( 1.0f - 0.9f ) / 30 ;		/* to 0.9, 0.3 and 0 in 30 frames */
 			w->spd.y = ( 1.0f - 0.3f ) / 30 ;
 			w->spd.z = ( 1.0f - 0.0f ) / 30 ;
 			w->rate_x = 30 ;
-			w->obj_flag |= OBJ_FADE ;
+			w->draw_type |= OBJ_FADE ;
 			w->col.r = w->col.g = w->col.b = 1.0f ;
 		}
 	} else if( w->routine_1 == 1 ){
@@ -1189,14 +1189,14 @@ static void dm06_id10_move( PLAYER_WORK *w )
 /*==============================================================*/
 static void dm06_id11( PLAYER_WORK *w )
 {
-	static void ( *win_obj17_jmp[] )( PLAYER_WORK *w ) = { dm06_id11_init, win_obj17_1, } ;
+	static void ( *dm06_id11_jmp[] )( PLAYER_WORK *w ) = { dm06_id11_init, dm06_id11_move, } ;
 
-	win_obj17_jmp[w->routine_0]( w ) ;
+	dm06_id11_jmp[w->routine_0]( w ) ;
 }
 static void dm06_id11_init( PLAYER_WORK *w )
 {
 }
 
-static void win_obj17_1( PLAYER_WORK *w )
+static void dm06_id11_move( PLAYER_WORK *w )
 {
 }

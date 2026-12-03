@@ -15,7 +15,7 @@ typedef struct DUST_DATA {
 } DUST_DATA ;
 
 static void ef_gr_hit_public( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind ) ;
-static void dust_main( PLAYER_WORK *ew ) ;
+static void ef_gr_hit_move( PLAYER_WORK *ew ) ;
 
 /* the landings', a slam's and the wall's */
 static DUST_DATA dust_tbl[5] = {
@@ -32,7 +32,7 @@ static DUST_DATA dust_tbl[5] = {
 /****************************************************************/
 void ef_gr_hit_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
-	Vib_req( w->pl_index, 4 ) ;
+	Vib_req( w->pl_id, 4 ) ;
 	ef_gr_hit_public( w, x, y, 0 ) ;
 }
 
@@ -41,7 +41,7 @@ void ef_gr_hit_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /****************************************************************/
 void ef_sp_gr_hit_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
-	Vib_req( w->pl_index, 4 ) ;
+	Vib_req( w->pl_id, 4 ) ;
 	ef_gr_hit_public( w, x, y, 1 ) ;
 	ef_gr_hit_public( w, x, y, 0 ) ;
 }
@@ -49,7 +49,7 @@ void ef_sp_gr_hit_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /****************************************************************/
 /*			The landing's dust									*/
 /****************************************************************/
-void pl_land_ef_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
+void ef_gr_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
 	ef_gr_hit_public( w, x, y, 2 ) ;
 }
@@ -59,7 +59,7 @@ void pl_land_ef_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /****************************************************************/
 void ef_sp_wall_hit_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
-	Vib_req( w->pl_index, 4 ) ;
+	Vib_req( w->pl_id, 4 ) ;
 	ef_gr_hit_public( w, x, y, 3 ) ;
 }
 
@@ -69,9 +69,9 @@ void ef_sp_wall_hit_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 void ef_bomb_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
 #ifdef CVS2_REV2
-	Vib_req( w->char_side, 4 ) ;	/* the side of the effect's fighter */
+	Vib_req( w->pl_no, 4 ) ;	/* the side of the effect's fighter */
 #else
-	Vib_req( w->pl_index, 4 ) ;
+	Vib_req( w->pl_id, 4 ) ;
 #endif
 	ef_explosion_set( w, x, y ) ;
 }
@@ -85,52 +85,52 @@ static void ef_gr_hit_public( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind )
 	PLAYER_WORK *ew ;
 	DUST_DATA *dd ;
 
-	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = dust_main ;
-	ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+	ew->jmp_addr = ef_gr_hit_move ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->pl_index ;
+	ew->pl_no = w->pl_id ;
 	dd = &dust_tbl[kind] ;
-	ew->obj_flag = 0 ;
+	ew->draw_type = 0 ;
 	ew->type = kind ;
 	ew->timer0 = 0 ;
 	ew->timer1 = dd->wait ;
 	ew->dir = dd->cnt ;
-	ew->sub_no = dd->no ;
-	ew->obj_no = ew->sub_no ;
-	ew->obj = effect_head->obj[ew->sub_no] ;
-	ew->prio = dd->prio ;
+	ew->id = dd->no ;
+	ew->obj_no = ew->id ;
+	ew->obj = effect_head->obj[ew->id] ;
+	ew->obj_prio = dd->prio ;
 	if( kind == 3 ){
-		ew->xyz.x.w.h = scr_work.center_x.w.h + ( w->rl_flag == 0 ? -192 : 192 ) ;
+		ew->xyz.x.w.h = scroll_work.center_x.w.h + ( w->chr_dir == 0 ? -192 : 192 ) ;
 		ew->xyz.y.w.h = w->xyz.y.w.h + y ;
 	} else {
-		ew->xyz.x.w.h = w->xyz.x.w.h + ( w->rl_flag == 0 ? x : -x ) ;
+		ew->xyz.x.w.h = w->xyz.x.w.h + ( w->chr_dir == 0 ? x : -x ) ;
 		ew->xyz.y.w.h = w->xyz.y.w.h + y ;
 	}
 	ew->scale.x = dd->sx ;
 	ew->scale.y = dd->sy ;
 	ew->scale.z = 1.0f ;
-	ew->rl_flag = 0 ;
-	if( kind == 3 ) ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = 0 ;
+	if( kind == 3 ) ew->chr_dir = w->chr_dir ;
 	ew->disp_ang = dd->rot ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = dd->trnsl ;
-	if( ew->trnsl_dst != 5 ) ew->obj_flag |= OBJ_TRNSL_MODE ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = dd->trnsl ;
+	if( ew->dst_mode != 5 ) ew->draw_type |= OBJ_TRNSL_MODE ;
 }
 
 /*==============================================================*/
 /*			Its pictures in turn, then freed					*/
 /*==============================================================*/
-static void dust_main( PLAYER_WORK *ew )
+static void ef_gr_hit_move( PLAYER_WORK *ew )
 {
 	if( ew->timer0 >= ew->dir * ew->timer1 ){
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->disp_flag = 1 ;
-	ew->obj_no = ew->sub_no + ew->timer0 / ew->timer1 ;
-	ew->obj = effect_head->obj[ew->sub_no + ew->timer0 / ew->timer1] ;
-	if( ew->type == 3 ) ew->xyz.x.w.h = scr_work.center_x.w.h + ( ew->rl_flag == 0 ? -192 : 192 ) ;
+	ew->in_screen = 1 ;
+	ew->obj_no = ew->id + ew->timer0 / ew->timer1 ;
+	ew->obj = effect_head->obj[ew->id + ew->timer0 / ew->timer1] ;
+	if( ew->type == 3 ) ew->xyz.x.w.h = scroll_work.center_x.w.h + ( ew->chr_dir == 0 ? -192 : 192 ) ;
 	ew->timer0 ++ ;
 }

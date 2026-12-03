@@ -4,14 +4,14 @@
 #include "scr.h"
 #include "player.h"
 
-extern int sw_decide_ck( Sint8 side ) ;	/* the side pressed its decide button */
-extern int sw_cancel_ck( Sint8 side ) ;	/* and its cancel button */
+extern int joy_ok_ck_each( Sint8 id ) ;	/* the side pressed its decide button */
+extern int joy_cancel_ck_each( Sint8 id ) ;	/* and its cancel button */
 /* the replay saves: this module sees a byte result, where net_mdm.c sees an int */
 extern Sint8 replay_save_move( void ) ;	/* the last match's replay saved: nonzero once done */
 extern Sint8 replay_copy_move( void ) ;	/* the replay played saved again: nonzero once done */
-extern void soft_reset( int trans ) ;
-extern void play_exit( void ) ;	/* back to the title */
-extern void play_file_set( void ) ;	/* the replay mode's list, coming back here after */
+extern void CS_SoftReset( int trans ) ;
+extern void ToSelect( void ) ;	/* back to the title */
+extern void ToFileSelect2( void ) ;	/* the replay mode's list, coming back here after */
 extern Sint8 pl_name_code[][8] ;	/* each character's name, coded */
 extern int sprintf( char *s, const char *format, ... ) ;
 extern char end_str0[16], end_str1[16] ;	/* each side's line */
@@ -32,37 +32,37 @@ void VersusResult( void )
 	int games ;
 	int rate ;
 
-	sw = sw_work[0].on | sw_work[0].rep | sw_work[1].on | sw_work[1].rep ;
-	switch( Sys->routine_1 ){
+	sw = Psw[0].on | Psw[0].repeat | Psw[1].on | Psw[1].repeat ;
+	switch( Sys->r_no_4 ){
 	case 0 :
 		Palette_Init() ;
 		Texture_Init() ;
 		Work_init_all() ;
-		cam_init( 0 ) ;
-		back_color_set( 0 ) ;
+		camera_init( 0 ) ;
+		bg_set( 0 ) ;
 		fog_init( 0 ) ;
 		light_set( 0 ) ;
 		scene_file_set( SCENE_PLAY_END ) ;
 		scene_file_set( SCENE_COMMON ) ;
-		Sys->routine_1 ++ ;
+		Sys->r_no_4 ++ ;
 		end_cursor = 0 ;
 		end_step = -5.0f ;
-		fade_set( 0, 0, 5 ) ;
+		screen_fade_set( 0, 0, SCREEN_WIPE_IN_A ) ;
 		sel_item00_set() ;
 		dc15_model_set() ;
 		bgm_load( BGM_MENU ) ;
 		break ;
 	case 1 :
-		if( fade_cnt() ) break ;
-		Sys->routine_1 ++ ;
+		if( screen_fade_ck() ) break ;
+		Sys->r_no_4 ++ ;
 		break ;
 	case 2 :
-		if( sw_decide_ck( 0 ) || sw_decide_ck( 1 ) ){
-			Sys->routine_1 ++ ;
-			fade_set( -1, 30, 1 ) ;
+		if( joy_ok_ck_each( 0 ) || joy_ok_ck_each( 1 ) ){
+			Sys->r_no_4 ++ ;
+			screen_fade_set( -1, 30, SCREEN_FADE_OUT ) ;
 			CpSnd_cm_sd_Req( 0x92, 8 ) ;
 			if( end_cursor != 1 ) sdStreamFadeOutN( 30 ) ;
-		} else if( sw_cancel_ck( 0 ) || sw_cancel_ck( 1 ) ){
+		} else if( joy_cancel_ck_each( 0 ) || joy_cancel_ck_each( 1 ) ){
 			if( end_cursor != 2 ) CpSnd_cm_sd_Req( 0x93, 8 ) ;
 			end_cursor = 2 ;
 		} else if( sw & 1 ){
@@ -76,28 +76,28 @@ void VersusResult( void )
 		}
 		break ;
 	case 3 :
-		if( fade_cnt() ) break ;
-		Sys->routine_1 ++ ;
+		if( screen_fade_ck() ) break ;
+		Sys->r_no_4 ++ ;
 		break ;
 	case 4 :
 		switch( end_cursor ){
 		case 0 :
-			play_exit() ;
+			ToSelect() ;
 			break ;
 		case 1 :
-			side = Sys->pause_side ;
-			Sys->pause_side = 3 ;
+			side = Sys->cs_player_flag ;
+			Sys->cs_player_flag = 3 ;
 			if( replay_save_move() ){
-				Sys->routine_1 = 5 ;
-				Sys->pause_side = side ;
+				Sys->r_no_4 = 5 ;
+				Sys->cs_player_flag = side ;
 			} else {
-				Sys->pause_side = side ;
+				Sys->cs_player_flag = side ;
 				return ;
 			}
 			break ;
 		case 2 :
 			sdStreamStopN() ;
-			soft_reset( 1 ) ;
+			CS_SoftReset( 1 ) ;
 			return ;
 		default :
 			break ;
@@ -107,38 +107,38 @@ void VersusResult( void )
 		Palette_Init() ;
 		Texture_Init() ;
 		Work_init_all() ;
-		cam_init( 0 ) ;
+		camera_init( 0 ) ;
 		scene_file_set( SCENE_PLAY_END ) ;
 		scene_file_set( SCENE_COMMON ) ;
-		Sys->routine_1 = 1 ;
-		fade_set( -1, 30, 0 ) ;
+		Sys->r_no_4 = 1 ;
+		screen_fade_set( -1, 30, SCREEN_FADE_IN ) ;
 		sel_item00_set() ;
 		dc15_model_set() ;
 		break ;
 	}
 	GTrPrint( 126, 192, 16, "TOTAL WIN" ) ;
 	GTrPrint( 380, 192, 16, "TOTAL WIN" ) ;
-	games = Sys->vs_cnt ;
-	sprintf( end_str0, "%2d /  %2d", pl_work[0].win_cnt, games ) ;
-	sprintf( end_str1, "%2d /  %2d", pl_work[1].win_cnt, games ) ;
+	games = Sys->battle_cnt ;
+	sprintf( end_str0, "%2d /  %2d", player_work[0].win_cnt, games ) ;
+	sprintf( end_str1, "%2d /  %2d", player_work[1].win_cnt, games ) ;
 	GTrPrint( 126, 216, 16, "%s", end_str0 ) ;
 	GTrPrint( 380, 216, 16, "%s", end_str1 ) ;
 	GTrPrint( 102, 256, 16, "WIN" ) ;
 	GTrPrint( 356, 256, 16, "WIN" ) ;
 	GTrPrint( 158, 256, 16, "RATE" ) ;
 	GTrPrint( 412, 256, 16, "RATE" ) ;
-	if( pl_work[0].win_cnt ){
-		rate = ( Float )pl_work[0].win_cnt / games * 100.0f ;
+	if( player_work[0].win_cnt ){
+		rate = ( Float )player_work[0].win_cnt / games * 100.0f ;
 		sprintf( end_str0, "%3d", rate ) ;
 	} else {
 		rate = 0 ;
 		sprintf( end_str0, "%3d", rate ) ;
 	}
-	if( pl_work[1].win_cnt ){
+	if( player_work[1].win_cnt ){
 		/* the two rates make 100 when no game was drawn */
-		if( pl_work[0].win_cnt + pl_work[1].win_cnt == Sys->vs_cnt ) sprintf( end_str1, "%3d", 100 - rate ) ;
+		if( player_work[0].win_cnt + player_work[1].win_cnt == Sys->battle_cnt ) sprintf( end_str1, "%3d", 100 - rate ) ;
 		else {
-			rate = ( Float )pl_work[1].win_cnt / games * 100.0f ;
+			rate = ( Float )player_work[1].win_cnt / games * 100.0f ;
 			sprintf( end_str1, "%3d", rate ) ;
 		}
 	} else sprintf( end_str1, "%3d", 0 ) ;
@@ -149,7 +149,7 @@ void VersusResult( void )
 	GTrPrint( 344, 359, 16, "SAVE" ) ;
 	GTrPrint( 292, 391, 16, "EXIT" ) ;
 	Work_move( 5 ) ;
-	SysTransSet( scene_disp_e ) ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /* after a replay: each side's team and handicap, and restart, save it again, the file list, or exit */
@@ -159,40 +159,40 @@ void ReplayResult( void )
 	Uint16 sw ;
 	int i ;
 
-	side = Sys->pause_side ;
+	side = Sys->cs_player_flag ;
 	sw = 0 ;
-	if( side & 1 ) sw |= sw_work[0].on | sw_work[0].rep ;
-	if( side & 2 ) sw |= sw_work[1].on | sw_work[1].rep ;
-	switch( Sys->routine_1 ){
+	if( side & 1 ) sw |= Psw[0].on | Psw[0].repeat ;
+	if( side & 2 ) sw |= Psw[1].on | Psw[1].repeat ;
+	switch( Sys->r_no_4 ){
 	case 0 :
 		Palette_Init() ;
 		Texture_Init() ;
 		Work_init_all() ;
-		cam_init( 0 ) ;
-		back_color_set( 0 ) ;
+		camera_init( 0 ) ;
+		bg_set( 0 ) ;
 		fog_init( 0 ) ;
 		light_set( 0 ) ;
 		scene_file_set( SCENE_PLAY_END ) ;
 		scene_file_set( SCENE_COMMON ) ;
-		Sys->routine_1 ++ ;
+		Sys->r_no_4 ++ ;
 		end_cursor = 0 ;
 		end_step = -3.8f ;
-		fade_set( 0, 0, 5 ) ;
+		screen_fade_set( 0, 0, SCREEN_WIPE_IN_A ) ;
 		sel_item00_set() ;
 		dc15_model_set2() ;
 		bgm_load( BGM_MENU ) ;
 		break ;
 	case 1 :
-		if( fade_cnt() ) break ;
-		Sys->routine_1 ++ ;
+		if( screen_fade_ck() ) break ;
+		Sys->r_no_4 ++ ;
 		break ;
 	case 2 :
-		if( side & 1 && sw_decide_ck( 0 ) || side & 2 && sw_decide_ck( 1 ) ){
-			Sys->routine_1 ++ ;
-			fade_set( -1, 30, 1 ) ;
+		if( side & 1 && joy_ok_ck_each( 0 ) || side & 2 && joy_ok_ck_each( 1 ) ){
+			Sys->r_no_4 ++ ;
+			screen_fade_set( -1, 30, SCREEN_FADE_OUT ) ;
 			CpSnd_cm_sd_Req( 0x92, 8 ) ;
 			if( end_cursor != 1 && end_cursor != 2 ) sdStreamFadeOutN( 30 ) ;
-		} else if( side & 1 && sw_cancel_ck( 0 ) || side & 2 && sw_cancel_ck( 1 ) ){
+		} else if( side & 1 && joy_cancel_ck_each( 0 ) || side & 2 && joy_cancel_ck_each( 1 ) ){
 			if( end_cursor != 3 ) CpSnd_cm_sd_Req( 0x93, 8 ) ;
 			end_cursor = 3 ;
 		} else if( sw & 1 ){
@@ -206,24 +206,24 @@ void ReplayResult( void )
 		}
 		break ;
 	case 3 :
-		if( fade_cnt() ) break ;
-		Sys->routine_1 ++ ;
+		if( screen_fade_ck() ) break ;
+		Sys->r_no_4 ++ ;
 		break ;
 	case 4 :
 		switch( end_cursor ){
 		case 0 :
-			play_exit() ;
+			ToSelect() ;
 			break ;
 		case 1 :
-			if( replay_copy_move() ) Sys->routine_1 = 5 ;
+			if( replay_copy_move() ) Sys->r_no_4 = 5 ;
 			else return ;
 			break ;
 		case 2 :
-			play_file_set() ;
+			ToFileSelect2() ;
 			break ;
 		case 3 :
 			sdStreamStopN() ;
-			soft_reset( 1 ) ;
+			CS_SoftReset( 1 ) ;
 			return ;
 		default :
 			break ;
@@ -233,30 +233,30 @@ void ReplayResult( void )
 		Palette_Init() ;
 		Texture_Init() ;
 		Work_init_all() ;
-		cam_init( 0 ) ;
+		camera_init( 0 ) ;
 		scene_file_set( SCENE_PLAY_END ) ;
 		scene_file_set( SCENE_COMMON ) ;
-		Sys->routine_1 = 1 ;
-		fade_set( -1, 30, 0 ) ;
+		Sys->r_no_4 = 1 ;
+		screen_fade_set( -1, 30, SCREEN_FADE_IN ) ;
 		sel_item00_set() ;
 		dc15_model_set2() ;
 		break ;
 	}
-	if( replay_file.side & 1 ) GTrPrint( 118, 184, 16, "HUMAN" ) ;
+	if( ReplayWork.entry_flag & 1 ) GTrPrint( 118, 184, 16, "HUMAN" ) ;
 	else GTrPrint( 118, 184, 16, "CPU" ) ;
-	for( i = 0 ; i < replay_file.head.member[0] ; i ++ ){
-		no2code( pl_name_code[( Uint8 )replay_file.head.chr[0][i]], end_str0 ) ;
+	for( i = 0 ; i < ReplayWork.info.pl_num[0] ; i ++ ){
+		no2code( pl_name_code[( Uint8 )ReplayWork.info.pl_type[0][i]], end_str0 ) ;
 		GTrPrint( 118, i * 16 + 208, 16, "%s", end_str0 ) ;
 	}
-	sprintf( end_str0, "HANDICAP %2d", replay_file.handicap[0] - 8 ) ;
+	sprintf( end_str0, "HANDICAP %2d", ReplayWork.handicap[0] - 8 ) ;
 	GTrPrint( 118, 264, 16, "%s", end_str0 ) ;
-	if( replay_file.side & 2 ) GTrPrint( 372, 184, 16, "HUMAN" ) ;
+	if( ReplayWork.entry_flag & 2 ) GTrPrint( 372, 184, 16, "HUMAN" ) ;
 	else GTrPrint( 372, 184, 16, "CPU" ) ;
-	for( i = 0 ; i < replay_file.head.member[1] ; i ++ ){
-		no2code( pl_name_code[( Uint8 )replay_file.head.chr[1][i]], end_str1 ) ;
+	for( i = 0 ; i < ReplayWork.info.pl_num[1] ; i ++ ){
+		no2code( pl_name_code[( Uint8 )ReplayWork.info.pl_type[1][i]], end_str1 ) ;
 		GTrPrint( 372, i * 16 + 208, 16, "%s", end_str1 ) ;
 	}
-	sprintf( end_str1, "HANDICAP %2d", replay_file.handicap[1] - 8 ) ;
+	sprintf( end_str1, "HANDICAP %2d", ReplayWork.handicap[1] - 8 ) ;
 	GTrPrint( 372, 264, 16, "%s", end_str1 ) ;
 	GTrPrint( 272, 327, 16, "RESTART" ) ;
 	GTrPrint( 224, 351, 16, "REPLAY" ) ;
@@ -264,7 +264,7 @@ void ReplayResult( void )
 	GTrPrint( 240, 375, 16, "FILE SELECT" ) ;
 	GTrPrint( 292, 399, 16, "EXIT" ) ;
 	Work_move( 5 ) ;
-	SysTransSet( scene_disp_e ) ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /* the versus end's pieces: the three menu models, the cursor, and each side's mark */
@@ -274,27 +274,27 @@ static void dc15_model_set( void )
 	int i ;
 
 	for( i = 0 ; i < 3 ; i ++ ){
-		if( !( w = Pull_work( 0, 5, 0 ) ) ) return ;
-		w->work_func = dc15_mv ;
+		if( !( w = Pull_work( NULL, 5, 0 ) ) ) return ;
+		w->jmp_addr = dc15_mv ;
 		MENU_WK( w )->no = i ;
 		MENU_WK( w )->type = 0 ;
 	}
-	if( !( w = Pull_work( 0, 5, 0 ) ) ) return ;
-	w->work_func = dc15_mv ;
+	if( !( w = Pull_work( NULL, 5, 0 ) ) ) return ;
+	w->jmp_addr = dc15_mv ;
 	MENU_WK( w )->type = 1 ;
-	if( !( w = Pull_work( 0, 5, 0 ) ) ) return ;
-	w->work_func = dc15_mv ;
+	if( !( w = Pull_work( NULL, 5, 0 ) ) ) return ;
+	w->jmp_addr = dc15_mv ;
 	MENU_WK( w )->type = 2 ;
 	MENU_WK( w )->no = 0 ;
-	if( Sys->winner == -1 ) MENU_WK( w )->item = -1 ;
-	else if( Sys->winner == 0 ) MENU_WK( w )->item = 0 ;
+	if( Sys->win_player == -1 ) MENU_WK( w )->item = -1 ;
+	else if( Sys->win_player == 0 ) MENU_WK( w )->item = 0 ;
 	else MENU_WK( w )->item = 1 ;
-	if( !( w = Pull_work( 0, 5, 0 ) ) ) return ;
-	w->work_func = dc15_mv ;
+	if( !( w = Pull_work( NULL, 5, 0 ) ) ) return ;
+	w->jmp_addr = dc15_mv ;
 	MENU_WK( w )->type = 2 ;
 	MENU_WK( w )->no = 1 ;
-	if( Sys->winner == -1 ) MENU_WK( w )->item = -1 ;
-	else if( Sys->winner == 1 ) MENU_WK( w )->item = 0 ;
+	if( Sys->win_player == -1 ) MENU_WK( w )->item = -1 ;
+	else if( Sys->win_player == 1 ) MENU_WK( w )->item = 0 ;
 	else MENU_WK( w )->item = 1 ;
 }
 
@@ -304,32 +304,32 @@ static void dc15_model_set2( void )
 	PLAYER_WORK *w ;
 	int i ;
 
-	if( !( w = Pull_work( 0, 5, 0 ) ) ) return ;
-	w->work_func = dc15_mv ;
+	if( !( w = Pull_work( NULL, 5, 0 ) ) ) return ;
+	w->jmp_addr = dc15_mv ;
 	MENU_WK( w )->no = 6 ;
 	MENU_WK( w )->type = 0 ;
 	for( i = 1 ; i < 3 ; i ++ ){
-		if( !( w = Pull_work( 0, 5, 0 ) ) ) return ;
-		w->work_func = dc15_mv ;
+		if( !( w = Pull_work( NULL, 5, 0 ) ) ) return ;
+		w->jmp_addr = dc15_mv ;
 		MENU_WK( w )->no = i ;
 		MENU_WK( w )->type = 0 ;
 	}
-	if( !( w = Pull_work( 0, 5, 0 ) ) ) return ;
-	w->work_func = dc15_mv ;
+	if( !( w = Pull_work( NULL, 5, 0 ) ) ) return ;
+	w->jmp_addr = dc15_mv ;
 	MENU_WK( w )->type = 1 ;
-	if( !( w = Pull_work( 0, 5, 0 ) ) ) return ;
-	w->work_func = dc15_mv ;
+	if( !( w = Pull_work( NULL, 5, 0 ) ) ) return ;
+	w->jmp_addr = dc15_mv ;
 	MENU_WK( w )->type = 2 ;
 	MENU_WK( w )->no = 0 ;
-	if( replay_file.head.winner == -1 ) MENU_WK( w )->item = -1 ;
-	else if( replay_file.head.winner == 0 ) MENU_WK( w )->item = 0 ;
+	if( ReplayWork.info.winner == -1 ) MENU_WK( w )->item = -1 ;
+	else if( ReplayWork.info.winner == 0 ) MENU_WK( w )->item = 0 ;
 	else MENU_WK( w )->item = 1 ;
-	if( !( w = Pull_work( 0, 5, 0 ) ) ) return ;
-	w->work_func = dc15_mv ;
+	if( !( w = Pull_work( NULL, 5, 0 ) ) ) return ;
+	w->jmp_addr = dc15_mv ;
 	MENU_WK( w )->type = 2 ;
 	MENU_WK( w )->no = 1 ;
-	if( replay_file.head.winner == -1 ) MENU_WK( w )->item = -1 ;
-	else if( replay_file.head.winner == 1 ) MENU_WK( w )->item = 0 ;
+	if( ReplayWork.info.winner == -1 ) MENU_WK( w )->item = -1 ;
+	else if( ReplayWork.info.winner == 1 ) MENU_WK( w )->item = 0 ;
 	else MENU_WK( w )->item = 1 ;
 }
 
@@ -347,11 +347,11 @@ static void dc15_mv( PLAYER_WORK *w )
 	case 0 :
 		if( w->routine_0 ) break ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->obj_no = MENU_WK( w )->no ;
 		w->obj = scene_head->obj[MENU_WK( w )->no] ;
 		if( MENU_WK( w )->no != 1 ) break ;
-		w->obj_flag |= OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
+		w->draw_type |= OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
 		w->pos.z = -100.0f ;
 		w->col.a = 0.7f ;
 		w->col.r = 0.149f ;
@@ -361,8 +361,8 @@ static void dc15_mv( PLAYER_WORK *w )
 	case 1 :
 		if( !w->routine_0 ){
 			w->routine_0 ++ ;
-			w->disp_flag = 1 ;
-			w->obj_flag |= OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
+			w->in_screen = 1 ;
+			w->draw_type |= OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
 			MENU_WK( w )->item = end_cursor ;
 			w->pos.z = -50.0f ;
 			w->obj_no = 3 ;
@@ -398,8 +398,8 @@ static void dc15_mv( PLAYER_WORK *w )
 	case 2 :
 		if( w->routine_0 ) break ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_POS | OBJ_FADE ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_POS | OBJ_FADE ;
 		if( MENU_WK( w )->item == -1 ){
 			w->obj_no = 7 ;
 			w->obj = scene_head->obj[7] ;

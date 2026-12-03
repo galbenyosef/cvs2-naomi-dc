@@ -37,7 +37,7 @@ static Uint8 vib_unit[2][2] ;	/* each socket's pack may vibrate: within the powe
 static Sint32 vib_pow ;
 static Sint32 vib_num ;
 #ifdef TARGET_DC
-extern Sint8 net_my_side ;	/* in a network game, the side that is this console's */
+extern Sint8 USER_PL_ID ;	/* in a network game, the side that is this console's */
 #endif
 
 /****************************************************************/
@@ -48,7 +48,7 @@ void vib_init( void )
 	int i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		vib_w[i].no = vib_w[i].cnt = 0 ;
+		vib_w[i].vib_kind = vib_w[i].vib_timer = 0 ;
 		vib_unit[i][0] = 1 ;
 		vib_unit[i][1] = 1 ;
 		vib_ok[i] = 1 ;
@@ -56,37 +56,37 @@ void vib_init( void )
 }
 
 /****************************************************************/
-/*			Ask for vibration no on side pl_no, unless a		*/
+/*			Ask for vibration kind on side plid, unless a	*/
 /*			lower one is running								*/
 /****************************************************************/
 #ifdef TARGET_DC
 /* The home game's: none in mode 7, in the training only the sides it is set to, in the network
    game only this console's pad, and no side whose packs are switched off. */
-void Vib_req( int pl_no, int no )
+void Vib_req( int plid, int kind )
 {
-	if( Sys->home_mode == HOME_REPLAY ) return ;
-	if( !pause_work.pause_flag ){
-		if( Sys->home_mode == HOME_TRAINING ){
-			if( !( pause_work.side & ( 1 << pl_no ) ) ){
-				if( training_work.dummy[2] != 4 ) return ;
+	if( Sys->cs_mode_flag == HOME_REPLAY ) return ;
+	if( !CS_Pause_Work.pause_flag ){
+		if( Sys->cs_mode_flag == HOME_TRAINING ){
+			if( !( CS_Pause_Work.player & ( 1 << plid ) ) ){
+				if( CS_Train_Work.dummy[2] != 4 ) return ;
 			}
 		}
 	}
-	if( Sys->home_mode == HOME_NETWORK ){
-		if( net_my_side != pl_no ) return ;
-		pl_no = 0 ;
+	if( Sys->cs_mode_flag == HOME_NETWORK ){
+		if( USER_PL_ID != plid ) return ;
+		plid = 0 ;
 	}
-	if( ( !vib_w[pl_no].cnt || vib_w[pl_no].no >= no ) && ( option_w.vib_bit & ( 1 << pl_no ) ) ){
-		vib_w[pl_no].cnt = -1 ;
-		vib_w[pl_no].no = no ;
+	if( ( !vib_w[plid].vib_timer || vib_w[plid].vib_kind >= kind ) && ( CS_Option_Work.purupuru & ( 1 << plid ) ) ){
+		vib_w[plid].vib_timer = -1 ;
+		vib_w[plid].vib_kind = kind ;
 	}
 }
 #else
-void Vib_req( int pl_no, int no )
+void Vib_req( int plid, int kind )
 {
-	if( !vib_w[pl_no].cnt || vib_w[pl_no].no >= no ){
-		vib_w[pl_no].cnt = -1 ;
-		vib_w[pl_no].no = no ;
+	if( !vib_w[plid].vib_timer || vib_w[plid].vib_kind >= kind ){
+		vib_w[plid].vib_timer = -1 ;
+		vib_w[plid].vib_kind = kind ;
 	}
 }
 #endif
@@ -94,7 +94,7 @@ void Vib_req( int pl_no, int no )
 /****************************************************************/
 /*			Stop every pack										*/
 /****************************************************************/
-void vib_stop( void )
+void Vib_stop( void )
 {
 	int i, j ;
 
@@ -102,8 +102,8 @@ void vib_stop( void )
 		for( j = 0 ; j < 2 ; j ++ ){
 			if( pdVibMxIsReady( vib_port[i][j] ) ) pdVibMxStop( vib_port[i][j] ) ;
 		}
-		vib_w[i].cnt = 0 ;
-		vib_w[i].no = 0 ;
+		vib_w[i].vib_timer = 0 ;
+		vib_w[i].vib_kind = 0 ;
 	}
 }
 
@@ -144,35 +144,35 @@ void vib_move( void )
 		else vib_ok[i] = 1 ;
 	}
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( vib_w[i].cnt < 0 ){
+		if( vib_w[i].vib_timer < 0 ){
 #ifdef TARGET_DC
-			if( ( Sys->task_no == 2 && !pl_work[i].cpu_flag ) || Sys->task_no == 3 || pause_work.pause_flag ){
+			if( ( Sys->r_no_0 == 2 && !player_work[i].pl_enemy_flag ) || Sys->r_no_0 == 3 || CS_Pause_Work.pause_flag ){
 #else
 #ifndef TARGET_US
 			/* no is still unset here */
-			vib_w[i].cnt = vib_tbl[no].time ;
+			vib_w[i].vib_timer = vib_tbl[no].time ;
 #endif
-			if( ( Sys->task_no == 2 && !pl_work[i].cpu_flag ) || Sys->task_no == 3 ){
+			if( ( Sys->r_no_0 == 2 && !player_work[i].pl_enemy_flag ) || Sys->r_no_0 == 3 ){
 #endif
 				for( j = 0 ; j < 2 ; j ++ ){
 					if( pdVibMxIsReady( vib_port[i][j] ) && vib_unit[i][j] && vib_ok[i] ){
-						no = vib_w[i].no ;
-						vib_w[i].cnt = vib_tbl[no].time ;
+						no = vib_w[i].vib_kind ;
+						vib_w[i].vib_timer = vib_tbl[no].time ;
 						pdVibMxStart( vib_port[i][j], &vib_tbl[no].param ) ;
 					}
 				}
 			}
 #ifdef CVS2_REV2
 			/* none started: forgotten */
-			if( vib_w[i].cnt < 0 ){
-				vib_w[i].cnt = 0 ;
-				vib_w[i].no = 0 ;
+			if( vib_w[i].vib_timer < 0 ){
+				vib_w[i].vib_timer = 0 ;
+				vib_w[i].vib_kind = 0 ;
 			}
 #endif
 		}
-		if( vib_w[i].cnt > 0 ){
-			vib_w[i].cnt -- ;
-			if( !vib_w[i].cnt ){
+		if( vib_w[i].vib_timer > 0 ){
+			vib_w[i].vib_timer -- ;
+			if( !vib_w[i].vib_timer ){
 				for( j = 0 ; j < 2 ; j ++ ){
 					if( pdVibMxIsReady( vib_port[i][j] ) ) pdVibMxStop( vib_port[i][j] ) ;
 				}

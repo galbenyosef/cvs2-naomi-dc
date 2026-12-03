@@ -1,5 +1,5 @@
 /* The opening's third part: its models, set up from tables, then each placed, moved along a path
-   or by its keys, and its texture scrolled, by keys timed to op_time. */
+   or by its keys, and its texture scrolled, by keys timed to ck_sec. */
 #include "system.h"
 #include "pl_work.h"
 #include "op.h"
@@ -13,19 +13,19 @@ static void ad_item20_03( PLAYER_WORK *w ) ;
 static void ad_item20_04( PLAYER_WORK *w ) ;
 
 /* the times of a model's path */
-#define TIME( w )	op2_time_tbl[( w )->sub_type]
+#define TIME( w )	op2_time_tbl[( w )->type0]
 /* a model's scroll keys */
-#define UV( w )	op2_uv_tbl[( w )->sub_type]
+#define UV( w )	op2_uv_tbl[( w )->type0]
 /* a model's place keys */
-#define PKEY( w )	op2_pkey_tbl[( w )->sub_no]
-/* a value at op_time between keys no - 1 and no of k */
+#define PKEY( w )	op2_pkey_tbl[( w )->id]
+/* a value at ck_sec between keys no - 1 and no of k */
 #define KEY_CALC( k, no, v )	( ( k )[( no ) - 1].v + ( ( k )[no].v - ( k )[( no ) - 1].v ) \
-	/ ( Float )( ( k )[no].time - ( k )[( no ) - 1].time ) * ( Float )( op_time - ( k )[( no ) - 1].time ) )
-/* a point of a model's path at op_time */
-#define PATH_CALC( w, v )	( op2_path_tbl[( w )->sub_no][( w )->routine_3 - 1].v \
-	+ ( op2_path_tbl[( w )->sub_no][( w )->routine_3].v - op2_path_tbl[( w )->sub_no][( w )->routine_3 - 1].v ) \
+	/ ( Float )( ( k )[no].time - ( k )[( no ) - 1].time ) * ( Float )( ck_sec - ( k )[( no ) - 1].time ) )
+/* a point of a model's path at ck_sec */
+#define PATH_CALC( w, v )	( op2_path_tbl[( w )->id][( w )->routine_3 - 1].v \
+	+ ( op2_path_tbl[( w )->id][( w )->routine_3].v - op2_path_tbl[( w )->id][( w )->routine_3 - 1].v ) \
 	/ ( Float )( TIME( w )[( w )->routine_3] - TIME( w )[( w )->routine_3 - 1] ) \
-	* ( Float )( op_time - TIME( w )[( w )->routine_3 - 1] ) )
+	* ( Float )( ck_sec - TIME( w )[( w )->routine_3 - 1] ) )
 
 /*==============================================================*/
 /*	The models of the third part's list 0, from a table			*/
@@ -66,15 +66,15 @@ void ad_demo_set20( void )
 
 	p = tbl ;
 	for( i = 0 ; i < 15 ; i ++ ){
-		if( ( w = Pull_work( 0, 0, 1 ) ) == 0 ) return ;
-		w->work_func = ad_item20 ;
-		/* a model's bytes: dir its model, type its routine, sub_type its keys, sub_no its path and picture keys */
+		if( ( w = Pull_work( NULL, 0, 1 ) ) == NULL ) return ;
+		w->jmp_addr = ad_item20 ;
+		/* a model's bytes: dir its model, type its routine, type0 its keys, id its path and picture keys */
 		w->dir = *p ++ ;
 		w->obj_no = w->dir ;
 		w->obj = scene_head->obj[w->dir] ;
 		w->type = *p ++ ;
-		w->sub_type = *p ++ ;
-		w->sub_no = *p ++ ;
+		w->type0 = *p ++ ;
+		w->id = *p ++ ;
 		w->pl_type = *p ++ ;
 		w->rate_x = *p ++ ;
 		w->rate_y = *p ++ ;
@@ -174,14 +174,14 @@ void ad_demo_set21( void )
 
 	p = tbl ;
 	for( i = 0 ; i < 78 ; i ++ ){
-		if( ( w = Pull_work( 0, 4, 1 ) ) == 0 ) return ;
-		w->work_func = ad_item20 ;
+		if( ( w = Pull_work( NULL, 4, 1 ) ) == NULL ) return ;
+		w->jmp_addr = ad_item20 ;
 		w->dir = *p ++ ;
 		w->obj_no = w->dir ;
 		w->obj = scene_head->obj[w->dir] ;
 		w->type = *p ++ ;
-		w->sub_type = *p ++ ;
-		w->sub_no = *p ++ ;
+		w->type0 = *p ++ ;
+		w->id = *p ++ ;
 		w->pl_type = *p ++ ;
 		w->rate_x = *p ++ ;
 		w->rate_y = *p ++ ;
@@ -194,7 +194,7 @@ void ad_demo_set21( void )
 /*==============================================================*/
 static void ad_item20( PLAYER_WORK *w )
 {
-	static void ( *op2_jmp[] )( PLAYER_WORK *w ) = {
+	static void ( *ad_item20_jmp[] )( PLAYER_WORK *w ) = {
 		ad_item20_00,
 		ad_item20_01,
 		ad_item20_02,
@@ -202,7 +202,7 @@ static void ad_item20( PLAYER_WORK *w )
 		ad_item20_04,
 	} ;
 
-	op2_jmp[w->type]( w ) ;
+	ad_item20_jmp[w->type]( w ) ;
 }
 
 /* the times of the models' paths' points */
@@ -1384,17 +1384,17 @@ static void ad_item20_00( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 #ifdef TARGET_DC
 		w->pos.x = 0.0f ;
 		w->pos.y = 0.0f ;
 		w->pos.z = -3500.0f ;
-		w->obj_flag |= OBJ_POS ;
+		w->draw_type |= OBJ_POS ;
 #endif
 		w->scale.x = 10.0f ;
 		w->scale.y = 10.0f ;
 		w->scale.z = 10.0f ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 #ifdef TARGET_DC
 		w->pos.x *= 10.0f ;
 		w->pos.y *= 10.0f ;
@@ -1414,15 +1414,15 @@ static void ad_item20_01( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0:
-		if( op_time >= TIME( w )[0] ){
-			w->pos = op2_path_tbl[w->sub_no][0] ;
-			w->obj_flag |= OBJ_POS ;
+		if( ck_sec >= TIME( w )[0] ){
+			w->pos = op2_path_tbl[w->id][0] ;
+			w->draw_type |= OBJ_POS ;
 			if( w->rate_x == 1 ){
 				w->rot.x = 90.0f ;
-				w->obj_flag |= OBJ_ROT_X ;
+				w->draw_type |= OBJ_ROT_X ;
 			} else if( w->rate_x == 2 ){
 				w->rot.x = -90.0f ;
-				w->obj_flag |= OBJ_ROT_X ;
+				w->draw_type |= OBJ_ROT_X ;
 			}
 			w->scale.x = 10.0f ;
 			w->scale.y = 10.0f ;
@@ -1430,16 +1430,16 @@ static void ad_item20_01( PLAYER_WORK *w )
 			w->pos.x *= 10.0f ;
 			w->pos.y *= 10.0f ;
 			w->pos.z *= 10.0f ;
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_SCALE ;
 			w->routine_0 ++ ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 		}
 		break ;
 	case 1:
-		if( op_time >= TIME( w )[w->routine_3] ){
+		if( ck_sec >= TIME( w )[w->routine_3] ){
 			w->routine_3 ++ ;
 			if( TIME( w )[w->routine_3] == OP_KEY_END ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
@@ -1461,25 +1461,25 @@ static void ad_item20_02( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0:
-		if( op_time >= TIME( w )[0] ){
-			w->pos = op2_path_tbl[w->sub_no][0] ;
+		if( ck_sec >= TIME( w )[0] ){
+			w->pos = op2_path_tbl[w->id][0] ;
 			w->routine_0 ++ ;
-			w->obj_flag |= OBJ_POS ;
-			w->disp_flag = 1 ;
+			w->draw_type |= OBJ_POS ;
+			w->in_screen = 1 ;
 			w->scale.x = 10.0f ;
 			w->scale.y = 10.0f ;
 			w->scale.z = 10.0f ;
 			w->pos.x *= 10.0f ;
 			w->pos.y *= 10.0f ;
 			w->pos.z *= 10.0f ;
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_SCALE ;
 		}
 		break ;
 	case 1:
-		if( op_time >= TIME( w )[w->routine_3] ){
+		if( ck_sec >= TIME( w )[w->routine_3] ){
 			w->routine_3 ++ ;
 			if( TIME( w )[w->routine_3] == OP_KEY_END ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
@@ -1495,27 +1495,27 @@ static void ad_item20_03( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0:
-		if( op_time >= UV( w )[0].time ){
-			w->pos = op2_pos_tbl[w->sub_type] ;
-			w->obj_flag |= OBJ_POS ;
+		if( ck_sec >= UV( w )[0].time ){
+			w->pos = op2_pos_tbl[w->type0] ;
+			w->draw_type |= OBJ_POS ;
 			if( w->rate_gx == 0 ){
 				w->scroll_u = UV( w )[0].x ;
 				w->scroll_v = UV( w )[0].y ;
-				w->obj_flag |= OBJ_UV_SCROLL ;
+				w->draw_type |= OBJ_UV_SCROLL ;
 			}
 			w->routine_0 ++ ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 		}
 		break ;
 	case 1:
-		if( op_time >= UV( w )[w->routine_3].time ){
+		if( ck_sec >= UV( w )[w->routine_3].time ){
 			if( w->rate_gx == 0 ){
 				w->scroll_u = UV( w )[w->routine_3].x ;
 				w->scroll_v = UV( w )[w->routine_3].y ;
 			}
 			w->routine_3 ++ ;
 			if( UV( w )[w->routine_3].time == OP_KEY_END ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
@@ -1541,27 +1541,27 @@ static void ad_item20_04( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0:
-		if( op_time >= UV( w )[0].time ){
+		if( ck_sec >= UV( w )[0].time ){
 			w->pos = PKEY( w )[0].val ;
-			w->obj_flag |= OBJ_POS ;
+			w->draw_type |= OBJ_POS ;
 			if( w->rate_gx == 0 ){
 				w->scroll_u = UV( w )[0].x ;
 				w->scroll_v = UV( w )[0].y ;
-				w->obj_flag |= OBJ_UV_SCROLL ;
+				w->draw_type |= OBJ_UV_SCROLL ;
 			}
 			w->routine_0 ++ ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 		}
 		break ;
 	case 1:
-		if( op_time >= UV( w )[w->routine_3].time ){
+		if( ck_sec >= UV( w )[w->routine_3].time ){
 			if( w->rate_gx == 0 ){
 				w->scroll_u = UV( w )[w->routine_3 - 1].x ;
 				w->scroll_v = UV( w )[w->routine_3 - 1].y ;
 			}
 			w->routine_3 ++ ;
 			if( UV( w )[w->routine_3].time == OP_KEY_END ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
@@ -1576,10 +1576,10 @@ static void ad_item20_04( PLAYER_WORK *w )
 				else if( w->scroll_v > UV( w )[w->routine_3 - 1].y ) w->scroll_v = UV( w )[w->routine_3 - 1].y ;
 			}
 		}
-		if( op_time >= PKEY( w )[w->routine_2].time ){
+		if( ck_sec >= PKEY( w )[w->routine_2].time ){
 			w->routine_2 ++ ;
 			if( PKEY( w )[w->routine_2].time == OP_KEY_END ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}

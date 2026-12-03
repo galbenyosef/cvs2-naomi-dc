@@ -21,7 +21,7 @@ WRAP(col_send, GZ_COL_SEND)
 WRAP(GameMainMove, GZ_GAME_MAIN)
 WRAP(all_work_move, GZ_ALL_WORK_MOVE)
 WRAP(pl_work_move, GZ_PL_WORK_MOVE)
-WRAP(scr_move, GZ_SCR_MOVE)
+WRAP(ScrollMainMove, GZ_SCR_MOVE)
 WRAP(stage_frame, GZ_STAGE_FRAME)
 WRAP(pl_hit_work_set, GZ_PL_HIT_WORK_SET)
 WRAP(bg_move, GZ_BG_MOVE)
@@ -40,10 +40,10 @@ void __wrap_fog_init(int no) {
     gamez_out();
 }
 
-void __real_key_repeat(void* sw);
-void __wrap_key_repeat(void* sw) {
+void __real_CS_key_repeat(void* sw);
+void __wrap_CS_key_repeat(void* sw) {
     gamez_in(GZ_KEY_REPEAT);
-    __real_key_repeat(sw);
+    __real_CS_key_repeat(sw);
     gamez_out();
 }
 
@@ -81,9 +81,9 @@ void __wrap_Work_move(unsigned char list) {
     gamez_out();
 }
 
-void __real_work_list_disp(unsigned char list);
-void __wrap_work_list_disp(unsigned char list) {
+void __real_Work_trans(unsigned char list);
+void __wrap_Work_trans(unsigned char list) {
     gamez_in(GZ_DISP_LIST + (list & (GZ_LISTS - 1)));
-    __real_work_list_disp(list);
+    __real_Work_trans(list);
     gamez_out();
 }

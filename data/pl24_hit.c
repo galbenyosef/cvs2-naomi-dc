@@ -1,5 +1,5 @@
 /* Maki (fighter 36): the boxes and attacks, PL24_HIT.BIN on the Dreamcast. PL_ADRS's
-   data_adrs points here, at its head (PL_DATA_HEAD).
+   bin_hit points here, at its head (PL_DATA_HEAD).
 
    pl24_frame_act_tbl  four bytes a frame picks by its act (FRAME_ACT)
    pl24_frame_box_tbl  the frames' boxes (FRAME_BOX), a row for each frame's hit: the numbers of

@@ -69,6 +69,9 @@ Library routines the port lacks are stubs that say so in the log (`port/tools/ge
 - `port/sdl/` is the PC front end (`start.c` picks the version from the data it finds), `port/ctr/` the 3DS's,
   `port/psp/` the PSP's and `port/mister/` the MiSTer's. `port/sys/` runs the game as a coroutine and makes a
   division by zero give 0, as SHC's code did.
+- `port/net/` is netplay (NETPLAY.md): rollback or delay-based sessions on GekkoNet between the PC, Linux and the
+  MiSTer, over the game's state saved each frame (`port/naomi/naomi_state.c`), and `port/relay/` the relay a
+  host may go through.
 
 ## PC (Windows, MSYS2 mingw32)
 
@@ -175,7 +178,7 @@ back to the game. Free play is the board's setting, not the test program's: F1's
 `cvs2.cfg` sets it, at once (the game reads `nlaGetCreditConf`'s answer as it goes). `unlock = all` (and F1's UNLOCK
 on the Dreamcast) opens the hidden fighters for each game (`match_conf_set`): on the arcade the four it never opens;
 on the Dreamcast both bosses and the two hidden stages, and the options' secrets through
-`OPTION_OPEN`, which leaves `option_w` as won. None of it reaches what the memory card saves.
+`OPTION_OPEN`, which leaves `CS_Option_Work` as won. None of it reaches what the memory card saves.
 
 Saves are kept beside the executable: the Dreamcast's memory card as `vmu_save_A1.bin` (a VMU's 128 KB flash
 image, as Flycast keeps it), the arcade's settings and book-keeping as `eeprom.bin` and `backup.bin` (the US
@@ -187,7 +190,9 @@ The PC build for Linux (a Steam Machine, or any x86-64 system with 32-bit librar
 release's is built in `tools/linux/Dockerfile`'s image (Debian bullseye's i386 gcc and SDL 3 built there) by
 `sh tools/linux/build.sh VERSION OUTDIR`, which writes `cvs2-linux-VERSION.tar.gz`: the Windows zip's files, with
 `CvS2-VERSION-i686.AppImage` for the executable. Run from an AppImage, the game keeps its data, `cvs2.cfg` and
-saves in the AppImage's folder. Elsewhere, with gcc's 32-bit libraries and an i686 SDL3:
+saves in the AppImage's folder. Beside it is `cvs2-relay`, the netplay relay as one static 64-bit file
+(`tools/linux/relay.sh VERSION OUTDIR`, which the release also attaches on its own). Elsewhere, with gcc's 32-bit
+libraries and an i686 SDL3:
 
     cmake -G Ninja -B build-linux -DCMAKE_C_FLAGS=-m32 -DCMAKE_PREFIX_PATH=SDL_PREFIX
     ninja -C build-linux

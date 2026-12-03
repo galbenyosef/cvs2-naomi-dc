@@ -145,6 +145,21 @@ MiSTer.ini's `spd_quirk` (1 to 3, for a board whose HDMI chip makes the OSD or t
 under `[MiSTer]` or `[CVS2 Pinedra]`; `games/cvs2/logs/wrapper.log` says `spd_quirk=N` when it's set. It's off
 unless you set it: 3 is safe without Direct Video and a scaler made for the MiSTer.
 
+## Netplay
+
+Two players over a LAN or the internet, against another MiSTer or a PC on the same release. F12, then the game's
+page:
+
+- **Host a game:** the game starts again and waits (UDP port 7000); the page shows your code to give the other player.
+- **Join on this network:** joins the first game hosted on your network.
+- **Join with a code:** the host's code, put together a character at a time.
+- **Mode** and **Input delay:** delay-based with 1 frame (the default) is best on a wired LAN; rollback suits the
+  internet.
+
+Both players start a new game with the host's game and settings, and no saves are read or written. The game comes
+back when the session ends. The settings are kept in `games/cvs2/netplay.txt`. Everything after the handshake is
+encrypted, and only someone with your code can join from the internet.
+
 ## The ARM's clock
 
 While the game runs, the Pinedra driver holds the DE10-Nano's ARM at 1000 MHz and puts back the clock it found when
@@ -161,3 +176,4 @@ OSD's System page and load another.
 
 The game's port is under the licence in `licenses/LICENSE.txt`. MiSTer_CVS2 is built from Main_MiSTer and is under
 the GNU AGPL 3.0; its source is in `licenses/MiSTer_CVS2`. Pinedra GPU is © its author and is not included.
+Netplay uses GekkoNet, zpp_bits and Monocypher, whose licences are beside it in `licenses`.

@@ -24,7 +24,7 @@ typedef struct CE_WORK {
 	Sint8	yes;		/* 00f: the save's choice, 1 yes; the copy tools' character */
 	Sint8	name[8];	/* 010: the edit's name */
 	Sint8	tool;		/* 018: the tool chosen, 8 leave */
-	Sint8	add_r;		/* 019: the brightness tool's step in red, -31 to 31 (ce_col_bright) */
+	Sint8	add_r;		/* 019: the brightness tool's step in red, -31 to 31 (omake_set04_sub) */
 	Sint8	add_g;		/* 01a: in green */
 	Sint8	add_b;		/* 01b: in blue */
 	Sint16	tool_mask;	/* 01c: the colours the tools change, a bit each; 0 all */
@@ -34,28 +34,28 @@ typedef struct CE_WORK {
 /* a piece of the edit's screen */
 typedef struct CE_OBJ {
 	Sint16	model;		/* 000: its model, -1 the end */
-	Sint8	no;		/* 002: which of its kind (sub_no) */
+	Sint8	no;		/* 002: which of its kind (id) */
 	Sint8	kind;		/* 003: its routine (type) */
 } CE_OBJ;
 
-extern int sw_decide_ck( Sint8 side ) ;	/* the side pressed its decide button */
-extern int sw_cancel_ck( Sint8 side ) ;	/* or its cancel button */
+extern int joy_ok_ck_each( Sint8 id ) ;	/* the side pressed its decide button */
+extern int joy_cancel_ck_each( Sint8 id ) ;	/* or its cancel button */
 extern int EasySelectMainMove( void ) ;	/* the home modes' select: 1 once a character is chosen */
-extern void home_menu_return( void ) ;
+extern void demo_exit_sub( void ) ;
 extern void sel_item00_set( void ) ;	/* the select's background */
-extern Sint8 name_char_next( int down, Sint8 c ) ;
+extern Sint8 SelCharcode( int down, Sint8 c ) ;
 extern void EditNameSlangCheck( Sint8 *code, Sint8 chr ) ;
 
 extern const Sint8 pl_name_code[PL_MAX][8] ;	/* and the names they start with */
-extern void name_char_decode( Uint8 c, char *str ) ;
+extern void no2codeOne( Uint8 c, char *str ) ;
 extern unsigned long strlen( const char *s ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
 extern void win_box_disp( NLVERTEX01 *vt ) ;	/* a box from corner vt[0] to vt[1], in vt[0]'s colour */
 extern void *memcpy( void *s1, const void *s2, unsigned long n ) ;
 
-void col_edit( void ) ;
+void ColorEditModeMain( void ) ;
 static void color_edit_mode_main( void ) ;
-static void ce_work_init( void ) ;
+static void cs_c_edit_00_sub( void ) ;
 static void cs_c_edit_00( void ) ;
 static void cs_c_edit_01( void ) ;
 static void cs_c_edit_02( void ) ;
@@ -75,37 +75,37 @@ static void ce_pcng_00( void ) ;
 static void ce_pcng_01( void ) ;
 static void ce_dcol( void ) ;
 static void ce_reset_work( void ) ;
-static void ce_card_save( void ) ;
-static void ce_card_load( void ) ;
+static void ce_save( void ) ;
+static void ce_load( void ) ;
 static void ce_ccng( void ) ;
 static void ce_exit( void ) ;
 static void cs_c_edit_plt_init( void ) ;
 static void cs_c_edit_plt_save( void ) ;
 static void cs_c_edit_plt_editinit( void ) ;
-static void ce_col_mark( void ) ;
+static void cs_c_edit_plt_kage( void ) ;
 static void cs_c_edit_plt_defcol( void ) ;
-static void ce_col_clear( void ) ;
+static void cs_c_edit_plt_makage( void ) ;
 static void cs_c_edit_plt_backup( void ) ;
 static void cs_c_edit_plt_undo( void ) ;
 static void ce_work_set( void ) ;
-static void ce_obj_main( PLAYER_WORK *w ) ;
+static void ce_work_move( PLAYER_WORK *w ) ;
 static void ce_work_mov00( PLAYER_WORK *w ) ;
 static void ce_work_mov01( PLAYER_WORK *w ) ;
-static void ce_obj_2( PLAYER_WORK *w ) ;
+static void ce_work_mov02( PLAYER_WORK *w ) ;
 static void ce_work_mov02_00( PLAYER_WORK *w ) ;
-static void ce_obj_2_1( PLAYER_WORK *w ) ;
+static void ce_work_mov02_01( PLAYER_WORK *w ) ;
 static void ce_work_mov03( PLAYER_WORK *w ) ;
 static void ce_work_mov03_00( PLAYER_WORK *w ) ;
-static void ce_obj_3_1( PLAYER_WORK *w ) ;
+static void ce_work_mov03_01( PLAYER_WORK *w ) ;
 static void ce_work_mov04( PLAYER_WORK *w ) ;
-static void ce_obj_4_0( PLAYER_WORK *w ) ;
-static void ce_obj_4_1( PLAYER_WORK *w ) ;
+static void ce_work_mov04_00( PLAYER_WORK *w ) ;
+static void ce_work_mov04_01( PLAYER_WORK *w ) ;
 static void ce_work_mov05( PLAYER_WORK *w ) ;
 static void ce_work_mov05_00( PLAYER_WORK *w ) ;
 static void ce_work_mov05_01( PLAYER_WORK *w ) ;
-static void ce_obj_6( PLAYER_WORK *w ) ;
-static void ce_obj_6_0( PLAYER_WORK *w ) ;
-static void ce_obj_6_1( PLAYER_WORK *w ) ;
+static void ce_work_mov06( PLAYER_WORK *w ) ;
+static void ce_work_mov06_00( PLAYER_WORK *w ) ;
+static void ce_work_mov06_01( PLAYER_WORK *w ) ;
 static void ce_work_mov07( PLAYER_WORK *w ) ;
 static void ce_work_mov08( PLAYER_WORK *w ) ;
 static void ce_work_mov08_00( PLAYER_WORK *w ) ;
@@ -121,27 +121,27 @@ static void ce_work_mov0b( PLAYER_WORK *w ) ;
 static void ce_work_mov0c( PLAYER_WORK *w ) ;
 static void ce_work_mov0d( PLAYER_WORK *w ) ;
 static void edit_player( PLAYER_WORK *w ) ;
-static Uint16 ce_col_gray( Uint16 c ) ;
-static Uint16 ce_col_neg( Uint16 c ) ;
-static void ce_name_init( void ) ;
-static void ce_name_back( void ) ;
-static void ce_name_keep( void ) ;
-static void ce_name_reset( void ) ;
-static void ce_name_disp( void ) ;
-static void ce_col_open( void ) ;
-static void ce_col_unopen( void ) ;
-static void ce_msg( Sint8 no, int yesno ) ;
-static void ce_yes_disp( Float y ) ;
-static void ce_box( Float x, Float y, Float z, Float w, Float h, Uint32 col ) ;
-static void ce_font_init( void ) ;
-static void ce_tool_start( void ) ;
+static Uint16 edit_sp_set_00( Uint16 c ) ;
+static Uint16 edit_sp_set_01( Uint16 c ) ;
+static void cs_c_edit_init_name( void ) ;
+static void cs_c_edit_loadinit_name( void ) ;
+static void cs_c_edit_save_name( void ) ;
+static void cs_c_edit_def_name( void ) ;
+static void cs_c_edit_draw_name( void ) ;
+static void set_col_flag( void ) ;
+static void ck_col_flag( void ) ;
+static void mes_window( Sint8 no, int yesno ) ;
+static void mes_yesno_put( Float y ) ;
+static void mes_window_sub( Float x, Float y, Float z, Float w, Float h, Uint32 col ) ;
+static void mes_window_ini( void ) ;
+static void omake_init( void ) ;
 static void omake_select( void ) ;
-static void ce_tool_end( void ) ;
-static void ce_tool_set( void ) ;
+static void omake_exit_set( void ) ;
+static void omake_menu_ini( void ) ;
 static void omake_set00ini( void ) ;
 static void omake_set05ini( void ) ;
 static void omake_setxxini( void ) ;
-static void ce_tool_run( void ) ;
+static void omake_set( void ) ;
 static void omake_set00( void ) ;
 static void omake_set01( void ) ;
 static void omake_set02( void ) ;
@@ -150,21 +150,21 @@ static void omake_set04( void ) ;
 static void omake_set05( void ) ;
 static void omake_setxx( void ) ;
 static void omake_set07( void ) ;
-static Uint16 ce_col_bright( Uint16 c ) ;
+static Uint16 omake_set04_sub( Uint16 c ) ;
 static void omakeram_set( void ) ;
 static void omake_window( void ) ;
-static void ce_tool_disp_sub( Sint8 no, Float y ) ;
-static void ce_tool_disp_0( Float y ) ;
+static void omake_sub_mess( Sint8 no, Float y ) ;
+static void omake_sub_mess00( Float y ) ;
 static void omake_sub_mess02( Float y ) ;
 static void omake_sub_mess04( Float y ) ;
 static void omake_sub_mess05( Float y ) ;
 static void ce_tool_disp_7( Float y ) ;
 
 
-static CE_WORK ce_w ;
-Sint8 unk_8C265854 ;	/* ReplayModeMain clears it as a replay is loaded */
+static CE_WORK color_edit_work ;
+Sint8 nt_f ;	/* ReplayModeMain clears it as a replay is loaded */
 
-static Uint8 ce_rgb_shift[] = { 10, 5, 0 } ;	/* where red, green and blue sit in a colour */
+static Uint8 shift_tbl[] = { 10, 5, 0 } ;	/* where red, green and blue sit in a colour */
 static VEC3 ce_pal_pos[16] = {	/* the line's 16 colours */
 	{ -32.0f, -20.1f, -112.0f }, { -22.6f, -20.1f, -112.0f }, { -15.5f, -20.1f, -112.0f },
 	{ -8.3f, -20.1f, -112.0f }, { -1.1f, -20.1f, -112.0f }, { 6.0f, -20.1f, -112.0f },
@@ -211,11 +211,11 @@ static CE_OBJ ce_obj_tbl[] = {	/* the pieces: their model, number and kind */
 /****************************************************************/
 /*			The colour edit, each frame							*/
 /****************************************************************/
-void col_edit( void )
+void ColorEditModeMain( void )
 {
-	if( !Sys->timer2 ){
-		Sys->timer2 ++ ;
-		ce_w.saved = 0 ;
+	if( !Sys->cnt_2 ){
+		Sys->cnt_2 ++ ;
+		color_edit_work.saved = 0 ;
 	} else color_edit_mode_main() ;
 }
 
@@ -228,58 +228,58 @@ static void color_edit_mode_main( void )
 
 	int disp ;
 
-	col_edit_jmp[Sys->routine_1]() ;
-	if( Sys->routine_1 != 0 ){
+	col_edit_jmp[Sys->r_no_4]() ;
+	if( Sys->r_no_4 != 0 ){
 		Work_move( 5 ) ;
-		disp = ce_w.card_on ;
+		disp = color_edit_work.card_on ;
 		if( disp == 1 ){
 			Work_move( 3 ) ;
-			SysTransSet( scene_disp_c ) ;
+			GameTransSet( scene_disp_c ) ;
 		} else if( !disp ){
-			ce_name_disp() ;
-			SysTransSet( scene_disp_e ) ;
+			cs_c_edit_draw_name() ;
+			GameTransSet( scene_disp_e ) ;
 		}
 	}
 }
 
 /* the work set up for the character chosen */
-static void ce_work_init( void )
+static void cs_c_edit_00_sub( void )
 {
-	ce_w.x = 0 ;
-	ce_w.y = 1 ;
-	ce_w.item = 2 ;
-	ce_w.cursor = 0 ;
-	ce_w.pal_no = 1 ;
-	ce_w.pl_color = 0 ;
-	ce_w.rgb = 0 ;
-	ce_w.rgb_mode = 0 ;
-	ce_w.copy_no = 0 ;
-	ce_w.flag = 0 ;
-	ce_w.opened = 0 ;
-	ce_w.card_on = 0 ;
-	ce_w.yes = 0 ;
+	color_edit_work.x = 0 ;
+	color_edit_work.y = 1 ;
+	color_edit_work.item = 2 ;
+	color_edit_work.cursor = 0 ;
+	color_edit_work.pal_no = 1 ;
+	color_edit_work.pl_color = 0 ;
+	color_edit_work.rgb = 0 ;
+	color_edit_work.rgb_mode = 0 ;
+	color_edit_work.copy_no = 0 ;
+	color_edit_work.flag = 0 ;
+	color_edit_work.opened = 0 ;
+	color_edit_work.card_on = 0 ;
+	color_edit_work.yes = 0 ;
 	cs_c_edit_plt_init() ;
-	ce_name_init() ;
-	ce_w.tool = 0 ;
-	ce_w.tool_mask = 0 ;
-	if( pl_work[ce_w.side].pl_color <= 7 ) ce_w.pl_color = pl_work[ce_w.side].pl_color ;
+	cs_c_edit_init_name() ;
+	color_edit_work.tool = 0 ;
+	color_edit_work.tool_mask = 0 ;
+	if( player_work[color_edit_work.side].pl_color <= 7 ) color_edit_work.pl_color = player_work[color_edit_work.side].pl_color ;
 }
 
 /* once loaded, the scene set up */
 static void cs_c_edit_00( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->routine_1 ++ ;
-	Sys->routine_2 = 0 ;
-	Sys->routine_3 = 0 ;
-	Sys->timer0 = 0 ;
-	Sys->timer1 = 0 ;
+	Sys->r_no_4 ++ ;
+	Sys->r_no_5 = 0 ;
+	Sys->r_no_6 = 0 ;
+	Sys->cnt_0 = 0 ;
+	Sys->cnt_1 = 0 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
 	load_init() ;
-	cam_init( 0 ) ;
-	back_color_set( 0 ) ;
+	camera_init( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 0 ) ;
 	light_set( 0 ) ;
 	scene_file_set( SCENE_COL_EDIT ) ;
@@ -290,23 +290,23 @@ static void cs_c_edit_00( void )
 static void cs_c_edit_01( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->routine_1 ++ ;
-	Sys->timer0 = 32 ;
-	ce_font_init() ;
-	ce_work_init() ;
+	Sys->r_no_4 ++ ;
+	Sys->cnt_0 = 32 ;
+	mes_window_ini() ;
+	cs_c_edit_00_sub() ;
 	sel_item00_set() ;
 	ce_work_set() ;
-	ce_col_mark() ;
-	ce_col_clear() ;
-	fade_set( -1, Sys->timer0, 0 ) ;
+	cs_c_edit_plt_kage() ;
+	cs_c_edit_plt_makage() ;
+	screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_IN ) ;
 }
 
 /* the fade in */
 static void cs_c_edit_02( void )
 {
-	if( -- Sys->timer0 <= 0 ){
-		Sys->routine_1 ++ ;
-		Sys->timer0 = 0 ;
+	if( -- Sys->cnt_0 <= 0 ){
+		Sys->r_no_4 ++ ;
+		Sys->cnt_0 = 0 ;
 	}
 }
 
@@ -314,79 +314,79 @@ static void cs_c_edit_02( void )
 static void cs_c_edit_03( void )
 {
 	static void ( *ce_edit_jmp[] )( void ) = {
-		ce_menu, ce_name, ce_pcng, ce_dcol, ce_card_save, ce_card_load, ce_ccng, ce_exit,
+		ce_menu, ce_name, ce_pcng, ce_dcol, ce_save, ce_load, ce_ccng, ce_exit,
 	} ;
 
-	ce_edit_jmp[Sys->routine_2]() ;
+	ce_edit_jmp[Sys->r_no_5]() ;
 }
 
 /* the save's message shown, then the fade out */
 static void cs_c_edit_04( void )
 {
-	if( ce_w.saved ){
-		ce_msg( 3, 0 ) ;
-		switch( Sys->routine_3 ){
+	if( color_edit_work.saved ){
+		mes_window( 3, 0 ) ;
+		switch( Sys->r_no_6 ){
 		case 0:
-			Sys->routine_3 ++ ;
-			Sys->timer0 = 120 ;
+			Sys->r_no_6 ++ ;
+			Sys->cnt_0 = 120 ;
 			return ;
 		case 1:
-			if( sw_decide_ck( ce_w.side ) || sw_cancel_ck( ce_w.side ) ) Sys->timer0 = 1 ;
-			if( -- Sys->timer0 > 0 ) return ;
-			Sys->routine_3 = 0 ;
+			if( joy_ok_ck_each( color_edit_work.side ) || joy_cancel_ck_each( color_edit_work.side ) ) Sys->cnt_0 = 1 ;
+			if( -- Sys->cnt_0 > 0 ) return ;
+			Sys->r_no_6 = 0 ;
 			break ;
 		}
 	}
-	Sys->routine_1 ++ ;
-	Sys->timer0 = 32 ;
-	fade_set( -1, Sys->timer0, 1 ) ;
+	Sys->r_no_4 ++ ;
+	Sys->cnt_0 = 32 ;
+	screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_OUT ) ;
 }
 
 /* once faded out, back to the mode menu */
 static void cs_c_edit_05( void )
 {
-	if( ce_w.saved ) ce_msg( 3, 0 ) ;
-	if( fade_cnt() ) return ;
+	if( color_edit_work.saved ) mes_window( 3, 0 ) ;
+	if( screen_fade_ck() ) return ;
 	Work_chain_init( 5 ) ;
-	Sys->task_step = 0 ;
-	Sys->timer2 = 0 ;
-	Sys->routine_1 = 0 ;
-	Sys->routine_2 = 0 ;
-	Sys->routine_3 = 0 ;
-	Sys->timer0 = 0 ;
-	Sys->timer1 = 0 ;
-	home_menu_return() ;
+	Sys->r_no_1 = 0 ;
+	Sys->cnt_2 = 0 ;
+	Sys->r_no_4 = 0 ;
+	Sys->r_no_5 = 0 ;
+	Sys->r_no_6 = 0 ;
+	Sys->cnt_0 = 0 ;
+	Sys->cnt_1 = 0 ;
+	demo_exit_sub() ;
 }
 
 /* the fade out, to choose again */
 static void cs_c_edit_06( void )
 {
-	Sys->routine_1 ++ ;
-	Sys->timer0 = 32 ;
-	fade_set( -1, Sys->timer0, 1 ) ;
+	Sys->r_no_4 ++ ;
+	Sys->cnt_0 = 32 ;
+	screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_OUT ) ;
 }
 
 /* once faded out, back to the select */
 static void cs_c_edit_07( void )
 {
-	if( fade_cnt() ) return ;
+	if( screen_fade_ck() ) return ;
 	Work_chain_init( 5 ) ;
-	Sys->routine_1 = 0 ;
-	Sys->routine_2 = 0 ;
-	Sys->routine_3 = 0 ;
-	Sys->timer0 = 0 ;
-	Sys->timer1 = 0 ;
+	Sys->r_no_4 = 0 ;
+	Sys->r_no_5 = 0 ;
+	Sys->r_no_6 = 0 ;
+	Sys->cnt_0 = 0 ;
+	Sys->cnt_1 = 0 ;
 }
 
 /* the select, then the side that chose and its character */
 static void cs_c_edit_xx( void )
 {
 	if( !EasySelectMainMove() ) return ;
-	Sys->routine_1 ++ ;
-	if( Sys->pause_side & 1 ) ce_w.side = 0 ;
-	else if( Sys->pause_side & 2 ) ce_w.side = 1 ;
-	Sys->pic_no = pl_work[ce_w.side].pl_type ;
-	edit_no = ce_w.pl_type = pl_work[ce_w.side].pl_type ;
+	Sys->r_no_4 ++ ;
+	if( Sys->cs_player_flag & 1 ) color_edit_work.side = 0 ;
+	else if( Sys->cs_player_flag & 2 ) color_edit_work.side = 1 ;
+	Sys->pic_no = player_work[color_edit_work.side].pl_type ;
+	mc_id = color_edit_work.pl_type = player_work[color_edit_work.side].pl_type ;
 }
 
 /* the menu: the cursor moved over its grid, a choice made, or leave */
@@ -397,24 +397,24 @@ static void ce_menu( void )
 	Uint16 sw ;
 	Sint8 old ;
 
-	sw = menu_sw() ;
+	sw = op_swdata() ;
 	if( !sw ) return ;
-	old = ce_menu_tbl[ce_w.y][ce_w.x] ;
-	if( sw & KEY_LEFT ) ce_w.x = ( ce_w.x + ce_menu_w[ce_w.y] - 1 ) % ce_menu_w[ce_w.y] ;
-	else if( sw & KEY_RIGHT ) ce_w.x = ( ce_w.x + 1 ) % ce_menu_w[ce_w.y] ;
-	if( sw & KEY_UP ) ce_w.y = ( ce_w.y + 3 ) % 4 ;
-	else if( sw & KEY_DOWN ) ce_w.y = ( ce_w.y + 1 ) % 4 ;
-	ce_w.item = ce_menu_tbl[ce_w.y][ce_w.x] ;
-	if( ce_w.item != old ) menu_se_cursor( 0 ) ;
-	if( sw_cancel_ck( ce_w.side ) ){
-		ce_w.x = 0 ;
-		ce_w.y = 3 ;
-		ce_w.item = ce_menu_tbl[ce_w.y][ce_w.x] ;
-		if( old != ce_w.item ) menu_se_cancel( 0 ) ;
-	} else if( sw_decide_ck( ce_w.side ) ){
-		menu_se_decide( 0 ) ;
-		ce_w.yes = 0 ;
-		Sys->routine_2 = ce_w.item ;
+	old = ce_menu_tbl[color_edit_work.y][color_edit_work.x] ;
+	if( sw & KEY_LEFT ) color_edit_work.x = ( color_edit_work.x + ce_menu_w[color_edit_work.y] - 1 ) % ce_menu_w[color_edit_work.y] ;
+	else if( sw & KEY_RIGHT ) color_edit_work.x = ( color_edit_work.x + 1 ) % ce_menu_w[color_edit_work.y] ;
+	if( sw & KEY_UP ) color_edit_work.y = ( color_edit_work.y + 3 ) % 4 ;
+	else if( sw & KEY_DOWN ) color_edit_work.y = ( color_edit_work.y + 1 ) % 4 ;
+	color_edit_work.item = ce_menu_tbl[color_edit_work.y][color_edit_work.x] ;
+	if( color_edit_work.item != old ) cs_snd_cur( 0 ) ;
+	if( joy_cancel_ck_each( color_edit_work.side ) ){
+		color_edit_work.x = 0 ;
+		color_edit_work.y = 3 ;
+		color_edit_work.item = ce_menu_tbl[color_edit_work.y][color_edit_work.x] ;
+		if( old != color_edit_work.item ) cs_snd_can( 0 ) ;
+	} else if( joy_ok_ck_each( color_edit_work.side ) ){
+		cs_snd_ok( 0 ) ;
+		color_edit_work.yes = 0 ;
+		Sys->r_no_5 = color_edit_work.item ;
 	}
 }
 
@@ -423,28 +423,28 @@ static void ce_name( void )
 {
 	Uint16 sw ;
 
-	sw = menu_sw() ;
-	switch( Sys->routine_3 ){
+	sw = op_swdata() ;
+	switch( Sys->r_no_6 ){
 	case 0:
-		ce_name_keep() ;
-		Sys->routine_3 ++ ;
+		cs_c_edit_save_name() ;
+		Sys->r_no_6 ++ ;
 	case 1:
-		if( sw_cancel_ck( ce_w.side ) ){
-			menu_se_cancel( 0 ) ;
-			ce_name_back() ;
-			Sys->routine_2 = 0 ;
-			Sys->routine_3 = 0 ;
-		} else if( sw_decide_ck( ce_w.side ) ){
-			menu_se_decide( 0 ) ;
-			ce_w.flag |= 2 ;
-			EditNameSlangCheck( ce_w.name, ce_w.pl_type ) ;
-			Sys->routine_2 = 0 ;
-			Sys->routine_3 = 0 ;
+		if( joy_cancel_ck_each( color_edit_work.side ) ){
+			cs_snd_can( 0 ) ;
+			cs_c_edit_loadinit_name() ;
+			Sys->r_no_5 = 0 ;
+			Sys->r_no_6 = 0 ;
+		} else if( joy_ok_ck_each( color_edit_work.side ) ){
+			cs_snd_ok( 0 ) ;
+			color_edit_work.flag |= 2 ;
+			EditNameSlangCheck( color_edit_work.name, color_edit_work.pl_type ) ;
+			Sys->r_no_5 = 0 ;
+			Sys->r_no_6 = 0 ;
 			return ;
 		} else if( sw & KEY_LP ){
-			menu_se_decide( 0 ) ;
-			Sys->routine_3 ++ ;
-			ce_w.yes = 0 ;
+			cs_snd_ok( 0 ) ;
+			Sys->r_no_6 ++ ;
+			color_edit_work.yes = 0 ;
 		} else {
 			ce_name_00() ;
 			ce_name_02() ;
@@ -462,23 +462,23 @@ static void ce_name_00( void )
 	Uint16 sw ;
 	Sint8 c ;
 
-	sw = menu_sw() ;
+	sw = op_swdata() ;
 	if( sw & KEY_LEFT ){
-		menu_se_cursor( 0 ) ;
-		ce_w.cursor = ( ce_w.cursor + 7 ) % 8 ;
+		cs_snd_cur( 0 ) ;
+		color_edit_work.cursor = ( color_edit_work.cursor + 7 ) % 8 ;
 	} else if( sw & KEY_RIGHT ){
-		menu_se_cursor( 0 ) ;
-		ce_w.cursor = ( ce_w.cursor + 1 ) % 8 ;
+		cs_snd_cur( 0 ) ;
+		color_edit_work.cursor = ( color_edit_work.cursor + 1 ) % 8 ;
 	}
-	c = ce_w.name[ce_w.cursor] ;
+	c = color_edit_work.name[color_edit_work.cursor] ;
 	if( sw == KEY_UP ){
-		menu_se_chg( 0 ) ;
-		c = name_char_next( 1, c ) ;
+		cs_snd_cur2( 0 ) ;
+		c = SelCharcode( 1, c ) ;
 	} else if( sw == KEY_DOWN ){
-		menu_se_chg( 0 ) ;
-		c = name_char_next( 0, c ) ;
+		cs_snd_cur2( 0 ) ;
+		c = SelCharcode( 0, c ) ;
 	}
-	ce_w.name[ce_w.cursor] = c ;
+	color_edit_work.name[color_edit_work.cursor] = c ;
 }
 
 /* the question on leaving: the name saved or not */
@@ -487,24 +487,24 @@ static void ce_name_01( void )
 	Uint16 sw ;
 	Sint8 old ;
 
-	ce_msg( 2, 1 ) ;
-	sw = menu_sw() & ( KEY_LEFT | KEY_RIGHT ) ;
-	old = ce_w.yes ;
-	if( ( sw & KEY_LEFT ) == KEY_LEFT ) ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-	else if( ( sw & KEY_RIGHT ) == KEY_RIGHT ) ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-	if( old != ce_w.yes ) menu_se_chg( 0 ) ;
-	if( sw_cancel_ck( ce_w.side ) ){
-		Sys->routine_3 -- ;
-		menu_se_cancel( 0 ) ;
+	mes_window( 2, 1 ) ;
+	sw = op_swdata() & ( KEY_LEFT | KEY_RIGHT ) ;
+	old = color_edit_work.yes ;
+	if( ( sw & KEY_LEFT ) == KEY_LEFT ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+	else if( ( sw & KEY_RIGHT ) == KEY_RIGHT ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+	if( old != color_edit_work.yes ) cs_snd_cur2( 0 ) ;
+	if( joy_cancel_ck_each( color_edit_work.side ) ){
+		Sys->r_no_6 -- ;
+		cs_snd_can( 0 ) ;
 		return ;
 	}
-	if( sw_decide_ck( ce_w.side ) ){
-		Sys->routine_3 -- ;
-		menu_se_decide( 0 ) ;
-		if( ce_w.yes ){
-			ce_w.flag |= 2 ;
-			ce_name_reset() ;
-			ce_name_keep() ;
+	if( joy_ok_ck_each( color_edit_work.side ) ){
+		Sys->r_no_6 -- ;
+		cs_snd_ok( 0 ) ;
+		if( color_edit_work.yes ){
+			color_edit_work.flag |= 2 ;
+			cs_c_edit_def_name() ;
+			cs_c_edit_save_name() ;
 		}
 	}
 }
@@ -515,15 +515,15 @@ static void ce_name_02( void )
 	Uint16 sw ;
 	Sint8 c ;
 
-	sw = menu_sw() & KEY_MP ;
+	sw = op_swdata() & KEY_MP ;
 	if( sw ){
-		menu_se_chg( 0 ) ;
-		c = ce_w.name[ce_w.cursor] ;
+		cs_snd_cur2( 0 ) ;
+		c = color_edit_work.name[color_edit_work.cursor] ;
 		if( c >= 65 ) c = 0 ;
 		else if( c >= 33 ) c = 65 ;
 		else if( c >= 16 ) c = 33 ;
 		else c = 16 ;
-		ce_w.name[ce_w.cursor] = c ;
+		color_edit_work.name[color_edit_work.cursor] = c ;
 	}
 }
 
@@ -532,7 +532,7 @@ static void ce_pcng( void )
 {
 	static void ( *ce_col_jmp[] )( void ) = { ce_pcng_00, ce_pcng_01, omake_select } ;
 
-	ce_col_jmp[Sys->routine_3]() ;
+	ce_col_jmp[Sys->r_no_6]() ;
 }
 
 /* a colour of the line chosen, copied onto another, or its parts edited */
@@ -542,52 +542,52 @@ static void ce_pcng_00( void )
 	int old ;
 	int no ;
 
-	sw = menu_sw() ;
+	sw = op_swdata() ;
 	if( !sw ) return ;
-	if( sw_cancel_ck( ce_w.side ) ){
-		menu_se_cancel( 0 ) ;
-		Sys->routine_2 = 0 ;
-		Sys->routine_3 = 0 ;
-		ce_w.rgb_mode = 0 ;
-		ce_w.copy_no = 0 ;
+	if( joy_cancel_ck_each( color_edit_work.side ) ){
+		cs_snd_can( 0 ) ;
+		Sys->r_no_5 = 0 ;
+		Sys->r_no_6 = 0 ;
+		color_edit_work.rgb_mode = 0 ;
+		color_edit_work.copy_no = 0 ;
 		return ;
 	}
-	if( sw_decide_ck( ce_w.side ) ){
+	if( joy_ok_ck_each( color_edit_work.side ) ){
 		cs_c_edit_plt_backup() ;
-		menu_se_decide( 0 ) ;
-		Sys->routine_3 ++ ;
-		ce_w.copy_no = 0 ;
+		cs_snd_ok( 0 ) ;
+		Sys->r_no_6 ++ ;
+		color_edit_work.copy_no = 0 ;
 	}
 	if( sw & KEY_START ){
-		menu_se_decide( 0 ) ;
-		Sys->routine_3 = 2 ;
+		cs_snd_ok( 0 ) ;
+		Sys->r_no_6 = 2 ;
 		cs_c_edit_plt_backup() ;
-		ce_tool_start() ;
+		omake_init() ;
 		return ;
 	}
-	old = ce_w.pal_no ;
-	no = ce_w.pal_no - 1 ;
+	old = color_edit_work.pal_no ;
+	no = color_edit_work.pal_no - 1 ;
 	if( sw & KEY_LEFT ) no = ( no + 14 ) % 15 ;
 	else if( sw & KEY_RIGHT ) no = ( no + 1 ) % 15 ;
-	ce_w.pal_no = no + 1 ;
-	if( ce_w.pal_no != old ){
-		menu_se_chg( 0 ) ;
-		ce_col_mark() ;
+	color_edit_work.pal_no = no + 1 ;
+	if( color_edit_work.pal_no != old ){
+		cs_snd_cur2( 0 ) ;
+		cs_c_edit_plt_kage() ;
 	}
 	if( sw & KEY_MP ){
-		no = ce_w.copy_no ;
-		if( no == ce_w.pal_no ){
-			menu_se_cancel( 0 ) ;
-			ce_w.copy_no = 0 ;
+		no = color_edit_work.copy_no ;
+		if( no == color_edit_work.pal_no ){
+			cs_snd_can( 0 ) ;
+			color_edit_work.copy_no = 0 ;
 		} else if( no ){
-			menu_se_decide( 0 ) ;
-			col_work[0].trans_flag = 1 ;
-			col_work[0].col[ce_w.pal_no] = col_work[0].col[ce_w.copy_no] ;
-			ce_w.flag |= 1 ;
+			cs_snd_ok( 0 ) ;
+			ColorRam[0].trans_flag = 1 ;
+			ColorRam[0].col[color_edit_work.pal_no] = ColorRam[0].col[color_edit_work.copy_no] ;
+			color_edit_work.flag |= 1 ;
 		}
 	} else if( sw & KEY_LP ){
-		menu_se_decide( 0 ) ;
-		ce_w.copy_no = ce_w.pal_no ;
+		cs_snd_ok( 0 ) ;
+		color_edit_work.copy_no = color_edit_work.pal_no ;
 	}
 }
 
@@ -601,69 +601,69 @@ static void ce_pcng_01( void )
 	Uint16 v ;
 	int i ;
 
-	if( sw_work[Sys->pause_side - 1].now & ( KEY_LP | KEY_MP ) ) ce_w.rgb_mode = 2 ;
-	else ce_w.rgb_mode = 1 ;
-	sw = menu_sw() ;
+	if( Psw[Sys->cs_player_flag - 1].new & ( KEY_LP | KEY_MP ) ) color_edit_work.rgb_mode = 2 ;
+	else color_edit_work.rgb_mode = 1 ;
+	sw = op_swdata() ;
 	if( !sw ) return ;
-	if( sw_cancel_ck( ce_w.side ) ){
+	if( joy_cancel_ck_each( color_edit_work.side ) ){
 		cs_c_edit_plt_undo() ;
-		menu_se_cancel( 0 ) ;
-		Sys->routine_3 = 0 ;
-		ce_w.rgb_mode = 0 ;
+		cs_snd_can( 0 ) ;
+		Sys->r_no_6 = 0 ;
+		color_edit_work.rgb_mode = 0 ;
 		return ;
 	}
-	if( sw_decide_ck( ce_w.side ) ){
+	if( joy_ok_ck_each( color_edit_work.side ) ){
 		cs_c_edit_plt_backup() ;
-		menu_se_decide( 0 ) ;
-		Sys->routine_3 = 0 ;
-		ce_w.flag |= 1 ;
-		ce_w.rgb_mode = 0 ;
+		cs_snd_ok( 0 ) ;
+		Sys->r_no_6 = 0 ;
+		color_edit_work.flag |= 1 ;
+		color_edit_work.rgb_mode = 0 ;
 		return ;
 	}
 	if( sw & KEY_LEFT ){
-		menu_se_cursor( 0 ) ;
-		ce_w.rgb = ( ce_w.rgb + 2 ) % 3 ;
+		cs_snd_cur( 0 ) ;
+		color_edit_work.rgb = ( color_edit_work.rgb + 2 ) % 3 ;
 		return ;
 	} else if( sw & KEY_RIGHT ){
-		menu_se_cursor( 0 ) ;
-		ce_w.rgb = ( ce_w.rgb + 1 ) % 3 ;
+		cs_snd_cur( 0 ) ;
+		color_edit_work.rgb = ( color_edit_work.rgb + 1 ) % 3 ;
 	} else {
-		pal = col_work[0].col ;
-		col = &pal[ce_w.pal_no] ;
+		pal = ColorRam[0].col ;
+		col = &pal[color_edit_work.pal_no] ;
 		c = *col ;
 		if( sw & KEY_UP ){
-			v = *col >> ce_rgb_shift[ce_w.rgb] & 31 ;
+			v = *col >> shift_tbl[color_edit_work.rgb] & 31 ;
 			if( v < 31 ){
-				c = v << ce_rgb_shift[ce_w.rgb] ^ *col ;
+				c = v << shift_tbl[color_edit_work.rgb] ^ *col ;
 				v ++ ;
-				c |= v << ce_rgb_shift[ce_w.rgb] ;
+				c |= v << shift_tbl[color_edit_work.rgb] ;
 			}
 		} else if( sw & KEY_DOWN ){
-			v = *col >> ce_rgb_shift[ce_w.rgb] & 31 ;
+			v = *col >> shift_tbl[color_edit_work.rgb] & 31 ;
 			if( v > 0 ){
-				c = v << ce_rgb_shift[ce_w.rgb] ^ *col ;
+				c = v << shift_tbl[color_edit_work.rgb] ^ *col ;
 				v -- ;
-				c |= v << ce_rgb_shift[ce_w.rgb] ;
+				c |= v << shift_tbl[color_edit_work.rgb] ;
 			}
 		} else if( sw & KEY_MP ){
 			c = 0x8000 ;
 			for( i = 0 ; i < 3 ; i ++ ){
-				v = *col >> ce_rgb_shift[i] & 31 ;
+				v = *col >> shift_tbl[i] & 31 ;
 				if( v < 31 ) v ++ ;
-				c |= v << ce_rgb_shift[i] ;
+				c |= v << shift_tbl[i] ;
 			}
 		} else if( sw & KEY_LP ){
 			c = 0x8000 ;
 			for( i = 0 ; i < 3 ; i ++ ){
-				v = *col >> ce_rgb_shift[i] & 31 ;
+				v = *col >> shift_tbl[i] & 31 ;
 				if( v > 0 ) v -- ;
-				c |= v << ce_rgb_shift[i] ;
+				c |= v << shift_tbl[i] ;
 			}
 		}
 		if( *col != c ){
-			menu_se_chg( 0 ) ;
-			col_work[0].trans_flag = 1 ;
-			pal[ce_w.pal_no] = c ;
+			cs_snd_cur2( 0 ) ;
+			ColorRam[0].trans_flag = 1 ;
+			pal[color_edit_work.pal_no] = c ;
 		}
 	}
 }
@@ -674,62 +674,62 @@ static void ce_dcol( void )
 	Uint16 sw ;
 	Sint16 old ;
 
-	switch( Sys->routine_3 ){
+	switch( Sys->r_no_6 ){
 	case 0:
-		Sys->routine_3 ++ ;
+		Sys->r_no_6 ++ ;
 		cs_c_edit_plt_backup() ;
 		cs_c_edit_plt_defcol() ;
 	case 1:
-		sw = menu_sw() ;
+		sw = op_swdata() ;
 		if( !sw ) break ;
-		old = ce_w.pl_color ;
-		if( sw & KEY_LEFT ) ce_w.pl_color = ( ce_w.pl_color + 7 ) % 8 ;
-		else if( sw & KEY_RIGHT ) ce_w.pl_color = ( ce_w.pl_color + 1 ) % 8 ;
-		if( old != ce_w.pl_color ){
-			menu_se_chg( 0 ) ;
+		old = color_edit_work.pl_color ;
+		if( sw & KEY_LEFT ) color_edit_work.pl_color = ( color_edit_work.pl_color + 7 ) % 8 ;
+		else if( sw & KEY_RIGHT ) color_edit_work.pl_color = ( color_edit_work.pl_color + 1 ) % 8 ;
+		if( old != color_edit_work.pl_color ){
+			cs_snd_cur2( 0 ) ;
 			cs_c_edit_plt_defcol() ;
 		}
-		if( sw_cancel_ck( ce_w.side ) ){
-			menu_se_cancel( 0 ) ;
+		if( joy_cancel_ck_each( color_edit_work.side ) ){
+			cs_snd_can( 0 ) ;
 			cs_c_edit_plt_undo() ;
-			Sys->routine_3 = 0 ;
-			Sys->routine_2 = 0 ;
+			Sys->r_no_6 = 0 ;
+			Sys->r_no_5 = 0 ;
 			return ;
-		} else if( sw_decide_ck( ce_w.side ) ){
-			menu_se_decide( 0 ) ;
-			if( ce_w.flag & 1 ){
-				Sys->routine_3 ++ ;
-				ce_w.yes = 0 ;
+		} else if( joy_ok_ck_each( color_edit_work.side ) ){
+			cs_snd_ok( 0 ) ;
+			if( color_edit_work.flag & 1 ){
+				Sys->r_no_6 ++ ;
+				color_edit_work.yes = 0 ;
 			} else {
-				Sys->routine_3 = 0 ;
-				Sys->routine_2 = 0 ;
-				pl_work[ce_w.side].pl_color = ce_w.pl_color ;
+				Sys->r_no_6 = 0 ;
+				Sys->r_no_5 = 0 ;
+				player_work[color_edit_work.side].pl_color = color_edit_work.pl_color ;
 				cs_c_edit_plt_init() ;
 			}
 		}
 		break ;
 	case 2:
-		ce_msg( 4, 1 ) ;
-		sw = menu_sw() ;
-		old = ce_w.yes ;
+		mes_window( 4, 1 ) ;
+		sw = op_swdata() ;
+		old = color_edit_work.yes ;
 		if( !sw ) return ;
-		if( sw & KEY_LEFT ) ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-		else if( sw & KEY_RIGHT ) ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-		if( old != ce_w.yes ) menu_se_chg( 0 ) ;
-		if( sw_cancel_ck( ce_w.side ) ){
-			menu_se_cancel( 0 ) ;
-			Sys->routine_3 -- ;
-		} else if( sw_decide_ck( ce_w.side ) ){
-			menu_se_decide( 0 ) ;
-			if( ce_w.yes == 0 ){
-				Sys->routine_3 -- ;
+		if( sw & KEY_LEFT ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+		else if( sw & KEY_RIGHT ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+		if( old != color_edit_work.yes ) cs_snd_cur2( 0 ) ;
+		if( joy_cancel_ck_each( color_edit_work.side ) ){
+			cs_snd_can( 0 ) ;
+			Sys->r_no_6 -- ;
+		} else if( joy_ok_ck_each( color_edit_work.side ) ){
+			cs_snd_ok( 0 ) ;
+			if( color_edit_work.yes == 0 ){
+				Sys->r_no_6 -- ;
 				return ;
 			}
 			else {
-				ce_w.flag |= 1 ;
-				Sys->routine_3 = 0 ;
-				Sys->routine_2 = 0 ;
-				pl_work[ce_w.side].pl_color = ce_w.pl_color ;
+				color_edit_work.flag |= 1 ;
+				Sys->r_no_6 = 0 ;
+				Sys->r_no_5 = 0 ;
+				player_work[color_edit_work.side].pl_color = color_edit_work.pl_color ;
 				cs_c_edit_plt_init() ;
 			}
 		}
@@ -745,89 +745,89 @@ static void ce_reset_work( void )
 	scene_file_set( SCENE_COL_EDIT ) ;
 	scene_file_set( SCENE_COMMON ) ;
 	cs_c_edit_plt_editinit() ;
-	ce_name_back() ;
+	cs_c_edit_loadinit_name() ;
 	sel_item00_set() ;
 	ce_work_set() ;
-	ce_col_mark() ;
-	ce_col_clear() ;
+	cs_c_edit_plt_kage() ;
+	cs_c_edit_plt_makage() ;
 }
 
 /* the edits saved to the memory card */
-static void ce_card_save( void )
+static void ce_save( void )
 {
-	switch( Sys->routine_3 ){
+	switch( Sys->r_no_6 ){
 	case 0:
-		Sys->routine_3 ++ ;
-		ce_name_keep() ;
+		Sys->r_no_6 ++ ;
+		cs_c_edit_save_name() ;
 		cs_c_edit_plt_save() ;
 		memory_card_move_init() ;
-		Sys->timer0 = 32 ;
-		fade_set( -1, Sys->timer0, 1 ) ;
+		Sys->cnt_0 = 32 ;
+		screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_OUT ) ;
 		break ;
 	case 1:
-		if( !fade_cnt() ){
-			Sys->routine_3 ++ ;
-			ce_w.card_on = 1 ;
-			ce_col_open() ;
+		if( !screen_fade_ck() ){
+			Sys->r_no_6 ++ ;
+			color_edit_work.card_on = 1 ;
+			set_col_flag() ;
 		}
 		break ;
 	case 2:
 		if( memory_card_move( CARD_COL | CARD_SAVE ) ){
-			Sys->routine_3 ++ ;
-			Sys->timer0 = 32 ;
+			Sys->r_no_6 ++ ;
+			Sys->cnt_0 = 32 ;
 			ce_reset_work() ;
-			ce_w.card_on = 0 ;
-			if( card_w.result > 0 ){
-				ce_w.opened = 0 ;
-				ce_w.flag = 0 ;
-				ce_w.saved = 1 ;
-			} else ce_col_unopen() ;
-			fade_set( -1, Sys->timer0, 0 ) ;
+			color_edit_work.card_on = 0 ;
+			if( mc_w.result > 0 ){
+				color_edit_work.opened = 0 ;
+				color_edit_work.flag = 0 ;
+				color_edit_work.saved = 1 ;
+			} else ck_col_flag() ;
+			screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_IN ) ;
 		}
 		break ;
 	default:
-		if( !fade_cnt() ){
-			Sys->routine_3 = 0 ;
-			Sys->routine_2 = 0 ;
-			ce_font_init() ;
+		if( !screen_fade_ck() ){
+			Sys->r_no_6 = 0 ;
+			Sys->r_no_5 = 0 ;
+			mes_window_ini() ;
 		}
 		break ;
 	}
 }
 
 /* the edits loaded from the memory card */
-static void ce_card_load( void )
+static void ce_load( void )
 {
-	switch( Sys->routine_3 ){
+	switch( Sys->r_no_6 ){
 	case 0:
-		Sys->routine_3 ++ ;
+		Sys->r_no_6 ++ ;
 		memory_card_move_init() ;
-		ce_name_keep() ;
+		cs_c_edit_save_name() ;
 		cs_c_edit_plt_save() ;
-		Sys->timer0 = 32 ;
-		fade_set( -1, Sys->timer0, 1 ) ;
+		Sys->cnt_0 = 32 ;
+		screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_OUT ) ;
 		break ;
 	case 1:
-		if( !fade_cnt() ){
-			Sys->routine_3 ++ ;
-			ce_w.card_on = 1 ;
+		if( !screen_fade_ck() ){
+			Sys->r_no_6 ++ ;
+			color_edit_work.card_on = 1 ;
 		}
 		break ;
 	case 2:
 		if( memory_card_move( CARD_COL | CARD_LOAD ) ){
-			Sys->routine_3 ++ ;
-			ce_w.card_on = 0 ;
-			if( card_w.result > 0 ) ce_w.flag = 0 ;
-			Sys->timer0 = 32 ;
+			Sys->r_no_6 ++ ;
+			color_edit_work.card_on = 0 ;
+			if( mc_w.result > 0 ) color_edit_work.flag = 0 ;
+			Sys->cnt_0 = 32 ;
 			ce_reset_work() ;
-			fade_set( -1, Sys->timer0, 0 ) ;
+			screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_IN ) ;
 		}
 		break ;
 	default:
-		if( !fade_cnt() ){
-			Sys->routine_3 = 0 ;
-			Sys->routine_2 = 0 ;
-			ce_font_init() ;
+		if( !screen_fade_ck() ){
+			Sys->r_no_6 = 0 ;
+			Sys->r_no_5 = 0 ;
+			mes_window_ini() ;
 		}
 		break ;
 	}
@@ -838,24 +838,24 @@ static void ce_ccng( void )
 {
 	Uint16 sw ;
 
-	if( ce_w.flag == 0 ) Sys->routine_1 = 7 ;
+	if( color_edit_work.flag == 0 ) Sys->r_no_4 = 7 ;
 	else {
-		ce_msg( 0, 1 ) ;
-		sw = menu_sw() ;
+		mes_window( 0, 1 ) ;
+		sw = op_swdata() ;
 		if( !sw ) return ;
 		if( ( sw & KEY_LEFT ) == KEY_LEFT || ( sw & KEY_RIGHT ) == KEY_RIGHT ){
-			ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-			menu_se_chg( 0 ) ;
-		} else if( sw_decide_ck( ce_w.side ) ){
-			menu_se_decide( 0 ) ;
-			if( ce_w.yes == 1 ){
-				Sys->routine_1 = 7 ;
+			color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+			cs_snd_cur2( 0 ) ;
+		} else if( joy_ok_ck_each( color_edit_work.side ) ){
+			cs_snd_ok( 0 ) ;
+			if( color_edit_work.yes == 1 ){
+				Sys->r_no_4 = 7 ;
 				return ;
 			}
-			Sys->routine_2 = 0 ;
-		} else if( sw_cancel_ck( ce_w.side ) ){
-			menu_se_cancel( 0 ) ;
-			Sys->routine_2 = 0 ;
+			Sys->r_no_5 = 0 ;
+		} else if( joy_cancel_ck_each( color_edit_work.side ) ){
+			cs_snd_can( 0 ) ;
+			Sys->r_no_5 = 0 ;
 		}
 	}
 }
@@ -866,31 +866,31 @@ static void ce_exit( void )
 	Uint16 sw ;
 	Sint8 old ;
 
-	if( ce_w.flag == 0 ){
-		Sys->routine_1 ++ ;
-		Sys->routine_2 = 0 ;
-		Sys->routine_3 = 0 ;
+	if( color_edit_work.flag == 0 ){
+		Sys->r_no_4 ++ ;
+		Sys->r_no_5 = 0 ;
+		Sys->r_no_6 = 0 ;
 	} else {
-		sw = menu_sw() ;
-		ce_msg( 1, 1 ) ;
+		sw = op_swdata() ;
+		mes_window( 1, 1 ) ;
 		if( !sw ) return ;
-		old = ce_w.yes ;
-		if( ( sw & KEY_LEFT ) == KEY_LEFT ) ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-		else if( ( sw & KEY_RIGHT ) == KEY_RIGHT ) ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-		if( old != ce_w.yes ){
-			menu_se_chg( 0 ) ;
+		old = color_edit_work.yes ;
+		if( ( sw & KEY_LEFT ) == KEY_LEFT ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+		else if( ( sw & KEY_RIGHT ) == KEY_RIGHT ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+		if( old != color_edit_work.yes ){
+			cs_snd_cur2( 0 ) ;
 			return ;
 		}
-		if( sw_cancel_ck( ce_w.side ) ){
-			menu_se_cancel( 0 ) ;
-			Sys->routine_2 = 0 ;
-		} else if( sw_decide_ck( ce_w.side ) ){
-			menu_se_decide( 0 ) ;
-			if( ce_w.yes == 1 ){
-				Sys->routine_1 ++ ;
-				Sys->routine_2 = 0 ;
-				Sys->routine_3 = 0 ;
-			} else Sys->routine_2 = 0 ;
+		if( joy_cancel_ck_each( color_edit_work.side ) ){
+			cs_snd_can( 0 ) ;
+			Sys->r_no_5 = 0 ;
+		} else if( joy_ok_ck_each( color_edit_work.side ) ){
+			cs_snd_ok( 0 ) ;
+			if( color_edit_work.yes == 1 ){
+				Sys->r_no_4 ++ ;
+				Sys->r_no_5 = 0 ;
+				Sys->r_no_6 = 0 ;
+			} else Sys->r_no_5 = 0 ;
 		}
 	}
 }
@@ -904,17 +904,17 @@ static void cs_c_edit_plt_init( void )
 	Uint16 *c ;
 	Sint8 i ;
 
-	c = col_work[0].col ;
-	col_work[0].trans_flag = 1 ;
-	type = pl_work[ce_w.side].pl_type ;
-	col = pl_work[ce_w.side].pl_color ;
+	c = ColorRam[0].col ;
+	ColorRam[0].trans_flag = 1 ;
+	type = player_work[color_edit_work.side].pl_type ;
+	col = player_work[color_edit_work.side].pl_color ;
 	if( col <= 7 ){
 		top = ( Sint32 * )RAM_ADRS( 0x0cbac000 ) ;
 		cpsprpltset( ( Uint8 * )top + top[0], 0, 2 ) ;
 		cpsprpltset( ( Uint8 * )top + top[0] + col * 64, 0, 1 ) ;
-	} else memcpy( c, col_edit_pal[type], 32 ) ;
-	for( i = 1 ; i < sizeof( col_work[0].col ) / sizeof( Uint16 ) ; i ++ ) c[i] |= 0x8000 ;
-	ce_col_mark() ;
+	} else memcpy( c, EditColor[type], 32 ) ;
+	for( i = 1 ; i < sizeof( ColorRam[0].col ) / sizeof( Uint16 ) ; i ++ ) c[i] |= 0x8000 ;
+	cs_c_edit_plt_kage() ;
 	cs_c_edit_plt_backup() ;
 }
 
@@ -924,10 +924,10 @@ static void cs_c_edit_plt_save( void )
 	Uint16 *c ;
 	Sint8 type ;
 
-	type = pl_work[ce_w.side].pl_type ;
-	c = col_work[0].col ;
-	memcpy( col_work[5].col, col_edit_pal[type], sizeof( col_work[5].col ) ) ;
-	memcpy( col_edit_pal[type], c, sizeof( col_edit_pal[type] ) ) ;
+	type = player_work[color_edit_work.side].pl_type ;
+	c = ColorRam[0].col ;
+	memcpy( ColorRam[5].col, EditColor[type], sizeof( ColorRam[5].col ) ) ;
+	memcpy( EditColor[type], c, sizeof( EditColor[type] ) ) ;
 	cs_c_edit_plt_backup() ;
 }
 
@@ -940,28 +940,28 @@ static void cs_c_edit_plt_editinit( void )
 	Uint16 *c ;
 	Sint8 i ;
 
-	type = pl_work[ce_w.side].pl_type ;
-	c = col_work[0].col ;
-	col_work[0].trans_flag = 1 ;
-	col = pl_work[ce_w.side].pl_color ;
+	type = player_work[color_edit_work.side].pl_type ;
+	c = ColorRam[0].col ;
+	ColorRam[0].trans_flag = 1 ;
+	col = player_work[color_edit_work.side].pl_color ;
 	top = ( Sint32 * )RAM_ADRS( 0x0cbac000 ) ;
 	cpsprpltset( ( Uint8 * )top + top[0], 0, 2 ) ;
 	cpsprpltset( ( Uint8 * )top + top[0] + col * 64, 0, 1 ) ;
-	memcpy( c, col_edit_pal[type], 32 ) ;
-	for( i = 1 ; i < sizeof( col_work[0].col ) / sizeof( Uint16 ) ; i ++ ) c[i] |= 0x8000 ;
+	memcpy( c, EditColor[type], 32 ) ;
+	for( i = 1 ; i < sizeof( ColorRam[0].col ) / sizeof( Uint16 ) ; i ++ ) c[i] |= 0x8000 ;
 	cs_c_edit_plt_backup() ;
 }
 
 /* the mark on the colour chosen, in line 2 */
-static void ce_col_mark( void )
+static void cs_c_edit_plt_kage( void )
 {
 	Uint16 *col ;
 	int i ;
 
-	col = col_work[2].col ;
-	col_work[2].trans_flag = 1 ;
+	col = ColorRam[2].col ;
+	ColorRam[2].trans_flag = 1 ;
 	for( i = 1 ; i < 16 ; i ++ ){
-		if( ce_w.pal_no == i ) col[i] = 0xffff ;
+		if( color_edit_work.pal_no == i ) col[i] = 0xffff ;
 		else col[i] = 0x8000 ;
 	}
 }
@@ -974,22 +974,22 @@ static void cs_c_edit_plt_defcol( void )
 	Sint8 col ;
 	Uint16 c ;
 
-	c = col_work[0].col[0] ;
-	col_work[0].trans_flag = 1 ;
-	type = pl_work[ce_w.side].pl_type ;
-	col = ce_w.pl_color ;
+	c = ColorRam[0].col[0] ;
+	ColorRam[0].trans_flag = 1 ;
+	type = player_work[color_edit_work.side].pl_type ;
+	col = color_edit_work.pl_color ;
 	top = ( Sint32 * )RAM_ADRS( 0x0cbac000 ) ;
 	cpsprpltset( ( Uint8 * )top + top[0] + col * 64, 0, 1 ) ;
 }
 
 /* line 3 cleared */
-static void ce_col_clear( void )
+static void cs_c_edit_plt_makage( void )
 {
 	Uint16 *col ;
 	int i ;
 
-	col = col_work[3].col ;
-	col_work[3].trans_flag = 1 ;
+	col = ColorRam[3].col ;
+	ColorRam[3].trans_flag = 1 ;
 	for( i = 1 ; i < 16 ; i ++ ) col[i] = 0x8000 ;
 }
 
@@ -998,8 +998,8 @@ static void cs_c_edit_plt_backup( void )
 {
 	Uint16 *dst, *src ;
 
-	src = col_work[0].col ;
-	dst = col_work[4].col ;
+	src = ColorRam[0].col ;
+	dst = ColorRam[4].col ;
 	memcpy( dst, src, 32 ) ;
 }
 
@@ -1008,9 +1008,9 @@ static void cs_c_edit_plt_undo( void )
 {
 	Uint16 *dst, *src ;
 
-	dst = col_work[0].col ;
-	src = col_work[4].col ;
-	col_work[0].trans_flag = 1 ;
+	dst = ColorRam[0].col ;
+	src = ColorRam[4].col ;
+	ColorRam[0].trans_flag = 1 ;
 	memcpy( dst, src, 32 ) ;
 }
 
@@ -1024,30 +1024,30 @@ static void ce_work_set( void )
 	for( i = 0 ; ; i ++ ){
 		p = &ce_obj_tbl[i] ;
 		if( p->model < 0 ) break ;
-		if( !( w = Pull_work( 0, 5, 0 ) ) ) return ;
-		w->work_func = ce_obj_main ;
-		w->sub_no = p->no ;
+		if( !( w = Pull_work( NULL, 5, 0 ) ) ) return ;
+		w->jmp_addr = ce_work_move ;
+		w->id = p->no ;
 		w->type = p->kind ;
 		w->rate_x = p->model ;
 		w->obj_no = p->model ;
 		w->obj = scene_head->obj[p->model] ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	}
-	if( !( w = Pull_work( 0, 5, 1 ) ) ) return ;
-	w->work_func = edit_player ;
-	w->type = pl_work[ce_w.side].pl_type ;
+	if( !( w = Pull_work( NULL, 5, 1 ) ) ) return ;
+	w->jmp_addr = edit_player ;
+	w->type = player_work[color_edit_work.side].pl_type ;
 }
 
 /* a piece run by its kind */
-static void ce_obj_main( PLAYER_WORK *w )
+static void ce_work_move( PLAYER_WORK *w )
 {
 	static void ( *ce_obj_jmp[] )( PLAYER_WORK *w ) = {
-		ce_work_mov00, ce_work_mov01, ce_obj_2, ce_work_mov03, ce_work_mov04, ce_work_mov05, ce_obj_6,
+		ce_work_mov00, ce_work_mov01, ce_work_mov02, ce_work_mov03, ce_work_mov04, ce_work_mov05, ce_work_mov06,
 		ce_work_mov07, ce_work_mov08, ce_work_mov09, ce_work_mov0a, ce_work_mov0b, ce_work_mov0c,
 		ce_work_mov0d,
 	} ;
 
-	/* a model's bytes: type its routine (ce_obj_jmp); sub_no and sub_type the colour or slider it shows */
+	/* a model's bytes: type its routine (ce_obj_jmp); id and type0 the colour or slider it shows */
 	ce_obj_jmp[w->type]( w ) ;
 }
 
@@ -1064,20 +1064,20 @@ static void ce_work_mov01( PLAYER_WORK *w )
 	Uint16 g ;
 	Uint16 b ;
 
-	w->obj_flag = OBJ_FADE ;
-	col = col_work[0].col ;
-	r = col[w->sub_no] >> ce_rgb_shift[0] & 31 ;
-	g = col[w->sub_no] >> ce_rgb_shift[1] & 31 ;
-	b = col[w->sub_no] >> ce_rgb_shift[2] & 31 ;
+	w->draw_type = OBJ_FADE ;
+	col = ColorRam[0].col ;
+	r = col[w->id] >> shift_tbl[0] & 31 ;
+	g = col[w->id] >> shift_tbl[1] & 31 ;
+	b = col[w->id] >> shift_tbl[2] & 31 ;
 	w->col.r = r * ( 1.0f / 31.0f ) ;
 	w->col.g = g * ( 1.0f / 31.0f ) ;
 	w->col.b = b * ( 1.0f / 31.0f ) ;
 }
 
 /* a digit of a part of the colour chosen, run by its step */
-static void ce_obj_2( PLAYER_WORK *w )
+static void ce_work_mov02( PLAYER_WORK *w )
 {
-	static void ( *ce_obj_2_jmp[] )( PLAYER_WORK *w ) = { ce_work_mov02_00, ce_obj_2_1 } ;
+	static void ( *ce_obj_2_jmp[] )( PLAYER_WORK *w ) = { ce_work_mov02_00, ce_work_mov02_01 } ;
 
 	ce_obj_2_jmp[w->routine_0]( w ) ;
 }
@@ -1090,33 +1090,33 @@ static void ce_work_mov02_00( PLAYER_WORK *w )
 	Sint16 n ;
 
 	w->routine_0 ++ ;
-	w->obj_flag = OBJ_POS | OBJ_FADE ;
-	w->pos = ce_num_pos[w->sub_no] ;
-	w->sub_type = w->sub_no / 2 ;
+	w->draw_type = OBJ_POS | OBJ_FADE ;
+	w->pos = ce_num_pos[w->id] ;
+	w->type0 = w->id / 2 ;
 	w->col.r = w->col.g = w->col.b = 0.5f ;
-	col = col_work[0].col ;
-	v = col[ce_w.pal_no] >> ce_rgb_shift[w->sub_type] & 31 ;
-	if( !( w->sub_no % 2 ) ) n = v / 10 ;
+	col = ColorRam[0].col ;
+	v = col[color_edit_work.pal_no] >> shift_tbl[w->type0] & 31 ;
+	if( !( w->id % 2 ) ) n = v / 10 ;
 	else n = v % 10 ;
 	w->obj_no = w->rate_x + n ;
 	w->obj = scene_head->obj[( Sint16 )( w->rate_x + n )] ;	/* the model's number, as obj_no holds it */
 }
 
 /* the digit, lit while the parts are edited */
-static void ce_obj_2_1( PLAYER_WORK *w )
+static void ce_work_mov02_01( PLAYER_WORK *w )
 {
 	Uint16 *col ;
 	Uint16 v ;
 	Sint16 n ;
 
-	if( Sys->routine_2 != 2 ){
+	if( Sys->r_no_5 != 2 ){
 		w->col.r = w->col.g = w->col.b = 0.5f ;
 		return ;
 	}
 	w->col.r = w->col.g = w->col.b = 1.0f ;
-	col = col_work[0].col ;
-	v = col[ce_w.pal_no] >> ce_rgb_shift[w->sub_type] & 31 ;
-	if( !( w->sub_no % 2 ) ) n = v / 10 ;
+	col = ColorRam[0].col ;
+	v = col[color_edit_work.pal_no] >> shift_tbl[w->type0] & 31 ;
+	if( !( w->id % 2 ) ) n = v / 10 ;
 	else n = v % 10 ;
 	w->obj_no = w->rate_x + n ;
 	w->obj = scene_head->obj[( Sint16 )( w->rate_x + n )] ;	/* the model's number, as obj_no holds it */
@@ -1125,10 +1125,10 @@ static void ce_obj_2_1( PLAYER_WORK *w )
 /* a choice of the menu: its name, or the frame round it */
 static void ce_work_mov03( PLAYER_WORK *w )
 {
-	static void ( *ce_obj_3_jmp[] )( PLAYER_WORK *w ) = { ce_work_mov03_00, ce_obj_3_1 } ;
+	static void ( *ce_obj_3_jmp[] )( PLAYER_WORK *w ) = { ce_work_mov03_00, ce_work_mov03_01 } ;
 	int i ;
 
-	i = w->sub_no / 16 ;
+	i = w->id / 16 ;
 	ce_obj_3_jmp[i]( w ) ;
 }
 
@@ -1137,35 +1137,35 @@ static void ce_work_mov03_00( PLAYER_WORK *w )
 {
 	int no ;
 
-	no = w->sub_no % 16 ;
+	no = w->id % 16 ;
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_POS | OBJ_FADE ;
+		w->draw_type |= OBJ_POS | OBJ_FADE ;
 		w->pos = ce_sub_pos[1] ;
 	case 1:
-		w->col.r = w->col.g = w->col.b = ce_w.item == no ? 1.0f : 0.5f ;
+		w->col.r = w->col.g = w->col.b = color_edit_work.item == no ? 1.0f : 0.5f ;
 		break ;
 	}
 }
 
 /* the frame: it pulses under the cursor, and blinks while its choice runs */
-static void ce_obj_3_1( PLAYER_WORK *w )
+static void ce_work_mov03_01( PLAYER_WORK *w )
 {
 	NLCOLOR col = { 1.0f, 1.0f, 0.19f, 0.0f } ;
 	int no ;
 
-	no = w->sub_no % 16 ;
+	no = w->id % 16 ;
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
+		w->draw_type |= OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
 		w->col = col ;
 		w->pos = ce_sub_pos[2] ;
 		w->timer0 = 16 ;
 		w->acc.x = 1.0f / -w->timer0 ;
 	case 1:
-		if( Sys->routine_2 == no ){
+		if( Sys->r_no_5 == no ){
 			w->routine_0 ++ ;
 			w->col.a = 1.0f ;
 			w->timer0 = 16 ;
@@ -1178,20 +1178,20 @@ static void ce_obj_3_1( PLAYER_WORK *w )
 			w->acc.x = -w->acc.x * 1.0f ;
 		}
 		w->col.a = w->col.a + w->acc.x ;
-		if( ce_w.item != no ) w->disp_flag = 0 ;
-		else w->disp_flag = 1 ;
+		if( color_edit_work.item != no ) w->in_screen = 0 ;
+		else w->in_screen = 1 ;
 		break ;
 	case 2:
 		if( -- w->timer1 <= 0 ){
 			w->routine_0 ++ ;
-			w->disp_flag = 1 ;
-		} else if( Sys->routine_2 != no ){
+			w->in_screen = 1 ;
+		} else if( Sys->r_no_5 != no ){
 			w->routine_0 -- ;
-			w->disp_flag = 1 ;
-		} else w->disp_flag = w->timer1 / 2 % 2 ;
+			w->in_screen = 1 ;
+		} else w->in_screen = w->timer1 / 2 % 2 ;
 		break ;
 	case 3:
-		if( Sys->routine_2 != no ) w->routine_0 = 1 ;
+		if( Sys->r_no_5 != no ) w->routine_0 = 1 ;
 		break ;
 	}
 }
@@ -1199,31 +1199,31 @@ static void ce_obj_3_1( PLAYER_WORK *w )
 /* a bar of a part of the colour chosen, run by its step */
 static void ce_work_mov04( PLAYER_WORK *w )
 {
-	static void ( *ce_obj_4_jmp[] )( PLAYER_WORK *w ) = { ce_obj_4_0, ce_obj_4_1 } ;
+	static void ( *ce_obj_4_jmp[] )( PLAYER_WORK *w ) = { ce_work_mov04_00, ce_work_mov04_01 } ;
 
 	ce_obj_4_jmp[w->routine_0]( w ) ;
 }
 
 /* set up, then as below */
-static void ce_obj_4_0( PLAYER_WORK *w )
+static void ce_work_mov04_00( PLAYER_WORK *w )
 {
 	w->routine_0 ++ ;
-	w->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
-	w->pos = ce_rgb_pos[w->sub_no] ;
+	w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_FADE ;
+	w->pos = ce_rgb_pos[w->id] ;
 	w->scale = ce_bar_tbl[0] ;
-	ce_obj_4_1( w ) ;
+	ce_work_mov04_01( w ) ;
 }
 
 /* the bar as long as its part, lit while it is edited */
-static void ce_obj_4_1( PLAYER_WORK *w )
+static void ce_work_mov04_01( PLAYER_WORK *w )
 {
 	Uint16 *col ;
 	Uint16 v ;
 
-	if( ce_w.rgb_mode == 1 && w->sub_no == ce_w.rgb || ce_w.rgb_mode == 2 ) w->col.r = w->col.g = w->col.b = 1.0f ;
+	if( color_edit_work.rgb_mode == 1 && w->id == color_edit_work.rgb || color_edit_work.rgb_mode == 2 ) w->col.r = w->col.g = w->col.b = 1.0f ;
 	else w->col.r = w->col.g = w->col.b = 0.5f ;
-	col = col_work[0].col ;
-	v = col[ce_w.pal_no] >> ce_rgb_shift[w->sub_no] & 31 ;
+	col = ColorRam[0].col ;
+	v = col[color_edit_work.pal_no] >> shift_tbl[w->id] & 31 ;
 	w->scale.y = ce_bar_tbl[1].y * v ;
 }
 
@@ -1239,38 +1239,38 @@ static void ce_work_mov05( PLAYER_WORK *w )
 static void ce_work_mov05_00( PLAYER_WORK *w )
 {
 	w->routine_0 ++ ;
-	w->obj_flag = OBJ_FADE ;
+	w->draw_type = OBJ_FADE ;
 	w->col.r = w->col.g = w->col.b = 0.5f ;
 }
 
 /* lit while the part is edited */
 static void ce_work_mov05_01( PLAYER_WORK *w )
 {
-	if( !ce_w.rgb_mode ){
+	if( !color_edit_work.rgb_mode ){
 		w->col.r = w->col.g = w->col.b = 0.5f ;
 		return ;
 	}
-	if( ce_w.rgb_mode == 1 && w->sub_no == ce_w.rgb || ce_w.rgb_mode == 2 ) w->col.r = w->col.g = w->col.b = 1.0f ;
+	if( color_edit_work.rgb_mode == 1 && w->id == color_edit_work.rgb || color_edit_work.rgb_mode == 2 ) w->col.r = w->col.g = w->col.b = 1.0f ;
 	else w->col.r = w->col.g = w->col.b = 0.5f ;
 }
 
 /* the cursor on the line's colours, and the mark on the one copied, run by its step */
-static void ce_obj_6( PLAYER_WORK *w )
+static void ce_work_mov06( PLAYER_WORK *w )
 {
-	static void ( *ce_obj_6_jmp[] )( PLAYER_WORK *w ) = { ce_obj_6_0, ce_obj_6_1 } ;
+	static void ( *ce_obj_6_jmp[] )( PLAYER_WORK *w ) = { ce_work_mov06_00, ce_work_mov06_01 } ;
 
 	ce_obj_6_jmp[w->routine_0]( w ) ;
 }
 
 /* set up */
-static void ce_obj_6_0( PLAYER_WORK *w )
+static void ce_work_mov06_00( PLAYER_WORK *w )
 {
 	w->routine_0 ++ ;
-	w->obj_flag = OBJ_POS ;
-	w->pos = ce_pal_pos[ce_w.pal_no] ;
-	w->disp_flag = 0 ;
-	if( w->sub_no ){
-		w->obj_flag |= OBJ_FADE ;
+	w->draw_type = OBJ_POS ;
+	w->pos = ce_pal_pos[color_edit_work.pal_no] ;
+	w->in_screen = 0 ;
+	if( w->id ){
+		w->draw_type |= OBJ_FADE ;
 		w->col.r = 0.0f ;
 		w->col.g = 0.0f ;
 		w->col.b = 1.0f ;
@@ -1278,36 +1278,36 @@ static void ce_obj_6_0( PLAYER_WORK *w )
 }
 
 /* shown while the colours are chosen: the cursor on the one chosen, the mark blinking on the one copied */
-static void ce_obj_6_1( PLAYER_WORK *w )
+static void ce_work_mov06_01( PLAYER_WORK *w )
 {
 	Float c ;
 
-	if( Sys->routine_2 != 2 ){
-		w->disp_flag = 0 ;
+	if( Sys->r_no_5 != 2 ){
+		w->in_screen = 0 ;
 		return ;
 	}
-	if( !w->sub_no ){
-		w->disp_flag = 1 ;
-		w->pos = ce_pal_pos[ce_w.pal_no] ;
-	} else if( ce_w.copy_no ){
-		w->pos = ce_pal_pos[ce_w.copy_no] ;
+	if( !w->id ){
+		w->in_screen = 1 ;
+		w->pos = ce_pal_pos[color_edit_work.pal_no] ;
+	} else if( color_edit_work.copy_no ){
+		w->pos = ce_pal_pos[color_edit_work.copy_no] ;
 		w->pos.z -= 0.2f ;
 		w->timer0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		c = w->timer0 / 30 % 2 ? 0.8f : 0.5f ;
 		w->col.r = c ;
 		w->col.g = c ;
 	} else {
 		w->timer0 = 0 ;
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 	}
 }
 
 /* the colours' title, lit while they are chosen */
 static void ce_work_mov07( PLAYER_WORK *w )
 {
-	w->obj_flag = OBJ_FADE ;
-	w->col.r = w->col.g = w->col.b = Sys->routine_2 == 2 ? 1.0f : 0.5f ;
+	w->draw_type = OBJ_FADE ;
+	w->col.r = w->col.g = w->col.b = Sys->r_no_5 == 2 ? 1.0f : 0.5f ;
 }
 
 /* the name's letters and marks, run by its step */
@@ -1322,14 +1322,14 @@ static void ce_work_mov08( PLAYER_WORK *w )
 static void ce_work_mov08_00( PLAYER_WORK *w )
 {
 	w->routine_0 ++ ;
-	if( !w->sub_no ){
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->pos = ce_letter_pos[ce_w.cursor] ;
+	if( !w->id ){
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->pos = ce_letter_pos[color_edit_work.cursor] ;
 		w->col.r = w->col.g = w->col.b = 1.0f ;
-		w->sub_type = ce_w.cursor ;
+		w->type0 = color_edit_work.cursor ;
 	} else {
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->pos = ce_sub_pos[w->sub_no - 1] ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->pos = ce_sub_pos[w->id - 1] ;
 		w->col.r = w->col.g = w->col.b = 0.5f ;
 	}
 }
@@ -1339,37 +1339,37 @@ static void ce_work_mov08_01( PLAYER_WORK *w )
 {
 	static void ( *ce_obj_8_1_jmp[] )( PLAYER_WORK *w ) = { ce_work_mov08_01_00, ce_work_mov08_01_01, ce_work_mov08_01_02 } ;
 
-	ce_obj_8_1_jmp[w->sub_no]( w ) ;
+	ce_obj_8_1_jmp[w->id]( w ) ;
 }
 
 /* the cursor, blinking on the letter edited while the name is */
 static void ce_work_mov08_01_00( PLAYER_WORK *w )
 {
-	if( Sys->routine_2 != 1 ){
-		w->disp_flag = 0 ;
+	if( Sys->r_no_5 != 1 ){
+		w->in_screen = 0 ;
 		w->timer0 = 0 ;
 		return ;
 	}
-	if( w->sub_type != ce_w.cursor ){
+	if( w->type0 != color_edit_work.cursor ){
 		w->timer0 = 0 ;
-		w->sub_type = ce_w.cursor ;
+		w->type0 = color_edit_work.cursor ;
 	}
 	w->timer0 ++ ;
-	w->pos = ce_letter_pos[ce_w.cursor] ;
-	if( !( w->timer0 / 30 % 2 ) ) w->disp_flag = 1 ;
-	else w->disp_flag = 0 ;
+	w->pos = ce_letter_pos[color_edit_work.cursor] ;
+	if( !( w->timer0 / 30 % 2 ) ) w->in_screen = 1 ;
+	else w->in_screen = 0 ;
 }
 
 /* a mark lit while the name is edited */
 static void ce_work_mov08_01_01( PLAYER_WORK *w )
 {
-	w->col.r = w->col.g = w->col.b = Sys->routine_2 != 1 ? 0.5f : 1.0f ;
+	w->col.r = w->col.g = w->col.b = Sys->r_no_5 != 1 ? 0.5f : 1.0f ;
 }
 
 /* and one lit under the cursor */
 static void ce_work_mov08_01_02( PLAYER_WORK *w )
 {
-	w->col.r = w->col.g = w->col.b = ce_w.item != 1 ? 0.5f : 1.0f ;
+	w->col.r = w->col.g = w->col.b = color_edit_work.item != 1 ? 0.5f : 1.0f ;
 }
 
 /* the colour's swatch and its title, by which it is; drawn in its own colour */
@@ -1377,14 +1377,14 @@ static void ce_work_mov09( PLAYER_WORK *w )
 {
 	static void ( *ce_obj_9_jmp[] )( PLAYER_WORK *w ) = { ce_work_mov09_00, ce_work_mov09_01 } ;
 
-	ce_obj_9_jmp[w->sub_no]( w ) ;
-	w->obj_flag = OBJ_FADE ;
+	ce_obj_9_jmp[w->id]( w ) ;
+	w->draw_type = OBJ_FADE ;
 }
 
 /* the title, lit while the colours are chosen */
 static void ce_work_mov09_00( PLAYER_WORK *w )
 {
-	w->col.r = w->col.g = w->col.b = Sys->routine_2 == 2 ? 1.0f : 0.5f ;
+	w->col.r = w->col.g = w->col.b = Sys->r_no_5 == 2 ? 1.0f : 0.5f ;
 }
 
 /* the swatch, in the colour chosen; dim while the colours are not chosen */
@@ -1393,50 +1393,50 @@ static void ce_work_mov09_01( PLAYER_WORK *w )
 	Uint16 *col ;
 	Uint16 r, g, b ;
 
-	col = col_work[0].col ;
-	r = col[ce_w.pal_no] >> ce_rgb_shift[0] & 31 ;
-	g = col[ce_w.pal_no] >> ce_rgb_shift[1] & 31 ;
-	b = col[ce_w.pal_no] >> ce_rgb_shift[2] & 31 ;
+	col = ColorRam[0].col ;
+	r = col[color_edit_work.pal_no] >> shift_tbl[0] & 31 ;
+	g = col[color_edit_work.pal_no] >> shift_tbl[1] & 31 ;
+	b = col[color_edit_work.pal_no] >> shift_tbl[2] & 31 ;
 	w->col.r = r * ( 1.0f / 31.0f ) ;
 	w->col.g = g * ( 1.0f / 31.0f ) ;
 	w->col.b = b * ( 1.0f / 31.0f ) ;
-	if( Sys->routine_2 != 2 ){
+	if( Sys->r_no_5 != 2 ){
 		w->col.r *= 0.5f ;
 		w->col.g *= 0.5f ;
 		w->col.b *= 0.5f ;
 	}
 }
 
-/* an arrow by the menu's choices (sub_no: its place by two and its way), pushed as the side's stick is */
+/* an arrow by the menu's choices (id: its place by two and its way), pushed as the side's stick is */
 static void ce_work_mov0a( PLAYER_WORK *w )
 {
 	Sint8 h, m ;
 	Uint16 key ;
 
-	h = w->sub_no / 2 ;
-	m = w->sub_no % 2 ;
+	h = w->id / 2 ;
+	m = w->id % 2 ;
 	if( w->routine_0 == 0 ){
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_POS | OBJ_TRNSL ;
+		w->draw_type |= OBJ_POS | OBJ_TRNSL ;
 		w->routine_1 = 0 ;
 		w->pos.x = w->pos.y = w->pos.z = 0.0f ;
 		w->spd = w->pos ;
 		w->col.a = 1.0f ;
 		w->col.r = w->col.g = w->col.b = 1.0f ;
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 	}
-	if( Sys->routine_2 != 3 ){
-		w->disp_flag = 0 ;
+	if( Sys->r_no_5 != 3 ){
+		w->in_screen = 0 ;
 		w->routine_3 = 1 ;
-		obj_slide_x( w, m ) ;
+		arrow_flash_move2( w, m ) ;
 	} else {
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		if( h == 0 ) return ;
 		w->pos.z = -0.01f ;
-		key = pl_work[ce_w.side].side_sw->now ;
+		key = player_work[color_edit_work.side].sys_sw_buff->new ;
 		if( ( key & KEY_LEFT ) && m == 0 || ( key & KEY_RIGHT ) && m == 1 ) w->routine_3 = 0 ;
 		else w->routine_3 = 1 ;
-		obj_slide_x( w, m ) ;
+		arrow_flash_move2( w, m ) ;
 	}
 }
 
@@ -1445,11 +1445,11 @@ static void ce_work_mov0b( PLAYER_WORK *w )
 {
 	Uint16 key ;
 
-	key = pl_work[ce_w.side].side_sw->now & ( KEY_LEFT | KEY_RIGHT ) ;
-	w->disp_flag = 0 ;
-	if( Sys->routine_2 == 2 ){
-		if( key == KEY_LEFT && w->sub_no == 0 ) w->disp_flag = 1 ;
-		else if( key == KEY_RIGHT && w->sub_no == 1 ) w->disp_flag = 1 ;
+	key = player_work[color_edit_work.side].sys_sw_buff->new & ( KEY_LEFT | KEY_RIGHT ) ;
+	w->in_screen = 0 ;
+	if( Sys->r_no_5 == 2 ){
+		if( key == KEY_LEFT && w->id == 0 ) w->in_screen = 1 ;
+		else if( key == KEY_RIGHT && w->id == 1 ) w->in_screen = 1 ;
 	}
 }
 
@@ -1459,14 +1459,14 @@ static void ce_work_mov0c( PLAYER_WORK *w )
 	static Sint8 ce_obj_12_pos[] = { 3, 4, 5, 6, 7 } ;
 
 	if( !w->routine_0 ){
-		w->obj_flag |= OBJ_POS ;
-		w->pos = ce_sub_pos[ce_obj_12_pos[w->sub_no]] ;
-		w->disp_flag = 1 ;
+		w->draw_type |= OBJ_POS ;
+		w->pos = ce_sub_pos[ce_obj_12_pos[w->id]] ;
+		w->in_screen = 1 ;
 	}
-	if( w->sub_no == 1 ){
-		w->obj_flag |= OBJ_FADE ;
+	if( w->id == 1 ){
+		w->draw_type |= OBJ_FADE ;
 		w->col.r = w->col.g = w->col.b = 0.5f ;
-		if( ce_w.rgb_mode ) w->col.r = w->col.g = w->col.b = 1.0f ;
+		if( color_edit_work.rgb_mode ) w->col.r = w->col.g = w->col.b = 1.0f ;
 	}
 }
 
@@ -1477,9 +1477,9 @@ static void ce_work_mov0d( PLAYER_WORK *w )
 
 	if( w->routine_0 == 0 ){
 		w->routine_0 ++ ;
-		w->obj_flag |= OBJ_POS | OBJ_SCALE | OBJ_FADE ;
-		w->pos = ce_pal_pos[w->sub_no] ;
-		w->pos.z -= w->sub_no * 0.01f + 0.2f ;
+		w->draw_type |= OBJ_POS | OBJ_SCALE | OBJ_FADE ;
+		w->pos = ce_pal_pos[w->id] ;
+		w->pos.z -= w->id * 0.01f + 0.2f ;
 		w->col.r = 8.0f ;
 		c = 1.0f ;
 		w->col.g = c ;
@@ -1488,15 +1488,15 @@ static void ce_work_mov0d( PLAYER_WORK *w )
 		w->scale.y = 0.65f ;
 		w->scale.z = c ;
 		w->timer0 = 0 ;
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 	}
 	w->timer0 ++ ;
-	w->disp_flag = 0 ;
-	if( !ce_w.tool_mask ) return ;
-	if( ce_w.tool_mask & 1 << w->sub_no ){
+	w->in_screen = 0 ;
+	if( !color_edit_work.tool_mask ) return ;
+	if( color_edit_work.tool_mask & 1 << w->id ){
 		c = w->timer0 / 30 % 2 ? 0.8f : 0.5f ;
 		w->col.b = w->col.r = c ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	}
 }
 
@@ -1504,8 +1504,8 @@ static void ce_work_mov0d( PLAYER_WORK *w )
 static void edit_player( PLAYER_WORK *w )
 {
 	if( w->routine_0 == 0 ){
-		w->disp_flag = 1 ;
-		w->obj_flag = OBJ_SPR_TBL ;
+		w->in_screen = 1 ;
+		w->draw_type = OBJ_SPR_TBL ;
 		if( w->type == 8 || w->type == 42 || w->type == 43 || w->type == 39 ) w->obj_no = 1 ;
 		else w->obj_no = 0 ;
 		w->routine_0 ++ ;
@@ -1514,7 +1514,7 @@ static void edit_player( PLAYER_WORK *w )
 }
 
 /* a colour made grey: each part the parts' mean */
-static Uint16 ce_col_gray( Uint16 c )
+static Uint16 edit_sp_set_00( Uint16 c )
 {
 	Uint8 v[3] ;
 	Uint8 shift[4] = { 10, 5, 0 } ;
@@ -1531,7 +1531,7 @@ static Uint16 ce_col_gray( Uint16 c )
 }
 
 /* a colour's negative */
-static Uint16 ce_col_neg( Uint16 c )
+static Uint16 edit_sp_set_01( Uint16 c )
 {
 	Uint8 v[3] ;
 	Uint8 shift[4] = { 10, 5, 0 } ;
@@ -1549,81 +1549,81 @@ static Uint16 ce_col_neg( Uint16 c )
 }
 
 /* the name: the one saved for an extra colour, else the character's own */
-static void ce_name_init( void )
+static void cs_c_edit_init_name( void )
 {
-	Sint8 type = pl_work[ce_w.side].pl_type ;
-	Sint8 col = pl_work[ce_w.side].pl_color ;
+	Sint8 type = player_work[color_edit_work.side].pl_type ;
+	Sint8 col = player_work[color_edit_work.side].pl_color ;
 
-	if( col <= 7 ) memcpy( ce_w.name, pl_name_code[type], 8 ) ;
-	else memcpy( ce_w.name, col_edit_name[type], 8 ) ;
+	if( col <= 7 ) memcpy( color_edit_work.name, pl_name_code[type], 8 ) ;
+	else memcpy( color_edit_work.name, PlayerName[type], 8 ) ;
 }
 
 /* the name put back as it was kept */
-static void ce_name_back( void )
+static void cs_c_edit_loadinit_name( void )
 {
-	Sint8 type = pl_work[ce_w.side].pl_type ;
+	Sint8 type = player_work[color_edit_work.side].pl_type ;
 
-	memcpy( ce_w.name, col_edit_name[type], 8 ) ;
+	memcpy( color_edit_work.name, PlayerName[type], 8 ) ;
 }
 
 /* the name kept */
-static void ce_name_keep( void )
+static void cs_c_edit_save_name( void )
 {
-	Sint8 type = pl_work[ce_w.side].pl_type ;
+	Sint8 type = player_work[color_edit_work.side].pl_type ;
 
-	memcpy( &col_edit_name[type][0], ce_w.name, 8 ) ;
+	memcpy( &PlayerName[type][0], color_edit_work.name, 8 ) ;
 }
 
 /* the name the character starts with */
-static void ce_name_reset( void )
+static void cs_c_edit_def_name( void )
 {
-	Sint8 type = pl_work[ce_w.side].pl_type ;
+	Sint8 type = player_work[color_edit_work.side].pl_type ;
 
-	memcpy( ce_w.name, pl_name_code[type], 8 ) ;
+	memcpy( color_edit_work.name, pl_name_code[type], 8 ) ;
 }
 
 /* the name written out, lit while it is edited */
-static void ce_name_disp( void )
+static void cs_c_edit_draw_name( void )
 {
 	char s[4] ;
 	Sint32 col ;
 	Sint16 i ;
 
-	if( Sys->routine_2 == 1 ) col = 16 ;
+	if( Sys->r_no_5 == 1 ) col = 16 ;
 	else col = 19 ;
 	for( i = 0 ; i < 8 ; i ++ ){
-		name_char_decode( ce_w.name[i], s ) ;
+		no2codeOne( color_edit_work.name[i], s ) ;
 		GTrPrint( i * 16 + 276, 345, col, "%s", s ) ;
 	}
 }
 
 /* the character's extra colours opened by the save */
-static void ce_col_open( void )
+static void set_col_flag( void )
 {
-	Sint8 q = pl_work[ce_w.side].pl_type / 32 ;
-	Sint8 b = pl_work[ce_w.side].pl_type % 32 ;
+	Sint8 q = player_work[color_edit_work.side].pl_type / 32 ;
+	Sint8 b = player_work[color_edit_work.side].pl_type % 32 ;
 
-	if( !( col_open_bit[q] & 1 << b ) ) ce_w.opened = 1 ;
+	if( !( col_open_bit[q] & 1 << b ) ) color_edit_work.opened = 1 ;
 	col_open_bit[q] |= 1 << b ;
-	Sys->ex_col_enable[q] |= 1 << b ;
+	Sys->col_player[q] |= 1 << b ;
 }
 
 /* the save failed: the extra colours shut again if it opened them, and the line put back */
-static void ce_col_unopen( void )
+static void ck_col_flag( void )
 {
-	Sint8 q = pl_work[ce_w.side].pl_type / 32 ;
-	Sint8 b = pl_work[ce_w.side].pl_type % 32 ;
+	Sint8 q = player_work[color_edit_work.side].pl_type / 32 ;
+	Sint8 b = player_work[color_edit_work.side].pl_type % 32 ;
 
-	if( ce_w.opened ){
+	if( color_edit_work.opened ){
 		col_open_bit[q] &= ~( 1 << b ) ;
-		Sys->ex_col_enable[q] &= ~( 1 << b ) ;
+		Sys->col_player[q] &= ~( 1 << b ) ;
 	}
-	ce_w.opened = 0 ;
-	memcpy( col_edit_pal[ce_w.pl_type], col_work[5].col, sizeof( col_edit_pal[ce_w.pl_type] ) ) ;
+	color_edit_work.opened = 0 ;
+	memcpy( EditColor[color_edit_work.pl_type], ColorRam[5].col, sizeof( EditColor[color_edit_work.pl_type] ) ) ;
 }
 
 /* a message in a box (no: which), with the yes and no under it if yesno */
-static void ce_msg( Sint8 no, int yesno )
+static void mes_window( Sint8 no, int yesno )
 {
 	static char *ce_msg_0[] = {	/* the colour and name made are lost: back to the select? */
 		"ì¬’†‚ÌƒJƒ‰[‚â–¼‘O‚Í”jŠü‚³‚ê‚Ü‚·‚ª",
@@ -1672,22 +1672,22 @@ static void ce_msg( Sint8 no, int yesno )
 	}
 	h = lines * 20.0f ;
 	if( yesno ){
-		ce_yes_disp( y + 20.0f ) ;
+		mes_yesno_put( y + 20.0f ) ;
 		h += 40.0f ;
 	}
-	ce_box( 114.0f, y0 - 6.0f, 11.0f, 412.0f, h + 12.0f, 0xff000000 ) ;
-	ce_box( 112.0f, y0 - 8.0f, 11.1f, 416.0f, h + 16.0f, 0xffffffff ) ;
+	mes_window_sub( 114.0f, y0 - 6.0f, 11.0f, 412.0f, h + 12.0f, 0xff000000 ) ;
+	mes_window_sub( 112.0f, y0 - 8.0f, 11.1f, 416.0f, h + 16.0f, 0xffffffff ) ;
 }
 
 /* the yes and no, the one chosen lit */
-static void ce_yes_disp( Float y )
+static void mes_yesno_put( Float y )
 {
 	static char *ce_yes_str[] = { "YES", " NO" } ;
 	Sint32 col[2] = { 17, 17 } ;
 	int i ;
 	Float x ;
 
-	if( !ce_w.yes ) col[0] = 20 ;
+	if( !color_edit_work.yes ) col[0] = 20 ;
 	else col[1] = 20 ;
 	GTrPrint( 315, y, 16, "/" ) ;
 	x = 260.0f ;
@@ -1695,7 +1695,7 @@ static void ce_yes_disp( Float y )
 }
 
 /* a box from x, y, w across and h down */
-static void ce_box( Float x, Float y, Float z, Float w, Float h, Uint32 col )
+static void mes_window_sub( Float x, Float y, Float z, Float w, Float h, Uint32 col )
 {
 	NLVERTEX01 vt[2] ;
 
@@ -1709,7 +1709,7 @@ static void ce_box( Float x, Float y, Float z, Float w, Float h, Uint32 col )
 }
 
 /* the font as the edit draws it */
-static void ce_font_init( void )
+static void mes_window_ini( void )
 {
 	nfInit( 0 ) ;
 }
@@ -1720,19 +1720,19 @@ static char *ce_tool_name[] = {	/* the tools, in their order */
 } ;
 
 /* the tools started, the first chosen */
-static void ce_tool_start( void )
+static void omake_init( void )
 {
 	omakeram_set() ;
-	Sys->timer1 = 0 ;
-	ce_w.copy_no = 0 ;
-	ce_w.rgb = 0 ;
-	ce_w.tool = 0 ;
-	ce_w.add_r = 0 ;
-	ce_w.add_g = 0 ;
-	ce_w.add_b = 0 ;
-	ce_w.tool_mask = 0 ;
-	ce_w.flag_keep = ce_w.flag ;
-	ce_tool_set() ;
+	Sys->cnt_1 = 0 ;
+	color_edit_work.copy_no = 0 ;
+	color_edit_work.rgb = 0 ;
+	color_edit_work.tool = 0 ;
+	color_edit_work.add_r = 0 ;
+	color_edit_work.add_g = 0 ;
+	color_edit_work.add_b = 0 ;
+	color_edit_work.tool_mask = 0 ;
+	color_edit_work.flag_keep = color_edit_work.flag ;
+	omake_menu_ini() ;
 }
 
 /* the tools: one chosen with the stick and run, or leave */
@@ -1741,91 +1741,91 @@ static void omake_select( void )
 	Uint16 sw ;
 
 	omake_window() ;
-	sw = menu_sw() ;
+	sw = op_swdata() ;
 	if( !sw ) return ;
-	if( !Sys->timer1 ){
+	if( !Sys->cnt_1 ){
 		if( ( sw & KEY_UP ) == KEY_UP ){
-			menu_se_cursor( 0 ) ;
-			ce_w.tool = ( ce_w.tool + 8 ) % 9 ;
-			ce_tool_set() ;
+			cs_snd_cur( 0 ) ;
+			color_edit_work.tool = ( color_edit_work.tool + 8 ) % 9 ;
+			omake_menu_ini() ;
 		} else if( ( sw & KEY_DOWN ) == KEY_DOWN ){
-			menu_se_cursor( 0 ) ;
-			ce_w.tool = ( ce_w.tool + 1 ) % 9 ;
-			ce_tool_set() ;
+			cs_snd_cur( 0 ) ;
+			color_edit_work.tool = ( color_edit_work.tool + 1 ) % 9 ;
+			omake_menu_ini() ;
 		}
-		if( sw_cancel_ck( ce_w.side ) ){
-			if( ce_w.tool == 8 ) return ;
-			menu_se_cancel( 0 ) ;
-			ce_w.tool = 8 ;
-			ce_tool_set() ;
-		} else if( sw_decide_ck( ce_w.side ) && ce_w.tool == 8 ){
-			menu_se_decide( 0 ) ;
+		if( joy_cancel_ck_each( color_edit_work.side ) ){
+			if( color_edit_work.tool == 8 ) return ;
+			cs_snd_can( 0 ) ;
+			color_edit_work.tool = 8 ;
+			omake_menu_ini() ;
+		} else if( joy_ok_ck_each( color_edit_work.side ) && color_edit_work.tool == 8 ){
+			cs_snd_ok( 0 ) ;
 			cs_c_edit_plt_backup() ;
-			ce_tool_end() ;
-			Sys->routine_3 = 0 ;
+			omake_exit_set() ;
+			Sys->r_no_6 = 0 ;
 			return ;
 		} else if( ( sw & KEY_START ) == KEY_START ){
-			menu_se_decide( 0 ) ;
+			cs_snd_ok( 0 ) ;
 			cs_c_edit_plt_backup() ;
-			ce_tool_end() ;
-			Sys->routine_3 = 0 ;
+			omake_exit_set() ;
+			Sys->r_no_6 = 0 ;
 			return ;
 		}
 	}
-	if( ce_w.tool != 8 ) ce_tool_run() ;
+	if( color_edit_work.tool != 8 ) omake_set() ;
 }
 
 /* the tools left */
-static void ce_tool_end( void )
+static void omake_exit_set( void )
 {
-	ce_w.copy_no = 0 ;
-	ce_w.rgb = 0 ;
-	ce_w.tool_mask = 0 ;
-	ce_w.yes = 0 ;
-	Sys->timer1 = 0 ;
+	color_edit_work.copy_no = 0 ;
+	color_edit_work.rgb = 0 ;
+	color_edit_work.tool_mask = 0 ;
+	color_edit_work.yes = 0 ;
+	Sys->cnt_1 = 0 ;
 }
 
 /* a tool chosen: set up for it */
-static void ce_tool_set( void )
+static void omake_menu_ini( void )
 {
 	static void ( *ce_tool_set_jmp[] )( void ) = {
 		omake_set00ini, omake_set00ini, omake_setxxini, omake_setxxini,
 		omake_setxxini, omake_set05ini, omake_setxxini, omake_setxxini,
 	} ;
 
-	ce_tool_set_jmp[ce_w.tool]() ;
+	ce_tool_set_jmp[color_edit_work.tool]() ;
 	omakeram_set() ;
 }
 
 /* the copies start on the character's own */
 static void omake_set00ini( void )
 {
-	ce_w.yes = ce_w.pl_type ;
+	color_edit_work.yes = color_edit_work.pl_type ;
 }
 
 /* the parts' levels from 0 */
 static void omake_set05ini( void )
 {
-	ce_w.yes = 0 ;
-	ce_w.rgb = 0 ;
-	ce_w.add_r = ce_w.add_g = ce_w.add_b = 0 ;
+	color_edit_work.yes = 0 ;
+	color_edit_work.rgb = 0 ;
+	color_edit_work.add_r = color_edit_work.add_g = color_edit_work.add_b = 0 ;
 }
 
 /* the others start on their first choice */
 static void omake_setxxini( void )
 {
-	ce_w.yes = 0 ;
+	color_edit_work.yes = 0 ;
 }
 
 /* the tool chosen run */
-static void ce_tool_run( void )
+static void omake_set( void )
 {
-	static void ( *ce_tool_jmp[] )( void ) = {
+	static void ( *omake_jmp_tbl[] )( void ) = {
 		omake_set00, omake_set01, omake_set02, omake_set03,
 		omake_set04, omake_set05, omake_setxx, omake_set07,
 	} ;
 
-	ce_tool_jmp[ce_w.tool]() ;
+	omake_jmp_tbl[color_edit_work.tool]() ;
 }
 
 /* the name copy: the name of a character chosen with the stick */
@@ -1834,27 +1834,27 @@ static void omake_set00( void )
 	Uint16 sw ;
 	Sint8 old ;
 
-	sw = menu_sw() & ( KEY_LEFT | KEY_RIGHT ) ;
+	sw = op_swdata() & ( KEY_LEFT | KEY_RIGHT ) ;
 	if( !sw ) return ;
-	old = ce_w.yes ;
+	old = color_edit_work.yes ;
 	if( sw & KEY_LEFT ){
-		ce_w.yes = ( ce_w.yes + 47 ) % 48 ;
-		if( !SEL_BIT( Sys->char_enable, ce_w.yes ) ){
-			ce_w.yes = ( ce_w.yes + 47 ) % 48 ;
-			if( !SEL_BIT( Sys->char_enable, ce_w.yes ) ) ce_w.yes = ( ce_w.yes + 47 ) % 48 ;
+		color_edit_work.yes = ( color_edit_work.yes + 47 ) % 48 ;
+		if( !SEL_BIT( Sys->use_player, color_edit_work.yes ) ){
+			color_edit_work.yes = ( color_edit_work.yes + 47 ) % 48 ;
+			if( !SEL_BIT( Sys->use_player, color_edit_work.yes ) ) color_edit_work.yes = ( color_edit_work.yes + 47 ) % 48 ;
 		}
-		menu_se_chg( 0 ) ;
+		cs_snd_cur2( 0 ) ;
 	} else {
-		ce_w.yes = ( ce_w.yes + 1 ) % 48 ;
-		if( !SEL_BIT( Sys->char_enable, ce_w.yes ) ){
-			ce_w.yes = ( ce_w.yes + 1 ) % 48 ;
-			if( !SEL_BIT( Sys->char_enable, ce_w.yes ) ) ce_w.yes = ( ce_w.yes + 1 ) % 48 ;
+		color_edit_work.yes = ( color_edit_work.yes + 1 ) % 48 ;
+		if( !SEL_BIT( Sys->use_player, color_edit_work.yes ) ){
+			color_edit_work.yes = ( color_edit_work.yes + 1 ) % 48 ;
+			if( !SEL_BIT( Sys->use_player, color_edit_work.yes ) ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 48 ;
 		}
-		menu_se_chg( 0 ) ;
+		cs_snd_cur2( 0 ) ;
 	}
-	if( old != ce_w.yes ){
-		memcpy( ce_w.name, col_edit_name[ce_w.yes], 8 ) ;
-		ce_w.flag |= 2 ;
+	if( old != color_edit_work.yes ){
+		memcpy( color_edit_work.name, PlayerName[color_edit_work.yes], 8 ) ;
+		color_edit_work.flag |= 2 ;
 	}
 }
 
@@ -1864,30 +1864,30 @@ static void omake_set01( void )
 	Uint16 sw ;
 	Sint8 old ;
 
-	sw = menu_sw() & ( KEY_LEFT | KEY_RIGHT ) ;
+	sw = op_swdata() & ( KEY_LEFT | KEY_RIGHT ) ;
 	if( !sw ) return ;
-	old = ce_w.yes ;
+	old = color_edit_work.yes ;
 	if( sw & KEY_LEFT ){
-		ce_w.yes = ( ce_w.yes + 47 ) % 48 ;
-		if( !SEL_BIT( Sys->char_enable, ce_w.yes ) ){
-			ce_w.yes = ( ce_w.yes + 47 ) % 48 ;
-			if( !SEL_BIT( Sys->char_enable, ce_w.yes ) ) ce_w.yes = ( ce_w.yes + 47 ) % 48 ;
+		color_edit_work.yes = ( color_edit_work.yes + 47 ) % 48 ;
+		if( !SEL_BIT( Sys->use_player, color_edit_work.yes ) ){
+			color_edit_work.yes = ( color_edit_work.yes + 47 ) % 48 ;
+			if( !SEL_BIT( Sys->use_player, color_edit_work.yes ) ) color_edit_work.yes = ( color_edit_work.yes + 47 ) % 48 ;
 		}
-		menu_se_chg( 0 ) ;
+		cs_snd_cur2( 0 ) ;
 	} else {
-		ce_w.yes = ( ce_w.yes + 1 ) % 48 ;
-		if( !SEL_BIT( Sys->char_enable, ce_w.yes ) ){
-			ce_w.yes = ( ce_w.yes + 1 ) % 48 ;
-			if( !SEL_BIT( Sys->char_enable, ce_w.yes ) ) ce_w.yes = ( ce_w.yes + 1 ) % 48 ;
+		color_edit_work.yes = ( color_edit_work.yes + 1 ) % 48 ;
+		if( !SEL_BIT( Sys->use_player, color_edit_work.yes ) ){
+			color_edit_work.yes = ( color_edit_work.yes + 1 ) % 48 ;
+			if( !SEL_BIT( Sys->use_player, color_edit_work.yes ) ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 48 ;
 		}
-		menu_se_chg( 0 ) ;
+		cs_snd_cur2( 0 ) ;
 	}
-	if( old != ce_w.yes ){
-		col_work[0].trans_flag = 1 ;
-		if( ce_w.pl_type == ce_w.yes ) memcpy( col_work[0].col, col_work[5].col, sizeof( col_work[0].col ) ) ;
+	if( old != color_edit_work.yes ){
+		ColorRam[0].trans_flag = 1 ;
+		if( color_edit_work.pl_type == color_edit_work.yes ) memcpy( ColorRam[0].col, ColorRam[5].col, sizeof( ColorRam[0].col ) ) ;
 		else {
-			memcpy( col_work[0].col, col_edit_pal[ce_w.yes], sizeof( col_work[0].col ) ) ;
-			ce_w.flag |= 1 ;
+			memcpy( ColorRam[0].col, EditColor[color_edit_work.yes], sizeof( ColorRam[0].col ) ) ;
+			color_edit_work.flag |= 1 ;
 		}
 	}
 }
@@ -1898,18 +1898,18 @@ static void omake_set02( void )
 	Uint16 sw ;
 	int i ;
 
-	sw = menu_sw() & ( KEY_LEFT | KEY_RIGHT ) ;
+	sw = op_swdata() & ( KEY_LEFT | KEY_RIGHT ) ;
 	if( !sw ) return ;
-	if( sw & KEY_LEFT ) ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-	else ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-	menu_se_chg( 0 ) ;
-	col_work[0].trans_flag = 1 ;
-	if( ce_w.yes ){
-		ce_w.flag |= 1 ;
+	if( sw & KEY_LEFT ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+	else color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+	cs_snd_cur2( 0 ) ;
+	ColorRam[0].trans_flag = 1 ;
+	if( color_edit_work.yes ){
+		color_edit_work.flag |= 1 ;
 		for( i = 1 ; i < 16 ; i ++ ){
-			if( !ce_w.tool_mask || ce_w.tool_mask & 1 << i ) col_work[0].col[i] = ce_col_gray( col_work[0].col[i] ) ;
+			if( !color_edit_work.tool_mask || color_edit_work.tool_mask & 1 << i ) ColorRam[0].col[i] = edit_sp_set_00( ColorRam[0].col[i] ) ;
 		}
-	} else memcpy( col_work[0].col, col_work[5].col, sizeof( col_work[0].col ) ) ;
+	} else memcpy( ColorRam[0].col, ColorRam[5].col, sizeof( ColorRam[0].col ) ) ;
 }
 
 /* the negative: on or off */
@@ -1918,18 +1918,18 @@ static void omake_set03( void )
 	Uint16 sw ;
 	int i ;
 
-	sw = menu_sw() & ( KEY_LEFT | KEY_RIGHT ) ;
+	sw = op_swdata() & ( KEY_LEFT | KEY_RIGHT ) ;
 	if( !sw ) return ;
-	if( sw & KEY_LEFT ) ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-	else ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-	menu_se_chg( 0 ) ;
-	col_work[0].trans_flag = 1 ;
-	if( ce_w.yes ){
-		ce_w.flag |= 1 ;
+	if( sw & KEY_LEFT ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+	else color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+	cs_snd_cur2( 0 ) ;
+	ColorRam[0].trans_flag = 1 ;
+	if( color_edit_work.yes ){
+		color_edit_work.flag |= 1 ;
 		for( i = 1 ; i < 16 ; i ++ ){
-			if( !ce_w.tool_mask || ce_w.tool_mask & 1 << i ) col_work[0].col[i] = ce_col_neg( col_work[0].col[i] ) ;
+			if( !color_edit_work.tool_mask || color_edit_work.tool_mask & 1 << i ) ColorRam[0].col[i] = edit_sp_set_01( ColorRam[0].col[i] ) ;
 		}
-	} else memcpy( col_work[0].col, col_work[5].col, sizeof( col_work[0].col ) ) ;
+	} else memcpy( ColorRam[0].col, ColorRam[5].col, sizeof( ColorRam[0].col ) ) ;
 }
 
 /* the brightness: -31 to 31, the same for each part */
@@ -1939,22 +1939,22 @@ static void omake_set04( void )
 	int i ;
 	Uint16 *col ;
 
-	sw = menu_sw() & ( KEY_LEFT | KEY_RIGHT ) ;
+	sw = op_swdata() & ( KEY_LEFT | KEY_RIGHT ) ;
 	if( !sw ) return ;
-	if( ( sw & KEY_LEFT ) && ce_w.yes > -31 ){
-		ce_w.yes -- ;
-		menu_se_chg( 0 ) ;
-		ce_w.flag |= 1 ;
-	} else if( ( sw & KEY_RIGHT ) && ce_w.yes < 31 ){
-		ce_w.yes ++ ;
-		menu_se_chg( 0 ) ;
-		ce_w.flag |= 1 ;
+	if( ( sw & KEY_LEFT ) && color_edit_work.yes > -31 ){
+		color_edit_work.yes -- ;
+		cs_snd_cur2( 0 ) ;
+		color_edit_work.flag |= 1 ;
+	} else if( ( sw & KEY_RIGHT ) && color_edit_work.yes < 31 ){
+		color_edit_work.yes ++ ;
+		cs_snd_cur2( 0 ) ;
+		color_edit_work.flag |= 1 ;
 	}
-	col = col_work[0].col ;
-	col_work[0].trans_flag = 1 ;
-	ce_w.add_r = ce_w.add_g = ce_w.add_b = ce_w.yes ;
+	col = ColorRam[0].col ;
+	ColorRam[0].trans_flag = 1 ;
+	color_edit_work.add_r = color_edit_work.add_g = color_edit_work.add_b = color_edit_work.yes ;
 	for( i = 1 ; i < 16 ; i ++ ){
-		if( !ce_w.tool_mask || ce_w.tool_mask & 1 << i ) col[i] = ce_col_bright( col_work[5].col[i] ) ;
+		if( !color_edit_work.tool_mask || color_edit_work.tool_mask & 1 << i ) col[i] = omake_set04_sub( ColorRam[5].col[i] ) ;
 	}
 }
 
@@ -1966,58 +1966,58 @@ static void omake_set05( void )
 	int i ;
 	Uint16 *col ;
 
-	if( sw_decide_ck( ce_w.side ) || sw_cancel_ck( ce_w.side ) ){
-		if( !Sys->timer1 ) Sys->timer1 = 1 ;
-		else Sys->timer1 = 0 ;
-		if( sw_decide_ck( ce_w.side ) ) menu_se_decide( 0 ) ;
-		else if( sw_cancel_ck( ce_w.side ) ) menu_se_cancel( 0 ) ;
+	if( joy_ok_ck_each( color_edit_work.side ) || joy_cancel_ck_each( color_edit_work.side ) ){
+		if( !Sys->cnt_1 ) Sys->cnt_1 = 1 ;
+		else Sys->cnt_1 = 0 ;
+		if( joy_ok_ck_each( color_edit_work.side ) ) cs_snd_ok( 0 ) ;
+		else if( joy_cancel_ck_each( color_edit_work.side ) ) cs_snd_can( 0 ) ;
 		return ;
 	}
-	sw = menu_sw() ;
-	if( Sys->timer1 ){
+	sw = op_swdata() ;
+	if( Sys->cnt_1 ){
 		if( ( sw & KEY_UP ) == KEY_UP ){
-			ce_w.rgb = ( ce_w.rgb + 2 ) % 3 ;
-			menu_se_cursor( 0 ) ;
-			ce_w.flag |= 1 ;
+			color_edit_work.rgb = ( color_edit_work.rgb + 2 ) % 3 ;
+			cs_snd_cur( 0 ) ;
+			color_edit_work.flag |= 1 ;
 		} else if( ( sw & KEY_DOWN ) == KEY_DOWN ){
-			ce_w.rgb = ( ce_w.rgb + 1 ) % 3 ;
-			menu_se_cursor( 0 ) ;
-			ce_w.flag |= 1 ;
+			color_edit_work.rgb = ( color_edit_work.rgb + 1 ) % 3 ;
+			cs_snd_cur( 0 ) ;
+			color_edit_work.flag |= 1 ;
 		}
 	}
 	sw &= 12 ;
 	if( !sw ) return ;
-	if( sw & ( KEY_LEFT | KEY_RIGHT ) ) Sys->timer1 = 1 ;
+	if( sw & ( KEY_LEFT | KEY_RIGHT ) ) Sys->cnt_1 = 1 ;
 	chg = 0 ;
 	if( sw & KEY_LEFT ){
-		if( ce_w.rgb == 0 && ce_w.add_r > -31 ){
-			ce_w.add_r -- ;
+		if( color_edit_work.rgb == 0 && color_edit_work.add_r > -31 ){
+			color_edit_work.add_r -- ;
 			chg = 1 ;
-		} else if( ce_w.rgb == 1 && ce_w.add_g > -31 ){
-			ce_w.add_g -- ;
+		} else if( color_edit_work.rgb == 1 && color_edit_work.add_g > -31 ){
+			color_edit_work.add_g -- ;
 			chg = 1 ;
-		} else if( ce_w.rgb == 2 && ce_w.add_b > -31 ){
-			ce_w.add_b -- ;
+		} else if( color_edit_work.rgb == 2 && color_edit_work.add_b > -31 ){
+			color_edit_work.add_b -- ;
 			chg = 1 ;
 		}
 	} else {
-		if( ce_w.rgb == 0 && ce_w.add_r < 31 ){
-			ce_w.add_r ++ ;
+		if( color_edit_work.rgb == 0 && color_edit_work.add_r < 31 ){
+			color_edit_work.add_r ++ ;
 			chg = 1 ;
-		} else if( ce_w.rgb == 1 && ce_w.add_g < 31 ){
-			ce_w.add_g ++ ;
+		} else if( color_edit_work.rgb == 1 && color_edit_work.add_g < 31 ){
+			color_edit_work.add_g ++ ;
 			chg = 1 ;
-		} else if( ce_w.rgb == 2 && ce_w.add_b < 31 ){
-			ce_w.add_b ++ ;
+		} else if( color_edit_work.rgb == 2 && color_edit_work.add_b < 31 ){
+			color_edit_work.add_b ++ ;
 			chg = 1 ;
 		}
 	}
 	if( chg ){
-		menu_se_chg( 0 ) ;
-		col = col_work[0].col ;
-		col_work[0].trans_flag = 1 ;
+		cs_snd_cur2( 0 ) ;
+		col = ColorRam[0].col ;
+		ColorRam[0].trans_flag = 1 ;
 		for( i = 1 ; i < 16 ; i ++ ){
-			if( !ce_w.tool_mask || ce_w.tool_mask & 1 << i ) col[i] = ce_col_bright( col_work[5].col[i] ) ;
+			if( !color_edit_work.tool_mask || color_edit_work.tool_mask & 1 << i ) col[i] = omake_set04_sub( ColorRam[5].col[i] ) ;
 		}
 	}
 }
@@ -2027,19 +2027,19 @@ static void omake_setxx( void )
 {
 	Uint16 sw ;
 
-	sw = menu_sw() & ( KEY_LEFT | KEY_RIGHT ) ;
+	sw = op_swdata() & ( KEY_LEFT | KEY_RIGHT ) ;
 	if( !sw ) return ;
-	if( sw & KEY_LEFT ) ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-	else ce_w.yes = ( ce_w.yes + 1 ) % 2 ;
-	menu_se_chg( 0 ) ;
-	col_work[0].trans_flag = 1 ;
-	if( ce_w.yes ){
-		memcpy( col_work[0].col, col_work[4].col, sizeof( col_work[0].col ) ) ;
-		if( !ce_w.flag_keep ) ce_w.flag = 0 ;
-	} else memcpy( col_work[0].col, col_work[5].col, sizeof( col_work[0].col ) ) ;
-	memcpy( ce_w.name, col_edit_name[ce_w.pl_type], 8 ) ;
-	ce_w.rgb = 0 ;
-	ce_w.add_r = ce_w.add_g = ce_w.add_b = 0 ;
+	if( sw & KEY_LEFT ) color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+	else color_edit_work.yes = ( color_edit_work.yes + 1 ) % 2 ;
+	cs_snd_cur2( 0 ) ;
+	ColorRam[0].trans_flag = 1 ;
+	if( color_edit_work.yes ){
+		memcpy( ColorRam[0].col, ColorRam[4].col, sizeof( ColorRam[0].col ) ) ;
+		if( !color_edit_work.flag_keep ) color_edit_work.flag = 0 ;
+	} else memcpy( ColorRam[0].col, ColorRam[5].col, sizeof( ColorRam[0].col ) ) ;
+	memcpy( color_edit_work.name, PlayerName[color_edit_work.pl_type], 8 ) ;
+	color_edit_work.rgb = 0 ;
+	color_edit_work.add_r = color_edit_work.add_g = color_edit_work.add_b = 0 ;
 }
 
 /* the select: the colours the tools change, each marked or not */
@@ -2049,31 +2049,31 @@ static void omake_set07( void )
 	Sint8 old ;
 	Sint8 no ;
 
-	if( sw_cancel_ck( ce_w.side ) ){
-		ce_w.tool_mask = 0 ;
-		menu_se_cancel( 0 ) ;
+	if( joy_cancel_ck_each( color_edit_work.side ) ){
+		color_edit_work.tool_mask = 0 ;
+		cs_snd_can( 0 ) ;
 	}
-	sw = menu_sw() & ( KEY_LEFT | KEY_RIGHT | KEY_LP | KEY_MP ) ;
-	old = ce_w.pal_no ;
-	no = ce_w.pal_no - 1 ;
+	sw = op_swdata() & ( KEY_LEFT | KEY_RIGHT | KEY_LP | KEY_MP ) ;
+	old = color_edit_work.pal_no ;
+	no = color_edit_work.pal_no - 1 ;
 	if( sw & KEY_LEFT ) no = ( no + 14 ) % 15 ;
 	else if( sw & KEY_RIGHT ) no = ( no + 1 ) % 15 ;
-	ce_w.pal_no = no + 1 ;
-	if( old != ce_w.pal_no ){
-		menu_se_chg( 0 ) ;
-		ce_col_mark() ;
+	color_edit_work.pal_no = no + 1 ;
+	if( old != color_edit_work.pal_no ){
+		cs_snd_cur2( 0 ) ;
+		cs_c_edit_plt_kage() ;
 	}
-	if( sw_decide_ck( ce_w.side ) ){
-		menu_se_decide( 0 ) ;
-		ce_w.tool_mask ^= 1 << ce_w.pal_no ;
-	} else if( ( sw & ( KEY_LP | KEY_MP ) ) && ce_w.tool_mask ){
-		menu_se_decide( 0 ) ;
-		ce_w.tool_mask = 0 ;
+	if( joy_ok_ck_each( color_edit_work.side ) ){
+		cs_snd_ok( 0 ) ;
+		color_edit_work.tool_mask ^= 1 << color_edit_work.pal_no ;
+	} else if( ( sw & ( KEY_LP | KEY_MP ) ) && color_edit_work.tool_mask ){
+		cs_snd_ok( 0 ) ;
+		color_edit_work.tool_mask = 0 ;
 	}
 }
 
-/* a colour with ce_w.add_r, add_g and add_b added to its parts, each kept to 0 to 31 */
-static Uint16 ce_col_bright( Uint16 c )
+/* a colour with color_edit_work.add_r, add_g and add_b added to its parts, each kept to 0 to 31 */
+static Uint16 omake_set04_sub( Uint16 c )
 {
 	Uint8 v[3] ;
 	Uint8 out[3] ;
@@ -2084,9 +2084,9 @@ static Uint16 ce_col_bright( Uint16 c )
 	int x ;
 
 	for( i = 0 ; i < 3 ; i ++ ) v[i] = c >> shift[i] & 31 ;
-	add[0] = ce_w.add_r ;
-	add[1] = ce_w.add_g ;
-	add[2] = ce_w.add_b ;
+	add[0] = color_edit_work.add_r ;
+	add[1] = color_edit_work.add_g ;
+	add[2] = color_edit_work.add_b ;
 	for( i = 0 ; i < 3 ; i ++ ){
 		if( add[i] > 0 ) out[i] = ( x = v[i] + add[i] ) < 31 ? x : 31 ;
 		else out[i] = ( x = v[i] + add[i] ) > 0 ? x : 0 ;
@@ -2099,7 +2099,7 @@ static Uint16 ce_col_bright( Uint16 c )
 /* the line as it is now kept, for the tools to start from */
 static void omakeram_set( void )
 {
-	memcpy( col_work[5].col, col_work[0].col, sizeof( col_work[5].col ) ) ;
+	memcpy( ColorRam[5].col, ColorRam[0].col, sizeof( ColorRam[5].col ) ) ;
 }
 
 /* the tools' names, the one chosen lit (marked while it is not in use), and its setting by it */
@@ -2112,8 +2112,8 @@ static void omake_window( void )
 	y = 80.0f ;
 	y0 = y ;
 	for( i = 0 ; i < 9 ; i ++, y += 20.0f ){
-		if( ce_w.tool == i ){
-			if( !Sys->timer1 ){
+		if( color_edit_work.tool == i ){
+			if( !Sys->cnt_1 ){
 				font_col_set( FONT_RED ) ;
 				font_print( x, y, 6.0f, "*" ) ;
 			}
@@ -2121,46 +2121,46 @@ static void omake_window( void )
 		} else font_col_set( FONT_WHITE ) ;
 		strlen( ce_tool_name[i] ) ;	/* (read and not used) */
 		font_print( x, y, 6.0f, ce_tool_name[i] ) ;
-		ce_tool_disp_sub( i, y ) ;
+		omake_sub_mess( i, y ) ;
 	}
-	ce_box( x0 - 6.0f, y0 - 6.0f, 8.0f, 132.0f, 192.0f, 0xff000000 ) ;
-	ce_box( x0 - 8.0f, y0 - 8.0f, 8.1f, 136.0f, 196.0f, 0xffffffff ) ;
+	mes_window_sub( x0 - 6.0f, y0 - 6.0f, 8.0f, 132.0f, 192.0f, 0xff000000 ) ;
+	mes_window_sub( x0 - 8.0f, y0 - 8.0f, 8.1f, 136.0f, 196.0f, 0xffffffff ) ;
 }
 
 /* the tool chosen's setting, on its line */
-static void ce_tool_disp_sub( Sint8 no, Float y )
+static void omake_sub_mess( Sint8 no, Float y )
 {
 	static void ( *ce_tool_disp_jmp[] )( Float y ) = {
-		ce_tool_disp_0, ce_tool_disp_0, omake_sub_mess02, omake_sub_mess02, omake_sub_mess04,
+		omake_sub_mess00, omake_sub_mess00, omake_sub_mess02, omake_sub_mess02, omake_sub_mess04,
 		omake_sub_mess05, omake_sub_mess02, ce_tool_disp_7, ce_tool_disp_7,
 	} ;
 
-	if( ce_w.tool != no ) return ;
-	ce_tool_disp_jmp[ce_w.tool]( y ) ;
+	if( color_edit_work.tool != no ) return ;
+	ce_tool_disp_jmp[color_edit_work.tool]( y ) ;
 }
 
 /* the copies: the character's name */
-static void ce_tool_disp_0( Float y )
+static void omake_sub_mess00( Float y )
 {
 	char s[16] ;
 	Float py ;
 	Float x ;
 
-	s[name_decode2( pl_name_code[ce_w.yes], s )] = 0 ;
+	s[no2code2( pl_name_code[color_edit_work.yes], s )] = 0 ;
 	x = 152.0f ;
 	py = y ;
 	font_print( x, py, 3.0f, s ) ;
-	ce_box( 146.0f, py - 2.0f, 5.0f, 92.0f, 24.0f, 0xff000000 ) ;
-	ce_box( 144.0f, py - 4.0f, 5.1f, 96.0f, 28.0f, 0xffffffff ) ;
+	mes_window_sub( 146.0f, py - 2.0f, 5.0f, 92.0f, 24.0f, 0xff000000 ) ;
+	mes_window_sub( 144.0f, py - 4.0f, 5.1f, 96.0f, 28.0f, 0xffffffff ) ;
 }
 
 /* on or off */
 static void omake_sub_mess02( Float y )
 {
-	if( ce_w.yes ) font_print( 152.0f, y, 3.0f, "ON" ) ;
+	if( color_edit_work.yes ) font_print( 152.0f, y, 3.0f, "ON" ) ;
 	else font_print( 152.0f, y, 3.0f, "OFF" ) ;
-	ce_box( 146.0f, y - 2.0f, 5.0f, 42.0f, 24.0f, 0xff000000 ) ;
-	ce_box( 144.0f, y - 4.0f, 5.1f, 46.0f, 28.0f, 0xffffffff ) ;
+	mes_window_sub( 146.0f, y - 2.0f, 5.0f, 42.0f, 24.0f, 0xff000000 ) ;
+	mes_window_sub( 144.0f, y - 4.0f, 5.1f, 46.0f, 28.0f, 0xffffffff ) ;
 }
 
 /* the brightness */
@@ -2169,12 +2169,12 @@ static void omake_sub_mess04( Float y )
 	char s[8] ;
 	int n ;
 
-	n = ce_w.yes ;
+	n = color_edit_work.yes ;
 	if( !n ) sprintf( s, "% 3d", n ) ;
 	else sprintf( s, "%+3d", n ) ;
 	font_print( 152.0f, y, 3.0f, s ) ;
-	ce_box( 146.0f, y - 2.0f, 5.0f, 42.0f, 24.0f, 0xff000000 ) ;
-	ce_box( 144.0f, y - 4.0f, 5.1f, 46.0f, 28.0f, 0xffffffff ) ;
+	mes_window_sub( 146.0f, y - 2.0f, 5.0f, 42.0f, 24.0f, 0xff000000 ) ;
+	mes_window_sub( 144.0f, y - 4.0f, 5.1f, 46.0f, 28.0f, 0xffffffff ) ;
 }
 
 /* the RGB: each part's level, the one chosen lit (marked while it is changed) */
@@ -2186,16 +2186,16 @@ static void omake_sub_mess05( Float y )
 	register Float py ;
 	Sint8 i ;
 
-	lv[0] = ce_w.add_r ;
-	lv[1] = ce_w.add_g ;
-	lv[2] = ce_w.add_b ;
+	lv[0] = color_edit_work.add_r ;
+	lv[1] = color_edit_work.add_g ;
+	lv[2] = color_edit_work.add_b ;
 	py = y ;
 	font_col_set( FONT_WHITE ) ;
 	for( i = 0 ; i < 3 ; i ++, py += 20.0f ){
 		if( lv[i] == 0 ) sprintf( s, " %s% 3d", str[i], lv[i] ) ;
 		else sprintf( s, " %s%+3d", str[i], lv[i] ) ;
-		if( i == ce_w.rgb ){
-			if( Sys->timer1 ){
+		if( i == color_edit_work.rgb ){
+			if( Sys->cnt_1 ){
 				font_col_set( FONT_RED ) ;
 				font_print( 152.0f, py, 3.0f, "*" ) ;
 			}
@@ -2204,8 +2204,8 @@ static void omake_sub_mess05( Float y )
 		font_print( 152.0f, py, 3.0f, s ) ;
 		font_col_set( FONT_WHITE ) ;
 	}
-	ce_box( 146.0f, y - 2.0f, 5.0f, 62.0f, 64.0f, 0xff000000 ) ;
-	ce_box( 144.0f, y - 4.0f, 5.1f, 66.0f, 68.0f, 0xffffffff ) ;
+	mes_window_sub( 146.0f, y - 2.0f, 5.0f, 62.0f, 64.0f, 0xff000000 ) ;
+	mes_window_sub( 144.0f, y - 4.0f, 5.1f, 66.0f, 68.0f, 0xffffffff ) ;
 }
 
 /* nothing */

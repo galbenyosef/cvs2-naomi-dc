@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	keep_flag ;	/* 3c4: set while a kick keeps the Hyakuretsu Kyaku on */
 	Uint8	prop_kick_flag ;	/* 3c5: set when the entrance's prop is kicked away */
@@ -13,6 +13,6 @@ typedef struct {
 	Uint16	kick_btn ;	/* 3c8: the Hyakuretsu Kyaku's strength, by its kick's button bit */
 	Uint16	kick_on ;	/* 3ca: the kicks held */
 } PL02_LOCAL ;
-#define	PL02_LW( w )	( ( PL02_LOCAL * )( w )->tlocal )
+#define	PL02_LW( w )	( ( PL02_LOCAL * )( w )->local_work )
 
 #endif

@@ -1,4 +1,4 @@
-/* A talk of two cameras, by the talk's kind (Sys->talk_no): its models shown by their keys, drops
+/* A talk of two cameras, by the talk's kind (Sys->boss_talk_no): its models shown by their keys, drops
    that fall across it, and two lines; Start skips it. */
 #include "system.h"
 #include "nl.h"
@@ -70,7 +70,7 @@ static void dm22_work_flash( PLAYER_WORK *ew ) ;
 static VEC3 dm22_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
 static float dm22_calc_point( float from, float to, Sint32 n, Sint32 t ) ;
 static void st08_01_set( void ) ;
-static void talk2_drop_move( PLAYER_WORK *ew ) ;
+static void st08_01_move( PLAYER_WORK *ew ) ;
 
 static VEC3 talk2_cam_pos[] = {
 	{ 0.0f, 0.0f, 0.0f },
@@ -204,43 +204,43 @@ static TALK2_MSG *talk2_msg_tbl[] = { talk2_msg0, talk2_msg1, talk2_msg2, talk2_
 /****************************************************************/
 Sint32 Dm22_set( void )
 {
-	static void ( *talk2_jmp[] )( void ) = {
+	static void ( *dm22_main_jmp[] )( void ) = {
 		dm22_init, dm22_wait, dm22_move, dm22_exit,
 	} ;
 
-	talk2_jmp[Sys->exit_flag]() ;
-	if( Sys->exit_flag == 0 ) return 1 ;
-	if( CheckDemoCut( 1 ) ) Sys->exit_flag = 3 ;
-	if( !Sys->talk_skip ){
+	dm22_main_jmp[Sys->r_no_7]() ;
+	if( Sys->r_no_7 == 0 ) return 1 ;
+	if( CheckDemoCut( 1 ) ) Sys->r_no_7 = 3 ;
+	if( !Sys->demo_cut_flag ){
 		Work_move( 6 ) ;
 		Work_move( 3 ) ;
 		Work_move( 4 ) ;
 	}
-	SysTransSet( scene_disp_c ) ;
+	GameTransSet( scene_disp_c ) ;
 	return 0 ;
 }
 
 /* the talk by its kind, its cameras and lines, and its files; none once skipped */
 static void dm22_init( void )
 {
-	if( Sys->talk_skip ){
-		Sys->exit_flag = 0 ;
-		if( Sys->talk_no < 2 ) Sys->talk_skip = 0 ;
+	if( Sys->demo_cut_flag ){
+		Sys->r_no_7 = 0 ;
+		if( Sys->boss_talk_no < 2 ) Sys->demo_cut_flag = 0 ;
 		return ;
 	}
-	Sys->exit_flag ++ ;
-	Sys->timer1 = Sys->timer6 = Sys->timer5 = Sys->timer4 = Sys->timer3 = Sys->timer2 = 0 ;
-	Sys->timer5 = Sys->talk_no ;
-	Sys->entry_stop = 1 ;
-	Sys->name_stop = 1 ;
+	Sys->r_no_7 ++ ;
+	Sys->cnt_1 = Sys->cnt_6 = Sys->cnt_5 = Sys->cnt_4 = Sys->cnt_3 = Sys->cnt_2 = 0 ;
+	Sys->cnt_5 = Sys->boss_talk_no ;
+	Sys->no_attend_flag = 1 ;
+	Sys->name_entry_off = 1 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
 	load_init() ;
-	cam_init( 0 ) ;
+	camera_init( 0 ) ;
 	dm22_cam_init() ;
 	ending_sl_vo_work_init() ;
-	back_color_set( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 0 ) ;
 	light_set( 0 ) ;
 	scene_file_set( SCENE_TALK_2 ) ;
@@ -253,17 +253,17 @@ static void dm22_init( void )
 static void dm22_wait( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->exit_flag ++ ;
-	dm22_work_set( Sys->timer5 ) ;
+	Sys->r_no_7 ++ ;
+	dm22_work_set( Sys->cnt_5 ) ;
 	st08_01_set() ;
-	fade_set( -1, 20, 0 ) ;
+	screen_fade_set( -1, 20, SCREEN_FADE_IN ) ;
 	sdStreamStopN() ;
 #ifdef TARGET_DC
 	bgm_load( BGM_DM01 ) ;
 #else
 	bgm_req( BGM_DM01 ) ;
 #endif
-	Sys->timer1 = 1 ;
+	Sys->cnt_1 = 1 ;
 	CpSnd_sl_vo_Req( 2, 8, 0 ) ;
 	CpSnd_sl_vo_Req( 8, 8, 0 ) ;
 }
@@ -271,17 +271,17 @@ static void dm22_wait( void )
 /* the cameras' keys, to the last */
 static void dm22_move( void )
 {
-	if( -- Sys->timer6 <= 0 ){
-		Sys->timer4 ++ ;
-		Sys->timer6 = talk2_cam_key[Sys->timer4].time ;
-		if( talk2_cam_key[Sys->timer4].fade ){
-			fade_set( 0xffff0000, 20, 1 ) ;
-			if( Sys->timer5 > 1 ) ending_sl_vo_init( 0, 2, 20 ) ;
+	if( -- Sys->cnt_6 <= 0 ){
+		Sys->cnt_4 ++ ;
+		Sys->cnt_6 = talk2_cam_key[Sys->cnt_4].time ;
+		if( talk2_cam_key[Sys->cnt_4].fade ){
+			screen_fade_set( 0xffff0000, 20, SCREEN_FADE_OUT ) ;
+			if( Sys->cnt_5 > 1 ) ending_sl_vo_init( 0, 2, 20 ) ;
 			ending_sl_vo_init( 0, 8, 20 ) ;
 		}
-		if( talk2_cam_key[Sys->timer4].na >= 0 ) CpSnd_sl_vo_Req( talk2_cam_key[Sys->timer4].na, 8, 0 ) ;
-		if( Sys->timer6 == -1 ){
-			Sys->exit_flag ++ ;
+		if( talk2_cam_key[Sys->cnt_4].na >= 0 ) CpSnd_sl_vo_Req( talk2_cam_key[Sys->cnt_4].na, 8, 0 ) ;
+		if( Sys->cnt_6 == -1 ){
+			Sys->r_no_7 ++ ;
 			return ;
 		}
 	}
@@ -293,13 +293,13 @@ static void dm22_move( void )
 /* the fade out: the talk marked seen if it ran, the narrator stopped, the models freed */
 static void dm22_exit( void )
 {
-	if( fade_cnt() ) return ;
-	if( Sys->timer5 < 2 ){
-		Sys->talk_skip = 0 ;
-		if( Sys->timer1 ) Sys->talk_bgm_flag = 1 ;
-	} else if( Sys->talk_skip && Sys->timer1 ) Sys->talk_bgm_flag = 1 ;
-	Sys->exit_flag = 0 ;
-	Sys->timer1 = Sys->timer6 = Sys->timer5 = Sys->timer4 = Sys->timer3 = Sys->timer2 = 0 ;
+	if( screen_fade_ck() ) return ;
+	if( Sys->cnt_5 < 2 ){
+		Sys->demo_cut_flag = 0 ;
+		if( Sys->cnt_1 ) Sys->bgm_noreq_flag = 1 ;
+	} else if( Sys->demo_cut_flag && Sys->cnt_1 ) Sys->bgm_noreq_flag = 1 ;
+	Sys->r_no_7 = 0 ;
+	Sys->cnt_1 = Sys->cnt_6 = Sys->cnt_5 = Sys->cnt_4 = Sys->cnt_3 = Sys->cnt_2 = 0 ;
 	CpSnd_sl_vo_Req( 3, 8, 0 ) ;
 	CpSnd_sl_vo_Req( 9, 8, 0 ) ;
 	Work_chain_init( 5 ) ;
@@ -313,15 +313,15 @@ static void dm22_cam_init( void )
 {
 	int pos, tgt, time ;
 
-	Sys->timer4 = 0 ;
-	pos = talk2_cam_key[Sys->timer4].pos ;
-	tgt = talk2_cam_key[Sys->timer4].tgt ;
-	time = talk2_cam_key[Sys->timer4].time ;
-	cam_work[0].eye = talk2_cam_pos[pos] ;
-	cam_work[0].target = talk2_cam_tgt[tgt] ;
-	cam_work[1].eye = talk2_cam_pos[++ pos] ;
-	cam_work[1].target = talk2_cam_tgt[++ tgt] ;
-	Sys->timer6 = time ;
+	Sys->cnt_4 = 0 ;
+	pos = talk2_cam_key[Sys->cnt_4].pos ;
+	tgt = talk2_cam_key[Sys->cnt_4].tgt ;
+	time = talk2_cam_key[Sys->cnt_4].time ;
+	cam_w[0].pos = talk2_cam_pos[pos] ;
+	cam_w[0].tar = talk2_cam_tgt[tgt] ;
+	cam_w[1].pos = talk2_cam_pos[++ pos] ;
+	cam_w[1].tar = talk2_cam_tgt[++ tgt] ;
+	Sys->cnt_6 = time ;
 }
 
 static void dm22_cam_move( void )
@@ -331,32 +331,32 @@ static void dm22_cam_move( void )
 	int j, i ;
 	VEC3 *tbl ;
 
-	key = &talk2_cam_key[Sys->timer4] ;
+	key = &talk2_cam_key[Sys->cnt_4] ;
 	if( key->jump ){
 		tbl = talk2_cam_pos ;	/* the first place through the table pointer, as the moves below */
-		cam_work[0].eye = tbl[key->pos] ;
-		cam_work[0].target = talk2_cam_tgt[key->tgt] ;
-		cam_work[1].eye = talk2_cam_pos[key->pos + 1] ;
-		cam_work[1].target = talk2_cam_tgt[key->tgt + 1] ;
+		cam_w[0].pos = tbl[key->pos] ;
+		cam_w[0].tar = talk2_cam_tgt[key->tgt] ;
+		cam_w[1].pos = talk2_cam_pos[key->pos + 1] ;
+		cam_w[1].tar = talk2_cam_tgt[key->tgt + 1] ;
 		return ;
 	}
-	old = &talk2_cam_key[Sys->timer4 - 1] ;
-	key = &talk2_cam_key[Sys->timer4] ;
+	old = &talk2_cam_key[Sys->cnt_4 - 1] ;
+	key = &talk2_cam_key[Sys->cnt_4] ;
 	n = key->time ;
-	t = n - Sys->timer6 ;
+	t = n - Sys->cnt_6 ;
 	if( old->pos != key->pos ){
 		i = old->pos ;
 		j = key->pos ;
 		tbl = talk2_cam_pos ;
-		cam_work[0].eye = dm22_calc_point3( &tbl[i], &tbl[j], n, t ) ;
-		cam_work[1].eye = dm22_calc_point3( &tbl[i + 1], &tbl[j + 1], n, t ) ;
+		cam_w[0].pos = dm22_calc_point3( &tbl[i], &tbl[j], n, t ) ;
+		cam_w[1].pos = dm22_calc_point3( &tbl[i + 1], &tbl[j + 1], n, t ) ;
 	}
 	if( old->tgt != key->tgt ){
 		i = old->tgt ;
 		j = key->tgt ;
 		tbl = talk2_cam_tgt ;
-		cam_work[0].target = dm22_calc_point3( &tbl[i], &tbl[j], n, t ) ;
-		cam_work[1].target = dm22_calc_point3( &tbl[i + 1], &tbl[j + 1], n, t ) ;
+		cam_w[0].tar = dm22_calc_point3( &tbl[i], &tbl[j], n, t ) ;
+		cam_w[1].tar = dm22_calc_point3( &tbl[i + 1], &tbl[j + 1], n, t ) ;
 	}
 }
 
@@ -365,8 +365,8 @@ static void dm22_cam_move( void )
 /****************************************************************/
 static void dm22_mes_init( void )
 {
-	Sys->timer3 = 0 ;
-	Sys->timer2 = talk2_msg_tbl[Sys->timer5][Sys->timer3].time ;
+	Sys->cnt_3 = 0 ;
+	Sys->cnt_2 = talk2_msg_tbl[Sys->cnt_5][Sys->cnt_3].time ;
 	nfInit( 0 ) ;
 }
 
@@ -374,15 +374,15 @@ static void dm22_mes_move( void )
 {
 	Sint16 line, pos ;
 
-	if( Sys->timer2 < 0 ) return ;
-	if( -- Sys->timer2 == 0 ){
-		Sys->timer3 ++ ;
-		Sys->timer2 = talk2_msg_tbl[Sys->timer5][Sys->timer3].time ;
-		if( Sys->timer2 < 0 ) return ;
+	if( Sys->cnt_2 < 0 ) return ;
+	if( -- Sys->cnt_2 == 0 ){
+		Sys->cnt_3 ++ ;
+		Sys->cnt_2 = talk2_msg_tbl[Sys->cnt_5][Sys->cnt_3].time ;
+		if( Sys->cnt_2 < 0 ) return ;
 	}
-	if( talk2_msg_tbl[Sys->timer5][Sys->timer3].pos >= 0 ){
-		line = talk2_msg_tbl[Sys->timer5][Sys->timer3].no ;
-		pos = talk2_msg_tbl[Sys->timer5][Sys->timer3].pos & 15 ;
+	if( talk2_msg_tbl[Sys->cnt_5][Sys->cnt_3].pos >= 0 ){
+		line = talk2_msg_tbl[Sys->cnt_5][Sys->cnt_3].no ;
+		pos = talk2_msg_tbl[Sys->cnt_5][Sys->cnt_3].pos & 15 ;
 		dm_mes_put00( line, pos, 3 ) ;
 	}
 }
@@ -401,10 +401,10 @@ static void dm22_work_set( int no )
 	for( i = 0 ; ; i ++ ){
 		if( talk2_obj[i].obj < 0 ) return ;
 		if( talk2_obj[i].set & bit ){
-			if( ( ew = Pull_work( 0, list[talk2_obj[i].list], 0 ) ) == 0 ) return ;
-			ew->work_func = dm22_work_move ;
-			/* sub_no: its row of talk2_obj */
-			ew->sub_no = i ;
+			if( ( ew = Pull_work( NULL, list[talk2_obj[i].list], 0 ) ) == NULL ) return ;
+			ew->jmp_addr = dm22_work_move ;
+			/* id: its row of talk2_obj */
+			ew->id = i ;
 			ew->type = no ;
 			dm22_work_ini( ew ) ;
 		}
@@ -418,25 +418,25 @@ static void dm22_work_ini( PLAYER_WORK *ew )
 	TALK2_KEY *key ;
 
 	ew->rate_x = 0 ;
-	obj = &talk2_obj[ew->sub_no] ;
+	obj = &talk2_obj[ew->id] ;
 	key = &talk2_key_tbl[obj->key][ew->rate_x] ;
 	ew->pos = talk2_pos[key->pos] ;
 	ew->scale = talk2_scale[key->scale] ;
 	ew->rate_gy = obj->obj ;
-	ew->obj_flag = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
+	ew->draw_type = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
 	ew->obj_no = obj->obj ;
 	ew->obj = scene_head->obj[obj->obj] ;
 	ew->timer0 = key->time ;
-	ew->disp_flag = key->disp ;
+	ew->in_screen = key->disp ;
 }
 
 static void dm22_work_move( PLAYER_WORK *ew )
 {
-	static void ( *talk2_obj_jmp[] )( PLAYER_WORK *ew ) = {
+	static void ( *dm22_work_move_jp[] )( PLAYER_WORK *ew ) = {
 		dm22_work_mov00, dm22_work_mov01,
 	} ;
 
-	talk2_obj_jmp[ew->routine_0]( ew ) ;
+	dm22_work_move_jp[ew->routine_0]( ew ) ;
 }
 
 /* moved by its keys while the talk runs, then hidden and freed; the bird flaps */
@@ -445,19 +445,19 @@ static void dm22_work_mov00( PLAYER_WORK *ew )
 	TALK2_OBJ *obj ;
 	TALK2_KEY *key ;
 
-	if( Sys->exit_flag == 0 ){
-		ew->disp_flag = 0 ;
+	if( Sys->r_no_7 == 0 ){
+		ew->in_screen = 0 ;
 		ew->routine_0 ++ ;
 		return ;
 	}
-	obj = &talk2_obj[ew->sub_no] ;
+	obj = &talk2_obj[ew->id] ;
 	if( -- ew->timer0 <= 0 ){
 		ew->rate_x ++ ;
 		key = &talk2_key_tbl[obj->key][ew->rate_x] ;
 		ew->timer0 = key->time ;
-		ew->disp_flag = key->disp ;
+		ew->in_screen = key->disp ;
 		if( ew->timer0 < 0 ){
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			ew->routine_0 ++ ;
 			return ;
 		}
@@ -479,7 +479,7 @@ static void dm22_work_mov( PLAYER_WORK *ew )
 	VEC3 *tbl ;
 	Sint32 n, t ;
 
-	obj = &talk2_obj[ew->sub_no] ;
+	obj = &talk2_obj[ew->id] ;
 	key = &talk2_key_tbl[obj->key][ew->rate_x] ;
 	if( key->jump ){
 		ew->pos = talk2_pos[key->pos] ;
@@ -511,7 +511,7 @@ static void dm22_work_flash( PLAYER_WORK *ew )
 
 	if( ew->routine_1 == 0 ){
 		ew->routine_1 ++ ;
-		ew->obj_flag |= OBJ_ROT_Z ;
+		ew->draw_type |= OBJ_ROT_Z ;
 	}
 	ew->timer1 = ( ew->timer1 + 1 ) % 256 ;
 	n = ( ew->timer1 / 2 ) % 2 ;
@@ -561,21 +561,21 @@ static void st08_01_set( void )
 	int i ;
 
 	for( i = 0 ; i < 15 ; i ++ ){
-		if( ( ew = Pull_work( 0, 4, 1 ) ) == 0 ) return ;
-		ew->work_func = talk2_drop_move ;
-		ew->sub_no = i % 5 + 9 ;
-		ew->obj_no = ( Uint8 )ew->sub_no ;
-		ew->obj = scene_head->obj[( Uint8 )ew->sub_no] ;
-		ew->sub_type = i ;
+		if( ( ew = Pull_work( NULL, 4, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = st08_01_move ;
+		ew->id = i % 5 + 9 ;
+		ew->obj_no = ( Uint8 )ew->id ;
+		ew->obj = scene_head->obj[( Uint8 )ew->id] ;
+		ew->type0 = i ;
 		ew->timer0 = 0 ;
 		ew->pos = ew->spd = talk2_drop_pos[i] ;
-		ew->obj_flag = OBJ_POS ;
-		ew->disp_flag = 1 ;
+		ew->draw_type = OBJ_POS ;
+		ew->in_screen = 1 ;
 	}
 }
 
 /* falling and drifting, back to the top once below; its model turns through five */
-static void talk2_drop_move( PLAYER_WORK *ew )
+static void st08_01_move( PLAYER_WORK *ew )
 {
 	Sint16 n ;
 
@@ -585,7 +585,7 @@ static void talk2_drop_move( PLAYER_WORK *ew )
 	}
 	ew->pos.x = 0.1f + ew->pos.x ;
 	ew->pos.y = -2.0f + ew->pos.y ;
-	n = ( ew->sub_no + ew->timer0 ) % 5 + 9 ;
+	n = ( ew->id + ew->timer0 ) % 5 + 9 ;
 	ew->obj_no = n ;
 	ew->obj = scene_head->obj[n] ;
 	if( ++ ew->timer0 >= 5 ) ew->timer0 = 0 ;

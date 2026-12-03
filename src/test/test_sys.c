@@ -44,10 +44,10 @@ static void jamma_read( void )
 	in = ( char * )&nlaInput6149[5] ;
 	kw = &board_sw ;
 	c = *in ;
-	kw->old = kw->now ;
-	kw->now = ~( Uint8 )c & 0xff ;
-	kw->on = ~kw->old & kw->now ;
-	kw->off = kw->old & ~kw->now ;
+	kw->old = kw->new ;
+	kw->new = ~( Uint8 )c & 0xff ;
+	kw->on = ~kw->old & kw->new ;
+	kw->off = kw->old & ~kw->new ;
 	if( !jamma_cnt ) return ;
 	sw = ( in = nlaJAMMAInput[0] ) + 512 ;
 	sw += nlaJAMMAAcknowledgeIndex[1][NLA_JAMMA_COMMAND_SWITCH_READ] ;
@@ -55,44 +55,44 @@ static void jamma_read( void )
 	analog += nlaJAMMAAcknowledgeIndex[1][NLA_JAMMA_COMMAND_ANALOG_READ] ;
 	if( jamma_cnt == 1 ){
 		if( *analog == NLA_JAMMA_REPORT_OK ){
-			sw_work[0].stick_x = 0 ;
-			sw_work[0].stick_y = 0 ;
-			sw_work[0].stick_y ;
-			sw_work[1].stick_x = 0 ;
-			sw_work[1].stick_y = 0 ;
+			Psw[0].a_x = 0 ;
+			Psw[0].a_y = 0 ;
+			Psw[0].a_y ;
+			Psw[1].a_x = 0 ;
+			Psw[1].a_y = 0 ;
 		}
 		if( *sw == NLA_JAMMA_REPORT_OK ){
 			sw ++ ;
 			c = *sw ++ ;
-			sys_sw.old = sys_sw.now ;
-			sys_sw.now = ( Uint8 )c ;
-			sys_sw.on = ~sys_sw.old & sys_sw.now ;
-			sys_sw.off = sys_sw.old & ~sys_sw.now ;
+			sys_sw.old = sys_sw.new ;
+			sys_sw.new = ( Uint8 )c ;
+			sys_sw.on = ~sys_sw.old & sys_sw.new ;
+			sys_sw.off = sys_sw.old & ~sys_sw.new ;
 			hi = *sw ++ ;
 			lo = *sw ++ ;
-			if( 0 ) sw_work[0].old = sw_work[0].now ;	/* left out of the build */
-			sw_work[0].old = sw_work[0].now ;
-			sw_work[0].now = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
+			if( 0 ) Psw[0].old = Psw[0].new ;	/* left out of the build */
+			Psw[0].old = Psw[0].new ;
+			Psw[0].new = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
 			pad_read( 0 ) ;
-			sw_work[0].on = ~sw_work[0].old & sw_work[0].now ;
-			sw_work[0].off = sw_work[0].old & ~sw_work[0].now ;
+			Psw[0].on = ~Psw[0].old & Psw[0].new ;
+			Psw[0].off = Psw[0].old & ~Psw[0].new ;
 			hi = *sw ++ ;
 			lo = *sw ;
-			sw_work[1].old = sw_work[1].now ;
-			sw_work[1].now = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
+			Psw[1].old = Psw[1].new ;
+			Psw[1].new = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
 			pad_read( 1 ) ;
-			sw_work[1].on = ~sw_work[1].old & sw_work[1].now ;
-			sw_work[1].off = sw_work[1].old & ~sw_work[1].now ;
+			Psw[1].on = ~Psw[1].old & Psw[1].new ;
+			Psw[1].off = Psw[1].old & ~Psw[1].new ;
 		} else {
-			sys_sw.old = sys_sw.now ;
-			sys_sw.on = ~sys_sw.old & sys_sw.now ;
-			sys_sw.off = sys_sw.old & ~sys_sw.now ;
-			sw_work[0].old = sw_work[0].now ;
-			sw_work[0].on = ~sw_work[0].old & sw_work[0].now ;
-			sw_work[0].off = sw_work[0].old & ~sw_work[0].now ;
-			sw_work[1].old = sw_work[1].now ;
-			sw_work[1].on = ~sw_work[1].old & sw_work[1].now ;
-			sw_work[1].off = sw_work[1].old & ~sw_work[1].now ;
+			sys_sw.old = sys_sw.new ;
+			sys_sw.on = ~sys_sw.old & sys_sw.new ;
+			sys_sw.off = sys_sw.old & ~sys_sw.new ;
+			Psw[0].old = Psw[0].new ;
+			Psw[0].on = ~Psw[0].old & Psw[0].new ;
+			Psw[0].off = Psw[0].old & ~Psw[0].new ;
+			Psw[1].old = Psw[1].new ;
+			Psw[1].on = ~Psw[1].old & Psw[1].new ;
+			Psw[1].off = Psw[1].old & ~Psw[1].new ;
 		}
 	} else {
 		sw2 = in + 1024 ;
@@ -101,8 +101,8 @@ static void jamma_read( void )
 		analog2 = sw2 ;
 		analog2 += ack[NLA_JAMMA_COMMAND_ANALOG_READ] ;
 		if( *analog2 == NLA_JAMMA_REPORT_OK ){
-			sw_work[0].stick_x = 0 ;
-			sw_work[0].stick_y = 0 ;
+			Psw[0].a_x = 0 ;
+			Psw[0].a_y = 0 ;
 		}
 		if( *sw2 == NLA_JAMMA_REPORT_OK ){
 			sw2 ++ ;
@@ -110,20 +110,20 @@ static void jamma_read( void )
 			sys = ( Uint8 )c ;
 			hi = *sw2 ++ ;
 			lo = *sw2 ;
-			sw_work[0].old = sw_work[0].now ;
-			sw_work[0].now = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
+			Psw[0].old = Psw[0].new ;
+			Psw[0].new = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
 			pad_read( 0 ) ;
-			sw_work[0].on = ~sw_work[0].old & sw_work[0].now ;
-			sw_work[0].off = sw_work[0].old & ~sw_work[0].now ;
+			Psw[0].on = ~Psw[0].old & Psw[0].new ;
+			Psw[0].off = Psw[0].old & ~Psw[0].new ;
 		} else {
 			sys = 0 ;
-			sw_work[0].old = sw_work[0].now ;
-			sw_work[0].on = ~sw_work[0].old & sw_work[0].now ;
-			sw_work[0].off = sw_work[0].old & ~sw_work[0].now ;
+			Psw[0].old = Psw[0].new ;
+			Psw[0].on = ~Psw[0].old & Psw[0].new ;
+			Psw[0].off = Psw[0].old & ~Psw[0].new ;
 		}
 		if( *analog == NLA_JAMMA_REPORT_OK ){
-			sw_work[1].stick_x = 0 ;
-			sw_work[1].stick_y = 0 ;
+			Psw[1].a_x = 0 ;
+			Psw[1].a_y = 0 ;
 		}
 		if( *sw == NLA_JAMMA_REPORT_OK ){
 			sw ++ ;
@@ -131,22 +131,22 @@ static void jamma_read( void )
 			sys2 = ( Uint8 )c ;
 			hi = *sw ++ ;
 			lo = *sw ;
-			sw_work[1].old = sw_work[1].now ;
-			sw_work[1].now = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
+			Psw[1].old = Psw[1].new ;
+			Psw[1].new = jamma_key_get( ( ( Uint16 )hi << 8 & 0xff00 ) + ( Uint8 )lo ) ;
 			pad_read( 1 ) ;
-			sw_work[1].on = ~sw_work[1].old & sw_work[1].now ;
-			sw_work[1].off = sw_work[1].old & ~sw_work[1].now ;
+			Psw[1].on = ~Psw[1].old & Psw[1].new ;
+			Psw[1].off = Psw[1].old & ~Psw[1].new ;
 		} else {
 			sys2 = 0 ;
-			sw_work[1].old = sw_work[1].now ;
-			sw_work[1].on = ~sw_work[1].old & sw_work[1].now ;
-			sw_work[1].off = sw_work[1].old & ~sw_work[1].now ;
+			Psw[1].old = Psw[1].new ;
+			Psw[1].on = ~Psw[1].old & Psw[1].new ;
+			Psw[1].off = Psw[1].old & ~Psw[1].new ;
 		}
 		sys |= sys2 ;
-		sys_sw.old = sys_sw.now ;
-		sys_sw.now = sys ;
-		sys_sw.on = ~sys_sw.old & sys_sw.now ;
-		sys_sw.off = sys_sw.old & ~sys_sw.now ;
+		sys_sw.old = sys_sw.new ;
+		sys_sw.new = sys ;
+		sys_sw.on = ~sys_sw.old & sys_sw.new ;
+		sys_sw.off = sys_sw.old & ~sys_sw.new ;
 	}
 }
 
@@ -177,18 +177,18 @@ static Uint16 jamma_key_get( Uint16 sw )
 /*			A held key repeats: after 36 frames it is given		*/
 /*			again every 6										*/
 /****************************************************************/
-void key_repeat( SW_WORK *kw )
+void CS_key_repeat( SW_WORK *kw )
 {
-	kw->rep = 0 ;
-	if( kw->old == kw->now ){
-		kw->rep_cnt ++ ;
-		if( kw->rep_cnt > 30 ){
-			if( kw->rep_cnt > 35 ){
-				kw->rep_cnt = 30 ;
-				kw->rep = kw->now ;
+	kw->repeat = 0 ;
+	if( kw->old == kw->new ){
+		kw->repeat_count ++ ;
+		if( kw->repeat_count > 30 ){
+			if( kw->repeat_count > 35 ){
+				kw->repeat_count = 30 ;
+				kw->repeat = kw->new ;
 			}
 		}
-	} else kw->rep_cnt = 0 ;
+	} else kw->repeat_count = 0 ;
 }
 
 /*==============================================================*/
@@ -224,9 +224,9 @@ static void peri_ck( void )
 /****************************************************************/
 Sint32 VBlankInIrq( void )
 {
-	Sys->vblank_cnt ++ ;
+	Sys->system_timer ++ ;
 	vsync_count ++ ;
-	if( task_wait ) task_wait -- ;
+	if( SystemSleep ) SystemSleep -- ;
 	if( !rom_dma_flag ) pdExecPeripheralServer() ;
 	jamma_read() ;
 	peri_ck() ;
@@ -336,16 +336,16 @@ int test_sw_ck( void )
 {
 	int ret = 0 ;
 
-	if( ( sys_sw.now & 0x80 ) || ( board_sw.now & 0x10 ) ){
-		task_wait = 3 ;
-		Sys->play_mode = PLAY_TEST ;
-		Sys->task_no = 3 ;
-		Sys->task_step = 0 ;
-		Sys->scene_no = 0 ;
-		Sys->routine_0 = 0 ;
-		Sys->routine_1 = 0 ;
-		Sys->routine_2 = 0 ;
-		Sys->routine_3 = 0 ;
+	if( ( sys_sw.new & 0x80 ) || ( board_sw.new & 0x10 ) ){
+		SystemSleep = 3 ;
+		Sys->game_status = PLAY_TEST ;
+		Sys->r_no_0 = 3 ;
+		Sys->r_no_1 = 0 ;
+		Sys->r_no_2 = 0 ;
+		Sys->r_no_3 = 0 ;
+		Sys->r_no_4 = 0 ;
+		Sys->r_no_5 = 0 ;
+		Sys->r_no_6 = 0 ;
 		ret = 1 ;
 	}
 	return ret ;
@@ -366,7 +366,7 @@ void test_mode_jump( void )
 	nlWaitVSync() ;
 	nlWaitVSync() ;
 	nlInitInterrupt() ;
-	nlSetIntrFunction( 1, 0 ) ;
+	nlSetIntrFunction( 1, NULL ) ;
 	i = 16500000 ;
 	while( i -- ) ;
 	nlaJumpTestMode() ;
@@ -377,8 +377,8 @@ void test_mode_jump( void )
    book-keeping */
 void book_clear_ck( void )
 {
-	if( ( sw_work[0].now & KEY_START ) && ( sw_work[1].now & KEY_START )
-	 && ( sw_work[0].now & KEY_LP ) && ( board_sw.now & 0x20 ) ){
+	if( ( Psw[0].new & KEY_START ) && ( Psw[1].new & KEY_START )
+	 && ( Psw[0].new & KEY_LP ) && ( board_sw.new & 0x20 ) ){
 		book.coin_all = 0 ;
 		book.service_all = 0 ;
 		book.play_all = 0 ;

@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Sint8	next_flag ;	/* 3c4: the Aoi Hana's next blow, once asked for */
 	Uint8	hana_cnt ;	/* 3c5: the Aoi Hana's blows made */
@@ -13,6 +13,6 @@ typedef struct {
 	Uint8	flame_hold_flag ;	/* 3c8: set while a pillar of the Saika's flame holds the opponent */
 	Uint8	saika_flag ;	/* 3c9: set as the Saika starts; never read */
 } PL11_LOCAL ;
-#define	PL11_LW( w )	( ( PL11_LOCAL * )&( w )->tlocal[0] )
+#define	PL11_LW( w )	( ( PL11_LOCAL * )&( w )->local_work[0] )
 
 #endif

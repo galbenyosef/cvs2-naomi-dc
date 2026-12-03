@@ -46,7 +46,7 @@ static const Uint16 pl_file_tbl[PL_MAX] = {
 
 
 #ifdef TARGET_DC
-/* scene 0's two files, by stage_no */
+/* scene 0's two files, by stage_type */
 Sint16 scene0_file_tbl[22] = {
 	0x170, 0x171, 0x172, 0x173, 0x175, 0x176, 0x178, 0x179,
 	0x17a, 0x17b, 0x17d, 0x17e, 0x180, 0x181, 0x182, 0x183,
@@ -94,7 +94,7 @@ Sint16 scene_file_tbl[136] = {
 	0xae, 0x0, 0xaf, 0x0,
 } ;
 #else
-/* scene 0's two files, by stage_no: in Japan, and elsewhere */
+/* scene 0's two files, by stage_type: in Japan, and elsewhere */
 Sint16 scene0_file_jpn[22] = {
 	0xab, 0xac, 0xad, 0xae, 0xb0, 0xb1, 0xb3, 0xb4,
 	0xb5, 0xb6, 0xb8, 0xb9, 0xbb, 0xbc, 0xbd, 0xbe,
@@ -174,12 +174,12 @@ void pl_data_load( PLAYER_WORK *pl )
 	Uint8 *adrs ;
 	int no ;
 
-	pl->pl_data_adrs = ( Sint32 * )( adrs = ( Uint8 * )RAM_ADRS( 0x0c700000 ) + pl->pl_index * 0x180000 ) ;
+	pl->ram_adrs = ( Sint32 * )( adrs = ( Uint8 * )RAM_ADRS( 0x0c700000 ) + pl->pl_id * 0x180000 ) ;
 	no = pl->load_pl_type ;
 	pl->pl_type = no ;
-	pl->work_kind = W_PL ;
-	pl->pl_adrs = &pl_adrs_w[pl->pl_index] ;
-	pl->col_no = pl->pl_index == 0 ? 0 : 8 ;
+	pl->chain_no = W_PL ;
+	pl->table_bin = &pl_table_bin[pl->pl_id] ;
+	pl->obj_color = pl->pl_id == 0 ? 0 : 8 ;
 	file_load( pl_file_tbl[no], adrs, 1 ) ;
 	file_load( pl_tbl_file_tbl[no], adrs + 0x150000, 1 ) ;
 	file_load( pl_hit_file_tbl[no], adrs + 0x15a000, 1 ) ;
@@ -191,19 +191,19 @@ void pl_data_load( PLAYER_WORK *pl )
 /*			Character no's data files asked for, to the side's	*/
 /*			place or, with mode 1, to 0x0c500000				*/
 /****************************************************************/
-void pl_data_req( PLAYER_WORK *pl, int no, int mode )
+void load_req_player( PLAYER_WORK *pl, int no, int mode )
 {
 	register Uint8 *adrs ;
 
-	pl->pl_data_adrs = ( Sint32 * )( adrs = ( Uint8 * )RAM_ADRS( 0x0c700000 ) + pl->pl_index * 0x180000 ) ;
+	pl->ram_adrs = ( Sint32 * )( adrs = ( Uint8 * )RAM_ADRS( 0x0c700000 ) + pl->pl_id * 0x180000 ) ;
 	if( mode == 1 ) adrs = ( Uint8 * )RAM_ADRS( 0x0c500000 ) ;
-	pl->work_kind = W_PL ;
-	pl->pl_adrs = &pl_adrs_w[pl->pl_index] ;
-	pl->col_no = pl->pl_index == 0 ? 0 : 8 ;
-	load_req( pl_file_tbl[no], adrs ) ;
-	load_req( pl_tbl_file_tbl[no], adrs + 0x150000 ) ;
-	load_req( pl_hit_file_tbl[no], adrs + 0x15a000 ) ;
-	load_req( em_file_tbl[no], adrs + 0x167000 ) ;
+	pl->chain_no = W_PL ;
+	pl->table_bin = &pl_table_bin[pl->pl_id] ;
+	pl->obj_color = pl->pl_id == 0 ? 0 : 8 ;
+	LoadBinReq( pl_file_tbl[no], adrs ) ;
+	LoadBinReq( pl_tbl_file_tbl[no], adrs + 0x150000 ) ;
+	LoadBinReq( pl_hit_file_tbl[no], adrs + 0x15a000 ) ;
+	LoadBinReq( em_file_tbl[no], adrs + 0x167000 ) ;
 }
 
 #else
@@ -215,12 +215,12 @@ void pl_data_load( PLAYER_WORK *pl )
 	Sint32 *adrs ;
 	int no ;
 
-	pl->pl_data_adrs = adrs = ( Sint32 * )( RAM_ADRS( 0x0c700000 ) + pl->pl_index * 0x180000 ) ;
+	pl->ram_adrs = adrs = ( Sint32 * )( RAM_ADRS( 0x0c700000 ) + pl->pl_id * 0x180000 ) ;
 	no = pl->load_pl_type ;
 	pl->pl_type = no ;
-	pl->work_kind = W_PL ;
-	pl->pl_adrs = &pl_adrs_w[pl->pl_index] ;
-	pl->col_no = pl->pl_index == 0 ? 0 : 8 ;
+	pl->chain_no = W_PL ;
+	pl->table_bin = &pl_table_bin[pl->pl_id] ;
+	pl->obj_color = pl->pl_id == 0 ? 0 : 8 ;
 	file_load( pl_file_tbl[no], adrs, 1 ) ;
 	pl_data_set( pl ) ;
 }
@@ -229,26 +229,26 @@ void pl_data_load( PLAYER_WORK *pl )
 /*			Character no's data file asked for, to the side's	*/
 /*			place or, with mode 1, to 0x0c500000				*/
 /****************************************************************/
-void pl_data_req( PLAYER_WORK *pl, int no, int mode )
+void load_req_player( PLAYER_WORK *pl, int no, int mode )
 {
 	Uint8 *adrs ;
 
-	pl->pl_data_adrs = ( Sint32 * )( adrs = ( Uint8 * )RAM_ADRS( 0x0c700000 ) + pl->pl_index * 0x180000 ) ;
+	pl->ram_adrs = ( Sint32 * )( adrs = ( Uint8 * )RAM_ADRS( 0x0c700000 ) + pl->pl_id * 0x180000 ) ;
 	if( mode == 1 ) adrs = ( Uint8 * )RAM_ADRS( 0x0c500000 ) ;
-	pl->work_kind = W_PL ;
-	pl->pl_adrs = &pl_adrs_w[pl->pl_index] ;
-	pl->col_no = pl->pl_index == 0 ? 0 : 8 ;
-	load_req( pl_file_tbl[no], adrs ) ;
+	pl->chain_no = W_PL ;
+	pl->table_bin = &pl_table_bin[pl->pl_id] ;
+	pl->obj_color = pl->pl_id == 0 ? 0 : 8 ;
+	LoadBinReq( pl_file_tbl[no], adrs ) ;
 }
 
 #endif
 /****************************************************************/
-/*			The file pl_data_req read to 0x0c500000 moved to	*/
+/*			The file load_req_player read to 0x0c500000 moved to	*/
 /*			the side's place									*/
 /****************************************************************/
 void pl_data_copy( PLAYER_WORK *pl )
 {
-	memcpy( pl->pl_data_adrs, ( void * )RAM_ADRS( 0x0c500000 ), 0x180000 ) ;
+	memcpy( pl->ram_adrs, ( void * )RAM_ADRS( 0x0c500000 ), 0x180000 ) ;
 }
 
 /****************************************************************/
@@ -278,13 +278,13 @@ void country_file_req( void )
 	/* the English patch's win quotes are in two files: the first 25 fighters' in the first, the rest in the
 	   second, read for the winner's fighter */
 	if( host_english ){
-		PLAYER_WORK *w = Sys->win_side & 1 ? &pl_work[0] : &pl_work[1] ;
+		PLAYER_WORK *w = Sys->stage_clr_flag & 1 ? &player_work[0] : &player_work[1] ;
 
-		load_req( w->pl_type >= 25 ? FILE_MESE_WIN : FILE_MESJ_WIN, ( void * )RAM_ADRS( 0x0c500000 ) ) ;
+		LoadBinReq( w->pl_type >= 25 ? FILE_MESE_WIN : FILE_MESJ_WIN, ( void * )RAM_ADRS( 0x0c500000 ) ) ;
 		return ;
 	}
 #endif
-	load_req( FILE_MESJ_WIN, ( void * )RAM_ADRS( 0x0c500000 ) ) ;
+	LoadBinReq( FILE_MESJ_WIN, ( void * )RAM_ADRS( 0x0c500000 ) ) ;
 }
 
 /****************************************************************/
@@ -296,7 +296,7 @@ void country_file2_load( void )
 /****************************************************************/
 void country_file2_req( void )
 {
-	load_req( FILE_MESJ_DM, ( void * )RAM_ADRS( 0x0c6d8000 ) ) ;
+	LoadBinReq( FILE_MESJ_DM, ( void * )RAM_ADRS( 0x0c6d8000 ) ) ;
 }
 
 /****************************************************************/
@@ -318,7 +318,7 @@ void country_file_load( void )
 	void *adrs ;
 
 	adrs = ( void * )RAM_ADRS( 0x0c800000 ) ;
-	if( !Sys->country ) file_load( FILE_MESJ_WIN, adrs, 1 ) ;
+	if( !Sys->country_flag ) file_load( FILE_MESJ_WIN, adrs, 1 ) ;
 	else file_load( FILE_MESE_WIN, adrs, 1 ) ;
 }
 
@@ -328,8 +328,8 @@ void country_file_req( void )
 	void *adrs ;
 
 	adrs = ( void * )RAM_ADRS( 0x0c500000 ) ;
-	if( !Sys->country ) load_req( FILE_MESJ_WIN, adrs ) ;
-	else load_req( FILE_MESE_WIN, adrs ) ;
+	if( !Sys->country_flag ) LoadBinReq( FILE_MESJ_WIN, adrs ) ;
+	else LoadBinReq( FILE_MESE_WIN, adrs ) ;
 }
 
 /****************************************************************/
@@ -338,7 +338,7 @@ void country_file2_load( void )
 	void *adrs ;
 
 	adrs = ( void * )RAM_ADRS( 0x0c9d8000 ) ;
-	if( !Sys->country ) file_load( FILE_MESJ_DM, adrs, 1 ) ;
+	if( !Sys->country_flag ) file_load( FILE_MESJ_DM, adrs, 1 ) ;
 	else file_load( FILE_MESE_DM, adrs, 1 ) ;
 }
 
@@ -348,8 +348,8 @@ void country_file2_req( void )
 	void *adrs ;
 
 	adrs = ( void * )RAM_ADRS( 0x0c6d8000 ) ;
-	if( !Sys->country ) load_req( FILE_MESJ_DM, adrs ) ;
-	else load_req( FILE_MESE_DM, adrs ) ;
+	if( !Sys->country_flag ) LoadBinReq( FILE_MESJ_DM, adrs ) ;
+	else LoadBinReq( FILE_MESE_DM, adrs ) ;
 }
 
 #else
@@ -361,9 +361,9 @@ void country_file_load( void )
 {
 	void *adrs ;
 
-	if( Sys->low_mem ) adrs = ( void * )RAM_ADRS( 0x0c630000 ) ;
+	if( Sys->back_load_flag ) adrs = ( void * )RAM_ADRS( 0x0c630000 ) ;
 	else adrs = ( void * )RAM_ADRS( 0x0c8b0000 ) ;
-	if( Sys->country == 0 ) file_load( FILE_MESJ_WIN, adrs, 1 ) ;
+	if( Sys->country_flag == 0 ) file_load( FILE_MESJ_WIN, adrs, 1 ) ;
 	else file_load( FILE_MESE_WIN, adrs, 1 ) ;
 }
 
@@ -372,10 +372,10 @@ void country_file_req( void )
 {
 	void *adrs ;
 
-	if( Sys->low_mem ) adrs = ( void * )RAM_ADRS( 0x0c630000 ) ;
+	if( Sys->back_load_flag ) adrs = ( void * )RAM_ADRS( 0x0c630000 ) ;
 	else adrs = ( void * )RAM_ADRS( 0x0c8b0000 ) ;
-	if( Sys->country == 0 ) load_req( FILE_MESJ_WIN, adrs ) ;
-	else load_req( FILE_MESE_WIN, adrs ) ;
+	if( Sys->country_flag == 0 ) LoadBinReq( FILE_MESJ_WIN, adrs ) ;
+	else LoadBinReq( FILE_MESE_WIN, adrs ) ;
 }
 
 /****************************************************************/
@@ -383,9 +383,9 @@ void country_file2_load( void )
 {
 	void *adrs ;
 
-	if( Sys->low_mem ) adrs = ( void * )RAM_ADRS( 0x0c630000 ) ;
+	if( Sys->back_load_flag ) adrs = ( void * )RAM_ADRS( 0x0c630000 ) ;
 	else adrs = ( void * )RAM_ADRS( 0x0c8b0000 ) ;
-	if( Sys->country == 0 ) file_load( FILE_MESJ_DM, adrs, 1 ) ;
+	if( Sys->country_flag == 0 ) file_load( FILE_MESJ_DM, adrs, 1 ) ;
 	else file_load( FILE_MESE_DM, adrs, 1 ) ;
 }
 
@@ -394,10 +394,10 @@ void country_file2_req( void )
 {
 	void *adrs ;
 
-	if( Sys->low_mem ) adrs = ( void * )RAM_ADRS( 0x0c630000 ) ;
+	if( Sys->back_load_flag ) adrs = ( void * )RAM_ADRS( 0x0c630000 ) ;
 	else adrs = ( void * )RAM_ADRS( 0x0c8b0000 ) ;
-	if( Sys->country == 0 ) load_req( FILE_MESJ_DM, adrs ) ;
-	else load_req( FILE_MESE_DM, adrs ) ;
+	if( Sys->country_flag == 0 ) LoadBinReq( FILE_MESJ_DM, adrs ) ;
+	else LoadBinReq( FILE_MESE_DM, adrs ) ;
 }
 
 #endif
@@ -405,7 +405,7 @@ void country_file2_req( void )
 /*			A member's file, less 15: by its colour, and six	*/
 /*			characters have others for the second side			*/
 /****************************************************************/
-int pl_file_no_get( int no, int side, int col )
+int demo_face_lr_check( int no, int side, int col )
 {
 	int file = no ;
 
@@ -436,7 +436,7 @@ int pl_file_no_get( int no, int side, int col )
 /*			The files of the sides' team members listed, by the	*/
 /*			sides' bits, in the order of their numbers			*/
 /****************************************************************/
-static int pl_file_set( int side, FILE_REQ *req )
+static int sort_player_face( int side, FILE_REQ *req )
 {
 	PLAYER_WORK *w ;
 	FILE_REQ tmp ;
@@ -444,17 +444,17 @@ static int pl_file_set( int side, FILE_REQ *req )
 
 	n = 0 ;
 	if( side & 1 ){
-		w = &pl_work[0] ;
+		w = &player_work[0] ;
 		for( i = 0 ; i < w->team_cnt ; i ++ ){
-			req[n].no = pl_file_no_get( w->team_pl_type[i], 0, w->snk_groove ) ;
+			req[n].no = demo_face_lr_check( w->team_pl_type[i], 0, w->snk_groove ) ;
 			req[n].adrs = ( Uint8 * )RAM_ADRS( 0x0cc18000 ) + i * 0x1c000 ;
 			n ++ ;
 		}
 	}
 	if( side & 2 ){
-		w = &pl_work[1] ;
+		w = &player_work[1] ;
 		for( i = 0 ; i < w->team_cnt ; i ++ ){
-			req[n].no = pl_file_no_get( w->team_pl_type[i], 1, w->snk_groove ) ;
+			req[n].no = demo_face_lr_check( w->team_pl_type[i], 1, w->snk_groove ) ;
 			req[n].adrs = ( Uint8 * )RAM_ADRS( 0x0cc18000 ) + ( i + 3 ) * 0x1c000 ;
 			n ++ ;
 		}
@@ -481,7 +481,7 @@ void load_player_face( int side )
 	int i, n ;
 
 	p = req ;
-	n = pl_file_set( side, p ) ;
+	n = sort_player_face( side, p ) ;
 	for( i = 0 ; i < n ; i ++ ){
 		file_load( p->no + 15, p->adrs, 1 ) ;
 		p ++ ;
@@ -497,9 +497,9 @@ void load_req_player_face( int side )
 	int i, n ;
 
 	p = req ;
-	n = pl_file_set( side, p ) ;
+	n = sort_player_face( side, p ) ;
 	for( i = 0 ; i < n ; i ++ ){
-		load_req( p->no + 15, p->adrs ) ;
+		LoadBinReq( p->no + 15, p->adrs ) ;
 		p ++ ;
 	}
 }
@@ -509,8 +509,8 @@ void load_req_player_face( int side )
 /****************************************************************/
 void load_req_player_face_once( PLAYER_WORK *pl, int no )
 {
-	load_req( pl_file_no_get( pl->team_pl_type[no], pl->pl_index, pl->snk_groove ) + 15,
-		( Uint8 * )RAM_ADRS( 0x0cc18000 ) + ( pl->pl_index * 3 + no ) * 0x1c000 ) ;
+	LoadBinReq( demo_face_lr_check( pl->team_pl_type[no], pl->pl_id, pl->snk_groove ) + 15,
+		( Uint8 * )RAM_ADRS( 0x0cc18000 ) + ( pl->pl_id * 3 + no ) * 0x1c000 ) ;
 }
 #else
 /****************************************************************/
@@ -526,17 +526,17 @@ void load_player_face( int side )
 	p = req ;
 	n = 0 ;
 	if( side & 1 ){
-		w = &pl_work[0] ;
+		w = &player_work[0] ;
 		for( i = 0 ; i < w->team_cnt ; i ++ ){
-			p[n].no = pl_file_no_get( w->team_pl_type[i], 0, w->snk_groove ) ;
+			p[n].no = demo_face_lr_check( w->team_pl_type[i], 0, w->snk_groove ) ;
 			p[n].adrs = ( Uint8 * )RAM_ADRS( 0x0cc18000 ) + i * 0x1c000 ;
 			n ++ ;
 		}
 	}
 	if( side & 2 ){
-		w = &pl_work[1] ;
+		w = &player_work[1] ;
 		for( i = 0 ; i < w->team_cnt ; i ++ ){
-			p[n].no = pl_file_no_get( w->team_pl_type[i], 1, w->snk_groove ) ;
+			p[n].no = demo_face_lr_check( w->team_pl_type[i], 1, w->snk_groove ) ;
 			p[n].adrs = ( Uint8 * )RAM_ADRS( 0x0cc18000 ) + ( i + 3 ) * 0x1c000 ;
 			n ++ ;
 		}

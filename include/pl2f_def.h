@@ -10,7 +10,7 @@ typedef struct {
 	Sint8	kick ;
 } PL2F_BTN ;
 
-/* the character's own work, from tlocal on */
+/* the character's own work, from local_work on */
 typedef struct {
 	Sint32	em_rate_x ;	/* 3c4: the held opponent's speed in x */
 	Sint32	em_rate_y ;	/* 3c8: and in y */
@@ -32,6 +32,6 @@ typedef struct {
 	Uint8	dive_flag ;	/* 3e5: set as the dive kick starts; never read */
 	Uint8	ef_col_flag ;	/* 3e6: his thrown things drawn in their other colours */
 } PL2F_LOCAL ;
-#define	PL2F_LW( w )	( ( PL2F_LOCAL * )&( w )->tlocal[0] )
+#define	PL2F_LW( w )	( ( PL2F_LOCAL * )&( w )->local_work[0] )
 
 #endif

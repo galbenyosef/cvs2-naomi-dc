@@ -1,4 +1,4 @@
-/* The finishes of a round won with a super (Sys->finish_type 2 and 3; akebono_pull makes them): for
+/* The finishes of a round won with a super (Sys->akebono_type 2 and 3; akebono_pull makes them): for
    the first, a spinning mark that swells and two models that grow and fade; for the second, the
    screen's colour that flashes and fades. */
 #include "player.h"
@@ -24,16 +24,16 @@ static void dm09_02_0003( PLAYER_WORK *ew ) ;
 static void alp_move03( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
-/*			A work of the finishes, by its kind (sub_no)		*/
+/*			A work of the finishes, by its kind (id)		*/
 /****************************************************************/
-static void finish_ef2_move( PLAYER_WORK *ew )
+static void dm09_02_move( PLAYER_WORK *ew )
 {
-	static void ( *finish_ef2_jmp[] )( PLAYER_WORK *ew ) = {
+	static void ( *dm09_02_move_jp[] )( PLAYER_WORK *ew ) = {
 		dm09_02_0000, dm09_02_0001, dm09_02_0002, dm09_02_0003,
 	} ;
 
-	/* sub_no: its routine (finish_ef2_jmp); dir the step its times are read at */
-	finish_ef2_jmp[ew->sub_no]( ew ) ;
+	/* id: its routine (dm09_02_move_jp); dir the step its times are read at */
+	dm09_02_move_jp[ew->id]( ew ) ;
 }
 
 /* the mark: it spins and swells to each size by its time */
@@ -48,7 +48,7 @@ static void dm09_02_0000( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0:
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_1 = ew->routine_2 = ew->routine_3 = 0 ;
 		ew->dir = 0 ;
 	case 1:
@@ -57,7 +57,7 @@ static void dm09_02_0000( PLAYER_WORK *ew )
 			ew->dir ++ ;
 			if( ew->dir >= 5 ){
 				ew->routine_0 ++ ;
-				ew->disp_flag = 0 ;
+				ew->in_screen = 0 ;
 				break ;
 			}
 			ew->acc.x = ( finish_ef2_0_scale[ew->dir].x - ew->scale.x )
@@ -80,7 +80,7 @@ static void scale_z_move00( PLAYER_WORK *ew )
 	switch( ew->routine_1 ){
 	case 0:
 		ew->routine_1 ++ ;
-		ew->obj_flag |= OBJ_ROT_Z ;
+		ew->draw_type |= OBJ_ROT_Z ;
 		ew->acc.z = 3.0f ;
 	case 1:
 		if( ew->timer1 > 120 ) ew->routine_1 ++ ;
@@ -98,12 +98,12 @@ static void dm09_02_0001( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0:
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1:
 		scale_xy_move01( ew ) ;
 		if( ew->timer1 >= 20 ){
 			ew->routine_0 ++ ;
-			ew->obj_flag |= OBJ_TRNSL ;
+			ew->draw_type |= OBJ_TRNSL ;
 			ew->col.a = 1.0f ;
 			ew->acc.z = 1.0f / ( 48 - ew->timer1 ) ;
 		}
@@ -112,7 +112,7 @@ static void dm09_02_0001( PLAYER_WORK *ew )
 		scale_xy_move01( ew ) ;
 		if( ew->timer1 >= 48 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		} else {
 			ew->col.a = ew->col.a - ew->acc.z ;
 		}
@@ -151,13 +151,13 @@ static void dm09_02_0002( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0:
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
-		ew->obj_flag |= OBJ_ROT_X | OBJ_ROT_Y ;
+		ew->in_screen = 1 ;
+		ew->draw_type |= OBJ_ROT_X | OBJ_ROT_Y ;
 	case 1:
 		scale_xy_move02( ew ) ;
 		if( ew->timer1 >= 50 ){
 			ew->routine_0 ++ ;
-			ew->obj_flag |= OBJ_TRNSL ;
+			ew->draw_type |= OBJ_TRNSL ;
 			ew->col.a = 1.0f ;
 			ew->acc.z = 1.0f / ( 70 - ew->timer1 ) ;
 		}
@@ -166,7 +166,7 @@ static void dm09_02_0002( PLAYER_WORK *ew )
 		scale_xy_move02( ew ) ;
 		if( ew->timer1 >= 70 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		} else {
 			ew->col.a = ew->col.a - ew->acc.z ;
 		}
@@ -224,7 +224,7 @@ static void dm09_02_0003( PLAYER_WORK *ew )
 			ew->dir ++ ;
 			if( ew->dir >= 7 ){
 				ew->routine_0 ++ ;
-				ew->disp_flag = 0 ;
+				ew->in_screen = 0 ;
 			} else {
 				ew->acc.x = ( finish_ef2_3_col[ew->dir].r - ew->col.r )
 					/ ( finish_ef2_3_time[ew->dir] - ew->timer1 ) ;
@@ -283,17 +283,17 @@ void dm09_akebono_set( void )
 
 	for( i = 0 ; i < 3 ; i ++ ){
 #ifdef TARGET_DC
-		if( ( ew = Pull_work( 0, 5, 0 ) ) == 0 ) return ;	/* on the Dreamcast, list 5 as the other finishes' */
+		if( ( ew = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;	/* on the Dreamcast, list 5 as the other finishes' */
 #else
-		if( ( ew = Pull_work( 0, 8, 0 ) ) == 0 ) return ;
+		if( ( ew = Pull_work( NULL, 8, 0 ) ) == NULL ) return ;
 #endif
-		ew->work_func = finish_ef2_move ;
-		ew->disp_flag = 0 ;
+		ew->jmp_addr = dm09_02_move ;
+		ew->in_screen = 0 ;
 		ew->pos = finish_ef2_pos[i] ;
 		ew->scale = finish_ef2_scale[i] ;
 		ew->rot = finish_ef2_rot[i] ;
-		ew->sub_no = i ;
-		ew->obj_flag = OBJ_POS | OBJ_SCALE ;
+		ew->id = i ;
+		ew->draw_type = OBJ_POS | OBJ_SCALE ;
 		ew->scale.x = 1.0f ;
 		ew->scale.y = 1.0f ;
 		ew->timer0 = 0 ;
@@ -311,14 +311,14 @@ void dm09_akebono_set2( void )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-	ew->work_func = finish_ef2_move ;
-	ew->disp_flag = 1 ;
-	ew->obj_flag = OBJ_TRNSL | OBJ_FADE | OBJ_BOX ;
+	if( ( ew = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+	ew->jmp_addr = dm09_02_move ;
+	ew->in_screen = 1 ;
+	ew->draw_type = OBJ_TRNSL | OBJ_FADE | OBJ_BOX ;
 	ew->pos.x = 0.0f ;
 	ew->pos.y = 0.0f ;
 	ew->pos.z = 110.0f ;
-	ew->sub_no = 3 ;
+	ew->id = 3 ;
 	ew->timer0 = 0 ;
 	ew->timer1 = 0 ;
 	ew->col.a = 0.9f ;

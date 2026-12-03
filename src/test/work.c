@@ -43,16 +43,16 @@ Sint32 palette_work[128] ;
 SCENE_HEAD *stage_head, *effect_head ;
 SCENE_HEAD *scene_head ;
 SCENE_HEAD *common_head, *join_head, *cont_head, *fade_head ;
-void *unk_0C224AA0, *unk_0C224AA4, *unk_0C224AA8 ;
+SCENE_HEAD *unk_0C224AA0, *unk_0C224AA4, *unk_0C224AA8 ;
 
 VIB_WORK vib_w[2] ;
-Sint32 task_wait ;
+Sint32 SystemSleep ;
 Sint32 vsync_count ;
 Sint32 sys_trans_flag ;
 Sint32 vsync_flag ;
 Sint32 rom_dma_flag ;
-SW_WORK sw_work[4] ;
-SW_WORK sw_copy[4] ;
+SW_WORK Psw[4] ;
+SW_WORK Csw[4] ;
 SYSTEM_WORK *Sys ;
-SYSTEM_WORK sys_work ;
+SYSTEM_WORK SystemWork ;
 Uint8 unk_0C0BF114[0x33144] ;	/* never used */

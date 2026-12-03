@@ -15,6 +15,7 @@
 #include "prof.h"
 #include "snd.h"
 #include "snd_drv.h"
+#include "naomi_state.h"
 #include "frame_log.h"
 
 #define NLSND_RAM 0xA0800000u
@@ -54,6 +55,7 @@ typedef struct {
     int32_t id;         /* -1 when free */
     uint32_t start;     /* SH4 address */
     int32_t size;
+    uint32_t sum;       /* its bytes' hash */
 } SLOT;
 
 typedef struct {
@@ -76,7 +78,26 @@ static uint32_t stream_start;
 static uint32_t info;           /* the driver's table of where its state is, from the bottom of the RAM */
 static int32_t used;
 static int32_t stream_size;
-static SLOT slot[SND_PORTS];
+static SLOT slot[SND_PORTS];    /* the packs as the game has loaded them */
+/* and as the driver holds them: the sound RAM isn't put back by a load of the game's state, so a load or free makes
+   the driver's packs the game's (held_arrange). Frames run again (board_resim) leave the driver alone, keeping a copy
+   of what they load, and the next frame that isn't first makes the driver's packs what they left (snd_settle): none
+   is touched when they ran as before */
+static SLOT held[SND_PORTS];
+/* copies of the packs loaded while a load of the state can go back (board_waited), for a pack the driver freed in
+   frames that a load took back */
+#define KEPT_MOST 12
+static struct {
+    int32_t id, size;
+    uint32_t sum;
+    unsigned long used;
+    uint8_t* data;
+} kept[KEPT_MOST];
+static unsigned long kept_uses;
+/* the driver's levels for each port's track, its bytes 20 to 23 of the track's settings: the song's and the effects'
+   (requests 0x04a0 and 0x10a0), then their seconds (0x05a0, 0x11a0). The game reads them back, so they are kept here
+   as its requests and packs set them, as the driver sets them: the same with the sound off, or the sound CPU behind */
+static uint8_t level[SND_PORTS][4];
 static STREAM stream[SND_STREAMS];
 
 const char nlsnd_version[] = "libsnd0.93-19990920";
@@ -172,12 +193,47 @@ static void seq_work(int request, int unused) {
     seq_game((uint32_t)request);
 }
 
+/* a request's level, for the ports it names: one, or (8) all with a pack */
+static void level_request(uint32_t request) {
+    int t, at;
+    switch (request & 0xffff) {
+    case 0x04a0: at = 0; break;
+    case 0x10a0: at = 1; break;
+    case 0x05a0: at = 2; break;
+    case 0x11a0: at = 3; break;
+    default: return;
+    }
+    for (t = 0; t < SND_PORTS; t++) {
+        if (request >> 24 & 8 ? slot[t].id != -1 : t == (int)(request >> 24 & 7)) {
+            level[t][at] = request >> 16 & 0x7f;
+        }
+    }
+}
+
+/* after a pack is loaded or freed, as the driver does: a port whose pack is new or moved at full, an empty one at
+   0xff (port 0 only once its pack goes) */
+static void level_packs(const SLOT* before) {
+    int t;
+    for (t = 0; t < SND_PORTS; t++) {
+        if (slot[t].id != -1) {
+            if (before[t].id == -1 || before[t].start != slot[t].start) {
+                level[t][0] = level[t][1] = 0x7f;
+            }
+        } else if (t != 0 || before[t].id != -1) {
+            level[t][0] = level[t][1] = 0xff;
+        }
+    }
+}
+
 /* the game never looks at the result, so it can be put in after the frame being made */
 int32_t nlsndSeqRequest(uint32_t request) {
     if (!(request & SND_REQ_VALID)) {
         return -2;
     }
-    if (!snd_enabled() || !inited) {
+    if (inited) {
+        level_request(request);
+    }
+    if (!snd_enabled() || !inited || board_resim) {     /* a frame run again after a load was heard the first time */
         return 0;
     }
     if (!snd_defer(seq_work, (int)request, 0)) {
@@ -291,9 +347,12 @@ int32_t nlsndInit(const void* driver, int32_t mode) {
     mb_set(MB_RAM_MODE, (uint32_t)mode);
     for (i = 0; i < SND_PORTS; i++) {
         mb_set(MB_PORT_ID + i * 4, 0xFFFFFFFFu);
-        slot[i].id = -1;
-        slot[i].start = 0;
-        slot[i].size = 0;
+        slot[i].id = held[i].id = -1;
+        slot[i].start = held[i].start = 0;
+        slot[i].size = held[i].size = 0;
+        slot[i].sum = held[i].sum = 0;
+        level[i][0] = level[i][1] = 0;
+        level[i][2] = level[i][3] = 0x40;
     }
     for (i = 0; i < SND_STREAMS; i++) {
         stream[i].state = -1;
@@ -339,33 +398,171 @@ static int32_t pack_check(const uint8_t* pack, int32_t port) {
     return 0;
 }
 
-/* puts a pack into its port's slot after the packs before it; the ones behind move up */
-static uint32_t pack_place(int32_t port, int32_t id, int32_t size, int32_t* after) {
+/* puts a pack into its port's place in a table of them, after the packs before it; the ones behind move up */
+static uint32_t pack_place(SLOT* s, int32_t port, int32_t id, int32_t size, int32_t* after) {
     int i;
     uint32_t start = 0;
     int32_t behind = 0;
-    used += size;
-    slot[port].id = id;
-    slot[port].size = size;
-    mb_set(MB_PORT_ID + port * 4, (uint32_t)id);
+    s[port].id = id;
+    s[port].size = size;
     for (i = port - 1; i >= 0; i--) {
-        if (slot[i].id != -1) {
-            start = slot[i].start + slot[i].size;
+        if (s[i].id != -1) {
+            start = s[i].start + s[i].size;
             break;
         }
     }
     if (start == 0) {
         start = base;
     }
-    slot[port].start = start;
+    s[port].start = start;
     for (i = port + 1; i < SND_PORTS; i++) {
-        if (slot[i].id != -1) {
-            behind += slot[i].size;
-            slot[i].start += size;
+        if (s[i].id != -1) {
+            behind += s[i].size;
+            s[i].start += size;
         }
     }
     *after = behind;
     return start;
+}
+
+/* takes a port's pack out of a table: the first pack behind it (0 for none), and the size of those behind, which
+   move down */
+static void pack_take(SLOT* s, int32_t port, uint32_t* first, int32_t* behind) {
+    int i;
+    *first = 0;
+    *behind = 0;
+    s[port].id = -1;
+    for (i = port + 1; i < SND_PORTS; i++) {
+        if (s[i].id != -1) {
+            if (*first == 0) {
+                *first = s[i].start;
+            }
+            *behind += s[i].size;
+            s[i].start -= s[port].size;
+        }
+    }
+}
+
+/* ---- the driver's side of the loads and frees ---- */
+
+static int held_free(int32_t port) {
+    uint32_t first;
+    int32_t behind, error;
+    pack_take(held, port, &first, &behind);
+    mb_set(MB_PORT_ID + port * 4, 0xFFFFFFFFu);
+    if (request_now(SND_REQ_PACK) != 0 || wait_for(MB_LOAD_ACK, 0) != 0) {
+        return SND_ERR_TIMEOUT;
+    }
+    if (first && block_move(first, first - held[port].size, (uint32_t)behind) != 0) {
+        return SND_ERR_TIMEOUT;
+    }
+    mb_set(MB_LOAD_GO, 1);
+    error = wait_for(MB_LOAD_ACK, 1);
+    mb_set(MB_LOAD_GO, 0);
+    return error;
+}
+
+/* a pack's bytes hashed (FNV-1a), to know it again */
+static uint32_t pack_sum(const uint8_t* p, int32_t size) {
+    uint32_t h = 2166136261u;
+    int32_t i;
+    for (i = 0; i < size; i++) {
+        h = (h ^ p[i]) * 16777619u;
+    }
+    return h;
+}
+
+static int same_pack(const SLOT* a, const SLOT* b) {
+    return a->id == b->id && a->size == b->size && a->sum == b->sum;
+}
+
+static const uint8_t* kept_find(const SLOT* s) {
+    int i;
+    for (i = 0; i < KEPT_MOST; i++) {
+        if (kept[i].data != NULL && kept[i].id == s->id && kept[i].size == s->size && kept[i].sum == s->sum) {
+            kept[i].used = ++kept_uses;
+            return kept[i].data;
+        }
+    }
+    return NULL;
+}
+
+/* a copy of a pack loaded, in place of the least recently used, while a load of the state can go back past it */
+static void kept_add(const uint8_t* p, const SLOT* s) {
+    int i, old = 0;
+    if (!board_waited() || kept_find(s) != NULL) {
+        return;
+    }
+    for (i = 1; i < KEPT_MOST; i++) {
+        if (kept[i].used < kept[old].used) {
+            old = i;
+        }
+    }
+    free(kept[old].data);
+    kept[old].data = malloc((size_t)s->size);
+    if (kept[old].data != NULL) {
+        memcpy(kept[old].data, p, (size_t)s->size);
+        kept[old].id = s->id;
+        kept[old].size = s->size;
+        kept[old].sum = s->sum;
+        kept[old].used = ++kept_uses;
+    }
+}
+
+static int held_load(const uint8_t* p, int32_t port, const SLOT* s) {
+    int32_t after, error, id = s->id, size = s->size;
+    uint32_t start;
+    if (held[port].id != -1 && (error = held_free(port)) != 0) {
+        return error;
+    }
+    kept_add(p, s);
+    start = pack_place(held, port, id, size, &after);
+    held[port].sum = s->sum;
+    mb_set(MB_PORT_ID + port * 4, (uint32_t)id);
+    if (request_now(SND_REQ_PACK) != 0 || wait_for(MB_LOAD_ACK, 0) != 0) {
+        return SND_ERR_TIMEOUT;
+    }
+    if (after && block_move(start, start + size, (uint32_t)after) != 0) {
+        return SND_ERR_TIMEOUT;
+    }
+    memcpy(aica_sh4_ptr(start), p, (uint32_t)size & ~3u);
+    snd_sh4_written(start, (uint32_t)size);
+    mb_set(MB_LOAD_GO, 1);
+    error = wait_for(MB_LOAD_ACK, 1);
+    mb_set(MB_LOAD_GO, 0);
+    return error;
+}
+
+/* the driver's packs made the game's: those it has that the game hasn't in that port freed, from the top, then the
+   game's that it hasn't loaded, from p for the port being loaded and from the copies for the rest. Nothing is done
+   where they are already the same, as when a frame is run again as it was */
+static void held_arrange(const uint8_t* p, int32_t port) {
+    int i;
+    for (i = SND_PORTS - 1; i >= 0; i--) {
+        if (held[i].id != -1 && !same_pack(&held[i], &slot[i]) && held_free(i) != 0) {
+            host_log("sound: the driver did not free port %d", i);
+        }
+    }
+    for (i = 0; i < SND_PORTS; i++) {
+        if (slot[i].id != -1 && held[i].id == -1) {
+            const uint8_t* bytes = i == port ? p : kept_find(&slot[i]);
+            if (bytes == NULL) {
+                host_log("sound: port %d's pack is no longer kept: the driver hasn't it (frame %u)", i, host_frame());
+            } else if (held_load(bytes, i, &slot[i]) != 0) {
+                host_log("sound: the driver did not load port %d", i);
+            }
+        }
+    }
+}
+
+static int held_differ(void) {
+    int i;
+    for (i = 0; i < SND_PORTS; i++) {
+        if (held[i].id != slot[i].id || (slot[i].id != -1 && !same_pack(&held[i], &slot[i]))) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /* CVS2_SNDLOG: a pack's load or free, its time on the game's thread and the sound CPU's cycles run for it */
@@ -387,32 +584,30 @@ int32_t nlsndPackLoad(const void* pack, int32_t port) {
     return r;
 }
 
+/* the game gets back only what its own state decides: the same with the sound off, or the driver slow to answer */
 static int32_t pack_load(const void* pack, int32_t port) {
     const uint8_t* p = pack;
     int32_t error, after, id, size;
-    uint32_t start;
+    SLOT before[SND_PORTS];
     SND_CALL();
     if ((error = pack_check(p, port)) != 0) {
         return error;
     }
     memcpy(&id, p + 4, 4);
     memcpy(&size, p + 8, 4);
-    start = pack_place(port, id, size, &after);
-    if (!snd_enabled()) {
-        return 0;
+    memcpy(before, slot, sizeof before);
+    used += size;
+    pack_place(slot, port, id, size, &after);
+    slot[port].sum = pack_sum(p, size);
+    level_packs(before);
+    if (snd_enabled()) {
+        if (board_resim) {
+            kept_add(p, &slot[port]);
+        } else {
+            held_arrange(p, port);
+        }
     }
-    if (request_now(SND_REQ_PACK) != 0 || wait_for(MB_LOAD_ACK, 0) != 0) {
-        return SND_ERR_TIMEOUT;
-    }
-    if (after && block_move(start, start + size, (uint32_t)after) != 0) {
-        return SND_ERR_TIMEOUT;
-    }
-    memcpy(aica_sh4_ptr(start), p, (uint32_t)size & ~3u);
-    snd_sh4_written(start, (uint32_t)size);
-    mb_set(MB_LOAD_GO, 1);
-    error = wait_for(MB_LOAD_ACK, 1);
-    mb_set(MB_LOAD_GO, 0);
-    return error;
+    return 0;
 }
 
 /* a load by slices on the board; here it is done at once, and the status finds nothing going on */
@@ -454,39 +649,21 @@ int32_t nlsndPackFree(int32_t port) {
 }
 
 static int32_t pack_free(int32_t port) {
-    int32_t error, size, behind = 0;
-    uint32_t first = 0;
-    int i;
+    int32_t error, behind;
+    uint32_t first;
+    SLOT before[SND_PORTS];
     SND_CALL();
     if ((error = free_check(port)) != 0) {
         return error;
     }
-    size = slot[port].size;
-    used -= size;
-    slot[port].id = -1;
-    mb_set(MB_PORT_ID + port * 4, 0xFFFFFFFFu);
-    for (i = port + 1; i < SND_PORTS; i++) {
-        if (slot[i].id != -1) {
-            if (first == 0) {
-                first = slot[i].start;
-            }
-            behind += slot[i].size;
-            slot[i].start -= size;
-        }
+    memcpy(before, slot, sizeof before);
+    used -= slot[port].size;
+    pack_take(slot, port, &first, &behind);
+    level_packs(before);
+    if (snd_enabled() && !board_resim) {
+        held_arrange(NULL, -1);
     }
-    if (!snd_enabled()) {
-        return 0;
-    }
-    if (request_now(SND_REQ_PACK) != 0 || wait_for(MB_LOAD_ACK, 0) != 0) {
-        return SND_ERR_TIMEOUT;
-    }
-    if (first && block_move(first, first - size, (uint32_t)behind) != 0) {
-        return SND_ERR_TIMEOUT;
-    }
-    mb_set(MB_LOAD_GO, 1);
-    error = wait_for(MB_LOAD_ACK, 1);
-    mb_set(MB_LOAD_GO, 0);
-    return error;
+    return 0;
 }
 
 int32_t nlsndPackFreeBG(int32_t port) {
@@ -549,30 +726,30 @@ int32_t nlsndControlChange(uint32_t pack, uint32_t midich, uint32_t command, int
     return nlsndSeqRequest(request);
 }
 
-/* a port's pack's song or effects volume (libsnd 1.05a's, which CvS2 has): from the driver's settings of its packs,
-   8 words each */
+/* a port's pack's song or effects volume (libsnd 1.05a's, which CvS2 has), which the library reads from the driver's
+   settings of its tracks: here the levels kept as the driver keeps them. CVS2_SNDLOG logs where the driver's differ */
 int32_t nlsndGetPackInfo(uint32_t port, uint32_t command) {
-    uint32_t v;
-    SND_CALL();
-    if (port >= SND_PORTS) {
+    int at = command == 0x04a0 ? 0 : command == 0x10a0 ? 1 : -1;
+    if (port >= SND_PORTS || at < 0) {
         return -128;
     }
-    v = inited ? word_at(word_at(info) + port * 32 + 20) : 0;
-    switch (command) {
-    case 0x04a0:
-        return (int32_t)(v & 127);
-    case 0x10a0:
-        return (int32_t)((v & 0x7f00) >> 8);
+    if (snd_log && snd_enabled() && inited) {
+        SND_CALL();
+        uint32_t v = word_at(word_at(info) + port * 32 + 20) >> at * 8 & 0xff;
+        if (v != level[port][at]) {
+            host_log("sound: port %u's level %d, the driver's %u (frame %u)", (unsigned)port, level[port][at],
+                     (unsigned)v, host_frame());
+        }
     }
-    return -128;
+    return level[port][at] & 127;
 }
 
 /* ---- the streams ---- */
 
-int32_t nlsndStreamInit(int16_t mono, int16_t stereo, int16_t mode, int16_t count) {
+int32_t nlsndStreamInit(int16_t mono, int16_t stereo, int16_t mode) {
     int32_t unit = 0;
     uint32_t mem = 0, box = MB_STREAM_BOX, start;
-    int16_t i, j;
+    int16_t i, j, count;
     SND_CALL();
     if (mode) {
         return -2;
@@ -882,6 +1059,29 @@ void snd_close(void) {
     }
 }
 
+/* CVS2_SNDSTALL=N, a test: the sound CPU stopped for 1 to N frames at a time, at random (a frame in 8 starts one),
+   its frames silent; nothing the game sees may change */
+static int stalled(void) {
+    static int every = -1, left;
+    static uint32_t rng = 0x2545f491u;
+    if (every < 0) {
+        every = getenv("CVS2_SNDSTALL") != NULL ? atoi(getenv("CVS2_SNDSTALL")) : 0;
+        if (every > 0) {
+            host_log("sound: the sound CPU stopped at random, up to %d frames at a time (CVS2_SNDSTALL)", every);
+        }
+    }
+    if (every <= 0) {
+        return 0;
+    }
+    if (left == 0) {
+        rng = rng * 1664525u + 1013904223u;
+        if ((rng >> 24 & 7) == 0) {
+            left = 1 + (int)(rng >> 8 & 0xffff) % every;
+        }
+    }
+    return left > 0 && left-- > 0;
+}
+
 int snd_frame(const int16_t** out) {
     uint32_t n;
     if (!prepared) {
@@ -891,7 +1091,7 @@ int snd_frame(const int16_t** out) {
     frac += AICA_RATE * frame_us;
     n = frac / 1000000u;
     frac -= n * 1000000u;
-    if (!snd_enabled()) {
+    if (!snd_enabled() || stalled()) {
         memset(frame_buf, 0, n * 4);
     } else {
 #ifdef __3DS__
@@ -961,4 +1161,27 @@ int snd_frame_extra(const int16_t** out) {
     aica_render(frame_buf, (int)n);
     *out = frame_buf;
     return (int)n;
+}
+
+/* the sound library's part of the game's state: where the packs are and the levels, which the game reads back, and
+   what it asked of the streams (s3l.c). The sound RAM and the players aren't put back by a load: snd_settle makes
+   them follow */
+void snd_state(STATE_ADD add) {
+    add(slot, sizeof slot, "sound slots");
+    add(&used, sizeof used, "sound used");
+    add(level, sizeof level, "sound levels");
+    s3l_state(add);
+}
+
+/* before each frame that isn't run again: the driver's packs and the streams made what the game's state asks, after
+   a load and frames run again that asked for others */
+void snd_settle(void) {
+    if (!inited) {
+        return;
+    }
+    if (snd_enabled() && held_differ()) {
+        SND_CALL();
+        held_arrange(NULL, -1);
+    }
+    s3l_settle();
 }

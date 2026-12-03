@@ -89,7 +89,9 @@ extern const HOST_PROGRAM dc_program;
 /* the arcade discs, told apart by the date in the image's header (0x130): GDL-0007A (2001-07-05) and the US disc,
    GDL-0008 (2001-08-04) */
 enum { NAOMI_AUTO, NAOMI_0007A, NAOMI_0008 };
-enum { HOST_COUNTRY_AUTO, HOST_COUNTRY_USA, HOST_COUNTRY_JAPAN };     /* country = auto, usa or japan */
+/* country = auto, usa, japan, export, korea or australia */
+enum { HOST_COUNTRY_AUTO, HOST_COUNTRY_USA, HOST_COUNTRY_JAPAN, HOST_COUNTRY_EXPORT, HOST_COUNTRY_KOREA,
+       HOST_COUNTRY_AUSTRALIA };
 /* what the restarts leave as it is (restart.c, outside the host's data): the disc asked for (a front end's version
    setting; NAOMI_AUTO takes the one found, GDL-0007A when both are there), the arcade's two games, and the one
    started, which the test program's EXIT goes back to */
@@ -170,6 +172,10 @@ extern void (*host_crumb)(const char* what);
 void host_divzero_install(void);    /* a division by zero gives 0, as SHC's code did */
 struct tm;
 void host_clock(struct tm* tm);
+extern long long host_shared_clock;  /* netplay: the host's clock, from which both sides' clocks run */
+extern uint32_t host_frame_us;      /* netplay: each frame's length for the game's timers, at the rate both agreed
+                                       (0: the sound's, which a front may measure from its display) */
+extern int host_saves_off;          /* netplay: no save read or written; both sides start from the game's defaults */
 extern int host_unlock;             /* unlock = all */
 extern int host_freeplay;           /* freeplay = on */
 void host_set_freeplay(int on);     /* and switched while the game runs */
@@ -321,6 +327,11 @@ int switch_game(void);              /* to the other one, when its data was found
 const char* game_title(void);
 const char* game_path(void);              /* where the running version's data is */
 int game_discs(void);                     /* the arcade discs found, as naomi_rom_discs; 0 in a build without them */
+/* netplay: the game two sides play, the host's choice */
+enum { GAME_0007A, GAME_0008, GAME_DC, GAME_DC_EN, GAMES };
+int game_offer(void);                     /* the host's: the game this side would play */
+int game_take(int game);                  /* the joining side's: 0 when its data isn't here */
+uint64_t game_data_id(void);              /* the running game's data, the same where the data is the same */
 /* memory the caller can do without: NULL when there is none. On the 3DS any other allocation that fails stops
    the program with host_out_of_memory. */
 void* host_try_malloc(size_t bytes);

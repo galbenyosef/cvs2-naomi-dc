@@ -27,7 +27,7 @@ static void ef_piyo_die( PLAYER_WORK *ew ) ;
 static void ef_piyo_ers( PLAYER_WORK *ew ) ;
 static void pos_set( PLAYER_WORK *ew ) ;
 
-static PIYO_POS piyo_pos[PL_MAX] = {
+static PIYO_POS piyo_pos_tbl[PL_MAX] = {
 	{ -4, 94 }, { -4, 94 }, { 4, 80 }, { -16, 97 }, { -5, 112 }, { 0, 92 }, { -23, 80 }, { -3, 116 },
 	{ -3, 102 }, { -16, 117 }, { -24, 88 }, { -7, 85 }, { 2, 86 }, { -5, 96 }, { 12, 86 }, { -5, 94 },
 	{ -14, 89 }, { 7, 87 }, { -24, 84 }, { -26, 94 }, { 4, 56 }, { -19, 82 }, { -17, 69 }, { -13, 66 },
@@ -45,16 +45,16 @@ void ef_piyo_set( PLAYER_WORK *w )
 	int i ;
 
 	for( i = 0 ; i < 4 ; i ++ ){
-		if( ( ew = Pull_work( 0, 4, 0 ) ) == 0 ) return ;
-		ew->work_func = ef_piyo_move ;
-		ew->master_w = w ;
+		if( ( ew = Pull_work( NULL, 4, 0 ) ) == NULL ) return ;
+		ew->jmp_addr = ef_piyo_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->char_side ;
-		ew->obj_flag = OBJ_POS | OBJ_SCALE ;
-		ew->sub_no = i ;
-		ew->rl_flag = w->rl_flag ;
+		ew->pl_no = w->pl_no ;
+		ew->draw_type = OBJ_POS | OBJ_SCALE ;
+		ew->id = i ;
+		ew->chr_dir = w->chr_dir ;
 		ew->disp_ang = 0 ;
-		ew->prio = w->prio ;
+		ew->obj_prio = w->obj_prio ;
 		ew->scale.x = 2.0f ;
 		ew->scale.y = 2.0f ;
 		ew->scale.z = 2.0f ;
@@ -66,9 +66,9 @@ void ef_piyo_set( PLAYER_WORK *w )
 /*==============================================================*/
 static void ef_piyo_move( PLAYER_WORK *ew )
 {
-	static void ( *piyo_tbl[4] )( PLAYER_WORK *ew ) = { ef_piyo_int, ef_piyo_mov, ef_piyo_die, ef_piyo_ers } ;
+	static void ( *ef_piyo_jmp_tbl[4] )( PLAYER_WORK *ew ) = { ef_piyo_int, ef_piyo_mov, ef_piyo_die, ef_piyo_ers } ;
 
-	piyo_tbl[ew->routine_0]( ew ) ;
+	ef_piyo_jmp_tbl[ew->routine_0]( ew ) ;
 }
 
 /*==============================================================*/
@@ -80,18 +80,18 @@ static void ef_piyo_int( PLAYER_WORK *ew )
 	static const PIYO_DATA piyo_data[4] = {
 		{ 0x90, 0x2000 }, { 0x91, 0x6000 }, { 0x90, 0xa000 }, { 0x91, 0xe000 },
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	ew->routine_0 ++ ;
-	PIYO_WK( ew )->no = piyo_data[ew->sub_no].no ;
+	PIYO_WK( ew )->no = piyo_data[ew->id].no ;
 	ew->obj_no = PIYO_WK( ew )->no ;
 	ew->obj = effect_head->obj[( Sint16 )PIYO_WK( ew )->no] ;
-	ew->disp_ang = piyo_data[ew->sub_no].ang ;
-	if( w->rl_flag == 0 ) PIYO_WK( ew )->x = w->xyz.x.w.h + piyo_pos[w->pl_type].x ;
-	else PIYO_WK( ew )->x = w->xyz.x.w.h - piyo_pos[w->pl_type].x ;
-	PIYO_WK( ew )->y = w->xyz.y.w.h + piyo_pos[w->pl_type].y ;
+	ew->disp_ang = piyo_data[ew->id].ang ;
+	if( w->chr_dir == 0 ) PIYO_WK( ew )->x = w->xyz.x.w.h + piyo_pos_tbl[w->pl_type].x ;
+	else PIYO_WK( ew )->x = w->xyz.x.w.h - piyo_pos_tbl[w->pl_type].x ;
+	PIYO_WK( ew )->y = w->xyz.y.w.h + piyo_pos_tbl[w->pl_type].y ;
 	pos_set( ew ) ;
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 }
 
 /*==============================================================*/
@@ -99,15 +99,15 @@ static void ef_piyo_int( PLAYER_WORK *ew )
 /*==============================================================*/
 static void ef_piyo_mov( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	if( ew->pl_type != w->pl_type ){
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->routine_0 ++ ;
 		return ;
 	}
-	if( w->dizzy_flag == 0 && ( w->routine_0 != 1 || w->routine_1 != 1 || w->routine_2 != 1 || w->dam_r_no != 6 ) ){
-		ew->disp_flag = 0 ;
+	if( w->pl_piyo_flag == 0 && ( w->routine_0 != 1 || w->routine_1 != 1 || w->routine_2 != 1 || w->dam_r_no != 6 ) ){
+		ew->in_screen = 0 ;
 		ew->routine_0 ++ ;
 		return ;
 	}
@@ -120,7 +120,7 @@ static void ef_piyo_mov( PLAYER_WORK *ew )
 /*==============================================================*/
 static void pos_set( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	Float c, s, f ;
 	Uint16 ang ;
 
@@ -128,14 +128,14 @@ static void pos_set( PLAYER_WORK *ew )
 	ew->disp_ang &= 0xffff ;
 	c = nlCos( ( Sint32 )( ew->disp_ang * 360.0f / 65536.0f * 65536.0f / 360.0f + 0.5f ) & 0xffff ) ;
 	s = nlSin( ( Sint32 )( ew->disp_ang * 360.0f / 65536.0f * 65536.0f / 360.0f + 0.5f ) & 0xffff ) ;
-	if( w->rl_flag == 0 ) PIYO_WK( ew )->x = w->xyz.x.w.h + piyo_pos[w->pl_type].x ;
-	else PIYO_WK( ew )->x = w->xyz.x.w.h - piyo_pos[w->pl_type].x ;
-	PIYO_WK( ew )->y = w->xyz.y.w.h + piyo_pos[w->pl_type].y ;
+	if( w->chr_dir == 0 ) PIYO_WK( ew )->x = w->xyz.x.w.h + piyo_pos_tbl[w->pl_type].x ;
+	else PIYO_WK( ew )->x = w->xyz.x.w.h - piyo_pos_tbl[w->pl_type].x ;
+	PIYO_WK( ew )->y = w->xyz.y.w.h + piyo_pos_tbl[w->pl_type].y ;
 	ew->xyz.x.w.h = PIYO_WK( ew )->x + c * 32.0f ;
 	ew->xyz.y.w.h = PIYO_WK( ew )->y + s * 6.4f ;
-	ew->prio = w->prio ;
-	if( s > 0.0f ) ew->sub_prio = 1 ;
-	else ew->sub_prio = -1 ;
+	ew->obj_prio = w->obj_prio ;
+	if( s > 0.0f ) ew->prio_level = 1 ;
+	else ew->prio_level = -1 ;
 	ang = ew->disp_ang + 0xc000 ;
 	if( ang >= 0x8000 ) f = 0x10000 - ang ;
 	else f = ang ;
@@ -145,7 +145,7 @@ static void pos_set( PLAYER_WORK *ew )
 static void ef_piyo_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
-	ew->disp_flag = 0 ;
+	ew->in_screen = 0 ;
 }
 
 static void ef_piyo_ers( PLAYER_WORK *ew )

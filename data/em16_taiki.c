@@ -1,7 +1,7 @@
 /* Kyo Kusanagi (fighter 16): the computer's play, its first scripts, what it does standing by. A
-   part of EM10_DAT.BIN on the Dreamcast; PL_ADRS's cpu_taiki_adrs points here.
+   part of EM10_DAT.BIN on the Dreamcast; PL_ADRS's bin_emt points here.
 
-   em16_taiki_tbl  a script for each of its ranks of play (em_rank; taiki_reset)
+   em16_taiki_tbl  a script for each of its ranks of play (em_level; taiki_reset)
    em16_taiki_NN   a script, in cpu_cmd.h's commands: first what it does when the fighter gets up
                    (RC_), last the command that says what runs next (GO_, or SUB_RETURN), then
                    CMD_FILL to four bytes */

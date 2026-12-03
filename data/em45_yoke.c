@@ -1,5 +1,5 @@
 /* Shin Gouki (a boss) (fighter 45): the computer's play, its third scripts, dodging. A part of
-   EM2D_DAT.BIN on the Dreamcast; PL_ADRS's cpu_yoke_adrs points here.
+   EM2D_DAT.BIN on the Dreamcast; PL_ADRS's bin_emy points here.
 
    em45_yoke_tbl         a picker for each of the opponent's frames, by its frame_act's yoke_no
                          (yoke_reset)

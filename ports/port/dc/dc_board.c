@@ -12,6 +12,7 @@
 #include <stdlib.h>
 
 #include "naomi_host.h"
+#include "naomi_state.h"
 
 void ADXT_Finish(void);
 
@@ -45,22 +46,22 @@ int dc_init(const HOST_PROGRAM* program, const char* disc_path) {
         size = dc_gd_read_file("1ST_READ.BIN", HOST_RAM(DC_PROGRAM_ADDRESS), DC_PROGRAM_MAX);
     }
     board_at_stop(dc_stop);
+    state_program = dc_state;
+    state_loaded = dc_state_loaded;
+    state_settle = dc_adx_settle;
     board_start(program);
     return 1;
 }
 
 /* ---- the NAOMI library's Dreamcast entries ---- */
 
-void nlInitLibrary(void);
+void nlInitLibrary(int tvmode, int fbmode, int vwait);
 void nlInitInterrupt(void);
 
 /* the library's start for a video mode (VGA, NTSC or PAL): the port's screen is VGA's */
 void nlInitLibraryDC(int tvmode, int fbmode, int vwait) {
-    (void)tvmode;
-    (void)fbmode;
-    (void)vwait;
     HOST_CRUMB("nlInitLibraryDC");
-    nlInitLibrary();
+    nlInitLibrary(tvmode, fbmode, vwait);
 }
 
 void nlInitInterruptDC(void) {

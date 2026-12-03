@@ -20,12 +20,12 @@ void col_send( void )
 	Uint32 n ;
 	int i ;
 
-	cw = col_work ;
+	cw = ColorRam ;
 	for( i = 0 ; i < 16 ; i ++ ){
 		if( cw->trans_flag ){
 			cw->trans_flag = 0 ;
 			src = cw->col ;
-			dst = &col_send_buff[i * 16] ;
+			dst = &ColorRam1[i * 16] ;
 			top = dst ;
 			n = 0 ;
 			do {
@@ -38,13 +38,13 @@ void col_send( void )
 }
 
 /****************************************************************/
-/*			cnt lines of colours from col into col_work from	*/
+/*			cnt lines of colours from col into ColorRam from	*/
 /*			line no: each line's first colour clear, the rest	*/
 /*			solid												*/
 /****************************************************************/
 void cpsprpltset( void *col, register int no, int cnt )
 {
-	COL_WORK *cw = &col_work[no] ;
+	COL_WORK *cw = &ColorRam[no] ;
 	Uint16 *adrs = col ;
 	Uint16 *dst ;
 	int i ;
@@ -68,9 +68,9 @@ void cpsprpltset( void *col, register int no, int cnt )
 /****************************************************************/
 /*			The same, the colours as they are					*/
 /****************************************************************/
-void col_set2( void *col, int no, int cnt )
+void netcpsprpltset( void *col, int no, int cnt )
 {
-	COL_WORK *cw = &col_work[no] ;
+	COL_WORK *cw = &ColorRam[no] ;
 	Uint16 *adrs = col ;
 	Uint16 *dst ;
 	int i ;
@@ -102,16 +102,16 @@ void col_set2( void *col, int no, int cnt )
 /****************************************************************/
 int char_move( PLAYER_WORK *w )
 {
-	if( ( w->cg_adrs->head.b.flag & FRAME_END ) != FRAME_END ){
+	if( ( w->code_ptr->head.b.seq_type & FRAME_END ) != FRAME_END ){
 		if( -- w->cg_ctr == 0 ){
-			w->cg_adrs ++ ;
+			w->code_ptr ++ ;
 			if( w->cg_end_flag & FRAME_LOOP ){
-				w->cg_adrs = ( FRAME_DATA * )( w->pl_adrs->char_adrs + w->cg_adrs->head.loop_ofs ) ;
-				char_set3( w, w->cg_adrs ) ;
-			} else if( ( w->cg_adrs->head.b.flag & FRAME_END ) == FRAME_END ){
-				char_set3( w, w->cg_adrs ) ;
+				w->code_ptr = ( FRAME_DATA * )( w->table_bin->bin_tbl + w->code_ptr->head.loop_ofs ) ;
+				char_set3( w, w->code_ptr ) ;
+			} else if( ( w->code_ptr->head.b.seq_type & FRAME_END ) == FRAME_END ){
+				char_set3( w, w->code_ptr ) ;
 				w->cg_end_flag = -1 ;
-			} else char_set3( w, w->cg_adrs ) ;
+			} else char_set3( w, w->code_ptr ) ;
 		}
 	} else w->cg_end_flag = -1 ;
 	return w->cg_end_flag & 0x80 ;
@@ -123,31 +123,31 @@ int char_move( PLAYER_WORK *w )
 /****************************************************************/
 int shell_char_move( PLAYER_WORK *w )
 {
-	if( ( w->cg_adrs->head.b.flag & FRAME_END ) != FRAME_END ){
+	if( ( w->code_ptr->head.b.seq_type & FRAME_END ) != FRAME_END ){
 		if( -- w->cg_ctr == 0 ){
-			w->cg_adrs ++ ;
+			w->code_ptr ++ ;
 			if( w->cg_end_flag & FRAME_LOOP ){
-				w->cg_adrs = ( FRAME_DATA * )( w->pl_adrs->char_adrs + w->cg_adrs->head.loop_ofs ) ;
-				w->cg_prm = w->cg_adrs->head.b.cg_prm ;
-				w->cg_type = w->cg_adrs->head.b.cg_type ;
-				w->cg_ctr = w->cg_adrs->head.b.timer ;
-				w->cg_end_flag = w->cg_adrs->head.b.flag ;
-			} else if( ( w->cg_adrs->head.b.flag & FRAME_END ) == FRAME_END ){
-				w->cg_prm = w->cg_adrs->head.b.cg_prm ;
-				w->cg_type = w->cg_adrs->head.b.cg_type ;
-				w->cg_ctr = w->cg_adrs->head.b.timer ;
+				w->code_ptr = ( FRAME_DATA * )( w->table_bin->bin_tbl + w->code_ptr->head.loop_ofs ) ;
+				w->cg_prm = w->code_ptr->head.b.chr_type0 ;
+				w->cg_type = w->code_ptr->head.b.chr_type1 ;
+				w->cg_ctr = w->code_ptr->head.b.chr_cnt ;
+				w->cg_end_flag = w->code_ptr->head.b.seq_type ;
+			} else if( ( w->code_ptr->head.b.seq_type & FRAME_END ) == FRAME_END ){
+				w->cg_prm = w->code_ptr->head.b.chr_type0 ;
+				w->cg_type = w->code_ptr->head.b.chr_type1 ;
+				w->cg_ctr = w->code_ptr->head.b.chr_cnt ;
 				w->cg_end_flag = -1 ;
 				goto next ;		/* straight to the frame's data, past the last arm */
 			} else {
-				w->cg_prm = w->cg_adrs->head.b.cg_prm ;
-				w->cg_type = w->cg_adrs->head.b.cg_type ;
-				w->cg_ctr = w->cg_adrs->head.b.timer ;
-				w->cg_end_flag = w->cg_adrs->head.b.flag ;
+				w->cg_prm = w->code_ptr->head.b.chr_type0 ;
+				w->cg_type = w->code_ptr->head.b.chr_type1 ;
+				w->cg_ctr = w->code_ptr->head.b.chr_cnt ;
+				w->cg_end_flag = w->code_ptr->head.b.seq_type ;
 			}
 		next :
-			w->spr_no = w->cg_adrs->no ;
-			w->frame_box = &w->frame_box_tbl[w->cg_adrs->hit_no] ;
-			if( w->cg_adrs->se != -1 ) cg_se_req2( w, w->cg_adrs->se ) ;
+			w->spr_no = w->code_ptr->pno ;
+			w->pat_tbl_ptr = &w->pat_tbl_top[w->code_ptr->hit_no] ;
+			if( w->code_ptr->snd_req != -1 ) wk_chr_tbl_sd( w, w->code_ptr->snd_req ) ;
 		}
 	} else w->cg_end_flag = -1 ;
 	return w->cg_end_flag & 0x80 ;
@@ -158,31 +158,31 @@ int shell_char_move( PLAYER_WORK *w )
 /****************************************************************/
 int ef_char_move( PLAYER_WORK *w )
 {
-	EF_FRAME *f = ( EF_FRAME * )w->cg_adrs ;
+	EF_FRAME *ptr = ( EF_FRAME * )w->code_ptr ;
 
-	if( ( f->head.b.flag & FRAME_END ) != FRAME_END ){
+	if( ( ptr->head.b.seq_type & FRAME_END ) != FRAME_END ){
 		if( -- w->cg_ctr == 0 ){
-			f ++ ;
+			ptr ++ ;
 			if( w->cg_end_flag & FRAME_LOOP ){
-				f = ( EF_FRAME * )( w->pl_adrs->char_adrs + f->head.loop_ofs ) ;
-				w->cg_prm = f->head.b.cg_prm ;
-				w->cg_type = f->head.b.cg_type ;
-				w->cg_ctr = f->head.b.timer ;
-				w->cg_end_flag = f->head.b.flag ;
-			} else if( ( f->head.b.flag & FRAME_END ) == FRAME_END ){
-				w->cg_prm = f->head.b.cg_prm ;
-				w->cg_type = f->head.b.cg_type ;
-				w->cg_ctr = f->head.b.timer ;
+				ptr = ( EF_FRAME * )( w->table_bin->bin_tbl + ptr->head.loop_ofs ) ;
+				w->cg_prm = ptr->head.b.chr_type0 ;
+				w->cg_type = ptr->head.b.chr_type1 ;
+				w->cg_ctr = ptr->head.b.chr_cnt ;
+				w->cg_end_flag = ptr->head.b.seq_type ;
+			} else if( ( ptr->head.b.seq_type & FRAME_END ) == FRAME_END ){
+				w->cg_prm = ptr->head.b.chr_type0 ;
+				w->cg_type = ptr->head.b.chr_type1 ;
+				w->cg_ctr = ptr->head.b.chr_cnt ;
 				w->cg_end_flag = -1 ;
 			} else {
-				w->cg_prm = f->head.b.cg_prm ;
-				w->cg_type = f->head.b.cg_type ;
-				w->cg_ctr = f->head.b.timer ;
-				w->cg_end_flag = f->head.b.flag ;
+				w->cg_prm = ptr->head.b.chr_type0 ;
+				w->cg_type = ptr->head.b.chr_type1 ;
+				w->cg_ctr = ptr->head.b.chr_cnt ;
+				w->cg_end_flag = ptr->head.b.seq_type ;
 			}
-			w->spr_no = f->no ;
-			w->cg_adrs = ( FRAME_DATA * )f ;
-			if( w->cg_adrs->se != -1 ) cg_se_req2( w, w->cg_adrs->se ) ;
+			w->spr_no = ptr->pno ;
+			w->code_ptr = ( FRAME_DATA * )ptr ;
+			if( w->code_ptr->snd_req != -1 ) wk_chr_tbl_sd( w, w->code_ptr->snd_req ) ;
 		}
 	} else w->cg_end_flag = -1 ;
 	return w->cg_end_flag & 0x80 ;
@@ -213,81 +213,81 @@ int hs_char_move2( PLAYER_WORK *w )
 /****************************************************************/
 int pl_char_move( PLAYER_WORK *w )
 {
-	if( ( w->cg_adrs->head.b.flag & FRAME_END ) != FRAME_END ){
+	if( ( w->code_ptr->head.b.seq_type & FRAME_END ) != FRAME_END ){
 		if( -- w->cg_ctr == 0 ){
-			w->cg_adrs ++ ;
+			w->code_ptr ++ ;
 			if( w->cg_end_flag & FRAME_LOOP ){
-				w->cg_adrs = ( FRAME_DATA * )( w->pl_adrs->char_adrs + w->cg_adrs->head.loop_ofs ) ;
-				char_set3( w, w->cg_adrs ) ;
-			} else if( ( w->cg_adrs->head.b.flag & FRAME_END ) == FRAME_END ){
-				char_set3( w, w->cg_adrs ) ;
+				w->code_ptr = ( FRAME_DATA * )( w->table_bin->bin_tbl + w->code_ptr->head.loop_ofs ) ;
+				char_set3( w, w->code_ptr ) ;
+			} else if( ( w->code_ptr->head.b.seq_type & FRAME_END ) == FRAME_END ){
+				char_set3( w, w->code_ptr ) ;
 				w->cg_end_flag = -1 ;
-			} else char_set3( w, w->cg_adrs ) ;
+			} else char_set3( w, w->code_ptr ) ;
 		}
 	} else w->cg_end_flag = -1 ;
 	return w->cg_end_flag & 0x80 ;
 }
 
 /****************************************************************/
-/*			Animation no of group started						*/
+/*			Animation tblofst of table tblno started			*/
 /****************************************************************/
-void pl_char_set( PLAYER_WORK *w, register int group, int no )
+void pl_char_set( PLAYER_WORK *w, register int tblno, int tblofst )
 {
-	Sint32 *tbl ;
+	Sint32 *chr_ptr ;
 	Sint32 ofs ;
 
-	w->now_koc = group ;
-	w->char_index = no ;
-	tbl = w->char_grp_tbl ;
-	if( 1 ) ofs = tbl[group] ;	/* always run */
-	tbl = ( Sint32 * )( ofs + w->pl_adrs->char_adrs ) ;
-	w->cg_adrs = ( FRAME_DATA * )( tbl[no] + w->pl_adrs->char_adrs ) ;
-	char_set3( w, w->cg_adrs ) ;
+	w->chrno = tblno ;
+	w->char_index = tblofst ;
+	chr_ptr = w->char_tbl ;
+	if( 1 ) ofs = chr_ptr[tblno] ;	/* always run */
+	chr_ptr = ( Sint32 * )( ofs + w->table_bin->bin_tbl ) ;
+	w->code_ptr = ( FRAME_DATA * )( chr_ptr[tblofst] + w->table_bin->bin_tbl ) ;
+	char_set3( w, w->code_ptr ) ;
 }
 
 /****************************************************************/
 /*			An effect's animation started from table tbl		*/
 /****************************************************************/
-void shell_char_set( PLAYER_WORK *w, Sint32 *tbl, Uint32 no )
+void shell_char_set( PLAYER_WORK *w, Sint32 *char_top, Uint32 tblno )
 {
-	w->cg_adrs = ( FRAME_DATA * )( tbl[no] + w->pl_adrs->char_adrs ) ;
-	w->cg_prm = w->cg_adrs->head.b.cg_prm ;
-	w->cg_type = w->cg_adrs->head.b.cg_type ;
-	w->cg_ctr = w->cg_adrs->head.b.timer ;
-	w->cg_end_flag = w->cg_adrs->head.b.flag ;
-	w->spr_no = w->cg_adrs->no ;
-	w->frame_box = &w->frame_box_tbl[w->cg_adrs->hit_no] ;
-	if( w->cg_adrs->se != -1 ) cg_se_req2( w, w->cg_adrs->se ) ;
+	w->code_ptr = ( FRAME_DATA * )( char_top[tblno] + w->table_bin->bin_tbl ) ;
+	w->cg_prm = w->code_ptr->head.b.chr_type0 ;
+	w->cg_type = w->code_ptr->head.b.chr_type1 ;
+	w->cg_ctr = w->code_ptr->head.b.chr_cnt ;
+	w->cg_end_flag = w->code_ptr->head.b.seq_type ;
+	w->spr_no = w->code_ptr->pno ;
+	w->pat_tbl_ptr = &w->pat_tbl_top[w->code_ptr->hit_no] ;
+	if( w->code_ptr->snd_req != -1 ) wk_chr_tbl_sd( w, w->code_ptr->snd_req ) ;
 }
 
 /****************************************************************/
 /*			An effect's short animation started from table tbl	*/
 /****************************************************************/
-void ef_char_set( PLAYER_WORK *w, Sint32 *tbl, int no )
+void ef_char_set( PLAYER_WORK *w, Sint32 *char_top, int tblno )
 {
-	w->cg_adrs = ( FRAME_DATA * )( tbl[no] + w->pl_adrs->char_adrs ) ;
-	w->cg_prm = w->cg_adrs->head.b.cg_prm ;
-	w->cg_type = w->cg_adrs->head.b.cg_type ;
-	w->cg_ctr = w->cg_adrs->head.b.timer ;
-	w->cg_end_flag = w->cg_adrs->head.b.flag ;
-	w->spr_no = w->cg_adrs->no ;
-	if( w->cg_adrs->se != -1 ) cg_se_req2( w, w->cg_adrs->se ) ;
+	w->code_ptr = ( FRAME_DATA * )( char_top[tblno] + w->table_bin->bin_tbl ) ;
+	w->cg_prm = w->code_ptr->head.b.chr_type0 ;
+	w->cg_type = w->code_ptr->head.b.chr_type1 ;
+	w->cg_ctr = w->code_ptr->head.b.chr_cnt ;
+	w->cg_end_flag = w->code_ptr->head.b.seq_type ;
+	w->spr_no = w->code_ptr->pno ;
+	if( w->code_ptr->snd_req != -1 ) wk_chr_tbl_sd( w, w->code_ptr->snd_req ) ;
 }
 
 /****************************************************************/
 /*			Group 1's first animation started from frame no		*/
 /****************************************************************/
-void catch_char_set( PLAYER_WORK *w, int no )
+void catch_char_set( PLAYER_WORK *w, int tblofst )
 {
-	Sint32 *tbl ;
+	Sint32 *chr_ptr ;
 
-	w->now_koc = 1 ;
-	w->char_index = no ;
-	tbl = w->char_grp_tbl ;
-	tbl = ( Sint32 * )( tbl[1] + w->pl_adrs->char_adrs ) ;
-	w->cg_adrs = ( FRAME_DATA * )( tbl[0] + w->pl_adrs->char_adrs ) ;
-	w->cg_adrs = w->cg_adrs + no ;
-	char_set3( w, w->cg_adrs ) ;
+	w->chrno = 1 ;
+	w->char_index = tblofst ;
+	chr_ptr = w->char_tbl ;
+	chr_ptr = ( Sint32 * )( chr_ptr[1] + w->table_bin->bin_tbl ) ;
+	w->code_ptr = ( FRAME_DATA * )( chr_ptr[0] + w->table_bin->bin_tbl ) ;
+	w->code_ptr = w->code_ptr + tblofst ;
+	char_set3( w, w->code_ptr ) ;
 }
 
 /****************************************************************/
@@ -296,16 +296,16 @@ void catch_char_set( PLAYER_WORK *w, int no )
 /****************************************************************/
 void char_set3( PLAYER_WORK *w, FRAME_DATA *cg )
 {
-	w->cg_adrs = cg ;
-	w->frame_box = &w->frame_box_tbl[w->cg_adrs->hit_no] ;
-	w->frame_act = &w->frame_act_tbl[w->cg_adrs->act_no] ;
-	w->cg_prm = w->cg_adrs->head.b.cg_prm ;
-	w->cg_type = w->cg_adrs->head.b.cg_type ;
-	w->cg_ctr = w->cg_adrs->head.b.timer ;
-	w->cg_end_flag = w->cg_adrs->head.b.flag ;
-	w->spr_no = w->cg_adrs->no ;
-	w->unk_b8 = w->cg_adrs->unk_0e ;
-	if( w->cg_adrs->se != -1 ) pl_chr_tbl_sd( w, w->cg_adrs->se ) ;
+	w->code_ptr = cg ;
+	w->pat_tbl_ptr = &w->pat_tbl_top[w->code_ptr->hit_no] ;
+	w->frame_act = &w->frame_act_tbl[w->code_ptr->zip_no] ;
+	w->cg_prm = w->code_ptr->head.b.chr_type0 ;
+	w->cg_type = w->code_ptr->head.b.chr_type1 ;
+	w->cg_ctr = w->code_ptr->head.b.chr_cnt ;
+	w->cg_end_flag = w->code_ptr->head.b.seq_type ;
+	w->spr_no = w->code_ptr->pno ;
+	w->fm_no = w->code_ptr->fm_no ;
+	if( w->code_ptr->snd_req != -1 ) pl_chr_tbl_sd( w, w->code_ptr->snd_req ) ;
 }
 
 /****************************************************************/
@@ -313,9 +313,9 @@ void char_set3( PLAYER_WORK *w, FRAME_DATA *cg )
 /****************************************************************/
 void gouki_mp_on( void )
 {
-	Sys->finish_timer = -1 ;
-	pl_work[0].disp_flag = 0 ;
-	pl_work[1].disp_flag = 0 ;
+	Sys->akebono_timer = -1 ;
+	player_work[0].in_screen = 0 ;
+	player_work[1].in_screen = 0 ;
 }
 
 /****************************************************************/
@@ -323,15 +323,15 @@ void gouki_mp_on( void )
 /****************************************************************/
 void gouki_mp_off( PLAYER_WORK *w )
 {
-	if( Sys->finish_timer <= -1 && w->vitality >= 0 ) Sys->finish_timer = 0 ;
-	pl_work[0].disp_flag = 1 ;
-	pl_work[1].disp_flag = 1 ;
+	if( Sys->akebono_timer <= -1 && w->damage_new >= 0 ) Sys->akebono_timer = 0 ;
+	player_work[0].in_screen = 1 ;
+	player_work[1].in_screen = 1 ;
 }
 
 /****************************************************************/
 /*			The same as gouki_mp_on								*/
 /****************************************************************/
-void pl_disp_off2( void )
+void hibiki_mp_on0( void )
 {
 	gouki_mp_on() ;
 }
@@ -340,11 +340,11 @@ void pl_disp_off2( void )
 /*			The screen's back cleared to white, and both		*/
 /*			fighters shown										*/
 /****************************************************************/
-void pl_disp_flash( void )
+void hibiki_mp_on1( void )
 {
 	nlSetBackColorZ( 0xffffffff, 0xffffffff, 0xffffffff, 10000000.0f ) ;
-	pl_work[0].disp_flag = 1 ;
-	pl_work[1].disp_flag = 1 ;
+	player_work[0].in_screen = 1 ;
+	player_work[1].in_screen = 1 ;
 }
 
 /****************************************************************/
@@ -353,7 +353,7 @@ void pl_disp_flash( void )
 void hibiki_mp_off( PLAYER_WORK *w )
 {
 	gouki_mp_off( w ) ;
-	back_color_set( back_color_no ) ;
+	bg_set( bg_type ) ;
 }
 
 /****************************************************************/
@@ -362,12 +362,12 @@ void hibiki_mp_off( PLAYER_WORK *w )
 /****************************************************************/
 void akebono_pull( void )
 {
-	if( Sys->round_over && Sys->finish_type && Sys->winner != -1 && Sys->finish_timer <= 0 ){
-		Sys->finish_timer = 110 ;
-		switch( Sys->finish_type ){
+	if( Sys->round_clr_flag && Sys->akebono_type && Sys->win_player != -1 && Sys->akebono_timer <= 0 ){
+		Sys->akebono_timer = 110 ;
+		switch( Sys->akebono_type ){
 		case 0 :
 		default :
-			Sys->finish_timer = 0 ;
+			Sys->akebono_timer = 0 ;
 			break ;
 		case 1 :
 			dm09_spko_set() ;
@@ -398,13 +398,13 @@ void akebono_pull( void )
 /*			The round's end's frame: the music back at its	*/
 /*			end; the frames left							*/
 /****************************************************************/
-int round_end_move( void )
+int akebono_move( void )
 {
-	if( Sys->finish_timer > 0 ){
-		Sys->finish_timer -- ;
-		if( !Sys->finish_timer ) s3l_fade_in_set( 120 ) ;
+	if( Sys->akebono_timer > 0 ){
+		Sys->akebono_timer -- ;
+		if( !Sys->akebono_timer ) s3l_fade_in_set( 120 ) ;
 	}
 	Work_move( 8 ) ;
-	SysTransSet( scene_disp_f ) ;
-	return Sys->finish_timer ;
+	GameTransSet( scene_disp_f ) ;
+	return Sys->akebono_timer ;
 }

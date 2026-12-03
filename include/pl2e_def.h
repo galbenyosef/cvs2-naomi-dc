@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	move_timer ;	/* 3c4: a count of frames in his moves: the Kaiser Wave's charge, and the God Press's frames left */
 	Uint8	wave_level ;	/* 3c5: the Kaiser Wave's level */
@@ -14,6 +14,6 @@ typedef struct {
 	Uint8	unk_3ca ;
 	Sint8	em_team_no ;	/* 3cb: the opponent's member at the start, for the win pose */
 } PL2E_LOCAL ;
-#define	PL2E_LW( w )	( ( PL2E_LOCAL * )&( w )->tlocal[0] )
+#define	PL2E_LW( w )	( ( PL2E_LOCAL * )&( w )->local_work[0] )
 
 #endif

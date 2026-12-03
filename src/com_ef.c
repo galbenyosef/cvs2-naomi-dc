@@ -83,7 +83,7 @@ static Sint8 atemi_cnt[6] = { 3, 2, 4, 5, 4, 5 } ;
 /****************************************************************/
 /*			A throw's escape's flash, x and y from the fighter	*/
 /****************************************************************/
-void ef_escape_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
+void ef_nagenuke_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
 	ef_nagenuke_public( w, x, y, 0 ) ;
 	ef_nagenuke_public( w, x, y, 1 ) ;
@@ -96,40 +96,40 @@ static void ef_nagenuke_public( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = ef_nagenuke_move ;
-	ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+	ew->jmp_addr = ef_nagenuke_move ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->pl_index ;
-	ew->obj_flag = OBJ_SCALE ;
-	/* an effect's bytes, in all of these: type its number in its set, sub_type its first model, dir its row of the tables of points; sub_no a toggle of its own */
+	ew->pl_no = w->pl_id ;
+	ew->draw_type = OBJ_SCALE ;
+	/* an effect's bytes, in all of these: type its number in its set, type0 its first model, dir its row of the tables of points; id a toggle of its own */
 	ew->type = kind ;
 	ew->timer1 = ew->timer0 = 0 ;
 	if( kind ){
 		ew->dir = 2 ;
 		ew->timer1 = 16 ;
 		ew->disp_ang = 0 ;
-		ew->sub_type = 135 ;
-		ew->obj_flag |= OBJ_FADE ;
+		ew->type0 = 135 ;
+		ew->draw_type |= OBJ_FADE ;
 		ew->col.r = ew->col.g = ew->col.a = 1.0f ;
 	} else {
 		ew->dir = 0 ;
 		ew->timer1 = 16 ;
-		ew->sub_type = 136 ;
+		ew->type0 = 136 ;
 	}
-	ew->obj_no = ew->sub_type ;
-	ew->obj = effect_head->obj[ew->sub_type] ;
-	ew->prio = kind == 0 ? 0 : 1 ;
-	ew->xyz.x.w.h = w->xyz.x.w.h + ( w->rl_flag == 0 ? x : -x ) ;
+	ew->obj_no = ew->type0 ;
+	ew->obj = effect_head->obj[ew->type0] ;
+	ew->obj_prio = kind == 0 ? 0 : 1 ;
+	ew->xyz.x.w.h = w->xyz.x.w.h + ( w->chr_dir == 0 ? x : -x ) ;
 	ew->xyz.y.w.h = w->xyz.y.w.h + y ;
 	ew->scale.x = 2.0f ;
 	ew->scale.y = 2.0f ;
 	ew->scale.z = 2.0f ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->disp_ang = 0 ;
-	ew->obj_flag |= OBJ_TRNSL_MODE ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
+	ew->draw_type |= OBJ_TRNSL_MODE ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
 }
 
 /*==============================================================*/
@@ -142,11 +142,11 @@ static void ef_nagenuke_move( PLAYER_WORK *ew )
 	Sint8 *cnt ;
 
 	if( ew->timer0 >= ew->timer1 ){
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 	tbl = &esc_tbl[ew->dir] ;
 	cnt = &esc_cnt[ew->dir] ;
 	ew->scale.x = motion_float_liner( tbl[0], ew->timer0, cnt[0] ) / 16.0f ;
@@ -201,59 +201,59 @@ void ef_blocking_set( PLAYER_WORK *w )
 	Sint16 x, y ;
 
 	for( i = 0 ; i < 3 ; i ++ ){
-		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		ew->work_func = ef_blocking_move ;
-		ew->master_w = w ;
+		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		ew->jmp_addr = ef_blocking_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->obj_flag = OBJ_SCALE ;
+		ew->pl_no = w->pl_id ;
+		ew->draw_type = OBJ_SCALE ;
 		ew->type = i ;
 		ew->timer0 = 0 ;
 		ew->timer1 = 22 ;
 		ew->disp_ang = 0 ;
-		if( i ) ew->prio = 0 ;
-		else ew->prio = 1 ;
-		ew->obj_flag |= OBJ_FADE ;
+		if( i ) ew->obj_prio = 0 ;
+		else ew->obj_prio = 1 ;
+		ew->draw_type |= OBJ_FADE ;
 		ew->col.r = ew->col.g = ew->col.b = 1.0f ;
 		switch( i ){
 		case 0 :
-			ew->prio = 0 ;
-			ew->sub_type = 125 ;
+			ew->obj_prio = 0 ;
+			ew->type0 = 125 ;
 			ew->dir = i * 2 ;
 			break ;
 		case 1 :
-			ew->prio = 1 ;
-			ew->sub_type = 126 ;
+			ew->obj_prio = 1 ;
+			ew->type0 = 126 ;
 			ew->dir = i * 2 ;
 			break ;
 		case 2 :
-			ew->prio = 1 ;
-			ew->sub_type = 138 ;
+			ew->obj_prio = 1 ;
+			ew->type0 = 138 ;
 			ew->dir = 5 ;
 			break ;
 		}
-		ew->obj_no = ew->sub_type ;
-		ew->obj = effect_head->obj[ew->sub_type] ;
+		ew->obj_no = ew->type0 ;
+		ew->obj = effect_head->obj[ew->type0] ;
 		if( w->jump_flag ){
 			x = parry_air_pos[w->pl_type].x ;
 			y = parry_air_pos[w->pl_type].y ;
-		} else if( w->stand_flag ){
+		} else if( w->pl_stand_flag ){
 			x = parry_crouch_pos[w->pl_type].x ;
 			y = parry_crouch_pos[w->pl_type].y ;
 		} else {
 			x = parry_stand_pos[w->pl_type].x ;
 			y = parry_stand_pos[w->pl_type].y ;
 		}
-		if( w->rl_flag ) ew->xyz.x.w.h = w->xyz.x.w.h - x ;
+		if( w->chr_dir ) ew->xyz.x.w.h = w->xyz.x.w.h - x ;
 		else ew->xyz.x.w.h = w->xyz.x.w.h + x ;
 		ew->xyz.y.w.h = w->xyz.y.w.h + y ;
 		ew->scale.x = 1.0f ;
 		ew->scale.y = 1.0f ;
 		ew->scale.z = 1.0f ;
-		ew->rl_flag = w->rl_flag ;
-		ew->obj_flag |= OBJ_TRNSL_MODE ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 1 ;
+		ew->chr_dir = w->chr_dir ;
+		ew->draw_type |= OBJ_TRNSL_MODE ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 1 ;
 	}
 }
 
@@ -267,11 +267,11 @@ static void ef_blocking_move( PLAYER_WORK *ew )
 	Sint8 *cnt ;
 
 	if( ew->timer0 >= 22 ){
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 	tbl = &parry_tbl[ew->dir] ;
 	cnt = &parry_cnt[ew->dir] ;
 	ew->scale.x = motion_float_liner( tbl[0], ew->timer0, cnt[0] ) / 16.0f ;
@@ -300,39 +300,39 @@ void ef_power_max_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 	Sint8 i ;
 
 	for( i = 0 ; i < 3 ; i ++ ){
-		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		ew->work_func = gauge_ef_main ;
-		ew->master_w = w ;
+		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		ew->jmp_addr = gauge_ef_main ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->obj_flag = 0 ;
+		ew->pl_no = w->pl_id ;
+		ew->draw_type = 0 ;
 		ew->type = i ;
 		ew->timer0 = 0 ;
-		ew->sub_type = gauge_ef_data[i].no ;
+		ew->type0 = gauge_ef_data[i].no ;
 		ew->dir = gauge_ef_data[i].tbl ;
-		ew->prio = gauge_ef_data[i].prio ;
+		ew->obj_prio = gauge_ef_data[i].prio ;
 		ew->timer1 = 11 ;
 		ew->disp_ang = 0 ;
-		ew->obj_no = ew->sub_type ;
-		ew->obj = effect_head->obj[ew->sub_type] ;
+		ew->obj_no = ew->type0 ;
+		ew->obj = effect_head->obj[ew->type0] ;
 		switch( i ){
 		case 1 :
 			ew->disp_ang = 0x4000 ;
 			break ;
 		case 2 :
 			ew->col.a = 1.0f ;
-			ew->obj_flag |= OBJ_TRNSL ;
+			ew->draw_type |= OBJ_TRNSL ;
 			break ;
 		}
-		ew->xyz.x.w.h = w->xyz.x.w.h + ( w->rl_flag == 0 ? x : -x ) ;
+		ew->xyz.x.w.h = w->xyz.x.w.h + ( w->chr_dir == 0 ? x : -x ) ;
 		ew->xyz.y.w.h = w->xyz.y.w.h + y ;
 		ew->scale.x = 1.0f ;
 		ew->scale.y = 1.0f ;
 		ew->scale.z = 1.0f ;
-		ew->rl_flag = w->rl_flag ;
-		ew->obj_flag |= OBJ_TRNSL_MODE ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 1 ;
+		ew->chr_dir = w->chr_dir ;
+		ew->draw_type |= OBJ_TRNSL_MODE ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 1 ;
 	}
 }
 
@@ -346,11 +346,11 @@ static void gauge_ef_main( PLAYER_WORK *ew )
 	Sint8 *cnt ;
 
 	if( ew->timer0 >= ew->timer1 ){
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 	tbl = &gauge_tbl[ew->dir] ;
 	cnt = &gauge_cnt[ew->dir] ;
 	ew->scale.x = motion_float_liner( tbl[0], ew->timer0, cnt[0] ) / 16.0f ;
@@ -373,34 +373,34 @@ void ef_ring_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 	Sint8 i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		ew->work_func = ef_power_max_move ;
-		ew->master_w = w ;
+		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		ew->jmp_addr = ef_power_max_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->obj_flag = OBJ_SCALE ;
+		ew->pl_no = w->pl_id ;
+		ew->draw_type = OBJ_SCALE ;
 		ew->type = i ;
-		ew->sub_no = i ;
+		ew->id = i ;
 		ew->timer0 = 0 ;
 		ew->timer1 = 31 ;
 		ew->disp_ang = 0 ;
 		ew->dir = i * 2 ;
-		ew->prio = 0 ;
-		ew->sub_type = i + 132 ;
-		ew->obj_no = ew->sub_type ;
-		ew->obj = effect_head->obj[ew->sub_type] ;
-		ew->xyz.x.w.h = w->xyz.x.w.h + ( w->rl_flag == 0 ? x : -x ) ;
+		ew->obj_prio = 0 ;
+		ew->type0 = i + 132 ;
+		ew->obj_no = ew->type0 ;
+		ew->obj = effect_head->obj[ew->type0] ;
+		ew->xyz.x.w.h = w->xyz.x.w.h + ( w->chr_dir == 0 ? x : -x ) ;
 		ew->xyz.y.w.h = w->xyz.y.w.h + y ;
 		ew->scale.x = 1.0f ;
 		ew->scale.y = 1.0f ;
 		ew->scale.z = 1.0f ;
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		ew->disp_ang = 0 ;
-		ew->obj_flag |= OBJ_FADE ;
+		ew->draw_type |= OBJ_FADE ;
 		ew->col.r = ew->col.g = ew->col.b = 1.0f ;
-		ew->obj_flag |= OBJ_TRNSL_MODE ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 1 ;
+		ew->draw_type |= OBJ_TRNSL_MODE ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 1 ;
 	}
 }
 
@@ -413,21 +413,21 @@ static void ef_power_max_move( PLAYER_WORK *ew )
 	TBL_POINT **tbl ;
 	Sint8 *cnt ;
 
-	if( ew->sub_no ){
+	if( ew->id ){
 		if( ew->timer0 >= ew->timer1 ){
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			Push_work( ew ) ;
 			return ;
 		}
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		tbl = &ring_tbl[ew->dir] ;
 		cnt = &ring_cnt[ew->dir] ;
 		ew->scale.x = motion_float_liner( tbl[0], ew->timer0, cnt[0] ) / 16.0f ;
 		ew->scale.y = motion_float_liner( tbl[0], ew->timer0, cnt[0] ) / 16.0f ;
 		ew->col.r = ew->col.g = ew->col.b = motion_float_liner( tbl[1], ew->timer0, cnt[1] ) / 16.0f ;
 		ew->timer0 ++ ;
-	} else ew->disp_flag = 0 ;
-	ew->sub_no ^= 1 ;
+	} else ew->in_screen = 0 ;
+	ew->id ^= 1 ;
 }
 
 /****************************************************************/
@@ -440,37 +440,37 @@ void ef_tame_set( PLAYER_WORK *w )
 	Sint8 i ;
 
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		ew->work_func = ef_tame_move ;
-		ew->master_w = w ;
+		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		ew->jmp_addr = ef_tame_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->obj_flag = OBJ_SCALE ;
+		ew->pl_no = w->pl_id ;
+		ew->draw_type = OBJ_SCALE ;
 		ew->type = i ;
-		ew->sub_no = i ;
+		ew->id = i ;
 		ew->timer0 = 0 ;
 		ew->timer1 = 8 ;
 		ew->scale.x = 6.0f ;
 		ew->scale.y = 6.0f ;
 		ew->scale.z = 6.0f ;
 		if( i ){
-			ew->prio = w->prio ;
-			ew->sub_prio = 1 ;
-			ew->sub_type = 186 ;
+			ew->obj_prio = w->obj_prio ;
+			ew->prio_level = 1 ;
+			ew->type0 = 186 ;
 		} else {
-			ew->prio = w->prio ;
-			ew->sub_prio = -1 ;
-			ew->sub_type = 178 ;
+			ew->obj_prio = w->obj_prio ;
+			ew->prio_level = -1 ;
+			ew->type0 = 178 ;
 		}
-		ew->obj_no = ew->sub_type ;
-		ew->obj = effect_head->obj[ew->sub_type] ;
+		ew->obj_no = ew->type0 ;
+		ew->obj = effect_head->obj[ew->type0] ;
 		ef_tame_pos_set( ew ) ;
-		ew->rl_flag = 0 ;
+		ew->chr_dir = 0 ;
 		ew->disp_ang = 0 ;
 		ew->col.a = 1.0f ;
-		ew->obj_flag |= OBJ_TRNSL_MODE ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 1 ;
+		ew->draw_type |= OBJ_TRNSL_MODE ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 1 ;
 	}
 }
 
@@ -480,39 +480,39 @@ void ef_tame_set( PLAYER_WORK *w )
 /*==============================================================*/
 static void ef_tame_move( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		if( w->pl_type != ew->pl_type ) goto stop ;
-		if( ew->sub_no ){
-			ew->prio = w->prio ;
-			ew->sub_prio = 1 ;
+		if( ew->id ){
+			ew->obj_prio = w->obj_prio ;
+			ew->prio_level = 1 ;
 		} else {
-			ew->prio = w->prio ;
-			ew->sub_prio = -1 ;
+			ew->obj_prio = w->obj_prio ;
+			ew->prio_level = -1 ;
 		}
 		ew->timer0 ++ ;
 		if( ew->timer0 >= ew->timer1 ) ew->timer0 = 0 ;
 		ef_tame_pos_set( ew ) ;
 		if( w->routine_0 == 1 && w->routine_1 == 0 && w->routine_2 == 11 ){
-			if( !ew->sub_no ){
-				if( w->gauge >= 80 ) ew->scale.y = 4.0f ;
-				else if( w->gauge >= 40 ) ew->scale.y = 2.0f ;
-				else if( w->gauge >= 20 ) ew->scale.y = 1.0f ;
-				else if( w->gauge >= 10 ) ew->scale.y = 0.5f ;
+			if( !ew->id ){
+				if( w->sp_gauge >= 80 ) ew->scale.y = 4.0f ;
+				else if( w->sp_gauge >= 40 ) ew->scale.y = 2.0f ;
+				else if( w->sp_gauge >= 20 ) ew->scale.y = 1.0f ;
+				else if( w->sp_gauge >= 10 ) ew->scale.y = 0.5f ;
 				else ew->scale.y = 0.0f ;
 			}
-			ew->obj_no = ew->sub_type + ew->timer0 ;
-			ew->obj = effect_head->obj[ew->sub_type + ew->timer0] ;
+			ew->obj_no = ew->type0 + ew->timer0 ;
+			ew->obj = effect_head->obj[ew->type0 + ew->timer0] ;
 			break ;
 		}
 stop :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		break ;
 	case 2 :
 		CpSnd_cm_vo_Req( w, 67 ) ;
@@ -527,7 +527,7 @@ stop :
 static void ef_tame_pos_set( PLAYER_WORK *ew )
 {
 	/* where the charge stands from each fighter */
-	static const EF_POS charge_pos[PL_MAX] = {
+	static const EF_POS pl_tame_pos_tbl[PL_MAX] = {
 		{ 9, 0 }, { 9, 0 }, { 0, 0 }, { 11, 0 }, { -24, -4 }, { 32, 0 },
 		{ 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 		{ 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 12, -1 }, { -11, 0 },
@@ -537,17 +537,17 @@ static void ef_tame_pos_set( PLAYER_WORK *ew )
 		{ 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 		{ 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
-	if( w->rl_flag == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h + charge_pos[w->pl_type].x ;
-	else ew->xyz.x.w.h = w->xyz.x.w.h - charge_pos[w->pl_type].x ;
-	ew->xyz.y.w.h = w->xyz.y.w.h + charge_pos[ew->pl_type].y ;
+	if( w->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h + pl_tame_pos_tbl[w->pl_type].x ;
+	else ew->xyz.x.w.h = w->xyz.x.w.h - pl_tame_pos_tbl[w->pl_type].x ;
+	ew->xyz.y.w.h = w->xyz.y.w.h + pl_tame_pos_tbl[ew->pl_type].y ;
 }
 
 /****************************************************************/
 /*			A hit's mark where it met (hit_mark_x, hit_mark_y)			*/
 /****************************************************************/
-void ef_hit_mark_set( PLAYER_WORK *w )
+void ef_gcancel_set( PLAYER_WORK *w )
 {
 	Sint16 x, y ;
 
@@ -565,39 +565,39 @@ void ef_pgcancel_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 	PLAYER_WORK *ew ;
 	Sint8 i ;
 
-	pl_se71_set( w ) ;
+	pl_gd_cancel_sd( w ) ;
 	for( i = 0 ; i < 3 ; i ++ ){
 		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		ew->work_func = ef_gcancel_move ;
-		ew->master_w = w ;
+		ew->jmp_addr = ef_gcancel_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->obj_flag = OBJ_SCALE ;
+		ew->pl_no = w->pl_id ;
+		ew->draw_type = OBJ_SCALE ;
 		ew->type = i ;
-		ew->sub_no = i ;
+		ew->id = i ;
 		ew->timer0 = 0 ;
 		ew->dir = i * 2 ;
-		ew->prio = 0 ;
+		ew->obj_prio = 0 ;
 		if( i ){
 			ew->timer1 = 11 ;
-			ew->sub_type = 213 ;
+			ew->type0 = 213 ;
 		} else {
 			ew->timer1 = 11 ;
-			ew->sub_type = 138 ;
+			ew->type0 = 138 ;
 		}
-		ew->obj_no = ew->sub_type ;
-		ew->obj = effect_head->obj[ew->sub_type] ;
-		ew->xyz.x.w.h = w->xyz.x.w.h + ( w->rl_flag == 0 ? x : -x ) ;
+		ew->obj_no = ew->type0 ;
+		ew->obj = effect_head->obj[ew->type0] ;
+		ew->xyz.x.w.h = w->xyz.x.w.h + ( w->chr_dir == 0 ? x : -x ) ;
 		ew->xyz.y.w.h = w->xyz.y.w.h + y ;
 		ew->scale.x = 1.0f ;
 		ew->scale.y = 1.0f ;
 		ew->scale.z = 1.0f ;
-		ew->rl_flag = w->rl_flag ;
-		ew->obj_flag |= OBJ_FADE ;
+		ew->chr_dir = w->chr_dir ;
+		ew->draw_type |= OBJ_FADE ;
 		ew->col.r = ew->col.g = ew->col.b = 1.0f ;
-		ew->obj_flag |= OBJ_TRNSL_MODE ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 1 ;
+		ew->draw_type |= OBJ_TRNSL_MODE ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 1 ;
 		if( i == 2 ) ew->disp_ang = 0x2000 ;
 		else ew->disp_ang = 0 ;
 	}
@@ -611,39 +611,39 @@ static void ef_pgcancel2_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 	PLAYER_WORK *ew ;
 	Sint8 i ;
 
-	pl_se71_set( w ) ;
+	pl_gd_cancel_sd( w ) ;
 	for( i = 0 ; i < 3 ; i ++ ){
-		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		ew->work_func = ef_gcancel_move ;
-		ew->master_w = w ;
+		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		ew->jmp_addr = ef_gcancel_move ;
+		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
-		ew->char_side = w->pl_index ;
-		ew->obj_flag = OBJ_SCALE ;
+		ew->pl_no = w->pl_id ;
+		ew->draw_type = OBJ_SCALE ;
 		ew->type = i ;
-		ew->sub_no = i ;
+		ew->id = i ;
 		ew->timer0 = 0 ;
 		ew->dir = i * 2 ;
-		ew->prio = 0 ;
+		ew->obj_prio = 0 ;
 		if( i ){
 			ew->timer1 = 11 ;
-			ew->sub_type = 213 ;
+			ew->type0 = 213 ;
 		} else {
 			ew->timer1 = 11 ;
-			ew->sub_type = 138 ;
+			ew->type0 = 138 ;
 		}
-		ew->obj_no = ew->sub_type ;
-		ew->obj = effect_head->obj[ew->sub_type] ;
+		ew->obj_no = ew->type0 ;
+		ew->obj = effect_head->obj[ew->type0] ;
 		ew->xyz.x.w.h = x ;
 		ew->xyz.y.w.h = y ;
 		ew->scale.x = 1.0f ;
 		ew->scale.y = 1.0f ;
 		ew->scale.z = 1.0f ;
-		ew->rl_flag = w->rl_flag ;
-		ew->obj_flag |= OBJ_FADE ;
+		ew->chr_dir = w->chr_dir ;
+		ew->draw_type |= OBJ_FADE ;
 		ew->col.r = ew->col.g = ew->col.b = 1.0f ;
-		ew->obj_flag |= OBJ_TRNSL_MODE ;
-		ew->trnsl_src = 4 ;
-		ew->trnsl_dst = 1 ;
+		ew->draw_type |= OBJ_TRNSL_MODE ;
+		ew->src_mode = 4 ;
+		ew->dst_mode = 1 ;
 		if( i == 2 ) ew->disp_ang = 0x2000 ;
 		else ew->disp_ang = 0 ;
 	}
@@ -658,11 +658,11 @@ static void ef_gcancel_move( PLAYER_WORK *ew )
 	Sint8 *cnt ;
 
 	if( ew->timer0 >= ew->timer1 ){
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		Push_work( ew ) ;
 		return ;
 	}
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 	tbl = &atemi_tbl[ew->dir] ;
 	cnt = &atemi_cnt[ew->dir] ;
 	ew->scale.x = motion_float_liner( tbl[0], ew->timer0, cnt[0] ) / 16.0f ;
@@ -679,39 +679,39 @@ void ef_jmp_set( PLAYER_WORK *w )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = ef_smoke_dash_move ;
-	ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+	ew->jmp_addr = ef_smoke_dash_move ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->pl_index ;
-	ew->obj_flag = OBJ_SCALE ;
+	ew->pl_no = w->pl_id ;
+	ew->draw_type = OBJ_SCALE ;
 	ew->type = 0 ;
-	ew->sub_type = 205 ;
-	ew->sub_no = 0 ;
+	ew->type0 = 205 ;
+	ew->id = 0 ;
 	ew->timer0 = 0 ;
 	ew->timer1 = 8 ;
-	ew->dir = w->rl_flag ;
+	ew->dir = w->chr_dir ;
 	ew->disp_ang = 0 ;
-	ew->obj_no = ew->sub_type ;
-	ew->obj = effect_head->obj[ew->sub_type] ;
-	ew->prio = 3 ;
-	ew->sub_prio = -1 ;
+	ew->obj_no = ew->type0 ;
+	ew->obj = effect_head->obj[ew->type0] ;
+	ew->obj_prio = 3 ;
+	ew->prio_level = -1 ;
 	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->ground_y - 2 ;
+	ew->xyz.y.w.h = w->land_pos - 2 ;
 	ew->scale.x = 4.0f ;
 	ew->scale.y = 4.0f ;
 	ew->scale.z = 4.0f ;
 	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = ef_jmp_move ;
-	ew->master_w = w ;
+	ew->jmp_addr = ef_jmp_move ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->pl_index ;
-	ew->obj_flag = OBJ_SCALE ;
+	ew->pl_no = w->pl_id ;
+	ew->draw_type = OBJ_SCALE ;
 	ew->type = 0 ;
-	ew->sub_no = 0 ;
+	ew->id = 0 ;
 	ew->timer0 = 10 ;
 	ew->timer1 = ew->timer0 + 16 ;
-	ew->dir = w->rl_flag ;
+	ew->dir = w->chr_dir ;
 	ew->disp_ang = 0 ;
 }
 
@@ -723,40 +723,40 @@ static void ef_jmp_set2( PLAYER_WORK *dw )
 {
 	PLAYER_WORK *ew, *w ;
 
-	if( ( ew = Pull_work( dw, 3, 2 ) ) == 0 ) return ;
-	ew->work_func = ef_jmp_move2 ;
-	ew->master_w = dw ;
-	ew->ef_w = dw->master_w ;
+	if( ( ew = Pull_work( dw, 3, 2 ) ) == NULL ) return ;
+	ew->jmp_addr = ef_jmp_move2 ;
+	ew->master_add = dw ;
+	ew->ef_w = dw->master_add ;
 	ew->pl_type = dw->pl_type ;
-	ew->char_side = dw->char_side ;
-	ew->obj_flag = OBJ_SCALE ;
+	ew->pl_no = dw->pl_no ;
+	ew->draw_type = OBJ_SCALE ;
 	ew->type = 0 ;
-	ew->sub_no = 0 ;
+	ew->id = 0 ;
 	ew->timer0 = 0 ;
 	ew->timer1 = 16 ;
 	ew->disp_ang = 0 ;
-	ew->prio = 3 ;
-	ew->sub_prio = -1 ;
-	ew->sub_type = 32 ;
-	ew->obj_no = ew->sub_type ;
-	ew->obj = effect_head->obj[ew->sub_type] ;
-	w = dw->master_w ;
+	ew->obj_prio = 3 ;
+	ew->prio_level = -1 ;
+	ew->type0 = 32 ;
+	ew->obj_no = ew->type0 ;
+	ew->obj = effect_head->obj[ew->type0] ;
+	w = dw->master_add ;
 	ew->xyz.x.w.h = w->xyz.x.w.h ;
 	ew->xyz.y.w.h = w->xyz.y.w.h ;
 	ew->spd.x = 0.0625f ;
-	if( w->rl_flag ) ew->spd.x = -ew->spd.x ;
+	if( w->chr_dir ) ew->spd.x = -ew->spd.x ;
 	ew->spd.y = 1.0f ;
 	ew->pos.x = ew->xyz.x.w.h ;
 	ew->pos.y = ew->xyz.y.w.h ;
 	ew->scale.x = 2.0f ;
 	ew->scale.y = 2.0f ;
 	ew->scale.z = 1.0f ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->disp_ang = 0 ;
 	ew->col.a = 1.0f ;
-	ew->obj_flag |= OBJ_TRNSL_MODE ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
+	ew->draw_type |= OBJ_TRNSL_MODE ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
 }
 
 /*==============================================================*/
@@ -793,19 +793,19 @@ static void ef_jmp_move2( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		ew->timer0 ++ ;
 		if( ew->timer0 >= ew->timer1 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		} else {
 			ew->pos.x = ew->pos.x + ew->spd.x ;
 			ew->pos.y = ew->pos.y + ew->spd.y ;
 			ew->xyz.x.w.h = ew->pos.x ;
 			ew->xyz.y.w.h = ew->pos.y ;
-			ew->obj_no = ew->sub_type + ew->timer0 ;
-			ew->obj = effect_head->obj[ew->sub_type + ew->timer0] ;
+			ew->obj_no = ew->type0 + ew->timer0 ;
+			ew->obj = effect_head->obj[ew->type0 + ew->timer0] ;
 		}
 		break ;
 	case 2 :
@@ -822,27 +822,27 @@ void ef_smoke_dash_set( PLAYER_WORK *w, Uint8 dir )
 	PLAYER_WORK *ew ;
 
 	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = ef_smoke_dash_move ;
-	ew->master_w = w ;
+	ew->jmp_addr = ef_smoke_dash_move ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->char_side ;
-	ew->obj_flag = OBJ_POS | OBJ_SCALE ;
+	ew->pl_no = w->pl_no ;
+	ew->draw_type = OBJ_POS | OBJ_SCALE ;
 	if( dir == 0 ){
-		ew->obj_flag |= OBJ_ROT_Y ;
+		ew->draw_type |= OBJ_ROT_Y ;
 		ew->rot.y = 180.0f ;
 	}
-	ew->prio = w->prio ;
-	ew->sub_prio = -1 ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = -1 ;
 	ew->timer0 = 0 ;
 	ew->timer1 = 8 ;
 	ew->scale.x = 4.0f ;
 	ew->scale.y = 4.0f ;
 	ew->scale.z = 4.0f ;
 	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->ground_y ;
-	ew->sub_type = 80 ;
-	ew->obj_no = ew->sub_type ;
-	ew->obj = effect_head->obj[ew->sub_type] ;
+	ew->xyz.y.w.h = w->land_pos ;
+	ew->type0 = 80 ;
+	ew->obj_no = ew->type0 ;
+	ew->obj = effect_head->obj[ew->type0] ;
 	ew->disp_ang = 0 ;
 }
 
@@ -854,15 +854,15 @@ static void ef_smoke_dash_move( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		ew->timer0 ++ ;
 		if( ew->timer0 >= ew->timer1 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		} else {
-			ew->obj_no = ew->sub_type + ew->timer0 ;
-			ew->obj = effect_head->obj[ew->sub_type + ew->timer0] ;
+			ew->obj_no = ew->type0 + ew->timer0 ;
+			ew->obj = effect_head->obj[ew->type0 + ew->timer0] ;
 		}
 		break ;
 	case 2 :
@@ -880,24 +880,24 @@ void ef_smoke_attack_set( PLAYER_WORK *w, Sint16 time )
 	PLAYER_WORK *ew ;
 
 	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = follow_main ;
-	ew->master_w = w ;
+	ew->jmp_addr = follow_main ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->char_side ;
-	ew->obj_flag = OBJ_POS | OBJ_SCALE ;
-	ew->rl_flag = w->rl_flag ;
-	ew->prio = w->prio ;
-	ew->sub_prio = -1 ;
+	ew->pl_no = w->pl_no ;
+	ew->draw_type = OBJ_POS | OBJ_SCALE ;
+	ew->chr_dir = w->chr_dir ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = -1 ;
 	ew->timer0 = 0 ;
 	ew->timer1 = time ;
 	ew->scale.x = 4.0f ;
 	ew->scale.y = 4.0f ;
 	ew->scale.z = 4.0f ;
 	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->ground_y ;
-	ew->sub_type = 80 ;
-	ew->obj_no = ew->sub_type ;
-	ew->obj = effect_head->obj[ew->sub_type] ;
+	ew->xyz.y.w.h = w->land_pos ;
+	ew->type0 = 80 ;
+	ew->obj_no = ew->type0 ;
+	ew->obj = effect_head->obj[ew->type0] ;
 	ew->disp_ang = 0 ;
 }
 
@@ -907,44 +907,44 @@ void ef_smoke_attack_set( PLAYER_WORK *w, Sint16 time )
 /*==============================================================*/
 static void follow_main( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		if( ew->pl_type != w->pl_type ){
 			ew->routine_0 = 3 ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			break ;
 		}
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		ew->xyz.x.w.h = w->xyz.x.w.h ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->timer0 ++ ;
 		ew->timer1 -- ;
 		if( ew->timer1 <= 0 ) ew->routine_0 ++ ;
 		if( ew->timer0 >= 8 ) ew->timer0 = 0 ;
-		ew->obj_no = ew->sub_type + ew->timer0 ;
-		ew->obj = effect_head->obj[ew->sub_type + ew->timer0] ;
+		ew->obj_no = ew->type0 + ew->timer0 ;
+		ew->obj = effect_head->obj[ew->type0 + ew->timer0] ;
 		break ;
 	case 2 :
 		if( ew->pl_type != w->pl_type ){
 			ew->routine_0 = 3 ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			break ;
 		}
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		ew->xyz.x.w.h = w->xyz.x.w.h ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->timer0 ++ ;
 		if( ew->timer0 >= 8 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		}
-		ew->obj_no = ew->sub_type + ew->timer0 ;
-		ew->obj = effect_head->obj[ew->sub_type + ew->timer0] ;
+		ew->obj_no = ew->type0 + ew->timer0 ;
+		ew->obj = effect_head->obj[ew->type0 + ew->timer0] ;
 		break ;
 	case 3 :
 		Push_work( ew ) ;
@@ -960,27 +960,27 @@ void ef_follow_dir_set( PLAYER_WORK *w, Sint16 time )
 	PLAYER_WORK *ew ;
 
 	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = follow_dir_main ;
-	ew->master_w = w ;
+	ew->jmp_addr = follow_dir_main ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->char_side ;
-	ew->obj_flag = OBJ_POS | OBJ_SCALE ;
-	if( w->rl_flag == 0 ){
-		ew->obj_flag |= OBJ_ROT_Y ;
+	ew->pl_no = w->pl_no ;
+	ew->draw_type = OBJ_POS | OBJ_SCALE ;
+	if( w->chr_dir == 0 ){
+		ew->draw_type |= OBJ_ROT_Y ;
 		ew->rot.y = 180.0f ;
 	}
-	ew->prio = w->prio ;
-	ew->sub_prio = -1 ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = -1 ;
 	ew->timer0 = 0 ;
 	ew->timer1 = time ;
 	ew->scale.x = 4.0f ;
 	ew->scale.y = 4.0f ;
 	ew->scale.z = 4.0f ;
 	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->ground_y ;
-	ew->sub_type = 80 ;
-	ew->obj_no = ew->sub_type ;
-	ew->obj = effect_head->obj[ew->sub_type] ;
+	ew->xyz.y.w.h = w->land_pos ;
+	ew->type0 = 80 ;
+	ew->obj_no = ew->type0 ;
+	ew->obj = effect_head->obj[ew->type0] ;
 	ew->disp_ang = 0 ;
 }
 
@@ -989,44 +989,44 @@ void ef_follow_dir_set( PLAYER_WORK *w, Sint16 time )
 /*==============================================================*/
 static void follow_dir_main( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 1 :
 		if( ew->pl_type != w->pl_type ){
 			ew->routine_0 = 3 ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			break ;
 		}
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		ew->xyz.x.w.h = w->xyz.x.w.h ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->timer0 ++ ;
 		ew->timer1 -- ;
 		if( ew->timer1 <= 0 ) ew->routine_0 ++ ;
 		if( ew->timer0 >= 8 ) ew->timer0 = 0 ;
-		ew->obj_no = ew->sub_type + ew->timer0 ;
-		ew->obj = effect_head->obj[ew->sub_type + ew->timer0] ;
+		ew->obj_no = ew->type0 + ew->timer0 ;
+		ew->obj = effect_head->obj[ew->type0 + ew->timer0] ;
 		break ;
 	case 2 :
 		if( ew->pl_type != w->pl_type ){
 			ew->routine_0 = 3 ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			break ;
 		}
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		ew->xyz.x.w.h = w->xyz.x.w.h ;
-		ew->xyz.y.w.h = w->ground_y ;
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->timer0 ++ ;
 		if( ew->timer0 >= 8 ){
 			ew->routine_0 ++ ;
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 		}
-		ew->obj_no = ew->sub_type + ew->timer0 ;
-		ew->obj = effect_head->obj[ew->sub_type + ew->timer0] ;
+		ew->obj_no = ew->type0 + ew->timer0 ;
+		ew->obj = effect_head->obj[ew->type0 + ew->timer0] ;
 		break ;
 	case 3 :
 		Push_work( ew ) ;
@@ -1055,26 +1055,26 @@ void ef_back_dust_set( PLAYER_WORK *w )
 	int no ;
 
 	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = ef_smoke_dash_move ;
-	ew->master_w = w ;
+	ew->jmp_addr = ef_smoke_dash_move ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->char_side ;
-	ew->obj_flag = OBJ_POS | OBJ_SCALE ;
-	ew->rl_flag = w->rl_flag ;
-	ew->prio = w->prio ;
-	ew->sub_prio = -1 ;
+	ew->pl_no = w->pl_no ;
+	ew->draw_type = OBJ_POS | OBJ_SCALE ;
+	ew->chr_dir = w->chr_dir ;
+	ew->obj_prio = w->obj_prio ;
+	ew->prio_level = -1 ;
 	ew->timer0 = 0 ;
 	ew->timer1 = 16 ;
 	ew->scale.x = 3.0f ;
 	ew->scale.y = 3.0f ;
 	ew->scale.z = 3.0f ;
 	ew->xyz.x.w.h = w->xyz.x.w.h ;
-	ew->xyz.y.w.h = w->ground_y ;
+	ew->xyz.y.w.h = w->land_pos ;
 	no = Rnd() & 7 ;
 	ew->xyz.x.w.h += back_dust_pos[no].x ;
 	ew->xyz.y.w.h += back_dust_pos[no].y ;
-	ew->sub_type = 32 ;
-	ew->obj_no = ew->sub_type ;
-	ew->obj = effect_head->obj[ew->sub_type] ;
+	ew->type0 = 32 ;
+	ew->obj_no = ew->type0 ;
+	ew->obj = effect_head->obj[ew->type0] ;
 	ew->disp_ang = 0 ;
 }

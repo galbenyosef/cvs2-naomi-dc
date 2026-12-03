@@ -10,14 +10,14 @@
 /*			The system's set-up, once at power on				*/
 /****************************************************************/
 #ifndef TARGET_DC
-void System_Init( void )
+void CS_System_Init( void )
 {
-	sys_work_init() ;
+	System_Init() ;
 	nlSysSetAutoSortMode( 1 ) ;
-	Sys->country = sys_flag->Country ;
-	Sys->cable_type = 0 ;
+	Sys->country_flag = sys_flag->Country ;
+	Sys->monitor_type = 0 ;
 	if( sys_flag->DisplayMode == NLA_DISPLAY_31K ) Sys->monitor_31k = 1 ;
-	sys_conf_set() ;
+	CS_ConfigSet() ;
 	vib_init() ;
 	Palette_Init() ;
 	Texture_Init() ;
@@ -25,27 +25,27 @@ void System_Init( void )
 #else
 /* The home version: the options and buttons from their defaults, Japan's country, and the screen
    from the video cable. */
-void System_Init( void )
+void CS_System_Init( void )
 {
-	sys_work_init() ;
+	System_Init() ;
 	nlSysSetAutoSortMode( 1 ) ;
 	option_init() ;
-	key_config_init() ;
-	Sys->country = 0 ;
-	Sys->attract_step = 6 ;
+	CS_TrainInit() ;
+	Sys->country_flag = 0 ;
+	Sys->next_demo_no = 6 ;
 	switch( syCblCheck() ){
 	case SYE_CBL_VGA :
 		Sys->monitor_31k = 1 ;
-		Sys->cable_type = 0 ;
+		Sys->monitor_type = 0 ;
 		break ;
 	case SYE_CBL_NTSC :
-		Sys->cable_type = 1 ;
+		Sys->monitor_type = 1 ;
 		break ;
 	case SYE_CBL_PAL :
-		Sys->cable_type = 2 ;
+		Sys->monitor_type = 2 ;
 		break ;
 	}
-	sys_conf_set() ;
+	CS_ConfigSet() ;
 	vib_init() ;
 	Palette_Init() ;
 	Texture_Init() ;
@@ -55,7 +55,7 @@ void System_Init( void )
 #endif
 
 /****************************************************************/
-/*			Free the palettes, and give each of col_work's		*/
+/*			Free the palettes, and give each of ColorRam's		*/
 /*			lines its own										*/
 /****************************************************************/
 void Palette_Init( void )
@@ -64,11 +64,11 @@ void Palette_Init( void )
 
 	nlFreePaletteAll() ;
 	for( i = 0 ; i < 16 ; i ++ ){
-		col_work[i].pal_no = i ;
-		col_work[i].cnt = 16 ;
-		col_work[i].trans_flag = 0 ;
-		col_work[i].unk_09 = 0 ;
-		col_work[i].unk_0a = 0 ;
+		ColorRam[i].pal_no = i ;
+		ColorRam[i].cnt = 16 ;
+		ColorRam[i].trans_flag = 0 ;
+		ColorRam[i].unk_09 = 0 ;
+		ColorRam[i].unk_0a = 0 ;
 	}
 }
 
@@ -95,8 +95,8 @@ void Texture_Init( void )
 	unk_0C224AA0 = NULL ;
 	unk_0C224AA4 = NULL ;
 	unk_0C224AA8 = NULL ;
-	sprite_keep_flag = 0 ;
-	if( Sys->play_mode == PLAY_GAME ){
+	FontON = 0 ;
+	if( Sys->game_status == PLAY_GAME ){
 		scene_load( SCENE_FADE ) ;
 		scene_load( SCENE_JOIN ) ;
 	}

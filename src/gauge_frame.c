@@ -17,9 +17,9 @@ void gauge_frame_set( void )
 	if( !Sys->vs_flag ) n = 6 ;
 	else n = 5 ;
 	for( i = 0 ; i < n ; i ++ ){
-		if( ( ew = Pull_work( 0, 5, 1 ) ) == 0 ) return ;
-		ew->work_func = gauge_frame_main ;
-		ew->obj_flag |= OBJ_POS ;
+		if( ( ew = Pull_work( NULL, 5, 1 ) ) == NULL ) return ;
+		ew->jmp_addr = gauge_frame_main ;
+		ew->draw_type |= OBJ_POS ;
 		ew->type = i ;
 	}
 }
@@ -36,11 +36,11 @@ static void gauge_frame_main( PLAYER_WORK *ew )
 	case 0 :
 		ew->obj_no = obj_tbl[ew->type] ;
 		ew->obj = scene_head->obj[obj_tbl[ew->type]] ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
 		if( ew->type == 4 ){
 			ew->pos.z = -0.1f ;
-			ew->obj_flag |= OBJ_POS ;
+			ew->draw_type |= OBJ_POS ;
 		}
 		break ;
 	case 1 :

@@ -3,25 +3,25 @@
 #include "work.h"
 #include "player.h"
 
-static void stg10_ef_0( PLAYER_WORK *ew ) ;
+static void st0a_00_move( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
 /*			A stage 10 model's frame, by its kind				*/
 /****************************************************************/
 void st0a_wk_move( PLAYER_WORK *ew )
 {
-	static void ( *stg10_ef_tbl[1] )( PLAYER_WORK *ew ) = {
-		stg10_ef_0,
+	static void ( *st0a_wk_jmp_tbl[1] )( PLAYER_WORK *ew ) = {
+		st0a_00_move,
 	} ;
 
-	/* a stage effect's bytes: type its routine (stg10_ef_tbl) */
-	stg10_ef_tbl[ew->type]( ew ) ;
+	/* a stage effect's bytes: type its routine (st0a_wk_jmp_tbl) */
+	st0a_wk_jmp_tbl[ew->type]( ew ) ;
 }
 
 /*==============================================================*/
 /*			Kind 0: still										*/
 /*==============================================================*/
-static void stg10_ef_0( PLAYER_WORK *ew )
+static void st0a_00_move( PLAYER_WORK *ew )
 {
-	ew->disp_flag = 1 ;
+	ew->in_screen = 1 ;
 }

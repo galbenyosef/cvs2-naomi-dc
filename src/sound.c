@@ -135,7 +135,7 @@ static Uint8 snd_dummy_0 = 0 ;
 static Uint8 song_idx = 0 ;	/* the part of the song playing */
 static Uint32 song_time = 0 ;	/* its length */
 static Uint32 song_start = 0 ;	/* the timer when it started */
-static SONG_DATA *song_p = 0 ;	/* the song playing */
+static SONG_DATA *song_p = NULL ;	/* the song playing */
 static Uint8 song_no = 0xff ;	/* its number, 0xff none */
 static Uint8 song_no2 = 0xff ;
 
@@ -181,13 +181,13 @@ static SONG_DATA song_data[35][2] = {
 /* each song number's, 0 none */
 static SONG_DATA *song_tbl[48] = {
 	song_data[0], song_data[1], song_data[2], song_data[3], song_data[4], song_data[5],
-	song_data[6], song_data[7], song_data[8], song_data[9], song_data[10], 0,
+	song_data[6], song_data[7], song_data[8], song_data[9], song_data[10], NULL,
 	song_data[11], song_data[12], song_data[13], song_data[14], song_data[15], song_data[16],
 	song_data[17], song_data[18], song_data[19], song_data[20], song_data[21], song_data[22],
-	song_data[23], song_data[24], song_data[25], song_data[26], song_data[27], 0,
+	song_data[23], song_data[24], song_data[25], song_data[26], song_data[27], NULL,
 	song_data[28], song_data[29], song_data[30], song_data[31], song_data[32], song_data[33],
-	song_data[34], 0, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0
+	song_data[34], NULL, NULL, NULL, NULL, NULL,
+	NULL, NULL, NULL, NULL, NULL, NULL
 } ;
 #endif
 
@@ -265,7 +265,7 @@ void sound_req( Uint32 code, Uint32 no, int pan, int side )
 	Uint8 port, cmd, sno, bank, ch, vol, sp, next ;
 
 #ifndef TARGET_DC
-	if( !Sys->demo_sound && Sys->play_mode == PLAY_DEMO ) return ;
+	if( !Sys->demo_sound && Sys->game_status == PLAY_DEMO ) return ;
 #endif
 	if( snd_lock ) return ;
 	if( no > 0xa0 ) return ;
@@ -295,7 +295,7 @@ void sound_req( Uint32 code, Uint32 no, int pan, int side )
 		if( vol != 0xff ) se_vol_set( port, vol_tbl[vol & 127], code ) ;
 		else {
 #ifndef TARGET_DC
-			if( Sys->demo_sound == 2 && Sys->play_mode == PLAY_DEMO ) ;	/* an empty test of the demo's sound */
+			if( Sys->demo_sound == 2 && Sys->game_status == PLAY_DEMO ) ;	/* an empty test of the demo's sound */
 #endif
 			se_vol_set( port, vol_tbl[127], code ) ;
 		}
@@ -322,7 +322,7 @@ void song_req( Uint8 no )
 /****************************************************************/
 void stream_pause( Uint8 flag )
 {
-	if( adxt != ( ADXT )-1 && adxt != 0 ) ADXT_Pause( adxt, flag ) ;
+	if( adxt != ( ADXT )-1 && adxt != NULL ) ADXT_Pause( adxt, flag ) ;
 	sdStrVolumeSetN( 0 ) ;
 	s3l_now[S3L_SONG] = 0 ;
 	s3l_vol[S3L_SONG] = 127.0f ;
@@ -339,10 +339,10 @@ void song_req( Uint8 no )
 
 	if( Sys->no_bgm_flag ) return ;
 	if( snd_lock ) return ;
-	if( !Sys->demo_sound && Sys->play_mode == PLAY_DEMO ) return ;
+	if( !Sys->demo_sound && Sys->game_status == PLAY_DEMO ) return ;
 	sdStreamStopN() ;
 	song_p = song_tbl[no] ;
-	if( song_p == 0 ) return ;
+	if( song_p == NULL ) return ;
 	song_idx = 0 ;
 	song_time = song_p->time ;
 	song_start = syTmrGetCount() ;
@@ -391,7 +391,7 @@ void sdStreamStopN( void )
 #else
 	if( song_p ){
 		s3lStopPort( 0 ) ;
-		song_p = 0 ;
+		song_p = NULL ;
 		song_no = 0xff ;
 	}
 #endif
@@ -403,7 +403,7 @@ void sdStreamStopN( void )
 void se_vol_set( int port, Uint8 vol, int pack )
 {
 #ifndef TARGET_DC
-	if( Sys->demo_sound == 2 && Sys->play_mode == PLAY_DEMO && vol >= 32 ) vol -= 32 ;
+	if( Sys->demo_sound == 2 && Sys->game_status == PLAY_DEMO && vol >= 32 ) vol -= 32 ;
 #endif
 	nlsndControlChange( port, 16, SND_MIDICH_VOLUME2, vol & 127 ) ;
 	pack_w[pack].vol_now = nlsndGetPackInfo( port, SND_SE_VOLUME ) ;
@@ -423,7 +423,7 @@ void se_vol_req( int code, Uint32 no, Uint8 vol )
 	Uint8 port ;
 
 #ifndef TARGET_DC
-	if( Sys->demo_sound == 2 && Sys->play_mode == PLAY_DEMO && vol >= 32 ) vol -= 32 ;
+	if( Sys->demo_sound == 2 && Sys->game_status == PLAY_DEMO && vol >= 32 ) vol -= 32 ;
 #endif
 	if( snd_lock ) return ;
 	if( no > 0x90 ) return ;
@@ -482,7 +482,7 @@ void sdStrVolumeSetN( Uint8 vol )
 #ifdef TARGET_DC
 	ADXT_SetOutVol( adxt, adx_vol_tbl[vol & 127] ) ;
 #else
-	if( Sys->demo_sound == 2 && Sys->play_mode == PLAY_DEMO && vol >= 32 ) vol -= 32 ;
+	if( Sys->demo_sound == 2 && Sys->game_status == PLAY_DEMO && vol >= 32 ) vol -= 32 ;
 	s3lSetVolume( 0, vol & 127 ) ;
 #endif
 	s3l_now[S3L_SONG] = vol ;
@@ -515,7 +515,7 @@ void se_pan_req( Uint32 code, Uint32 no, int pan, int side )
 	Uint8 port, ch, sp, next ;
 
 #ifndef TARGET_DC
-	if( !Sys->demo_sound && Sys->play_mode == PLAY_DEMO ) return ;
+	if( !Sys->demo_sound && Sys->game_status == PLAY_DEMO ) return ;
 #endif
 	if( snd_lock ) return ;
 	if( no > 0x90 ) return ;
@@ -544,7 +544,7 @@ void se_pan_req( Uint32 code, Uint32 no, int pan, int side )
 void sound_vsync( void )
 {
 #ifdef TARGET_DC
-	if( pause_work.pause_flag ) return ;
+	if( CS_Pause_Work.pause_flag ) return ;
 #else
 	s3lIntr() ;
 	while( !nlaCheckWaitROMDMA() ) ;
@@ -556,13 +556,13 @@ void sound_vsync( void )
 }
 
 /****************************************************************/
-/*			The song faded out over time frames					*/
+/*			The song faded out over timer frames				*/
 /****************************************************************/
-void sdStreamFadeOutN( Uint16 time )
+void sdStreamFadeOutN( Uint16 timer )
 {
 	Float spd ;
 
-	s3l_spd[S3L_SONG] = -( ( spd = s3l_vol[S3L_SONG] / time ) != 0.0f ? spd : 1.0f ) ;
+	s3l_spd[S3L_SONG] = -( ( spd = s3l_vol[S3L_SONG] / timer ) != 0.0f ? spd : 1.0f ) ;
 }
 
 /****************************************************************/
@@ -605,13 +605,13 @@ void pl_sound_load( void )
 
 	nlsndPackFree( 4 ) ;
 	nlsndPackFree( 3 ) ;
-	pl = &pl_work[0] ;
+	pl = &player_work[0] ;
 	pack_w[3].file = pl->pl_type + SND_PL_FILE ;
 	file_load( pack_w[3].file, SND_PACK_ADRS, 1 ) ;
 	pack_w[3].load = nlsndPackLoad( SND_PACK_ADRS, 3 ) ;
 	pack_w[3].tbl = pl_se_tbl[pl->pl_type] ;
 	pack_w[4].tbl = pl_se_tbl[pl->pl_type] ;
-	pl = &pl_work[1] ;
+	pl = &player_work[1] ;
 	if( pack_w[3].file != pl->pl_type + SND_PL_FILE ){
 		pack_w[4].file = pl->pl_type + SND_PL_FILE ;
 		file_load( pack_w[4].file, SND_PACK_ADRS2, 1 ) ;
@@ -632,10 +632,10 @@ void stg_sound_load( void )
 	nlsndPackFree( 3 ) ;
 	nlsndPackFree( 2 ) ;
 	pw = &pack_w[2] ;
-	pw->file = snd_file_tbl[stage_no] ;
+	pw->file = snd_file_tbl[stage_type] ;
 	file_load( pw->file, SND_PACK_ADRS, 1 ) ;
 	pw->load = nlsndPackLoad( SND_PACK_ADRS, 2 ) ;
-	pw->tbl = scene_se_tbl[stage_no] ;
+	pw->tbl = scene_se_tbl[stage_type] ;
 	snd_lock = 0 ;
 }
 
@@ -758,9 +758,9 @@ void snd_work_init( void )
 void s3l_init( void )
 {
 #ifdef TARGET_DC
-	adxt = 0 ;
+	adxt = NULL ;
 	nlsndStreamInit( 0, 1, 0 ) ;
-	if( ( adxt = ADXT_Create( 2, adxt_work, 0x458c4 ) ) != 0 ) ADXT_SetAutoRcvr( adxt, 1 ) ;
+	if( ( adxt = ADXT_Create( 2, adxt_work, 0x458c4 ) ) != NULL ) ADXT_SetAutoRcvr( adxt, 1 ) ;
 #else
 	s3lInit( 0, 1, 0 ) ;
 	s3l_max[S3L_SONG] = 127 ;
@@ -827,7 +827,7 @@ const SE_DATA *se_tbl_get( Uint8 pack, Uint8 port )
 #ifdef TARGET_DC
 		tbl = sys_se_tbl ;
 #else
-		if( Sys->country ) tbl = sys_se_tbl ;
+		if( Sys->country_flag ) tbl = sys_se_tbl ;
 		else tbl = sys_se_tbl ;
 #endif
 	}

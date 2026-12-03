@@ -1,5 +1,5 @@
 /* The opening's fifth part: its models, set up from a table or by other models, then each placed,
-   sized, coloured and moved by keys timed to op_time or to its own count. */
+   sized, coloured and moved by keys timed to ck_sec or to its own count. */
 #include "system.h"
 #include "work.h"
 #include "pl_work.h"
@@ -16,12 +16,12 @@ static void ad_item40_06( PLAYER_WORK *w ) ;
 static void ad_item40_07( PLAYER_WORK *w ) ;
 
 /* a model's keys in each table */
-#define KEY3( w )	op4_key3_tbl[( w )->sub_type]
-#define RISE( w )	op4_rise_tbl[( w )->sub_type]
-#define KEY2( w )	op4_key2_tbl[( w )->sub_type]
+#define KEY3( w )	op4_key3_tbl[( w )->type0]
+#define RISE( w )	op4_rise_tbl[( w )->type0]
+#define KEY2( w )	op4_key2_tbl[( w )->type0]
 /* ad_item40_05's fade keys (read through the table cast to its own type) and its alpha keys */
-#define TONE( w )	( ( const OP_KEY3 ** )op4_tone_tbl )[( w )->sub_type]
-#define ALPHA( w )	( ( const OP_KEY * )op4_tone_tbl[( w )->sub_type] )
+#define TONE( w )	( ( const OP_KEY3 ** )op4_tone_tbl )[( w )->type0]
+#define ALPHA( w )	( ( const OP_KEY * )op4_tone_tbl[( w )->type0] )
 /* a value at the time t between keys no - 1 and no of k */
 #define KEY_CALC( k, no, v, t )	( ( k )[( no ) - 1].v + ( ( k )[no].v - ( k )[( no ) - 1].v ) \
 	/ ( Float )( ( k )[no].time - ( k )[( no ) - 1].time ) * ( Float )( ( t ) - ( k )[( no ) - 1].time ) )
@@ -29,7 +29,7 @@ static void ad_item40_07( PLAYER_WORK *w ) ;
 /*==============================================================*/
 /*	The models of the fifth part's list 0, from a table			*/
 /*==============================================================*/
-void op4_set0( void )
+void ad_demo_set40( void )
 {
 	/* each: its model, routine, keys, path, pl_type, rate_x, rate_y and rate_gx */
 	static const Uint8 tbl[] = {
@@ -86,15 +86,15 @@ void op4_set0( void )
 #else
 	for( i = 0 ; i < 37 ; i ++ ){
 #endif
-		if( ( w = Pull_work( 0, 0, 1 ) ) == 0 ) return ;
-		w->work_func = ad_item40 ;
-		/* a model's bytes: dir its model, type its routine, sub_type its keys */
+		if( ( w = Pull_work( NULL, 0, 1 ) ) == NULL ) return ;
+		w->jmp_addr = ad_item40 ;
+		/* a model's bytes: dir its model, type its routine, type0 its keys */
 		w->dir = *p ++ ;
 		w->obj_no = w->dir ;
 		w->obj = scene_head->obj[w->dir] ;
 		w->type = *p ++ ;
-		w->sub_type = *p ++ ;
-		w->sub_no = *p ++ ;
+		w->type0 = *p ++ ;
+		w->id = *p ++ ;
 		w->pl_type = *p ++ ;
 		w->rate_x = *p ++ ;
 		w->rate_y = *p ++ ;
@@ -151,14 +151,14 @@ void ad_demo_set41( void )
 
 	p = tbl ;
 	for( i = 0 ; i < 34 ; i ++ ){
-		if( ( w = Pull_work( 0, 1, 1 ) ) == 0 ) return ;
-		w->work_func = ad_item40 ;
+		if( ( w = Pull_work( NULL, 1, 1 ) ) == NULL ) return ;
+		w->jmp_addr = ad_item40 ;
 		w->dir = *p ++ ;
 		w->obj_no = w->dir ;
 		w->obj = scene_head->obj[w->dir] ;
 		w->type = *p ++ ;
-		w->sub_type = *p ++ ;
-		w->sub_no = *p ++ ;
+		w->type0 = *p ++ ;
+		w->id = *p ++ ;
 		w->pl_type = *p ++ ;
 		w->rate_x = *p ++ ;
 		w->rate_y = *p ++ ;
@@ -172,7 +172,7 @@ void ad_demo_set41( void )
 /*==============================================================*/
 static void ad_item40( PLAYER_WORK *w )
 {
-	static void ( *op4_jmp[] )( PLAYER_WORK *w ) = {
+	static void ( *ad_item40_jmp[] )( PLAYER_WORK *w ) = {
 		ad_item40_00,
 		ad_item40_01,
 		ad_item40_02,
@@ -183,7 +183,7 @@ static void ad_item40( PLAYER_WORK *w )
 		ad_item40_07,
 	} ;
 
-	op4_jmp[w->type]( w ) ;
+	ad_item40_jmp[w->type]( w ) ;
 }
 
 /* the models' sizes, at their keys' times */
@@ -674,11 +674,11 @@ static void ad_item40_00( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->scale.x = 10.0f ;
 		w->scale.y = 10.0f ;
 		w->scale.z = 10.0f ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		break ;
 	case 1:
 		break ;
@@ -697,22 +697,22 @@ static void ad_item40_01( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		w->routine_3 = 0 ;
 		w->routine_2 = 0 ;
-		w->disp_flag = 0 ;
+		w->in_screen = 0 ;
 	case 1:
-		if( op_time >= op4_spawn_tbl[w->routine_3].time ){
+		if( ck_sec >= op4_spawn_tbl[w->routine_3].time ){
 #ifdef TARGET_DC
-			if( ( nw = Pull_work( 0, 1, 1 ) ) == 0 ) return ;
+			if( ( nw = Pull_work( NULL, 1, 1 ) ) == NULL ) return ;
 #else
-			if( ( nw = Pull_work( 0, 0, 1 ) ) == 0 ) return ;
+			if( ( nw = Pull_work( NULL, 0, 1 ) ) == NULL ) return ;
 #endif
-			nw->work_func = ad_item40 ;
+			nw->jmp_addr = ad_item40 ;
 			if( op4_spawn_time[w->routine_2] == op4_spawn_tbl[w->routine_3].time ) nw->dir = 11 ;
 			else nw->dir = 48 ;
 			nw->obj_no = nw->dir ;
 			nw->obj = scene_head->obj[nw->dir] ;
 			nw->type = 2 ;
-			nw->sub_type = 0 ;
-			nw->sub_no = 0 ;
+			nw->type0 = 0 ;
+			nw->id = 0 ;
 			nw->pl_type = 0 ;
 			nw->rate_x = 0 ;
 			nw->rate_y = 0 ;
@@ -720,18 +720,18 @@ static void ad_item40_01( PLAYER_WORK *w )
 			nw->timer0 = 0 ;
 			nw->pos = op4_spawn_tbl[w->routine_3].val ;
 #ifdef TARGET_DC
-			if( ( nw = Pull_work( 0, 1, 1 ) ) == 0 ) return ;
+			if( ( nw = Pull_work( NULL, 1, 1 ) ) == NULL ) return ;
 #else
-			if( ( nw = Pull_work( 0, 0, 1 ) ) == 0 ) return ;
+			if( ( nw = Pull_work( NULL, 0, 1 ) ) == NULL ) return ;
 #endif
-			nw->work_func = ad_item40 ;
+			nw->jmp_addr = ad_item40 ;
 			if( op4_spawn_time[w->routine_2] == op4_spawn_tbl[w->routine_3].time ) nw->dir = 12 ;
 			else nw->dir = 49 ;
 			nw->obj_no = nw->dir ;
 			nw->obj = scene_head->obj[nw->dir] ;
 			nw->type = 2 ;
-			nw->sub_type = 1 ;
-			nw->sub_no = 0 ;
+			nw->type0 = 1 ;
+			nw->id = 0 ;
 			nw->pl_type = 0 ;
 			nw->rate_x = 0 ;
 			nw->rate_y = 0 ;
@@ -756,13 +756,13 @@ static void ad_item40_02( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		while( w->timer0 > KEY3( w )[w->routine_3].time ) w->routine_3 ++ ;
-		w->obj_flag |= OBJ_POS | OBJ_SCALE | OBJ_FACE_Y ;
+		w->draw_type |= OBJ_POS | OBJ_SCALE | OBJ_FACE_Y ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		switch( w->dir ){
 		case 11:
 		case 12:
-			w->obj_flag |= OBJ_UV_SCROLL ;
+			w->draw_type |= OBJ_UV_SCROLL ;
 			w->scroll_u = 0.0f ;
 			w->scroll_v = 0.0f ;
 			break ;
@@ -774,7 +774,7 @@ static void ad_item40_02( PLAYER_WORK *w )
 		if( ++ w->timer0 >= KEY3( w )[w->routine_3].time ){
 			w->routine_3 ++ ;
 			if( KEY3( w )[w->routine_3].time == OP_KEY_END ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
@@ -823,14 +823,14 @@ static void ad_item40_03( PLAYER_WORK *w )
 	case 0:
 		while( w->timer0 > op4_keysp[w->routine_3].time ) w->routine_3 ++ ;
 		w->acc = w->pos ;
-		w->obj_flag |= OBJ_POS | OBJ_SCALE | OBJ_FACE_Y ;
+		w->draw_type |= OBJ_POS | OBJ_SCALE | OBJ_FACE_Y ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1:
 		if( ++ w->timer0 >= op4_keysp[w->routine_3].time ){
 			w->routine_3 ++ ;
 			if( op4_keysp[w->routine_3].time == OP_KEY_END ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
@@ -864,14 +864,14 @@ static void ad_item40_04( PLAYER_WORK *w )
 
 	switch( w->routine_0 ){
 	case 0:
-		w->pos = op4_place_tbl[w->sub_type].val ;
+		w->pos = op4_place_tbl[w->type0].val ;
 		w->scale.x = 1.0f ;
 		w->scale.y = 0.0f ;
 		w->scale.z = 1.0f ;
-		w->obj_flag |= OBJ_POS | OBJ_SCALE ;
+		w->draw_type |= OBJ_POS | OBJ_SCALE ;
 		w->routine_0 ++ ;
 		w->timer0 = 10 ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->scale.x *= 10.0f ;
 		w->scale.y *= 10.0f ;
 		w->scale.z *= 10.0f ;
@@ -881,27 +881,27 @@ static void ad_item40_04( PLAYER_WORK *w )
 	case 1:
 		switch( w->routine_1 ){
 		case 0:
-			if( op_time >= op4_place_tbl[w->sub_type].time ){
+			if( ck_sec >= op4_place_tbl[w->type0].time ){
 				w->routine_1 ++ ;
 				for( i = 0 ; i < 5 ; i ++ ){
 #ifdef TARGET_DC
-					if( ( nw = Pull_work( 0, 1, 1 ) ) == 0 ) return ;
+					if( ( nw = Pull_work( NULL, 1, 1 ) ) == NULL ) return ;
 #else
-					if( ( nw = Pull_work( 0, 0, 1 ) ) == 0 ) return ;
+					if( ( nw = Pull_work( NULL, 0, 1 ) ) == NULL ) return ;
 #endif
-					nw->work_func = ad_item40 ;
+					nw->jmp_addr = ad_item40 ;
 					nw->dir = i + 6 ;
 					nw->obj_no = nw->dir ;
 					nw->obj = scene_head->obj[nw->dir] ;
 					nw->type = 7 ;
-					nw->sub_type = i ;
-					nw->sub_no = 0 ;
+					nw->type0 = i ;
+					nw->id = 0 ;
 					nw->pl_type = 0 ;
 					nw->rate_x = 0 ;
 					nw->rate_y = 0 ;
 					nw->rate_gx = 0 ;
 					nw->timer0 = 0 ;
-					nw->pos = op4_place_tbl[w->sub_type].val ;
+					nw->pos = op4_place_tbl[w->type0].val ;
 				}
 			}
 			break ;
@@ -911,7 +911,7 @@ static void ad_item40_04( PLAYER_WORK *w )
 				w->timer0 = 20 ;
 				w->scale.y = 0.7f ;
 				w->col.a = 1.0f ;
-				w->obj_flag |= OBJ_TRNSL ;
+				w->draw_type |= OBJ_TRNSL ;
 			} else {
 				w->scale.y += 0.7f / 10.0f ;
 			}
@@ -919,7 +919,7 @@ static void ad_item40_04( PLAYER_WORK *w )
 			break ;
 		case 2:
 			if( -- w->timer0 <= 0 ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
@@ -940,17 +940,17 @@ static void ad_item40_05( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0:
-		if( w->sub_type == 0 ){
+		if( w->type0 == 0 ){
 			w->col.r = TONE( w )[0].val.x ;
 			w->col.g = TONE( w )[0].val.y ;
 			w->col.b = TONE( w )[0].val.z ;
-			w->obj_flag |= OBJ_FADE ;
+			w->draw_type |= OBJ_FADE ;
 			w->scroll_u = 0.0f ;
 			w->scroll_v = 0.0f ;
-			w->obj_flag |= OBJ_UV_SCROLL ;
+			w->draw_type |= OBJ_UV_SCROLL ;
 		} else {
 			w->col.a = ALPHA( w )[0].val ;
-			w->obj_flag |= OBJ_POS | OBJ_TRNSL ;
+			w->draw_type |= OBJ_POS | OBJ_TRNSL ;
 			w->pos.x = 0.0f ;
 			w->pos.y = -54.95f ;
 			w->pos.z = 0.0f ;
@@ -959,19 +959,19 @@ static void ad_item40_05( PLAYER_WORK *w )
 			w->pos.z *= 10.0f ;
 		}
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		w->scale.x = 10.0f ;
 		w->scale.y = 10.0f ;
 		w->scale.z = 10.0f ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		w->timer0 = 0 ;
 		break ;
 	case 1:
-		if( w->sub_type == 0 ){
+		if( w->type0 == 0 ){
 			if( ++ w->timer0 >= TONE( w )[w->routine_3].time ){
 				w->routine_3 ++ ;
 				if( TONE( w )[w->routine_3].time == 9999 ){
-					w->disp_flag = 0 ;
+					w->in_screen = 0 ;
 					Push_work( w ) ;
 					return ;
 				}
@@ -985,7 +985,7 @@ static void ad_item40_05( PLAYER_WORK *w )
 			if( ++ w->timer0 >= ALPHA( w )[w->routine_3].time ){
 				w->routine_3 ++ ;
 				if( ALPHA( w )[w->routine_3].time == 9999 ){
-					w->disp_flag = 0 ;
+					w->in_screen = 0 ;
 					Push_work( w ) ;
 					return ;
 				}
@@ -1003,34 +1003,34 @@ static void ad_item40_06( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0:
-		if( op_time >= RISE( w )[0].time ){
+		if( ck_sec >= RISE( w )[0].time ){
 			w->pos = RISE( w )[0].val ;
 			w->rot.z = 0.0f ;
-			w->obj_flag |= OBJ_POS | OBJ_TRNSL | OBJ_FACE_X | OBJ_FACE_Y ;
+			w->draw_type |= OBJ_POS | OBJ_TRNSL | OBJ_FACE_X | OBJ_FACE_Y ;
 			w->timer0 = 40 ;
 			w->scale.x = 10.0f ;
 			w->scale.y = 10.0f ;
 			w->scale.z = 10.0f ;
-			w->obj_flag |= OBJ_SCALE ;
+			w->draw_type |= OBJ_SCALE ;
 			w->pos.x *= 10.0f ;
 			w->pos.y *= 10.0f ;
 			w->pos.z *= 10.0f ;
 			w->routine_0 ++ ;
-			w->disp_flag = 1 ;
+			w->in_screen = 1 ;
 		}
 		break ;
 	case 1:
-		if( op_time >= RISE( w )[w->routine_3].time ){
+		if( ck_sec >= RISE( w )[w->routine_3].time ){
 			w->routine_3 ++ ;
 			if( RISE( w )[w->routine_3].time == 9999 ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}
 		}
-		w->pos.x = KEY_CALC( RISE( w ), w->routine_3, val.x, op_time ) ;
-		w->pos.y = KEY_CALC( RISE( w ), w->routine_3, val.y, op_time ) ;
-		w->pos.z = KEY_CALC( RISE( w ), w->routine_3, val.z, op_time ) ;
+		w->pos.x = KEY_CALC( RISE( w ), w->routine_3, val.x, ck_sec ) ;
+		w->pos.y = KEY_CALC( RISE( w ), w->routine_3, val.y, ck_sec ) ;
+		w->pos.z = KEY_CALC( RISE( w ), w->routine_3, val.z, ck_sec ) ;
 		w->pos.x *= 10.0f ;
 		w->pos.y *= 10.0f ;
 		w->pos.z *= 10.0f ;
@@ -1044,7 +1044,7 @@ static void ad_item40_06( PLAYER_WORK *w )
 			break ;
 		case 1:
 			if( -- w->timer0 <= 0 ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			} else w->col.a -= 0.1f ;
@@ -1064,22 +1064,22 @@ static void ad_item40_07( PLAYER_WORK *w )
 	case 0:
 		w->acc = w->pos ;
 		w->col.a = 1.0f ;
-		w->obj_flag |= OBJ_POS | OBJ_TRNSL ;
+		w->draw_type |= OBJ_POS | OBJ_TRNSL ;
 		w->pos.x *= 10.0f ;
 		w->pos.y *= 10.0f ;
 		w->pos.z *= 10.0f ;
 		w->scale.x = 10.0f ;
 		w->scale.y = 10.0f ;
 		w->scale.z = 10.0f ;
-		w->obj_flag |= OBJ_SCALE ;
+		w->draw_type |= OBJ_SCALE ;
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1:
 		if( ++ w->timer0 >= KEY2( w )[w->routine_3].time ){
 			w->routine_3 ++ ;
 			/* the end looked for in the other table */
 			if( op4_keysp[w->routine_3].time == OP_KEY_END ){
-				w->disp_flag = 0 ;
+				w->in_screen = 0 ;
 				Push_work( w ) ;
 				return ;
 			}

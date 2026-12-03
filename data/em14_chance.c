@@ -1,6 +1,6 @@
 /* Morrigan (fighter 14): the computer's play, its chances (kakuritu_sub): for each level of play,
    32 bits, of which one is taken at random. A part of EM0E_DAT.BIN on the Dreamcast; PL_ADRS's
-   cpu_chance_adrs points here. */
+   bin_emr points here. */
 #include "player.h"
 
 extern const Sint32 em14_chance[];

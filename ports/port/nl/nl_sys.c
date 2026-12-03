@@ -30,8 +30,11 @@ void nlObjPutSetFadeColor(float r, float g, float b) {
 
 void nlSetWindowSize(float left, float top, float width, float height);
 
-/* the window is the whole screen, for nlproj.c's screen matrix */
-void nlInitLibrary(void) {
+/* the window is the whole screen, for nlproj.c's screen matrix; the video mode is the port's own */
+void nlInitLibrary(int tvmode, int fbmode, int vwait) {
+    (void)tvmode;
+    (void)fbmode;
+    (void)vwait;
     nlSetWindowSize(0.0f, 0.0f, 640.0f, 480.0f);
 }
 

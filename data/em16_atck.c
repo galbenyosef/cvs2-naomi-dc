@@ -1,7 +1,7 @@
 /* Kyo Kusanagi (fighter 16): the computer's play, its second scripts, attacking. A part of
-   EM10_DAT.BIN on the Dreamcast; PL_ADRS's cpu_atck_adrs points here.
+   EM10_DAT.BIN on the Dreamcast; PL_ADRS's bin_ema points here.
 
-   em16_atck_tbl         a picker for each of its ranks of play (em_rank; atck_reset)
+   em16_atck_tbl         a picker for each of its ranks of play (em_level; atck_reset)
    em16_atck_pick_NN     a picker (CPU_PICK): three rows of 32 numbers, a row for each em_pick_top
                          (0, 32 or 64, by the difficulty and the round), of which one is taken at
                          random

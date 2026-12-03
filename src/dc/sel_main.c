@@ -4,7 +4,7 @@
 #include "scr.h"
 #include "player.h"
 
-extern Sint32 sel_cur_pos[2][2] ;	/* select.c: each side's cursor's place, x then y */
+extern Sint32 cursor_point[2][2] ;	/* select.c: each side's cursor's place, x then y */
 
 extern void scene_file_set( int no ) ;
 extern void ex_sound_load( void ) ;
@@ -12,8 +12,8 @@ extern void load_player_face( int no ) ;
 extern void sel_item00_set( void ) ;
 extern void esel_work_set( void ) ;
 extern void load_req_player_face( int side ) ;	/* the fighters' files queued, by their sides' bits */
-extern void net_col_send( void ) ;
-extern Sint8 cpu_color_get( int side, int no ) ;	/* a member's colour */
+extern void trading_data_set( void ) ;
+extern Sint8 Pl_color_set( int side, int no ) ;	/* a member's colour */
 extern void next_stage_set( PLAYER_WORK *w ) ;
 extern void bgm_load( Uint8 no ) ;
 extern void scene_file_req( int no ) ;
@@ -30,20 +30,20 @@ void sel_side_7( PLAYER_WORK *w ) ;
 void sel_side_8( PLAYER_WORK *w ) ;
 
 int EasySelectMainMove( void ) ;
-static void select_move( void ) ;
+static void esel_sub_main( void ) ;
 static void esel_init( void ) ;
 static void esel_wait( void ) ;
 static void esel_main( void ) ;
 static void esel_exit( void ) ;
 static void esel_ewait( void ) ;
 static void esel_init_sub( void ) ;
-static void sel_pl_init( PLAYER_WORK *w, int side ) ;
-static void sel_cursor_init( Sint32 side ) ;
-int sel_cursor_find( Sint8 side, Sint8 no ) ;
-static int sel_cursor_step( int side, Sint8 dy, Sint8 dx ) ;
-static void sel_side_move( PLAYER_WORK *w ) ;
+static void esel_sanka_ini( PLAYER_WORK *w, int side ) ;
+static void esel_crsini_set( Sint32 side ) ;
+int esel_crs_seek( Sint8 side, Sint8 no ) ;
+static int esel_crsini_sub( int side, Sint8 dy, Sint8 dx ) ;
+static void esel_pl_main( PLAYER_WORK *w ) ;
 
-/* the select's type, by Sys->home_mode */
+/* the select's type, by Sys->cs_mode_flag */
 static Sint8 sel_type_tbl[12] = { 0, 2, 1, 3, 0, 5, 4, 0 } ;
 
 /* each side's steps, by the select's type */
@@ -84,49 +84,49 @@ const Sint8 sel_grid[12][12] = {
 /*==============================================================*/
 int EasySelectMainMove( void )
 {
-	switch( Sys->routine_0 ){
+	switch( Sys->r_no_3 ){
 	case 0 :
-		Sys->routine_0 ++ ;
-		Sys->attract_load = 0 ;
-		sel_w.routine_no[0] = sel_w.routine_no[1] = sel_w.routine_no[2] = sel_w.routine_no[3] = 0 ;
-		sel_w.side_step[0] = sel_w.side_step[1] = 0 ;
-		Sys->char_enable[0] &= 0xffffffff ;	/* the characters masked to the first 48, a word at a time */
-		Sys->char_enable[1] &= 0xffff ;
-		sel_w.type = sel_type_tbl[Sys->home_mode] ;
+		Sys->r_no_3 ++ ;
+		Sys->demo_init_load = 0 ;
+		SelectWork.r_no[0] = SelectWork.r_no[1] = SelectWork.r_no[2] = SelectWork.r_no[3] = 0 ;
+		SelectWork.pl_r_no[0] = SelectWork.pl_r_no[1] = 0 ;
+		Sys->use_player[0] &= 0xffffffff ;	/* the characters masked to the first 48, a word at a time */
+		Sys->use_player[1] &= 0xffff ;
+		SelectWork.freeDT = sel_type_tbl[Sys->cs_mode_flag] ;
 		return 0 ;
 	case 1 :
-		select_move() ;
+		esel_sub_main() ;
 		return 0 ;
 	}
-	if( Sys->scene_no == 1 ) Sys->scene_no = 2 ;
-	Sys->routine_0 = 0 ;
-	if( sel_w.type != 4 ){
-		if( !Sys->low_mem ) load_player_face( 3 ) ;
+	if( Sys->r_no_2 == 1 ) Sys->r_no_2 = 2 ;
+	Sys->r_no_3 = 0 ;
+	if( SelectWork.freeDT != 4 ){
+		if( !Sys->back_load_flag ) load_player_face( 3 ) ;
 	}
 	return 1 ;
 }
 
-static void select_move( void )
+static void esel_sub_main( void )
 {
-	select_tbl[sel_w.routine_no[0]]() ;
+	select_tbl[SelectWork.r_no[0]]() ;
 }
 
 /* the scene set up, and the fighters */
 static void esel_init( void )
 {
-	sel_w.routine_no[0] ++ ;
-	Sys->entry_stop = 1 ;
+	SelectWork.r_no[0] ++ ;
+	Sys->no_attend_flag = 1 ;
 	Work_init_all() ;
 	Palette_Init() ;
 	Texture_Init() ;
 	load_init() ;
-	cam_init( 0 ) ;
-	back_color_set( 0 ) ;
+	camera_init( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 0 ) ;
 	light_set( 0 ) ;
 	scene_file_set( SCENE_DC_SELECT ) ;
 	scene_load( SCENE_COMMON ) ;
-	if( sel_w.type != 4 ){
+	if( SelectWork.freeDT != 4 ){
 		sdStreamStopN() ;
 		ex_sound_load() ;
 		CpSnd_na_vo_Req( 123, 8 ) ;
@@ -138,41 +138,41 @@ static void esel_init( void )
 static void esel_wait( void )
 {
 	if( LoadBusyCheck() ) return ;
-	sel_w.routine_no[0] ++ ;
-	if( sel_w.type == 0 ) Sys->entry_stop = 0 ;
+	SelectWork.r_no[0] ++ ;
+	if( SelectWork.freeDT == 0 ) Sys->no_attend_flag = 0 ;
 	sel_item00_set() ;
 	esel_work_set() ;
-	Sys->timer4 = 30 ;
-	fade_set( -1, Sys->timer4, 0 ) ;
-	if( sel_w.type != 4 ){
+	Sys->cnt_4 = 30 ;
+	screen_fade_set( -1, Sys->cnt_4, SCREEN_FADE_IN ) ;
+	if( SelectWork.freeDT != 4 ){
 		if( Sys->game_timer & 1 ) bgm_load( BGM_SEL1 ) ;
 		else bgm_load( BGM_SEL2 ) ;
 	}
-	if( Sys->low_mem ){
+	if( Sys->back_load_flag ){
 		load_init() ;
-		if( Sys->home_mode == HOME_SURVIVAL ) scene_file_req( SCENE_SURVIVAL ) ;
+		if( Sys->cs_mode_flag == HOME_SURVIVAL ) scene_file_req( SCENE_SURVIVAL ) ;
 		else scene_file_req( SCENE_VS ) ;
 		scene_file_req( SCENE_EFFECT ) ;
 		scene_file_req( SCENE_FIGHT_1 ) ;
 		scene_file_req( SCENE_FIGHT_2 ) ;
 		load_req_player_face( 3 ) ;
-		if( !Sys->home_mode ) scene_file_req( SCENE_STAGE ) ;
+		if( !Sys->cs_mode_flag ) scene_file_req( SCENE_STAGE ) ;
 	}
-	if( Sys->home_mode == HOME_NETWORK ) net_flag_set( 0 ) ;
+	if( Sys->cs_mode_flag == HOME_NETWORK ) com_load_set( 0 ) ;
 	Work_move( 5 ) ;
-	SysTransSet( scene_disp_e ) ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /* each side choosing; a side that comes in joins */
 static void esel_main( void )
 {
-	if( Sys->home_mode == HOME_NETWORK ){
+	if( Sys->cs_mode_flag == HOME_NETWORK ){
 		switch( match_IO_read() ){
 		case 1 :
 			match_IO_get() ;
 			break ;
 		case 0 :
-			SysTransSet( scene_disp_e ) ;
+			GameTransSet( scene_disp_e ) ;
 			return ;
 		case -1 :
 			ret_lobby_init( 0 ) ;
@@ -180,21 +180,21 @@ static void esel_main( void )
 		}
 	}
 	Sys->game_timer ++ ;
-	if( sel_w.timer > 0 && sel_w.type == 5 ) sel_w.timer -- ;
-	if( sel_w.side_flag & 1 ) sel_side_move( &pl_work[0] ) ;
-	if( sel_w.side_flag & 2 ) sel_side_move( &pl_work[1] ) ;
-	if( sel_w.type == 0 && sel_w.side_flag != Sys->new_side ){
-		if( sel_w.side_flag & 1 ){
-			sel_pl_init( &pl_work[1], 1 ) ;
-			menu_se_decide_side( 1 ) ;
-		} else if( sel_w.side_flag & 2 ){
-			sel_pl_init( &pl_work[0], 0 ) ;
-			menu_se_decide_side( 0 ) ;
+	if( SelectWork.sel_timer > 0 && SelectWork.freeDT == 5 ) SelectWork.sel_timer -- ;
+	if( SelectWork.keep_sanka_flag & 1 ) esel_pl_main( &player_work[0] ) ;
+	if( SelectWork.keep_sanka_flag & 2 ) esel_pl_main( &player_work[1] ) ;
+	if( SelectWork.freeDT == 0 && SelectWork.keep_sanka_flag != Sys->sanka_flag ){
+		if( SelectWork.keep_sanka_flag & 1 ){
+			esel_sanka_ini( &player_work[1], 1 ) ;
+			cs_snd_ok2( 1 ) ;
+		} else if( SelectWork.keep_sanka_flag & 2 ){
+			esel_sanka_ini( &player_work[0], 0 ) ;
+			cs_snd_ok2( 0 ) ;
 		}
-		sel_w.side_flag |= Sys->new_side ;
+		SelectWork.keep_sanka_flag |= Sys->sanka_flag ;
 	}
 	Work_move( 5 ) ;
-	SysTransSet( scene_disp_e ) ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /* the teams set from the choices, and the fade out */
@@ -204,15 +204,15 @@ static void esel_exit( void )
 	Sint16 i ;
 	Sint16 j ;
 
-	sel_w.routine_no[0] ++ ;
-	training_work.pad_swap = 0 ;
+	SelectWork.r_no[0] ++ ;
+	CS_Train_Work.key_cng_flag = 0 ;
 	for( i = 0 ; i < 2 ; i ++ ){
-		w = &pl_work[i] ;
-		if( sel_w.side_flag & w->side_bit ){
+		w = &player_work[i] ;
+		if( SelectWork.keep_sanka_flag & w->pl_flag ){
 		w->load_pl_type = w->pl_type = w->team_pl_type[0] ;
 		w->load_color = w->pl_color = w->team_color[0] ;
-		if( Sys->member_num == 1 && Sys->round_win_max > 1 ){
-			for( j = 1 ; j < Sys->round_win_max ; j ++ ){
+		if( Sys->fix_mode == 1 && Sys->round_mode > 1 ){
+			for( j = 1 ; j < Sys->round_mode ; j ++ ){
 				w->team_pl_type[j] = w->team_pl_type[0] ;
 				w->team_ratio[j] = w->team_ratio[0] ;
 				w->team_color[j] = w->team_color[0] ;
@@ -222,12 +222,12 @@ static void esel_exit( void )
 		}
 		}
 	}
-	net_col_send() ;
-	Sys->timer4 = 40 ;
-	if( sel_w.type == 4 ) fade_set( -1, Sys->timer4, 1 ) ;
-	else fade_set( -1, Sys->timer4, 6 ) ;
+	trading_data_set() ;
+	Sys->cnt_4 = 40 ;
+	if( SelectWork.freeDT == 4 ) screen_fade_set( -1, Sys->cnt_4, SCREEN_FADE_OUT ) ;
+	else screen_fade_set( -1, Sys->cnt_4, SCREEN_WIPE_OUT_A ) ;
 	Work_move( 5 ) ;
-	SysTransSet( scene_disp_e ) ;
+	GameTransSet( scene_disp_e ) ;
 }
 
 /* once the fade is over, the fighters made ready for the fight */
@@ -238,32 +238,32 @@ static void esel_ewait( void )
 	Sint16 i ;
 	Sint16 j ;
 
-	if( sel_w.type != 4 && -- Sys->timer4 == 0 ){
-		Sys->timer4 = 0 ;
+	if( SelectWork.freeDT != 4 && -- Sys->cnt_4 == 0 ){
+		Sys->cnt_4 = 0 ;
 		sdStreamStopN() ;
 	}
-	if( fade_cnt() ){
+	if( screen_fade_ck() ){
 		Work_move( 5 ) ;
-		SysTransSet( scene_disp_e ) ;
+		GameTransSet( scene_disp_e ) ;
 		return ;
 	}
-	Sys->routine_0 ++ ;
-	sel_w.routine_no[0] = 0 ;
-	sel_w.side_flag = 0 ;
-	Sys->play_side |= Sys->new_side ;
-	Sys->new_side = 0 ;
-	if( Sys->play_side != 3 && Sys->home_mode != HOME_TRAINING ){
-		side = ( Sys->play_side & 1 ) ? 1 : 0 ;
-		for( i = 0 ; i < 3 ; i ++ ) pl_work[side].team_color[i] = cpu_color_get( side, i ) ;
+	Sys->r_no_3 ++ ;
+	SelectWork.r_no[0] = 0 ;
+	SelectWork.keep_sanka_flag = 0 ;
+	Sys->entry_flag |= Sys->sanka_flag ;
+	Sys->sanka_flag = 0 ;
+	if( Sys->entry_flag != 3 && Sys->cs_mode_flag != HOME_TRAINING ){
+		side = ( Sys->entry_flag & 1 ) ? 1 : 0 ;
+		for( i = 0 ; i < 3 ; i ++ ) player_work[side].team_color[i] = Pl_color_set( side, i ) ;
 	}
 	for( j = 0 ; j < 2 ; j ++ ){
-		w = &pl_work[j] ;
+		w = &player_work[j] ;
 		w->routine_0 = w->routine_1 = w->routine_2 = w->routine_3 = 0 ;
 		w->rate_gy = w->rate_gx = w->rate_y = 0 ;
 		for( i = 0 ; i < 3 ; i ++ ) w->team_order[i] = i ;
 		w->team_order[i] = -1 ;
 		w->team_no = 0 ;
-		sel_w.ratio_sel[w->pl_index] = 0 ;
+		SelectWork.ratio_ratio[w->pl_id] = 0 ;
 	}
 	Work_chain_init( 5 ) ;
 }
@@ -271,69 +271,69 @@ static void esel_ewait( void )
 /* the select's work, the sides that choose and their fighters */
 static void esel_init_sub( void )
 {
-	SEL_WORK *sw = &sel_w ;
+	SEL_WORK *sw = &SelectWork ;
 	int side ;
 	PLAYER_WORK *w ;
 
-	sw->ratio_side = Sys->member_num ;
-	sw->side_flag = 0 ;
-	training_work.pad_swap = 0 ;
-	if( sw->type == 1 || sw->type == 5 ){
-		Sys->new_side = 3 ;
-	} else if( sw->type == 4 || sw->type == 3 || sw->type == 2 ){
-		Sys->new_side = Sys->pause_side ;
-		sw->ratio_side = 1 ;
+	sw->end_ratio = Sys->fix_mode ;
+	sw->keep_sanka_flag = 0 ;
+	CS_Train_Work.key_cng_flag = 0 ;
+	if( sw->freeDT == 1 || sw->freeDT == 5 ){
+		Sys->sanka_flag = 3 ;
+	} else if( sw->freeDT == 4 || sw->freeDT == 3 || sw->freeDT == 2 ){
+		Sys->sanka_flag = Sys->cs_player_flag ;
+		sw->end_ratio = 1 ;
 	}
-	sw->side_flag |= Sys->new_side ;
-	stage_no = 0 ;
-	pl_work[0].em_w = &pl_work[1] ;
-	pl_work[1].em_w = &pl_work[0] ;
-	pl_work[0].side_bit = 1 ;
-	pl_work[1].side_bit = 2 ;
-	pl_work[0].pl_index = 0 ;
-	pl_work[1].pl_index = 1 ;
-	if( sel_w.type == 4 ){
-		pl_work[0].side_sw = &sw_work[0] ;
-		pl_work[1].side_sw = &sw_work[1] ;
+	sw->keep_sanka_flag |= Sys->sanka_flag ;
+	stage_type = 0 ;
+	player_work[0].vs_player = &player_work[1] ;
+	player_work[1].vs_player = &player_work[0] ;
+	player_work[0].pl_flag = 1 ;
+	player_work[1].pl_flag = 2 ;
+	player_work[0].pl_id = 0 ;
+	player_work[1].pl_id = 1 ;
+	if( SelectWork.freeDT == 4 ){
+		player_work[0].sys_sw_buff = &Psw[0] ;
+		player_work[1].sys_sw_buff = &Psw[1] ;
 	}
-	sw->timer = 0xffff ;
-	if( sel_w.type == 5 ) sw->timer = 600 ;
+	sw->sel_timer = 0xffff ;
+	if( SelectWork.freeDT == 5 ) sw->sel_timer = 600 ;
 	for( side = 0 ; side < 2 ; side ++ ){
-		w = &pl_work[side] ;
-		if( ( Sys->new_side & w->side_bit ) || sw->type == 3 ){
-			sel_pl_init( w, side ) ;
-			if( ( sw->side_flag | Sys->play_side ) != 3 && sw->type != 3 ) next_stage_set( &pl_work[side] ) ;
+		w = &player_work[side] ;
+		if( ( Sys->sanka_flag & w->pl_flag ) || sw->freeDT == 3 ){
+			esel_sanka_ini( w, side ) ;
+			if( ( sw->keep_sanka_flag | Sys->entry_flag ) != 3 && sw->freeDT != 3 ) next_stage_set( &player_work[side] ) ;
 		}
 	}
-	if( sw->type == 0 && Sys->play_side ){
-		if( Sys->play_side & 1 ) side = 0 ;
+	if( sw->freeDT == 0 && Sys->entry_flag ){
+		if( Sys->entry_flag & 1 ) side = 0 ;
 		else side = 1 ;
-		pl_work[side].rate_y = 6 ;
-		pl_work[side].routine_0 = 0 ;
-		sw->side_step[side] = 3 ;
-		stage_no = Rnd() % 7 ;
+		player_work[side].rate_y = 6 ;
+		player_work[side].routine_0 = 0 ;
+		sw->pl_r_no[side] = 3 ;
+		stage_type = Rnd() % 7 ;
 	}
 }
 
 /* a side's fighter and cursor, before it chooses */
-static void sel_pl_init( PLAYER_WORK *w, int side )
+static void esel_sanka_ini( PLAYER_WORK *w, int side )
 {
-	SEL_WORK *sw = &sel_w ;
+	SEL_WORK *sw = &SelectWork ;
 	Sint16 i ;
 
-	sel_cursor_init( side ) ;
-	sw->random_char[side] = 0 ;
-	sw->ratio_sel[side] = 0 ;
-	sw->side_timer[side] = 4 ;
-	sw->cur_state[side] = 0 ;
+	esel_crsini_set( side ) ;
+	sw->rnd_pl_type[side] = 0 ;
+	sw->ratio_ratio[side] = 0 ;
+	sw->free_timer1[side] = 4 ;
+	sw->sel_wait_flag[side] = 0 ;
 	Sys->handicap[side] = 8 ;
-	sel_cur_pos[side][1] = 24 ;
-	sel_cur_pos[side][0] = 24 ;
-	w->pl_index = side ;
-	w->side_bit = 1 << side ;
+	cursor_point[side][1] = 24 ;
+	cursor_point[side][0] = 24 ;
+	w->pl_id = side ;
+	w->pl_flag = 1 << side ;
 	w->routine_0 = w->routine_1 = w->routine_2 = w->routine_3 = 0 ;
 	w->groove = 0 ;
-	w->unk_53d = 0 ;
+	w->mode_tbl_type = 0 ;
 	w->team_cnt = 0 ;
 	w->snk_groove = 0 ;
 	w->rate_gx = 0 ;
@@ -348,14 +348,14 @@ static void sel_pl_init( PLAYER_WORK *w, int side )
 	}
 	w->team_pl_type[i] = -1 ;
 	w->team_order[i] = -1 ;
-	w->pl_type = w->team_pl_type[0] = sw->char_no[side] ;
-	Sys->join_flag = 0 ;
-	Sys->pl_stop = 0 ;
+	w->pl_type = w->team_pl_type[0] = sw->now_sel_no[side] ;
+	Sys->here_busy_flag = 0 ;
+	Sys->slow_busy_flag = 0 ;
 }
 
 /* a side's cursor, on its character if it has one, else on its start or the nearest it may
    choose */
-static void sel_cursor_init( Sint32 side )
+static void esel_crsini_set( Sint32 side )
 {
 	Uint32 mask[2] ;
 	Sint8 pos[4] = { 1, 4, 7, 10 } ;
@@ -365,34 +365,34 @@ static void sel_cursor_init( Sint32 side )
 	int i ;
 
 	if( Sys->start_char[side] >= 0 ){
-		sel_cursor_find( side, Sys->start_char[side] ) ;
+		esel_crs_seek( side, Sys->start_char[side] ) ;
 		return ;
 	}
-	y = sel_w.cur[side][1] = pos[side * 2] ;
-	x = sel_w.cur[side][0] = pos[side * 2 + 1] ;
+	y = SelectWork.cursor_pos[side][1] = pos[side * 2] ;
+	x = SelectWork.cursor_pos[side][0] = pos[side * 2 + 1] ;
 	no = sel_grid[y][x] ;
-	sel_w.char_no[side] = no ;
-	if( Sys->char_enable[no / 32] & ( 1 << ( no % 32 ) ) ) return ;
+	SelectWork.now_sel_no[side] = no ;
+	if( Sys->use_player[no / 32] & ( 1 << ( no % 32 ) ) ) return ;
 	dy = dx = ( side == 0 ) ? 1 : -1 ;
-	if( sel_cursor_step( side, dy, dx ) ) return ;
-	if( sel_cursor_step( side, 1, -1 ) ) return ;
+	if( esel_crsini_sub( side, dy, dx ) ) return ;
+	if( esel_crsini_sub( side, 1, -1 ) ) return ;
 	if( !side ){
-		mask[0] = Sys->char_enable[0] & 0xffff ;
-		mask[1] = Sys->char_enable[1] & 0xb03b ;
+		mask[0] = Sys->use_player[0] & 0xffff ;
+		mask[1] = Sys->use_player[1] & 0xb03b ;
 	} else {
-		mask[0] = Sys->char_enable[0] & 0xffff0000 ;
-		mask[1] = Sys->char_enable[1] & 0x4fc4 ;
+		mask[0] = Sys->use_player[0] & 0xffff0000 ;
+		mask[1] = Sys->use_player[1] & 0x4fc4 ;
 	}
 	for( i = 0 ; i < 48 ; i ++ ){
-		if( ( mask[i / 32] & ( 1 << ( i % 32 ) ) ) && sel_cursor_find( side, i ) ) return ;
+		if( ( mask[i / 32] & ( 1 << ( i % 32 ) ) ) && esel_crs_seek( side, i ) ) return ;
 	}
 	for( i = 0 ; i < 48 ; i ++ ){
-		if( ( Sys->char_enable[i / 32] & ( 1 << ( i % 32 ) ) ) && sel_cursor_find( side, i ) ) return ;
+		if( ( Sys->use_player[i / 32] & ( 1 << ( i % 32 ) ) ) && esel_crs_seek( side, i ) ) return ;
 	}
 }
 
 /* a side's cursor put on a character: 0 if the grid has it nowhere */
-int sel_cursor_find( Sint8 side, Sint8 no )
+int esel_crs_seek( Sint8 side, Sint8 no )
 {
 	Sint8 y ;
 	Sint8 x ;
@@ -400,9 +400,9 @@ int sel_cursor_find( Sint8 side, Sint8 no )
 	for( y = 0 ; y < 12 ; y ++ ){
 		for( x = 0 ; x < 12 ; x ++ ){
 			if( sel_grid[y][x] == no ){
-				sel_w.cur[side][1] = y ;
-				sel_w.cur[side][0] = x ;
-				sel_w.char_no[side] = no ;
+				SelectWork.cursor_pos[side][1] = y ;
+				SelectWork.cursor_pos[side][0] = x ;
+				SelectWork.now_sel_no[side] = no ;
 				return 1 ;
 			}
 		}
@@ -412,24 +412,24 @@ int sel_cursor_find( Sint8 side, Sint8 no )
 
 /* a side's cursor moved a step at a time until it is on a character it may choose: 0 if it runs off
    the grid's characters first */
-static int sel_cursor_step( int side, Sint8 dy, Sint8 dx )
+static int esel_crsini_sub( int side, Sint8 dy, Sint8 dx )
 {
 	Sint8 y ;
 	Sint8 x ;
 	Sint8 no ;
 	int i ;
 
-	y = sel_w.cur[side][1] ;
-	x = sel_w.cur[side][0] ;
+	y = SelectWork.cursor_pos[side][1] ;
+	x = SelectWork.cursor_pos[side][0] ;
 	for( i = 0 ; i < 12 ; i ++ ){
 		y += dy ;
 		x += dx ;
 		no = sel_grid[y][x] ;
 		if( no == SEL_DC_NONE ) return 0 ;
-		if( Sys->char_enable[no / 32] & ( 1 << ( no % 32 ) ) ){
-			sel_w.cur[side][1] = y ;
-			sel_w.cur[side][0] = x ;
-			sel_w.char_no[side] = no ;
+		if( Sys->use_player[no / 32] & ( 1 << ( no % 32 ) ) ){
+			SelectWork.cursor_pos[side][1] = y ;
+			SelectWork.cursor_pos[side][0] = x ;
+			SelectWork.now_sel_no[side] = no ;
 			return 1 ;
 		}
 	}
@@ -437,7 +437,7 @@ static int sel_cursor_step( int side, Sint8 dy, Sint8 dx )
 }
 
 /* a side's step, by the select's type */
-static void sel_side_move( PLAYER_WORK *w )
+static void esel_pl_main( PLAYER_WORK *w )
 {
-	sel_side_tbl[sel_w.type][sel_w.side_step[w->pl_index]]( w ) ;
+	sel_side_tbl[SelectWork.freeDT][SelectWork.pl_r_no[w->pl_id]]( w ) ;
 }

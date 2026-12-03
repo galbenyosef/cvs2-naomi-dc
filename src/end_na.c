@@ -50,20 +50,20 @@ extern void ending_sl_vo_init( Sint8 in, Uint8 no, Sint16 time ) ;
 extern void ending_sl_vo_move( void ) ;
 extern void dm_mes_put00( Sint32 no, Sint32 pos, Sint32 col ) ;
 
-static void end_na_init( void ) ;
-static void end_na_init2( void ) ;
-static void end_na_move( void ) ;
-static void end_na_end( void ) ;
-static void end_na_cam_init( void ) ;
-static void end_na_cam_move( void ) ;
-static void end_na_msg_init( void ) ;
-static void end_na_msg_move( void ) ;
-static void end_na_obj_set( void ) ;
-static void end_na_obj_init( PLAYER_WORK *ew ) ;
-static void end_na_obj_move( PLAYER_WORK *ew ) ;
-static void end_na_obj_disp( PLAYER_WORK *ew ) ;
-static void end_na_obj_free( PLAYER_WORK *ew ) ;
-static VEC3 end_na_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
+static void dm21_init( void ) ;
+static void dm21_wait( void ) ;
+static void dm21_move( void ) ;
+static void dm21_exit( void ) ;
+static void dm21_cam_init( void ) ;
+static void dm21_cam_move( void ) ;
+static void dm21_mes_init( void ) ;
+static void dm21_mes_move( void ) ;
+static void dm21_work_set( void ) ;
+static void dm21_work_ini( PLAYER_WORK *ew ) ;
+static void dm21_work_move( PLAYER_WORK *ew ) ;
+static void dm21_work_mov00( PLAYER_WORK *ew ) ;
+static void dm21_work_mov01( PLAYER_WORK *ew ) ;
+static VEC3 dm21_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
 
 static VEC3 end_na_cam_pos[] = {
 	{ 0.0f, 0.0f, 0.0f },
@@ -121,80 +121,80 @@ static END_NA_MSG end_na_msg[] = {
 Sint32 end_na_main( void )
 {
 	static void ( *end_na_jmp[] )( void ) = {
-		end_na_init, end_na_init2, end_na_move, end_na_end,
+		dm21_init, dm21_wait, dm21_move, dm21_exit,
 	} ;
 
-	end_na_jmp[Sys->exit_flag]() ;
-	if( Sys->exit_flag == 0 ) return 1 ;
+	end_na_jmp[Sys->r_no_7]() ;
+	if( Sys->r_no_7 == 0 ) return 1 ;
 	Work_move( 3 ) ;
 	Work_move( 6 ) ;
-	SysTransSet( scene_disp_c ) ;
+	GameTransSet( scene_disp_c ) ;
 	return 0 ;
 }
 
 /* once the files before are in: the set of models, the camera, the lines and the scene's files */
-static void end_na_init( void )
+static void dm21_init( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->exit_flag ++ ;
-	Sys->timer6 = Sys->timer5 = Sys->timer4 = Sys->timer3 = Sys->timer2 = 0 ;
-	Sys->timer4 = ( Rnd() & 1 ) + 1 ;
-	Sys->entry_stop = 1 ;
-	Sys->name_stop = 1 ;
+	Sys->r_no_7 ++ ;
+	Sys->cnt_6 = Sys->cnt_5 = Sys->cnt_4 = Sys->cnt_3 = Sys->cnt_2 = 0 ;
+	Sys->cnt_4 = ( Rnd() & 1 ) + 1 ;
+	Sys->no_attend_flag = 1 ;
+	Sys->name_entry_off = 1 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
 	load_init() ;
-	cam_init( 0 ) ;
-	back_color_set( 0 ) ;
+	camera_init( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 0 ) ;
 	light_set( 0 ) ;
 	ending_sl_vo_work_init() ;
-	end_na_cam_init() ;
-	end_na_msg_init() ;
+	dm21_cam_init() ;
+	dm21_mes_init() ;
 	scene_file_set( SCENE_END_NA ) ;
 	country_file2_load() ;
 }
 
 /* once they are in: the models, the fade in, the first key's line and the music faded out */
-static void end_na_init2( void )
+static void dm21_wait( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->exit_flag ++ ;
-	end_na_obj_set() ;
-	fade_set( -1, 20, 0 ) ;
-	if( end_na_cam_key[Sys->timer5].na >= 0 ) CpSnd_sl_vo_Req( end_na_cam_key[Sys->timer5].na, 8, 0 ) ;
+	Sys->r_no_7 ++ ;
+	dm21_work_set() ;
+	screen_fade_set( -1, 20, SCREEN_FADE_IN ) ;
+	if( end_na_cam_key[Sys->cnt_5].na >= 0 ) CpSnd_sl_vo_Req( end_na_cam_key[Sys->cnt_5].na, 8, 0 ) ;
 	sdStreamFadeOutN( 480 ) ;
 	ending_sl_vo_init( 0, 0, 480 ) ;
 }
 
 /* the camera's keys, to the last */
-static void end_na_move( void )
+static void dm21_move( void )
 {
-	if( -- Sys->timer6 <= 0 ){
-		Sys->timer5 ++ ;
-		Sys->timer6 = end_na_cam_key[Sys->timer5].time ;
-		if( end_na_cam_key[Sys->timer5].fade != 0 ){
-			fade_set( -1, 20, 1 ) ;
+	if( -- Sys->cnt_6 <= 0 ){
+		Sys->cnt_5 ++ ;
+		Sys->cnt_6 = end_na_cam_key[Sys->cnt_5].time ;
+		if( end_na_cam_key[Sys->cnt_5].fade != 0 ){
+			screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 			ending_sl_vo_init( 0, 2, 20 ) ;
 		}
-		if( end_na_cam_key[Sys->timer5].na >= 0 ) CpSnd_sl_vo_Req( end_na_cam_key[Sys->timer5].na, 8, 0 ) ;
-		if( Sys->timer6 == -1 ){
-			Sys->exit_flag ++ ;
+		if( end_na_cam_key[Sys->cnt_5].na >= 0 ) CpSnd_sl_vo_Req( end_na_cam_key[Sys->cnt_5].na, 8, 0 ) ;
+		if( Sys->cnt_6 == -1 ){
+			Sys->r_no_7 ++ ;
 			return ;
 		}
 	}
 	ending_sl_vo_move() ;
-	end_na_cam_move() ;
-	end_na_msg_move() ;
+	dm21_cam_move() ;
+	dm21_mes_move() ;
 }
 
 /* the fade out: the narrator's last line, the models freed */
-static void end_na_end( void )
+static void dm21_exit( void )
 {
-	if( fade_cnt() ) return ;
-	Sys->exit_flag = 0 ;
-	Sys->timer6 = Sys->timer5 = Sys->timer4 = Sys->timer3 = Sys->timer2 = 0 ;
+	if( screen_fade_ck() ) return ;
+	Sys->r_no_7 = 0 ;
+	Sys->cnt_6 = Sys->cnt_5 = Sys->cnt_4 = Sys->cnt_3 = Sys->cnt_2 = 0 ;
 	CpSnd_sl_vo_Req( 3, 8, 0 ) ;
 	Work_chain_init( 6 ) ;
 	Work_chain_init( 3 ) ;
@@ -203,72 +203,72 @@ static void end_na_end( void )
 /****************************************************************/
 /*			The camera											*/
 /****************************************************************/
-static void end_na_cam_init( void )
+static void dm21_cam_init( void )
 {
 	END_NA_CAM_KEY *key ;
 	int pos, tgt, time ;
 
-	key = &end_na_cam_key[Sys->timer5] ;
+	key = &end_na_cam_key[Sys->cnt_5] ;
 	pos = key->pos ;
 	time = key->time ;
 	tgt = key->tgt ;
-	cam_work[0].eye = end_na_cam_pos[pos] ;
-	cam_work[0].target = end_na_cam_tgt[tgt] ;
-	Sys->timer6 = time ;
+	cam_w[0].pos = end_na_cam_pos[pos] ;
+	cam_w[0].tar = end_na_cam_tgt[tgt] ;
+	Sys->cnt_6 = time ;
 }
 
-static void end_na_cam_move( void )
+static void dm21_cam_move( void )
 {
 	END_NA_CAM_KEY *key, *old ;
 	Sint32 n, t ;
 	int j, i ;
 	VEC3 *tbl ;
 
-	key = &end_na_cam_key[Sys->timer5] ;
+	key = &end_na_cam_key[Sys->cnt_5] ;
 	n = key->time ;
-	t = key->time - Sys->timer6 ;
+	t = key->time - Sys->cnt_6 ;
 	if( key->jump ){
-		cam_work[0].eye = end_na_cam_pos[key->pos] ;
-		cam_work[0].target = end_na_cam_tgt[key->tgt] ;
+		cam_w[0].pos = end_na_cam_pos[key->pos] ;
+		cam_w[0].tar = end_na_cam_tgt[key->tgt] ;
 		return ;
 	}
-	old = &end_na_cam_key[Sys->timer5 - 1] ;
+	old = &end_na_cam_key[Sys->cnt_5 - 1] ;
 	if( old->pos != key->pos ){
 		tbl = end_na_cam_pos ;
 		i = old->pos ;
 		j = key->pos ;
-		cam_work[0].eye = end_na_vec_move( &tbl[i], &tbl[j], n, t ) ;
+		cam_w[0].pos = dm21_calc_point3( &tbl[i], &tbl[j], n, t ) ;
 	}
 	if( old->tgt != key->tgt ){
 		i = old->tgt ;
 		j = key->tgt ;
 		tbl = end_na_cam_tgt ;
-		cam_work[0].target = end_na_vec_move( &tbl[i], &tbl[j], n, t ) ;
+		cam_w[0].tar = dm21_calc_point3( &tbl[i], &tbl[j], n, t ) ;
 	}
 }
 
 /****************************************************************/
 /*			The lines											*/
 /****************************************************************/
-static void end_na_msg_init( void )
+static void dm21_mes_init( void )
 {
-	Sys->timer3 = 0 ;
-	Sys->timer2 = end_na_msg[Sys->timer3].time ;
+	Sys->cnt_3 = 0 ;
+	Sys->cnt_2 = end_na_msg[Sys->cnt_3].time ;
 	nfInit( 0 ) ;
 }
 
-static void end_na_msg_move( void )
+static void dm21_mes_move( void )
 {
 	Sint16 line ;
 
-	if( Sys->timer2 < 0 ) return ;
-	if( -- Sys->timer2 == 0 ){
-		Sys->timer3 ++ ;
-		Sys->timer2 = end_na_msg[Sys->timer3].time ;
-		if( Sys->timer2 < 0 ) return ;
+	if( Sys->cnt_2 < 0 ) return ;
+	if( -- Sys->cnt_2 == 0 ){
+		Sys->cnt_3 ++ ;
+		Sys->cnt_2 = end_na_msg[Sys->cnt_3].time ;
+		if( Sys->cnt_2 < 0 ) return ;
 	}
-	if( end_na_msg[Sys->timer3].member >= 0 ){
-		line = end_na_msg[Sys->timer3].no ;
+	if( end_na_msg[Sys->cnt_3].member >= 0 ){
+		line = end_na_msg[Sys->cnt_3].no ;
 		dm_mes_put00( line, 1, 0 ) ;
 	}
 }
@@ -276,89 +276,89 @@ static void end_na_msg_move( void )
 /****************************************************************/
 /*			The models											*/
 /****************************************************************/
-/* those of the set picked (Sys->timer4) */
-static void end_na_obj_set( void )
+/* those of the set picked (Sys->cnt_4) */
+static void dm21_work_set( void )
 {
 	PLAYER_WORK *ew ;
 	int i ;
 
 	for( i = 0 ; ; i ++ ){
 		if( end_na_obj[i].obj < 0 ) break ;
-		if( Sys->timer4 & end_na_obj[i].set ){
+		if( Sys->cnt_4 & end_na_obj[i].set ){
 			if( end_na_obj[i].obj == 0 ){
-				if( ( ew = Pull_work( 0, 6, 1 ) ) == 0 ) return ;
+				if( ( ew = Pull_work( NULL, 6, 1 ) ) == NULL ) return ;
 			} else {
-				if( ( ew = Pull_work( 0, 3, 1 ) ) == 0 ) return ;
+				if( ( ew = Pull_work( NULL, 3, 1 ) ) == NULL ) return ;
 			}
-			ew->work_func = end_na_obj_move ;
-			/* sub_no: its row of end_na_obj */
-			ew->sub_no = i ;
-			ew->disp_flag = 0 ;
-			end_na_obj_init( ew ) ;
+			ew->jmp_addr = dm21_work_move ;
+			/* id: its row of end_na_obj */
+			ew->id = i ;
+			ew->in_screen = 0 ;
+			dm21_work_ini( ew ) ;
 		}
 	}
 }
 
 /* at its first key */
-static void end_na_obj_init( PLAYER_WORK *ew )
+static void dm21_work_ini( PLAYER_WORK *ew )
 {
 	END_NA_OBJ *obj ;
 	END_NA_KEY *key ;
 
 	ew->rate_x = 0 ;
-	obj = &end_na_obj[ew->sub_no] ;
+	obj = &end_na_obj[ew->id] ;
 	key = &end_na_key_tbl[obj->key][ew->rate_x] ;
 	ew->pos = end_na_pos[key->pos] ;
-	ew->obj_flag = OBJ_POS ;
+	ew->draw_type = OBJ_POS ;
 	ew->rate_gy = obj->obj ;
 	ew->obj_no = ( Sint16 )ew->rate_gy ;
 	ew->obj = scene_head->obj[( Sint16 )ew->rate_gy] ;
 	ew->timer0 = key->time ;
-	ew->disp_flag = key->disp ;
+	ew->in_screen = key->disp ;
 }
 
-static void end_na_obj_move( PLAYER_WORK *ew )
+static void dm21_work_move( PLAYER_WORK *ew )
 {
-	static void ( *end_na_obj_jmp[] )( PLAYER_WORK *ew ) = {
-		end_na_obj_disp, end_na_obj_free,
+	static void ( *dm21_work_move_jp[] )( PLAYER_WORK *ew ) = {
+		dm21_work_mov00, dm21_work_mov01,
 	} ;
 
-	end_na_obj_jmp[ew->routine_0]( ew ) ;
+	dm21_work_move_jp[ew->routine_0]( ew ) ;
 }
 
 /* shown by its keys while the scene runs, then hidden and freed */
-static void end_na_obj_disp( PLAYER_WORK *ew )
+static void dm21_work_mov00( PLAYER_WORK *ew )
 {
 	END_NA_OBJ *obj ;
 	END_NA_KEY *key ;
 
-	if( Sys->exit_flag == 0 ){
-		ew->disp_flag = 0 ;
+	if( Sys->r_no_7 == 0 ){
+		ew->in_screen = 0 ;
 		ew->routine_0 ++ ;
 		return ;
 	}
-	obj = &end_na_obj[ew->sub_no] ;
+	obj = &end_na_obj[ew->id] ;
 	if( -- ew->timer0 <= 0 ){
 		ew->rate_x ++ ;
 		key = &end_na_key_tbl[obj->key][ew->rate_x] ;
 		ew->timer0 = key->time ;
 		if( ew->timer0 < 0 ){
-			ew->disp_flag = 0 ;
+			ew->in_screen = 0 ;
 			ew->routine_0 ++ ;
 			return ;
 		}
 	}
 	key = &end_na_key_tbl[obj->key][ew->rate_x] ;
-	ew->disp_flag = key->disp ;
+	ew->in_screen = key->disp ;
 }
 
-static void end_na_obj_free( PLAYER_WORK *ew )
+static void dm21_work_mov01( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }
 
 /* the place t frames of n from one place to another */
-static VEC3 end_na_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
+static VEC3 dm21_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
 {
 	VEC3 v ;
 	float fn, ft ;

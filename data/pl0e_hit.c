@@ -1,5 +1,5 @@
 /* Morrigan (fighter 14): the boxes and attacks, PL0E_HIT.BIN on the Dreamcast. PL_ADRS's
-   data_adrs points here, at its head (PL_DATA_HEAD).
+   bin_hit points here, at its head (PL_DATA_HEAD).
 
    pl0e_frame_act_tbl  four bytes a frame picks by its act (FRAME_ACT)
    pl0e_frame_box_tbl  the frames' boxes (FRAME_BOX), a row for each frame's hit: the numbers of

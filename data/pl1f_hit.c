@@ -1,5 +1,5 @@
 /* Orochi Iori (fighter 31): the boxes and attacks, PL1F_HIT.BIN on the Dreamcast. PL_ADRS's
-   data_adrs points here, at its head (PL_DATA_HEAD).
+   bin_hit points here, at its head (PL_DATA_HEAD).
 
    pl1f_frame_act_tbl  four bytes a frame picks by its act (FRAME_ACT)
    pl1f_frame_box_tbl  the frames' boxes (FRAME_BOX), a row for each frame's hit: the numbers of

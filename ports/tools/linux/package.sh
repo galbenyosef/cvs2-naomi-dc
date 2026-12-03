@@ -1,7 +1,8 @@
 #!/bin/sh
 # usage: tools/linux/package.sh VERSION BUILD OUTDIR   (in Dockerfile's toolchain)
 # The Linux package: OUTDIR/cvs2-linux-VERSION.tar.gz, as the Windows zip with CvS2-VERSION-i686.AppImage in place of
-# the executables (cvs2, libSDL3.so.0 and libxkbcommon.so.0 in it, with cvs2.desktop and the icon), and its .sha256. The game keeps its
+# the executables (cvs2, libSDL3.so.0 and libxkbcommon.so.0 in it, with cvs2.desktop and the icon; cvs2-relay beside it,
+# relay.sh's static 64-bit one from BUILD/relay), and its .sha256. The game keeps its
 # data, cvs2.cfg and saves beside the AppImage ($APPIMAGE, port/sdl/start.c).
 set -eu
 v=${1:?usage: package.sh VERSION BUILD OUTDIR} build=${2:?} out=${3:?}
@@ -14,6 +15,8 @@ app=$stage/AppDir
 mkdir "$app"
 mv "$s/cvs2" "$s/libSDL3.so.0" "$app/"
 rm "$s/cvs2dc"
+tar -xzOf "$build/relay/cvs2-relay-linux-x86_64-$v.tar.gz" "cvs2-relay-linux-x86_64-$v/cvs2-relay" > "$s/cvs2-relay"
+chmod 755 "$s/cvs2-relay"
 # SDL's Wayland needs libxkbcommon, which SteamOS lacks in 32 bits; SDL loads it from its own folder first
 cp -L /usr/lib/i386-linux-gnu/libxkbcommon.so.0 "$app/libxkbcommon.so.0"
 ln -s cvs2 "$app/AppRun"

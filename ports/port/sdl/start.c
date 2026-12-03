@@ -29,6 +29,9 @@
 
 #include "aica.h"
 #include "naomi_host.h"
+#ifdef CVS2_NETPLAY
+#include "net_play.h"
+#endif
 
 #define CONFIG "cvs2.cfg"
 
@@ -183,7 +186,8 @@ static const struct {
     { "version", "auto", ON_PC | ON_HELD, NEEDS_ARC,
       "The arcade disc when both are there: auto (GDL-0007A), 0007a or 0008" },
     { "country", "auto", ON_PC | ON_HELD, NEEDS_ARC,
-      "The arcade board's country: auto (GDL-0007A Japan, GDL-0008 the USA), usa or japan (Fightcade's).\n"
+      "The arcade board's country: auto (GDL-0007A Japan, GDL-0008 the USA), usa, japan (Fightcade's),\n"
+      "export, korea or australia.\n"
       "A change resets the arcade's settings once" },
     { "freeplay", "off", ON_PC, NEEDS_ARC,
       "The arcade's free play: on (START starts a game, no coins) or off (F1's FREE PLAY sets it too)" },
@@ -619,6 +623,9 @@ static int mode = -1;
 static const char* path[MODES];
 static const char* arg_version;     /* --version: the arcade disc, over cvs2.cfg's */
 static int found[MODES];
+#ifdef CVS2_NETPLAY
+static int net_game = -1;   /* the game agreed with the other side (a GAME_), or -1 */
+#endif
 
 int pick_game(int argc, char** argv) {
     const char* missing[MODES];
@@ -1048,6 +1055,11 @@ static void english(const char* dir) {
     int test = getenv("CVS2_FRAMES") != NULL;
     const char* lang = env != NULL ? env : test ? "ja" : config_get("language");
     const char* err;
+#ifdef CVS2_NETPLAY
+    if (net_game >= 0) {
+        lang = net_game == GAME_DC_EN ? "en" : "ja";
+    }
+#endif
     host_english = 0;
     dc_eng_unmount();
 #if !defined(__3DS__) && !defined(__PSP__) && !defined(CVS2_MISTER)
@@ -1240,6 +1252,104 @@ static int unpack_arcade(void) {
 }
 #endif
 
+#ifdef CVS2_NETPLAY
+/* the arcade disc this side would play: its setting, or with auto the one found (GDL-0007A when both are) */
+static int arcade_version(void) {
+    const char* v = getenv("CVS2_ARC_VERSION") != NULL ? getenv("CVS2_ARC_VERSION")
+                    : arg_version != NULL              ? arg_version
+                                                       : config_get("version");
+    int version = naomi_version_parse(v);
+    if (version == NAOMI_0007A || version == NAOMI_0008) {
+        return version;
+    }
+    return (game_discs() & 1) || game_discs() == 0 ? NAOMI_0007A : NAOMI_0008;
+}
+
+int game_offer(void) {
+#ifdef CVS2_DC
+    if (mode == DC) {
+        const char* lang = getenv("CVS2_LANG") != NULL ? getenv("CVS2_LANG")
+                           : getenv("CVS2_FRAMES") != NULL ? "ja"
+                                                            : config_get("language");
+        int en = lang == NULL ? dc_eng_ready(path[DC])
+                 : strcmp(lang, "en") == 0 && (dc_eng_ready(path[DC]) || dc_eng_find(path[DC]) != NULL);
+        return en ? GAME_DC_EN : GAME_DC;
+    }
+#endif
+    return arcade_version() == NAOMI_0008 ? GAME_0008 : GAME_0007A;
+}
+
+int game_take(int game) {
+    int m = game >= GAME_DC ? DC : ARCADE;
+    if (game < 0 || game >= GAMES || !built[m] || !found[m]) {
+        return 0;
+    }
+#ifndef CVS2_US
+    if (game == GAME_0008) {
+        return 0;
+    }
+#endif
+    if (m == ARCADE && (game_discs() & (1 << game)) == 0) {
+        return 0;
+    }
+#ifdef CVS2_DC
+    if (game == GAME_DC_EN && !dc_eng_ready(path[DC]) && dc_eng_find(path[DC]) == NULL) {
+        return 0;
+    }
+#endif
+    if (m != mode) {
+        mode = m;
+        host_log("%s mode, from %s, as the other side plays", modes[mode].name, path[mode]);
+    }
+    net_game = game;
+    return 1;
+}
+
+static uint64_t fnv(uint64_t h, const unsigned char* p, size_t n) {
+    size_t k;
+    for (k = 0; k < n; k++) {
+        h = (h ^ p[k]) * 1099511628211ull;
+    }
+    return h;
+}
+
+/* the running game's data: 64 pieces of the arcade's image, or the Dreamcast's 1ST_READ.BIN and its language */
+uint64_t game_data_id(void) {
+    static unsigned char buf[4096];
+    uint64_t h = 1469598103934665603ull;
+    uint32_t i;
+#ifdef CVS2_ARCADE
+    if (mode == ARCADE) {
+        uint32_t size = naomi_rom_size();
+        for (i = 0; i < 64; i++) {
+            if (!naomi_rom_read(size / 64 * i, buf, sizeof buf)) {
+                return 0;
+            }
+            h = fnv(h, buf, sizeof buf);
+        }
+        return h ^ size;
+    }
+#endif
+#ifdef CVS2_DC
+    if (mode == DC) {
+        long size = 0, at;
+        DC_FILE* f = dc_file_open(dc_gd_path("1ST_READ.BIN"), &size);
+        (void)i;
+        if (f == NULL) {
+            return 0;
+        }
+        for (at = 0; at < size; at += (long)sizeof buf) {
+            h = fnv(h, buf, dc_file_read(f, at, buf, sizeof buf));
+        }
+        dc_file_close(f);
+        return (h ^ (uint64_t)size) + (uint64_t)host_english;
+    }
+#endif
+    (void)i;
+    return 0;
+}
+#endif
+
 const char* game_title(void) {
     return mode == DC ? "Capcom vs. SNK 2 (Dreamcast)" : "Capcom vs. SNK 2 (Arcade)";
 }
@@ -1259,6 +1369,9 @@ int start_game(void) {
     } else {
         host_freeplay = getenv("CVS2_FRAMES") == NULL && config_flag("freeplay", "on", "off", 0);
     }
+#ifdef CVS2_NETPLAY
+    net_settings(&host_unlock, &host_freeplay, NULL);
+#endif
     /* the limiter: CVS2_SNDLIMIT, or cvs2.cfg's sound_limit = on or off (not in a test run), or the host's default */
     if (getenv("CVS2_SNDLIMIT") != NULL) {
         limit = atoi(getenv("CVS2_SNDLIMIT")) != 0;
@@ -1279,22 +1392,38 @@ int start_game(void) {
             host_log("version: %s is none of auto, 0007a and 0008; auto", v);
             host_arcade.version = NAOMI_AUTO;
         }
+#ifdef CVS2_NETPLAY
+        if (net_game >= 0) {
+            host_arcade.version = net_game == GAME_0008 ? NAOMI_0008 : NAOMI_0007A;   /* the host's */
+        }
+#endif
         /* the board's country: CVS2_COUNTRY, or cvs2.cfg's country (not in a test run): auto (the disc's: GDL-0007A
-           Japan, GDL-0008 the USA), usa or japan. The game keeps its settings for one country, so a change resets them */
+           Japan, GDL-0008 the USA), usa, japan, export, korea or australia. The game keeps its settings for one
+           country, so a change resets them */
         v = getenv("CVS2_COUNTRY") != NULL ? getenv("CVS2_COUNTRY")
             : getenv("CVS2_FRAMES") == NULL ? config_get("country")
                                             : NULL;
-        host_arcade.country = v == NULL || strcmp(v, "auto") == 0 ? HOST_COUNTRY_AUTO
-                              : strcmp(v, "usa") == 0             ? HOST_COUNTRY_USA
-                              : strcmp(v, "japan") == 0           ? HOST_COUNTRY_JAPAN
-                                                                  : -1;
-        if (host_arcade.country < 0) {
-            host_log("country: %s is none of auto, usa and japan; auto", v);
+        {
+            /* in HOST_COUNTRY_ order */
+            static const char* const names[] = { "auto", "usa", "japan", "export", "korea", "australia" };
+            int i;
             host_arcade.country = HOST_COUNTRY_AUTO;
+            for (i = 0; v != NULL && i < (int)(sizeof names / sizeof names[0]); i++) {
+                if (strcmp(v, names[i]) == 0) {
+                    break;
+                }
+            }
+            if (v != NULL && i == (int)(sizeof names / sizeof names[0])) {
+                host_log("country: %s is none of auto, usa, japan, export, korea and australia; auto", v);
+            } else if (v != NULL) {
+                host_arcade.country = i;
+            }
+#ifdef CVS2_NETPLAY
+            net_settings(NULL, NULL, &host_arcade.country);     /* the host's */
+#endif
+            host_log("country: %s", host_arcade.country == HOST_COUNTRY_AUTO ? "auto, the disc's"
+                                                                             : names[host_arcade.country]);
         }
-        host_log("country: %s", host_arcade.country == HOST_COUNTRY_USA     ? "usa"
-                                : host_arcade.country == HOST_COUNTRY_JAPAN ? "japan"
-                                                                            : "auto, the disc's");
 #if !defined(__3DS__) && !defined(__PSP__)
         if (!unpack_arcade()) {
             return 0;

@@ -1,4 +1,4 @@
-/* The finishes' own effects (finish_ef1.c, finish_ef2.c), as akebono_pull makes them by Sys->finish_type. */
+/* The finishes' own effects (finish_ef1.c, finish_ef2.c), as akebono_pull makes them by Sys->akebono_type. */
 #ifndef FINISH_H
 #define FINISH_H
 

@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include "naomi_host.h"
+#include "naomi_state.h"
 #include "types.h"
 
 enum {
@@ -65,7 +66,7 @@ typedef struct {
     Uint32 save_size;
 } BUS_BACKUPFILEHEADER;
 
-static Uint8 card[BLOCKS * BLOCK];
+static Uint8 card[BLOCKS * BLOCK] __attribute__((aligned(4096)));   /* kept by the undo log */
 static int present, keep;   /* a card is in; it is saved to its file */
 static int later, unsaved;  /* CVS2_VMU_LATER=1: saved only by dc_vmu_flush, as the program ends */
 static char path[1100];
@@ -181,6 +182,14 @@ static void save_card(void) {
     rename(tmp, path);
 }
 
+void dc_vmu_state(STATE_ADD add) {
+    state_add_kept(card, sizeof card, "vmu card");
+    add(&present, sizeof present, "vmu present");
+    add(&complete, sizeof complete, "vmu callback");
+    add(done, sizeof done, "vmu done");
+    add(&ndone, sizeof ndone, "vmu done count");
+}
+
 void dc_vmu_flush(void) {
     if (unsaved) {
         unsaved = later = 0;
@@ -287,7 +296,7 @@ int buInit(int capacity, int drives, void* work, void (*func)(void)) {
     (void)work;
     ndone = 0;
     complete = NULL;
-    present = (drives & 1) && (getenv("CVS2_FRAMES") == NULL || getenv("CVS2_VMU") != NULL);
+    present = (drives & 1) && !host_saves_off && (getenv("CVS2_FRAMES") == NULL || getenv("CVS2_VMU") != NULL);
     keep = present;
     later = getenv("CVS2_VMU_LATER") != NULL && atoi(getenv("CVS2_VMU_LATER")) != 0;
     format();

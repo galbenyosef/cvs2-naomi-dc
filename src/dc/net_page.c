@@ -5,46 +5,46 @@
 #include "font.h"
 
 extern void tk_eff_dummy( PLAYER_WORK *w ) ;
-extern void net_mode_name_set( Sint8 no, Float x, Float y ) ;	/* the mode's name put up */
-extern void net_blink_init( PLAYER_WORK *w ) ;
-extern void net_blink( PLAYER_WORK *w ) ;
-extern void net_flash( PLAYER_WORK *w ) ;
-extern void net_sel_move( Sint8 *p, int a, int b ) ;	/* a choice moved by the keys */
+extern void tk_rank_set( Sint8 no, Float x, Float y ) ;	/* the mode's name put up */
+extern void netInit_Cursor( PLAYER_WORK *w ) ;
+extern void tk_bright_sub( PLAYER_WORK *w ) ;
+extern void tk_kettei_sub( PLAYER_WORK *w ) ;
+extern void tk_lever_ck( Sint8 *p, int a, int b ) ;	/* a choice moved by the keys */
 extern void tk_bg_set( void ) ;
-extern Sint16 net_trg_ck( int key ) ;
+extern Sint16 tk_sw_on_ck( int key ) ;
 extern void Sound_Heart_SYSTEM( int a, int b ) ;
 extern Sint32 Task_bar_ck( void ) ;
 extern void Set_disp_tour_info( void ) ;
-extern void net_mdm_mark( PLAYER_WORK *w ) ;
+extern void net_time_move( PLAYER_WORK *w ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
 extern unsigned long strlen( const char *s ) ;
 
 extern Uint8 net_mes_state ;
-extern Uint8 net_routine_0 ;
-extern Uint8 net_routine_1 ;
-extern Uint8 net_sel_done ;
+extern Uint8 COM_R_No_0 ;
+extern Uint8 COM_R_No_1 ;
+extern Uint8 Shot_ptr ;
 extern char net_my_handle[18] ;
-extern Uint32 net_my_money ;	/* the player's money */
-extern Uint8 net_my_rank ;
+extern Uint32 USER_MONEY ;	/* the player's money */
+extern Uint8 USER_RANK ;
 extern Uint32 net_my_place ;	/* the player's place in the ranking */
 extern Uint32 net_ranked_cnt ;	/* the players ranked */
 extern Uint16 net_my_win ;
 extern Uint16 net_my_lose ;
 extern Uint16 net_room_people[10] ;
-extern Uint16 net_lobby_people[10] ;
+extern Uint16 LOBBY_JOIN[10] ;
 extern Sint8 net_menu3_state ;
-extern Sint8 net_page_sel[3] ;
+extern Sint8 lobby_cursor[3] ;
 extern Uint16 net_req_cnt ;
 extern char net_srv_lines[2][64] ;
 extern Uint8 net_list_pages ;
 
-void net_mdm_mark_set( void ) ;
+void net_time_disp( void ) ;
 static void tk_eff_invitaion( PLAYER_WORK *w ) ;
 static void tk_eff_mv( PLAYER_WORK *w ) ;
 static void tk_eff_mv1( PLAYER_WORK *w ) ;
 static void tk_eff_mv2( PLAYER_WORK *w ) ;
 static void tk_eff_mv3( PLAYER_WORK *w ) ;
-void net_page_choice_set( Sint8 no ) ;
+void nwSetEff_AutoSelectMark( Sint8 no ) ;
 
 Sint32 net_mdm_mark_on = 0 ;	/* the modem's mark is up */
 Float net_srv_lines_pos[4] = { 165.0f, 327.0f, 305.0f, 327.0f } ;	/* the places of the two lines of a message */
@@ -66,14 +66,14 @@ Sint32 nwSetMenu_LobbyTop( NET_FILE *file )
 		w = tk_eff_set( 1, 26, tk_eff_mv2 ) ;
 		w->type = 0 ;
 		w->ef_w = (PLAYER_WORK *)file ;
-		net_mdm_mark_set() ;
+		net_time_disp() ;
 		break ;
 	case 1 :
 		if( Task_bar_ck() == 0 ){
-			if( net_list_pages == 0 ) net_sel_move( &net_page_sel[0], 3, SEL_UD_STOP ) ;
-			else net_sel_move( &net_page_sel[0], 4, SEL_UD_STOP ) ;
-			file->sel_no = net_page_sel[0] ;
-			if( net_trg_ck( 0x1010 ) ){
+			if( net_list_pages == 0 ) tk_lever_ck( &lobby_cursor[0], 3, SEL_UD_STOP ) ;
+			else tk_lever_ck( &lobby_cursor[0], 4, SEL_UD_STOP ) ;
+			file->sel_no = lobby_cursor[0] ;
+			if( tk_sw_on_ck( 0x1010 ) ){
 				file->routine_0 ++ ;
 				file->mes_no = 1 ;
 				file->timer = 16 ;
@@ -83,7 +83,7 @@ Sint32 nwSetMenu_LobbyTop( NET_FILE *file )
 		break ;
 	case 2 :
 		file->timer -- ;
-		if( file->timer < 0 ) return net_page_sel[0] ;
+		if( file->timer < 0 ) return lobby_cursor[0] ;
 		break ;
 	}
 	return -1 ;
@@ -113,10 +113,10 @@ void tk_dcon_junle_sel( void )
 	tk_eff_set( 1, 15, tk_eff_mv1 ) ;
 	w = tk_eff_set( 1, 26, tk_eff_mv3 ) ;
 	w->type = 1 ;
-	w->ef_w = (PLAYER_WORK *)&net_page_sel[1] ;
-	net_mode_name_set( net_my_rank, 232.0f, 192.0f ) ;
+	w->ef_w = (PLAYER_WORK *)&lobby_cursor[1] ;
+	tk_rank_set( USER_RANK, 232.0f, 192.0f ) ;
 	Set_disp_tour_info() ;
-	net_mdm_mark_set() ;
+	net_time_disp() ;
 }
 
 /* the page of the player's battles */
@@ -131,12 +131,12 @@ void tk_dcon_in_junle( void )
 	tk_eff_set( 1, 15, tk_eff_mv1 ) ;
 	w = tk_eff_set( 1, 26, tk_eff_mv3 ) ;
 	w->type = 2 ;
-	w->ef_w = (PLAYER_WORK *)&net_page_sel[2] ;
+	w->ef_w = (PLAYER_WORK *)&lobby_cursor[2] ;
 	if( net_my_win + net_my_lose >= 50 ) tk_eff_set( 1, 21, tk_eff_dummy ) ;
-	else net_page_choice_set( 2 ) ;
-	net_page_choice_set( 1 ) ;
-	net_mode_name_set( net_my_rank, 232.0f, 192.0f ) ;
-	net_mdm_mark_set() ;
+	else nwSetEff_AutoSelectMark( 2 ) ;
+	nwSetEff_AutoSelectMark( 1 ) ;
+	tk_rank_set( USER_RANK, 232.0f, 192.0f ) ;
+	net_time_disp() ;
 }
 
 /* the player's name, place in the ranking and, in the tournament, the people in it */
@@ -149,7 +149,7 @@ static void tk_eff_mv( PLAYER_WORK *w )
 	font_col_set( FONT_WHITE ) ;
 	sprintf( str, "%8uˆÊ^%8ul’†", net_my_place, net_ranked_cnt ) ;
 	font_print( net_rank_x, 78.0f, 858.0f, str ) ;
-	if( net_routine_1 == 1 ){
+	if( COM_R_No_1 == 1 ){
 		font_col_set( FONT_WHITE ) ;
 		sprintf( str, "%4dl", net_room_people[0] ) ;
 		font_print( 479.0f, 370.0f, 858.0f, str ) ;
@@ -163,7 +163,7 @@ static void tk_eff_mv1( PLAYER_WORK *w )
 	Uint32 money ;
 
 	font_col_set( FONT_WHITE ) ;
-	money = net_my_money > 99999999 ? 99999999 : net_my_money ;
+	money = USER_MONEY > 99999999 ? 99999999 : USER_MONEY ;
 	sprintf( str, "%8u‰~", money ) ;
 	font_print( 430.0f, 405.0f, 858.0f, str ) ;
 }
@@ -178,18 +178,18 @@ static void tk_eff_mv2( PLAYER_WORK *w )
 	case 0 :
 		w->routine_1 ++ ;
 		w->pos.x = -154.0f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
 	case 2 :
 		w->pos.y = pos_tbl[file->sel_no] ;
 		if( file->mes_no ){
 			w->routine_1 = 3 ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
-		else net_blink( w ) ;
+		else tk_bright_sub( w ) ;
 		break ;
 	case 3 :
-		net_flash( w ) ;
+		tk_kettei_sub( w ) ;
 		break ;
 	}
 }
@@ -206,22 +206,22 @@ static void tk_eff_mv3( PLAYER_WORK *w )
 
 	w->pos.y = pos_tbl[w->type][*no] ;
 	if( !net_menu3_state && net_mes_state == 0 ){
-		if( w->routine_1 < 3 && net_sel_done ){
+		if( w->routine_1 < 3 && Shot_ptr ){
 			w->routine_1 = 3 ;
-			net_blink_init( w ) ;
+			netInit_Cursor( w ) ;
 		}
 	}
 	switch( w->routine_1 ){
 	case 0 :
 		w->routine_1 ++ ;
 		w->pos.x = -154.0f ;
-		net_blink_init( w ) ;
+		netInit_Cursor( w ) ;
 	case 1 :
 	case 2 :
-		net_blink( w ) ;
+		tk_bright_sub( w ) ;
 		break ;
 	case 3 :
-		net_flash( w ) ;
+		tk_kettei_sub( w ) ;
 		break ;
 	}
 }
@@ -235,48 +235,48 @@ static void tk_eff_mv7( PLAYER_WORK *w )
 	case 0 :
 		w->routine_0 ++ ;
 	case 1 :
-		switch( w->char_side ){
+		switch( w->pl_no ){
 		case 0 :
-			if( net_routine_1 == 3 ){
-				if( net_req_cnt > 1 ) w->disp_flag = 1 ;
-				else w->disp_flag = 0 ;
+			if( COM_R_No_1 == 3 ){
+				if( net_req_cnt > 1 ) w->in_screen = 1 ;
+				else w->in_screen = 0 ;
 			}
-			else if( net_req_cnt ) w->disp_flag = 1 ;
-			else w->disp_flag = 0 ;
+			else if( net_req_cnt ) w->in_screen = 1 ;
+			else w->in_screen = 0 ;
 			break ;
 		case 1 :
 		case 2 :
-			if( net_lobby_people[w->char_side] ) w->disp_flag = 1 ;	/* char_side: here the work's own number */
-			else w->disp_flag = 0 ;
+			if( LOBBY_JOIN[w->pl_no] ) w->in_screen = 1 ;	/* char_side: here the work's own number */
+			else w->in_screen = 0 ;
 			break ;
 		}
-		w->pos.x = pos_tbl[w->char_side * 2] ;
-		w->pos.y = pos_tbl[w->char_side * 2 + 1] ;
+		w->pos.x = pos_tbl[w->pl_no * 2] ;
+		w->pos.y = pos_tbl[w->pl_no * 2 + 1] ;
 		w->pos.z = 2.0f ;
 		break ;
 	}
 }
 
-void net_page_choice_set( Sint8 no )
+void nwSetEff_AutoSelectMark( Sint8 no )
 {
 	PLAYER_WORK *w ;
 
 	w = tk_eff_set( 1, 177, tk_eff_mv7 ) ;
-	w->char_side = no ;
-	w->disp_flag = 0 ;
+	w->pl_no = no ;
+	w->in_screen = 0 ;
 }
 
 /* the mark of the modem's connection, put up on the modem */
-void net_mdm_mark_set( void )
+void net_time_disp( void )
 {
 	PLAYER_WORK *w ;
 
-	if( net_routine_0 != 3 ) return ;
-	w = tk_eff_set( 1, 43, net_mdm_mark ) ;
+	if( COM_R_No_0 != 3 ) return ;
+	w = tk_eff_set( 1, 43, net_time_move ) ;
 	w->routine_0 = 0 ;
 	w->routine_1 = 0 ;
-	w->disp_flag = 0 ;
-	w->obj_flag |= OBJ_TRNSL ;
+	w->in_screen = 0 ;
+	w->draw_type |= OBJ_TRNSL ;
 	net_mdm_mark_on = 1 ;
 }
 

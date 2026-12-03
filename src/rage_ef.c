@@ -34,7 +34,7 @@ static Sint32 rage_rot[6] = { 0xc001, 0x1555, 0x6aab, 0xd556, 0x2aab, 0x8000 } ;
 /****************************************************************/
 /*			The rage's burst at x and y from the fighter			*/
 /****************************************************************/
-void pl_rage_ef_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
+void ef_ikari_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
 	rage_ef_set( w, x, y, 0, 0 ) ;
 	rage_ef_set( w, x, y, 0, 1 ) ;
@@ -53,17 +53,17 @@ static void rage_ef_set( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = rage_ef_main ;
-	ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+	ew->jmp_addr = rage_ef_main ;
+	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
-	ew->char_side = w->pl_index ;
-	ew->obj_flag = 0 ;
+	ew->pl_no = w->pl_id ;
+	ew->draw_type = 0 ;
 	ew->type = kind ;
-	ew->sub_type = no ;
+	ew->type0 = no ;
 	ew->obj_no = rage_no[ew->type] ;
 	ew->obj = effect_head->obj[rage_no[ew->type]] ;
-	ew->prio = 0 ;
+	ew->obj_prio = 0 ;
 	RAGE_WK( ew )->x = x ;
 	RAGE_WK( ew )->y = y ;
 	ew->xyz.x.w.h = w->xyz.x.w.h + x ;
@@ -72,13 +72,13 @@ static void rage_ef_set( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no )
 	ew->scale.x = 1.0f ;
 	ew->scale.y = 1.0f ;
 	ew->scale.z = 1.0f ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	ew->disp_ang = 0 ;
-	ew->obj_flag |= OBJ_FADE ;
+	ew->draw_type |= OBJ_FADE ;
 	ew->col.r = ew->col.g = ew->col.b = 1.0f ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 1 ;
-	ew->obj_flag |= OBJ_TRNSL_MODE ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 1 ;
+	ew->draw_type |= OBJ_TRNSL_MODE ;
 }
 
 /*==============================================================*/
@@ -98,14 +98,14 @@ static void rage0_move( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
-		ew->timer1 = rage_wait[ew->sub_type / 3] ;
-		ew->disp_ang = rage_rot[ew->sub_type] ;
+		ew->in_screen = 0 ;
+		ew->timer1 = rage_wait[ew->type0 / 3] ;
+		ew->disp_ang = rage_rot[ew->type0] ;
 	case 1 :
 		ew->timer0 = 0 ;
 		if( -- ew->timer1 >= 0 ) break ;
 		ew->timer1 = 0 ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
 	case 2 :
 		ew->scale.x = motion_float_liner( rage_sx_tbl[ew->type], ew->timer0, rage_s_cnt[ew->type] ) / 16.0f ;
@@ -128,17 +128,17 @@ static void rage1_move( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 		ew->timer1 = 0 ;
-		ew->timer2 = 0 ;
+		ew->utimer = 0 ;
 	case 1 :
 		ew->timer0 = 0 ;
 		if( -- ew->timer1 >= 0 ) break ;
 		ew->timer1 = 0 ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
 	case 2 :
-		if( ew->timer2 != 9 ) ew->timer2 ++ ;
+		if( ew->utimer != 9 ) ew->utimer ++ ;
 		ew->scale.x = motion_float_liner( rage_sx_tbl[ew->type], ew->timer0, rage_s_cnt[ew->type] ) / 16.0f ;
 		ew->scale.y = motion_float_liner( rage_sy_tbl[ew->type], ew->timer0, rage_s_cnt[ew->type] ) / 16.0f ;
 		ew->col.r = ew->col.g = ew->col.b = motion_float_liner( rage_col_tbl[ew->type], ew->timer0, rage_col_cnt[ew->type] ) / 16.0f ;

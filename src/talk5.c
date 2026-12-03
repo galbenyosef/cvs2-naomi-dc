@@ -48,24 +48,24 @@ extern void ending_sl_vo_init( Sint8 in, Uint8 no, Sint16 time ) ;
 extern void ending_sl_vo_move( void ) ;
 extern void dm_mes_put00( Sint32 no, Sint32 pos, Sint32 col ) ;
 
-static void talk5_init( void ) ;
-static void talk5_init2( void ) ;
-static void talk5_move( void ) ;
-static void talk5_end( void ) ;
-static void talk5_msg_init( void ) ;
-static void talk5_msg_move( void ) ;
-static void talk5_obj_set( void ) ;
-static void talk5_obj_init( PLAYER_WORK *ew ) ;
-static void talk5_obj_move( PLAYER_WORK *ew ) ;
-static void talk5_obj_still( PLAYER_WORK *ew ) ;
-static void talk5_obj_grow( PLAYER_WORK *ew ) ;
-static void talk5_obj_anim( PLAYER_WORK *ew ) ;
-static void talk5_obj_swing( PLAYER_WORK *ew ) ;
-static void talk5_obj_key( PLAYER_WORK *ew ) ;
-static void talk5_obj_free( PLAYER_WORK *ew ) ;
-static void talk5_obj_key_move( PLAYER_WORK *ew ) ;
-static VEC3 talk5_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
-static float talk5_float_move( float from, float to, Sint32 n, Sint32 t ) ;
+static void dm25_init( void ) ;
+static void dm25_wait( void ) ;
+static void dm25_move( void ) ;
+static void dm25_exit( void ) ;
+static void dm25_mes_init( void ) ;
+static void dm25_mes_move( void ) ;
+static void dm25_work_set( void ) ;
+static void dm25_work_ini( PLAYER_WORK *ew ) ;
+static void dm25_work_move( PLAYER_WORK *ew ) ;
+static void dm25_work_mov00( PLAYER_WORK *ew ) ;
+static void dm25_work_mov01( PLAYER_WORK *ew ) ;
+static void dm25_work_mov02( PLAYER_WORK *ew ) ;
+static void dm25_work_mov03( PLAYER_WORK *ew ) ;
+static void dm25_work_mov( PLAYER_WORK *ew ) ;
+static void dm25_work_die( PLAYER_WORK *ew ) ;
+static void dm25_work_calc( PLAYER_WORK *ew ) ;
+static VEC3 dm25_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t ) ;
+static float dm25_calc_point( float from, float to, Sint32 n, Sint32 t ) ;
 
 static VEC3 talk5_pos[] = {
 	{ 0.0f, 0.0f, 0.0f },
@@ -181,129 +181,129 @@ static TALK5_MSG talk5_msg[] = {
 /****************************************************************/
 /*			The talk: 1 once it has ended						*/
 /****************************************************************/
-Sint32 talk5_main( void )
+Sint32 Dm25_set( void )
 {
 	static void ( *talk5_jmp[] )( void ) = {
-		talk5_init, talk5_init2, talk5_move, talk5_end,
+		dm25_init, dm25_wait, dm25_move, dm25_exit,
 	} ;
 
-	talk5_jmp[Sys->exit_flag]() ;
-	if( Sys->exit_flag == 0 ) return 1 ;
-	if( CheckDemoCut( 1 ) ) Sys->exit_flag = 3 ;
-	if( !Sys->talk_skip ){
+	talk5_jmp[Sys->r_no_7]() ;
+	if( Sys->r_no_7 == 0 ) return 1 ;
+	if( CheckDemoCut( 1 ) ) Sys->r_no_7 = 3 ;
+	if( !Sys->demo_cut_flag ){
 		Work_move( 5 ) ;
 		Work_move( 6 ) ;
 	}
-	SysTransSet( scene_disp_c ) ;
+	GameTransSet( scene_disp_c ) ;
 	return 0 ;
 }
 
 /* the lines and the files; none once skipped */
-static void talk5_init( void )
+static void dm25_init( void )
 {
-	if( Sys->talk_skip ){
-		Sys->exit_flag = 0 ;
-		Sys->talk_skip = 0 ;
+	if( Sys->demo_cut_flag ){
+		Sys->r_no_7 = 0 ;
+		Sys->demo_cut_flag = 0 ;
 		return ;
 	}
-	Sys->exit_flag ++ ;
-	Sys->timer2 = Sys->timer6 = Sys->timer5 = Sys->timer4 = Sys->timer3 = 0 ;
-	Sys->entry_stop = 1 ;
-	Sys->name_stop = 1 ;
+	Sys->r_no_7 ++ ;
+	Sys->cnt_2 = Sys->cnt_6 = Sys->cnt_5 = Sys->cnt_4 = Sys->cnt_3 = 0 ;
+	Sys->no_attend_flag = 1 ;
+	Sys->name_entry_off = 1 ;
 	Palette_Init() ;
 	Texture_Init() ;
 	Work_init_all() ;
 	load_init() ;
-	cam_init( 0 ) ;
-	back_color_set( 0 ) ;
+	camera_init( 0 ) ;
+	bg_set( 0 ) ;
 	fog_init( 0 ) ;
 	light_set( 0 ) ;
-	talk5_msg_init() ;
+	dm25_mes_init() ;
 	ending_sl_vo_work_init() ;
 	scene_file_set( SCENE_TALK_5 ) ;
 	country_file2_load() ;
 	scene_sound_load( 1 ) ;
-	Sys->timer6 = talk5_step[Sys->timer3].time ;
+	Sys->cnt_6 = talk5_step[Sys->cnt_3].time ;
 }
 
 /* once the files are in: the models, the fade in, the song and the narrator */
-static void talk5_init2( void )
+static void dm25_wait( void )
 {
 	if( LoadBusyCheck() ) return ;
-	Sys->exit_flag ++ ;
-	talk5_obj_set() ;
-	fade_set( 0xffff0000, 20, 0 ) ;
+	Sys->r_no_7 ++ ;
+	dm25_work_set() ;
+	screen_fade_set( 0xffff0000, 20, SCREEN_FADE_IN ) ;
 	sdStreamStopN() ;
 #ifdef TARGET_DC
 	bgm_load( BGM_DM02 ) ;
 #else
 	bgm_req( BGM_DM02 ) ;
 #endif
-	Sys->timer2 = 1 ;
-	if( talk5_step[Sys->timer3].na >= 0 ){
-		CpSnd_sl_vo_Req( talk5_step[Sys->timer3].na, 8, 0 ) ;
+	Sys->cnt_2 = 1 ;
+	if( talk5_step[Sys->cnt_3].na >= 0 ){
+		CpSnd_sl_vo_Req( talk5_step[Sys->cnt_3].na, 8, 0 ) ;
 	}
 }
 
 /* the steps, to the last */
-static void talk5_move( void )
+static void dm25_move( void )
 {
-	if( -- Sys->timer6 <= 0 ){
-		Sys->timer3 ++ ;
-		Sys->timer6 = talk5_step[Sys->timer3].time ;
-		if( talk5_step[Sys->timer3].fade != 0 ){
-			fade_set( 0xff101010, 20, 1 ) ;
+	if( -- Sys->cnt_6 <= 0 ){
+		Sys->cnt_3 ++ ;
+		Sys->cnt_6 = talk5_step[Sys->cnt_3].time ;
+		if( talk5_step[Sys->cnt_3].fade != 0 ){
+			screen_fade_set( 0xff101010, 20, SCREEN_FADE_OUT ) ;
 			ending_sl_vo_init( 0, 5, 20 ) ;
 		}
-		if( talk5_step[Sys->timer3].na >= 0 ){
-			CpSnd_sl_vo_Req( talk5_step[Sys->timer3].na, 8, 0 ) ;
+		if( talk5_step[Sys->cnt_3].na >= 0 ){
+			CpSnd_sl_vo_Req( talk5_step[Sys->cnt_3].na, 8, 0 ) ;
 		}
-		if( Sys->timer6 == -1 ){
-			Sys->exit_flag ++ ;
+		if( Sys->cnt_6 == -1 ){
+			Sys->r_no_7 ++ ;
 			return ;
 		}
 	}
 	ending_sl_vo_move() ;
-	talk5_msg_move() ;
+	dm25_mes_move() ;
 }
 
 /* the fade out: the talk marked seen once its files were in, the narrator stopped, the music
    too otherwise, and the models freed */
-static void talk5_end( void )
+static void dm25_exit( void )
 {
-	if( fade_cnt() ) return ;
-	Sys->exit_flag = 0 ;
-	Sys->timer6 = Sys->timer5 = Sys->timer4 = Sys->timer3 = 0 ;
-	Sys->talk_bgm_flag = 0 ;
-	if( Sys->timer2 ) Sys->talk_bgm_flag = 1 ;
+	if( screen_fade_ck() ) return ;
+	Sys->r_no_7 = 0 ;
+	Sys->cnt_6 = Sys->cnt_5 = Sys->cnt_4 = Sys->cnt_3 = 0 ;
+	Sys->bgm_noreq_flag = 0 ;
+	if( Sys->cnt_2 ) Sys->bgm_noreq_flag = 1 ;
 	CpSnd_sl_vo_Req( 6, 8, 0 ) ;
-	if( !Sys->talk_bgm_flag ) sdStreamStopN() ;
-	Sys->talk_skip = 0 ;
+	if( !Sys->bgm_noreq_flag ) sdStreamStopN() ;
+	Sys->demo_cut_flag = 0 ;
 	Work_chain_init( 5 ) ;
 }
 
 /****************************************************************/
 /*			The lines											*/
 /****************************************************************/
-static void talk5_msg_init( void )
+static void dm25_mes_init( void )
 {
-	Sys->timer5 = 0 ;
-	Sys->timer4 = talk5_msg[Sys->timer5].time ;
+	Sys->cnt_5 = 0 ;
+	Sys->cnt_4 = talk5_msg[Sys->cnt_5].time ;
 	nfInit( 0 ) ;
 }
 
-static void talk5_msg_move( void )
+static void dm25_mes_move( void )
 {
 	Sint16 line ;
 
-	if( Sys->timer4 < 0 ) return ;
-	if( -- Sys->timer4 == 0 ){
-		Sys->timer5 ++ ;
-		Sys->timer4 = talk5_msg[Sys->timer5].time ;
-		if( Sys->timer4 < 0 ) return ;
+	if( Sys->cnt_4 < 0 ) return ;
+	if( -- Sys->cnt_4 == 0 ){
+		Sys->cnt_5 ++ ;
+		Sys->cnt_4 = talk5_msg[Sys->cnt_5].time ;
+		if( Sys->cnt_4 < 0 ) return ;
 	}
-	if( talk5_msg[Sys->timer5].pos >= 0 ){
-		line = talk5_msg[Sys->timer5].no + 26 ;
+	if( talk5_msg[Sys->cnt_5].pos >= 0 ){
+		line = talk5_msg[Sys->cnt_5].no + 26 ;
 		dm_mes_put00( line, 5, 3 ) ;
 	}
 }
@@ -311,7 +311,7 @@ static void talk5_msg_move( void )
 /****************************************************************/
 /*			The models											*/
 /****************************************************************/
-static void talk5_obj_set( void )
+static void dm25_work_set( void )
 {
 	PLAYER_WORK *ew ;
 	int i ;
@@ -319,63 +319,63 @@ static void talk5_obj_set( void )
 	for( i = 0 ; ; i ++ ){
 		if( talk5_obj[i].obj < 0 ) return ;
 		if( talk5_obj[i].list ){
-			if( ( ew = Pull_work( 0, 6, 0 ) ) == 0 ) return ;
+			if( ( ew = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
 		} else {
-			if( ( ew = Pull_work( 0, 5, 0 ) ) == 0 ) break ;
+			if( ( ew = Pull_work( NULL, 5, 0 ) ) == NULL ) break ;
 		}
-		ew->work_func = talk5_obj_move ;
-		/* sub_no: its row of talk5_obj; type its routine (talk5_obj_jmp) */
-		ew->sub_no = i ;
-		talk5_obj_init( ew ) ;
+		ew->jmp_addr = dm25_work_move ;
+		/* id: its row of talk5_obj; type its routine (dm25_work_move_jp) */
+		ew->id = i ;
+		dm25_work_ini( ew ) ;
 	}
 }
 
 /* at its first key */
-static void talk5_obj_init( PLAYER_WORK *ew )
+static void dm25_work_ini( PLAYER_WORK *ew )
 {
 	TALK5_OBJ *obj ;
 	TALK5_KEY *key ;
 
 	ew->rate_x = 0 ;
-	obj = &talk5_obj[ew->sub_no] ;
+	obj = &talk5_obj[ew->id] ;
 	key = &talk5_key_tbl[obj->key][ew->rate_x] ;
-	ew->obj_flag = OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
+	ew->draw_type = OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
 	ew->pos = talk5_pos[key->pos] ;
 	ew->col = talk5_col[key->col] ;
 	ew->obj_no = obj->obj ;
 	ew->obj = scene_head->obj[obj->obj] ;
 	ew->type = obj->kind ;
 	ew->timer0 = key->time ;
-	ew->disp_flag = key->disp ;
+	ew->in_screen = key->disp ;
 }
 
 /* by how it moves */
-static void talk5_obj_move( PLAYER_WORK *ew )
+static void dm25_work_move( PLAYER_WORK *ew )
 {
-	static void ( *talk5_obj_jmp[] )( PLAYER_WORK *ew ) = {
-		talk5_obj_still, talk5_obj_grow, talk5_obj_anim, talk5_obj_swing,
+	static void ( *dm25_work_move_jp[] )( PLAYER_WORK *ew ) = {
+		dm25_work_mov00, dm25_work_mov01, dm25_work_mov02, dm25_work_mov03,
 	} ;
 
-	talk5_obj_jmp[ew->type]( ew ) ;
+	dm25_work_move_jp[ew->type]( ew ) ;
 }
 
 /* by its keys alone */
-static void talk5_obj_still( PLAYER_WORK *ew )
+static void dm25_work_mov00( PLAYER_WORK *ew )
 {
-	talk5_obj_key( ew ) ;
+	dm25_work_mov( ew ) ;
 }
 
 /* growing from nothing at its fourth key, then flickering */
-static void talk5_obj_grow( PLAYER_WORK *ew )
+static void dm25_work_mov01( PLAYER_WORK *ew )
 {
 	TALK5_OBJ *obj ;
 
-	obj = &talk5_obj[ew->sub_no] ;
+	obj = &talk5_obj[ew->id] ;
 	if( 0 ) obj->obj = 0 ;	/* left out of the build */
-	talk5_obj_key( ew ) ;
+	dm25_work_mov( ew ) ;
 	if( ew->routine_1 == 0 ){
 		ew->routine_1 ++ ;
-		ew->obj_flag |= OBJ_SCALE ;
+		ew->draw_type |= OBJ_SCALE ;
 		ew->scale.x = 0.0f ;
 		ew->scale.y = 0.0f ;
 		ew->scale.z = 1.0f ;
@@ -401,9 +401,9 @@ static void talk5_obj_grow( PLAYER_WORK *ew )
 }
 
 /* through eight models from its own, one every other two frames */
-static void talk5_obj_anim( PLAYER_WORK *ew )
+static void dm25_work_mov02( PLAYER_WORK *ew )
 {
-	talk5_obj_key( ew ) ;
+	dm25_work_mov( ew ) ;
 	if( ( ew->timer0 / 2 ) % 2 == 0 ){
 		ew->rate_gx = ( ew->rate_gx + 1 ) % 8 ;
 		ew->obj_no = ew->rate_y + ew->rate_gx ;
@@ -412,15 +412,15 @@ static void talk5_obj_anim( PLAYER_WORK *ew )
 }
 
 /* swinging about x and z, the way turned every 180 frames */
-static void talk5_obj_swing( PLAYER_WORK *ew )
+static void dm25_work_mov03( PLAYER_WORK *ew )
 {
 	float f, z ;
 
-	talk5_obj_key( ew ) ;
+	dm25_work_mov( ew ) ;
 	switch( ew->routine_0 ){
 	case 0:
 		ew->routine_0 ++ ;
-		ew->obj_flag |= OBJ_ROT_X | OBJ_ROT_Z ;
+		ew->draw_type |= OBJ_ROT_X | OBJ_ROT_Z ;
 		ew->timer1 = 0 ;
 		ew->acc.x = 1.0f ;
 		ew->acc.z = 1.0f ;
@@ -439,46 +439,46 @@ static void talk5_obj_swing( PLAYER_WORK *ew )
 }
 
 /* its keys while the talk runs, then freed */
-static void talk5_obj_key( PLAYER_WORK *ew )
+static void dm25_work_mov( PLAYER_WORK *ew )
 {
 	TALK5_OBJ *obj ;
 	TALK5_KEY *key ;
 
-	if( Sys->exit_flag == 1 ) return ;
-	if( Sys->exit_flag == 0 || Sys->exit_flag == 3 ){
-		ew->disp_flag = 0 ;
-		talk5_obj_free( ew ) ;
+	if( Sys->r_no_7 == 1 ) return ;
+	if( Sys->r_no_7 == 0 || Sys->r_no_7 == 3 ){
+		ew->in_screen = 0 ;
+		dm25_work_die( ew ) ;
 		return ;
 	}
-	obj = &talk5_obj[ew->sub_no] ;
+	obj = &talk5_obj[ew->id] ;
 	if( -- ew->timer0 <= 0 ){
 		ew->rate_x ++ ;
 		key = &talk5_key_tbl[obj->key][ew->rate_x] ;
 		ew->timer0 = key->time ;
-		ew->disp_flag = key->disp ;
+		ew->in_screen = key->disp ;
 		if( ew->timer0 < 0 ){
-			ew->disp_flag = 0 ;
-			talk5_obj_free( ew ) ;
+			ew->in_screen = 0 ;
+			dm25_work_die( ew ) ;
 			return ;
 		}
 	}
-	talk5_obj_key_move( ew ) ;
+	dm25_work_calc( ew ) ;
 }
 
-static void talk5_obj_free( PLAYER_WORK *ew )
+static void dm25_work_die( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }
 
 /* at its key, or moved to its place and colour from the key before */
-static void talk5_obj_key_move( PLAYER_WORK *ew )
+static void dm25_work_calc( PLAYER_WORK *ew )
 {
 	TALK5_OBJ *obj ;
 	TALK5_KEY *key, *old ;
 	Sint32 n, t ;
 	VEC3 *tbl ;
 
-	obj = &talk5_obj[ew->sub_no] ;
+	obj = &talk5_obj[ew->id] ;
 	key = &talk5_key_tbl[obj->key][ew->rate_x] ;
 	if( key->jump ){
 		ew->pos = talk5_pos[key->pos] ;
@@ -491,29 +491,29 @@ static void talk5_obj_key_move( PLAYER_WORK *ew )
 	t = key->time - ew->timer0 ;
 	if( old->pos != key->pos ){
 		tbl = talk5_pos ;
-		ew->pos = talk5_vec_move( &tbl[old->pos], &tbl[key->pos], n, t ) ;
+		ew->pos = dm25_calc_point3( &tbl[old->pos], &tbl[key->pos], n, t ) ;
 	}
 	if( old->col != key->col ){
-		ew->col.a = talk5_float_move( talk5_col[old->col].a, talk5_col[key->col].a, n, t ) ;
-		ew->col.r = talk5_float_move( talk5_col[old->col].r, talk5_col[key->col].r, n, t ) ;
-		ew->col.g = talk5_float_move( talk5_col[old->col].g, talk5_col[key->col].g, n, t ) ;
-		ew->col.b = talk5_float_move( talk5_col[old->col].b, talk5_col[key->col].b, n, t ) ;
+		ew->col.a = dm25_calc_point( talk5_col[old->col].a, talk5_col[key->col].a, n, t ) ;
+		ew->col.r = dm25_calc_point( talk5_col[old->col].r, talk5_col[key->col].r, n, t ) ;
+		ew->col.g = dm25_calc_point( talk5_col[old->col].g, talk5_col[key->col].g, n, t ) ;
+		ew->col.b = dm25_calc_point( talk5_col[old->col].b, talk5_col[key->col].b, n, t ) ;
 	}
 }
 
 /* the place t frames of n from one place to another */
-static VEC3 talk5_vec_move( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
+static VEC3 dm25_calc_point3( VEC3 *from, VEC3 *to, Sint32 n, Sint32 t )
 {
 	VEC3 v ;
 
-	v.x = talk5_float_move( from->x, to->x, n, t ) ;
-	v.y = talk5_float_move( from->y, to->y, n, t ) ;
-	v.z = talk5_float_move( from->z, to->z, n, t ) ;
+	v.x = dm25_calc_point( from->x, to->x, n, t ) ;
+	v.y = dm25_calc_point( from->y, to->y, n, t ) ;
+	v.z = dm25_calc_point( from->z, to->z, n, t ) ;
 	return v ;
 }
 
 /* and a value */
-static float talk5_float_move( float from, float to, Sint32 n, Sint32 t )
+static float dm25_calc_point( float from, float to, Sint32 n, Sint32 t )
 {
 	return ( to - from ) / n * t + from ;
 }

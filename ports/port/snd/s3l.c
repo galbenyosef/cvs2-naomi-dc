@@ -1,11 +1,17 @@
 /*
  * s3l.c  The port's s3lib: Sega's NAOMI stream player, which feeds libsnd's streams from the ROM.
- * The board's ROM DMA into the sound RAM becomes a copy that is done at once, so its waits are gone.
+ * The board's ROM DMA into the sound RAM becomes a copy that is done at once, so its waits are gone. What the game
+ * asks of a port (its stream set, started or stopped, its volume) is kept in the game's state; a frame run again
+ * after a load (board_resim) only asks, and before the next frame that isn't, s3l_settle makes the player do what
+ * was asked where it differs: a song that only the corrected frames start is started then.
  */
 
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
+#include "naomi_host.h"
+#include "naomi_state.h"
 #include "snd.h"
 
 /* the head of an "SPSD" stream, as libsnd's nlsnd.h has it */
@@ -38,7 +44,7 @@ typedef struct SNDSTREAMHD {
 
 /* libsnd (nlsnd.c) */
 extern int32_t nlsndSeqRequest(uint32_t request);
-extern int32_t nlsndStreamInit(int16_t mono, int16_t stereo, int16_t mode, int16_t count);
+extern int32_t nlsndStreamInit(int16_t mono, int16_t stereo, int16_t mode);
 extern void nlsndStreamSetHdInfo(int16_t stream, const SNDSTREAMHD* hd);
 extern uint32_t nlsndStreamGetBufInfo(int16_t stream, int16_t side, int32_t* size);
 extern uint32_t nlsndStreamGetPlayPos(int16_t stream);
@@ -94,6 +100,27 @@ static const uint32_t s3l_shift[4] = { 12, 13, 14, 14 };
 static int32_t s3l_stereo[4];       /* the ports opened stereo, and mono */
 static int32_t s3l_mono[8];
 static S3LPORT s3l_port[S3L_PORTS];
+
+/* what the game asked of a port, in its state (ask), and what the player has done (done) */
+#define S3L_HEAD_VOL 0xff   /* the volume its stream's head gives */
+typedef struct S3LASK {
+    uint32_t set;           /* the sets so far, and the last's stream, loop and channels (0 none) */
+    uint32_t adr;
+    int8_t loop;
+    int8_t chs;
+    int8_t on;              /* started and not stopped */
+    uint8_t vol;
+    uint32_t start;         /* the starts so far */
+} S3LASK;
+static S3LASK s3l_ask[S3L_PORTS];
+static S3LASK s3l_done[S3L_PORTS];
+static int s3l_following;   /* s3l_settle at work: for the log */
+static void s3l_settle_port(int port);
+
+void s3l_state(STATE_ADD add)
+{
+    add(s3l_ask, sizeof s3l_ask, "sound streams");
+}
 
 /* a channel's fx byte: its send and its level */
 static uint8_t _FX(int send, int level)
@@ -166,10 +193,15 @@ int s3lInit(int mono, int stereo, int quad)
 
     SND_CALL();
     (void)quad;
-    nlsndStreamInit(mono, stereo, 0, 0);
+    nlsndStreamInit(mono, stereo, 0);
     for (p = s3l_port; p < s3l_port + S3L_PORTS; p++) {
         p->state = S3L_STOP;
     }
+    memset(s3l_ask, 0, sizeof s3l_ask);
+    for (i = 0; i < S3L_PORTS; i++) {
+        s3l_ask[i].vol = S3L_HEAD_VOL;
+    }
+    memcpy(s3l_done, s3l_ask, sizeof s3l_done);
     for (i = 0; i < 4; i++) {
         s3l_stereo[i] = -1;
     }
@@ -222,15 +254,11 @@ int s3lInit(int mono, int stereo, int quad)
 
 /* Sets a stereo port to the stream at adr in the ROM, stopping what it played. Its data is
    interleaved, a half buffer of each channel at a time. */
-int s3lSetStereoPort(int port, uint32_t adr, int loop)
+static void s3l_set_stereo(int port, uint32_t adr, int loop)
 {
     S3LPORT* p;
     uint32_t bits;
 
-    SND_CALL();
-    if (port == -1) {
-        return -1;
-    }
     p = &s3l_port[port];
     s3lGetHeader(adr, &p->hd);
     adr += S3L_HEAD;
@@ -253,19 +281,14 @@ int s3lSetStereoPort(int port, uint32_t adr, int loop)
 #endif
     p->end = (p->hd.size - p->hd.unk_2e * 2) * 8 / bits >> 1;
     p->state = S3L_STOP;
-    return 0;
 }
 
 /* Sets a mono port to the stream at adr in the ROM, stopping what it played. */
-int s3lSetMonoPort(int port, uint32_t adr, int loop)
+static void s3l_set_mono(int port, uint32_t adr, int loop)
 {
     S3LPORT* p;
     uint32_t bits;
 
-    SND_CALL();
-    if (port == -1) {
-        return -1;
-    }
     p = &s3l_port[port];
     s3lGetHeader(adr, &p->hd);
     adr += S3L_HEAD;
@@ -288,6 +311,51 @@ int s3lSetMonoPort(int port, uint32_t adr, int loop)
 #endif
     p->end = (p->hd.size - p->hd.unk_2e) * 8 / bits;
     p->state = S3L_STOP;
+}
+
+/* a port's request kept, and done now unless the frame is run again */
+static void s3l_asked(int port)
+{
+    if (!board_resim) {
+        s3l_settle_port(port);
+    }
+}
+
+int s3lSetStereoPort(int port, uint32_t adr, int loop)
+{
+    S3LASK* a;
+
+    SND_CALL();
+    if (port == -1) {
+        return -1;
+    }
+    a = &s3l_ask[port];
+    a->set++;
+    a->adr = adr;
+    a->loop = (int8_t)(loop != 0);
+    a->chs = 2;
+    a->on = 0;
+    a->vol = S3L_HEAD_VOL;
+    s3l_asked(port);
+    return 0;
+}
+
+int s3lSetMonoPort(int port, uint32_t adr, int loop)
+{
+    S3LASK* a;
+
+    SND_CALL();
+    if (port == -1) {
+        return -1;
+    }
+    a = &s3l_ask[port];
+    a->set++;
+    a->adr = adr;
+    a->loop = (int8_t)(loop != 0);
+    a->chs = 1;
+    a->on = 0;
+    a->vol = S3L_HEAD_VOL;
+    s3l_asked(port);
     return 0;
 }
 
@@ -323,14 +391,24 @@ static void s3l_set_volume(int port, int vol)
     }
 }
 
+static void s3l_volume(int port, int vol)
+{
+    if (!snd_defer(s3l_set_volume, port, vol)) {
+        SND_CALL();
+        s3l_set_volume(port, vol);
+    }
+}
+
 int s3lSetVolume(int port, int vol)
 {
     if (port == -1) {
         return -1;
     }
-    if (!snd_defer(s3l_set_volume, port, vol)) {
-        SND_CALL();
-        s3l_set_volume(port, vol);
+    s3l_ask[port].vol = (uint8_t)(vol < 0 ? 0 : vol > 127 ? 127 : vol);
+    if (!board_resim) {
+        /* done even when it is the same: the driver hears each */
+        s3l_volume(port, vol);
+        s3l_done[port].vol = s3l_ask[port].vol;
     }
     return 0;
 }
@@ -343,6 +421,9 @@ int s3lSetVolumeBias(int port, int bias)
     SND_CALL();
     if (port == -1) {
         return -1;
+    }
+    if (board_resim) {
+        return 0;
     }
     p = &s3l_port[port];
     if (p->state >= 0) {
@@ -368,6 +449,9 @@ int s3lSetPanpot(int port, int pan)
     SND_CALL();
     if (port == -1) {
         return -1;
+    }
+    if (board_resim) {
+        return 0;
     }
     p = &s3l_port[port];
     pan /= 4;
@@ -423,6 +507,9 @@ int s3lSetTranspose(int port, int transp)
     if (port == -1) {
         return -1;
     }
+    if (board_resim) {
+        return 0;
+    }
     p = &s3l_port[port];
     if (p->state >= 0) {
         v = transp + 64;
@@ -446,6 +533,9 @@ int s3lSetDetune(int port, int detune)
     if (port == -1) {
         return -1;
     }
+    if (board_resim) {
+        return 0;
+    }
     p = &s3l_port[port];
     if (p->state >= 0) {
         v = detune + 64;
@@ -467,6 +557,9 @@ int s3lSetFx(int port, int fxch, int fxlv)
     SND_CALL();
     if (port == -1) {
         return -1;
+    }
+    if (board_resim) {
+        return 0;
     }
     p = &s3l_port[port];
     if (fxch < 0) {
@@ -504,6 +597,9 @@ int s3lSetFxCh(int port, int ch, int fxch, int fxlv)
     if (port == -1) {
         return -1;
     }
+    if (board_resim) {
+        return 0;
+    }
     p = &s3l_port[port];
     if (fxch < 0) {
         fxch = 0;
@@ -535,6 +631,9 @@ int s3lSetFilter(int port, int cutf, int q)
     if (port == -1) {
         return -1;
     }
+    if (board_resim) {
+        return 0;
+    }
     p = &s3l_port[port];
     if (cutf < 0) {
         cutf = 0;
@@ -554,33 +653,97 @@ int s3lSetFilter(int port, int cutf, int q)
 }
 
 /* Starts a port from the start of its data; s3lIntr fills the buffers and starts the stream. */
-int s3lStartPort(int port)
+static void s3l_start(int port)
 {
-    S3LPORT* p;
+    S3LPORT* p = &s3l_port[port];
 
-    SND_CALL();
-    if (port == -1) {
-        return -1;
-    }
-    p = &s3l_port[port];
     p->state = 0;
     p->read = p->start;
     p->base = 0;
     p->pos = 0;
+}
+
+static void s3l_stop(int port)
+{
+    S3LPORT* p = &s3l_port[port];
+
+    p->state = S3L_STOP;
+    nlsndStreamStop(p->stream);
+}
+
+/* the player made to do what the game asked of a port, where it hasn't: the stream set again (a set stops it), then
+   started or stopped, then its volume */
+static void s3l_settle_port(int port)
+{
+    static int log = -1;
+    S3LASK* a = &s3l_ask[port];
+    S3LASK* d = &s3l_done[port];
+
+    if (log < 0) {
+        log = getenv("CVS2_SNDLOG") != NULL;
+    }
+    if (log) {
+        host_log("s3l: port %d: set %u %X, %s %u, volume %u (frame %u%s)", port, (unsigned)a->set, (unsigned)a->adr,
+                 a->on ? "started" : "stopped", (unsigned)a->start, (unsigned)a->vol, host_frame(),
+                 s3l_following ? ", after frames run again" : "");
+    }
+
+    if (a->set != d->set || a->adr != d->adr || a->loop != d->loop || a->chs != d->chs) {
+        if (a->chs == 2) {
+            s3l_set_stereo(port, a->adr, a->loop);
+        } else if (a->chs == 1) {
+            s3l_set_mono(port, a->adr, a->loop);
+        } else if (d->on) {
+            s3l_stop(port);
+        }
+        d->on = 0;
+        d->vol = S3L_HEAD_VOL;
+    }
+    if (a->on && (!d->on || a->start != d->start)) {
+        s3l_start(port);
+    } else if (!a->on && d->on) {
+        s3l_stop(port);
+    }
+    if (a->vol != d->vol && a->vol != S3L_HEAD_VOL) {
+        s3l_volume(port, a->vol);
+    }
+    *d = *a;
+}
+
+void s3l_settle(void)
+{
+    int i;
+
+    for (i = 0; i < S3L_PORTS; i++) {
+        if (memcmp(&s3l_ask[i], &s3l_done[i], sizeof s3l_ask[i]) != 0) {
+            SND_CALL();
+            s3l_following = 1;
+            s3l_settle_port(i);
+            s3l_following = 0;
+        }
+    }
+}
+
+int s3lStartPort(int port)
+{
+    SND_CALL();
+    if (port == -1) {
+        return -1;
+    }
+    s3l_ask[port].start++;
+    s3l_ask[port].on = 1;
+    s3l_asked(port);
     return 0;
 }
 
 int s3lStopPort(int port)
 {
-    S3LPORT* p;
-
     SND_CALL();
     if (port == -1) {
         return -1;
     }
-    p = &s3l_port[port];
-    p->state = S3L_STOP;
-    nlsndStreamStop(p->stream);
+    s3l_ask[port].on = 0;
+    s3l_asked(port);
     return 0;
 }
 
@@ -711,6 +874,9 @@ static void s3l_intr(int a, int b)
 
 void s3lIntr(void)
 {
+    if (board_resim) {
+        return;
+    }
     if (!snd_defer(s3l_intr, 0, 0)) {
         SND_CALL();
         s3l_intr(0, 0);

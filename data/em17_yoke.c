@@ -1,5 +1,5 @@
 /* Iori Yagami (fighter 17): the computer's play, its third scripts, dodging. A part of EM11_DAT.BIN
-   on the Dreamcast; PL_ADRS's cpu_yoke_adrs points here.
+   on the Dreamcast; PL_ADRS's bin_emy points here.
 
    em17_yoke_tbl         a picker for each of the opponent's frames, by its frame_act's yoke_no
                          (yoke_reset)

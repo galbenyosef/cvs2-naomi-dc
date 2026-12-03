@@ -458,15 +458,15 @@ static Uint8 name_len[96] ;	/* each name's length, with the names below */
 /****************************************************************/
 void StaffrollMain( void )
 {
-	static void ( *credit_jmp[4] )( void ) = {
+	static void ( *staff_roll_jmp[4] )( void ) = {
 		staff_roll00, staff_roll01, staff_roll02, staff_roll03,
 	} ;
 
-	credit_jmp[Sys->routine_1]() ;
+	staff_roll_jmp[Sys->r_no_4]() ;
 	Work_move( 4 ) ;
 	Work_move( 5 ) ;
 	Work_move( 3 ) ;
-	SysTransSet( scene_disp_g ) ;
+	GameTransSet( scene_disp_g ) ;
 }
 
 /*==============================================================*/
@@ -474,7 +474,7 @@ void StaffrollMain( void )
 /*==============================================================*/
 static void staff_roll00( void )
 {
-	Sys->routine_1 ++ ;
+	Sys->r_no_4 ++ ;
 #ifdef CVS2_REV2
 	sound_all_off() ;
 #endif
@@ -482,15 +482,15 @@ static void staff_roll00( void )
 	Texture_Init() ;
 	nfInit( 0 ) ;
 	Work_init_all() ;
-	pl_work[0].team_order[0] = 0 ;
-	pl_work[0].team_order[1] = 1 ;
-	pl_work[0].team_order[2] = 2 ;
-	pl_work[1].team_order[0] = 0 ;
-	pl_work[1].team_order[1] = 1 ;
-	pl_work[1].team_order[2] = 2 ;
+	player_work[0].team_order[0] = 0 ;
+	player_work[0].team_order[1] = 1 ;
+	player_work[0].team_order[2] = 2 ;
+	player_work[1].team_order[0] = 0 ;
+	player_work[1].team_order[1] = 1 ;
+	player_work[1].team_order[2] = 2 ;
 	screen_init() ;
-	cam_init( 2 ) ;
-	back_color_set( 0 ) ;
+	camera_init( 2 ) ;
+	bg_set( 0 ) ;
 	fog_init( 0 ) ;
 	light_set( 0 ) ;
 	scene_file_set( SCENE_CREDIT ) ;
@@ -498,19 +498,19 @@ static void staff_roll00( void )
 	case 0 :
 	case 3 :
 	case 4 :
-		fade_set( 0xffffffff, 30, 0 ) ;
+		screen_fade_set( 0xffffffff, 30, SCREEN_FADE_IN ) ;
 		break ;
 	case 1 :
 	case 2 :
-		fade_set( 0xffff0000, 30, 0 ) ;
+		screen_fade_set( 0xffff0000, 30, SCREEN_FADE_IN ) ;
 		break ;
 	}
-	Sys->timer0 = 0 ;
-	Sys->timer2 = 80 ;
-	Sys->timer3 = 180 ;
-	Sys->timer1 = 0 ;
-	Sys->timer6 = 0 ;
-	Sys->timer7 = 0 ;
+	Sys->cnt_0 = 0 ;
+	Sys->cnt_2 = 80 ;
+	Sys->cnt_3 = 180 ;
+	Sys->cnt_1 = 0 ;
+	Sys->cnt_6 = 0 ;
+	Sys->cnt_7 = 0 ;
 	staff_model_set() ;
 	roll_ptr = roll_text ;
 	roll_col = 0 ;
@@ -522,7 +522,7 @@ static void staff_roll00( void )
 #endif
 #ifdef CVS2_REV2
 	load_init() ;
-	if( Sys->low_mem ){
+	if( Sys->back_load_flag ){
 		scene_file_req( SCENE_RESULT_1 ) ;
 		scene_file_req( SCENE_RESULT_2 ) ;
 	}
@@ -536,22 +536,22 @@ static void staff_roll01( void )
 {
 	Sint32 n ;
 
-	if( start_sw_ck() ) staff_end() ;
-	Sys->timer1 ++ ;
-	if( Sys->timer6 ) Sys->timer6 -- ;
-	if( !Sys->timer7 && Sys->ending_type ){
-		if( -- Sys->timer2 < 0 ){
-			Sys->timer2 = 160 ;
+	if( Start_demo_cut() ) staff_end() ;
+	Sys->cnt_1 ++ ;
+	if( Sys->cnt_6 ) Sys->cnt_6 -- ;
+	if( !Sys->cnt_7 && Sys->ending_type ){
+		if( -- Sys->cnt_2 < 0 ){
+			Sys->cnt_2 = 160 ;
 			thunder_set0() ;
 		}
-		if( -- Sys->timer3 < 0 ){
-			Sys->timer3 = 360 ;
+		if( -- Sys->cnt_3 < 0 ){
+			Sys->cnt_3 = 360 ;
 			thunder_set1() ;
 		}
 	}
 	if( *roll_ptr != ROLL_END ){
-		if( -- Sys->timer0 <= 0 ){
-			Sys->timer0 = line_time[Sys->ending_type] ;
+		if( -- Sys->cnt_0 <= 0 ){
+			Sys->cnt_0 = line_time[Sys->ending_type] ;
 			roll_x = 0.0f ;
 			roll_col = 0 ;
 			while( *roll_ptr != ROLL_LF ){
@@ -567,7 +567,7 @@ static void staff_roll01( void )
 					else roll_x = -( ( n - 1 ) * chr_step[roll_size] ) / 2.0f ;
 				}
 				else if( *roll_ptr == ROLL_OBJ ){
-					Sys->timer7 = 1 ;
+					Sys->cnt_7 = 1 ;
 					staff_model_set2() ;
 				}
 				roll_ptr ++ ;
@@ -576,9 +576,9 @@ static void staff_roll01( void )
 		}
 	}
 	else {
-		Sys->routine_1 ++ ;
-		Sys->routine_2 = 0 ;
-		Sys->timer1 = 0 ;
+		Sys->r_no_4 ++ ;
+		Sys->r_no_5 = 0 ;
+		Sys->cnt_1 = 0 ;
 	}
 }
 
@@ -587,25 +587,25 @@ static void staff_roll01( void )
 /*==============================================================*/
 static void staff_roll02( void )
 {
-	static Sint16 end_time[5] = { 12, 12, 12, 600, 600 } ;
+	static Sint16 end_time_tbl[5] = { 12, 12, 12, 600, 600 } ;
 
-	if( start_sw_ck() ) staff_end() ;
-	Sys->timer1 ++ ;
-	switch( Sys->routine_2 ){
+	if( Start_demo_cut() ) staff_end() ;
+	Sys->cnt_1 ++ ;
+	switch( Sys->r_no_5 ){
 	case 0 :
-		if( Sys->timer1 > end_time[Sys->ending_type] ){
-			Sys->routine_2 ++ ;
+		if( Sys->cnt_1 > end_time_tbl[Sys->ending_type] ){
+			Sys->r_no_5 ++ ;
 			staff_model_sub2( 7, 0, 0, 0 ) ;
 		}
 		break ;
 	case 1 :
-		if( Sys->timer1 > end_time[Sys->ending_type] + 500 ) Sys->routine_2 ++ ;
+		if( Sys->cnt_1 > end_time_tbl[Sys->ending_type] + 500 ) Sys->r_no_5 ++ ;
 		break ;
 	case 2 :
-		Sys->routine_1 ++ ;
-		Sys->routine_2 = 0 ;
-		Sys->timer1 = 0 ;
-		fade_set( 0xff000000, 30, 1 ) ;
+		Sys->r_no_4 ++ ;
+		Sys->r_no_5 = 0 ;
+		Sys->cnt_1 = 0 ;
+		screen_fade_set( 0xff000000, 30, SCREEN_FADE_OUT ) ;
 		break ;
 	}
 }
@@ -615,18 +615,18 @@ static void staff_roll02( void )
 /*==============================================================*/
 static void staff_roll03( void )
 {
-	if( fade_cnt() ) return ;
+	if( screen_fade_ck() ) return ;
 	Work_init_all() ;
-	Sys->routine_0 ++ ;
-	Sys->routine_1 = 0 ;
+	Sys->r_no_3 ++ ;
+	Sys->r_no_4 = 0 ;
 }
 
 /* start pressed: the roll fades out at once */
 static void staff_end( void )
 {
-	Sys->routine_1 = 3 ;
-	Sys->routine_2 = 0 ;
-	fade_set( 0xff000000, 30, 1 ) ;
+	Sys->r_no_4 = 3 ;
+	Sys->r_no_5 = 0 ;
+	screen_fade_set( 0xff000000, 30, SCREEN_FADE_OUT ) ;
 	sdStreamFadeOutN( 60 ) ;
 }
 
@@ -642,13 +642,13 @@ static void staff_model_set( void )
 		staff_model_sub4( 2, 0, 0, 0 ) ;
 	}
 	if( Sys->ending_type >= 3 ){
-		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		ew->work_func = staff_mv ;
-		ew->sub_no = 5 ;
-		if( ( w = Pull_work( ew, 3, 2 ) ) == 0 ) return ;
-		w->work_func = staff_mv ;
-		w->sub_no = 9 ;
-		w->master_w = ew ;
+		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		ew->jmp_addr = staff_mv ;
+		ew->id = 5 ;
+		if( ( w = Pull_work( ew, 3, 2 ) ) == NULL ) return ;
+		w->jmp_addr = staff_mv ;
+		w->id = 9 ;
+		w->master_add = ew ;
 	}
 }
 
@@ -673,7 +673,7 @@ static void thunder_set0( void )
 
 	r = Rnd() & 7 ;
 	for( i = 0 ; i < 6 ; i ++ ) staff_model_sub( 1, i, flash_place[r], flash_wait[i] ) ;
-	Sys->timer6 = 2 ;
+	Sys->cnt_6 = 2 ;
 }
 
 static void thunder_set1( void )
@@ -684,7 +684,7 @@ static void thunder_set1( void )
 
 	r = ( Rnd() & 1 ) * 2 ;
 	for( i = 0 ; i < 6 ; i ++ ) staff_model_sub( 1, i + 6, r + 1, flash_wait2[i] ) ;
-	Sys->timer6 = 2 ;
+	Sys->cnt_6 = 2 ;
 }
 
 /*==============================================================*/
@@ -694,12 +694,12 @@ static void staff_model_sub( Uint8 kind, Uint8 no, Uint8 sub, Sint16 wait )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 5, 0 ) ) == 0 ) return ;
-	ew->work_func = staff_mv ;
-	/* an effect's bytes: sub_no its routine (credit_ef_jmp), type its number in that kind, sub_type its place or colour */
-	ew->sub_no = kind ;
+	if( ( ew = Pull_work( NULL, 5, 0 ) ) == NULL ) return ;
+	ew->jmp_addr = staff_mv ;
+	/* an effect's bytes: id its routine (credit_ef_jmp), type its number in that kind, type0 its place or colour */
+	ew->id = kind ;
 	ew->type = no ;
-	ew->sub_type = sub ;
+	ew->type0 = sub ;
 	ew->timer1 = wait ;
 }
 
@@ -707,11 +707,11 @@ static void staff_model_sub2( Uint8 kind, Uint8 no, Uint8 sub, Sint16 wait )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = staff_mv ;
-	ew->sub_no = kind ;
+	if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+	ew->jmp_addr = staff_mv ;
+	ew->id = kind ;
 	ew->type = no ;
-	ew->sub_type = sub ;
+	ew->type0 = sub ;
 	ew->timer1 = wait ;
 }
 
@@ -722,24 +722,24 @@ static void staff_model_sub3( Uint8 kind, Sint8 no, Uint8 sub, Sint16 wait )
 	Sint32 i, n, c ;
 
 	for( i = 2 ; i >= 0 ; i -- ){
-		if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		ew->work_func = staff_mv ;
-		ew->sub_no = kind ;
+		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		ew->jmp_addr = staff_mv ;
+		ew->id = kind ;
 		ew->type = no ;
-		ew->sub_type = i ;
+		ew->type0 = i ;
 	}
-	c = pl_work[Sys->ending_side].team_pl_type[no] ;
+	c = player_work[Sys->end_pl_id].team_pl_type[no] ;
 #ifndef TARGET_DC
-	if( Sys->country ) c += 48 ;	/* the names outside Japan */
+	if( Sys->country_flag ) c += 48 ;	/* the names outside Japan */
 #endif
 	n = name_len[c] ;
 	for( i = 0 ; i < n ; i ++ ){
-		if( ( w = Pull_work( ew, 3, 2 ) ) == 0 ) return ;
-		w->work_func = staff_mv ;
-		w->sub_no = 10 ;
+		if( ( w = Pull_work( ew, 3, 2 ) ) == NULL ) return ;
+		w->jmp_addr = staff_mv ;
+		w->id = 10 ;
 		w->type = c ;
-		w->sub_type = i ;
-		w->master_w = ew ;
+		w->type0 = i ;
+		w->master_add = ew ;
 	}
 }
 
@@ -747,11 +747,11 @@ static void staff_model_sub4( Uint8 kind, Uint8 no, Uint8 sub, Sint16 wait )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 4, 0 ) ) == 0 ) return ;
-	ew->work_func = staff_mv ;
-	ew->sub_no = kind ;
+	if( ( ew = Pull_work( NULL, 4, 0 ) ) == NULL ) return ;
+	ew->jmp_addr = staff_mv ;
+	ew->id = kind ;
 	ew->type = no ;
-	ew->sub_type = sub ;
+	ew->type0 = sub ;
 	ew->timer1 = wait ;
 }
 
@@ -761,15 +761,15 @@ static void staff_name_set( Uint8 c, Float x, Uint8 col, Uint8 size )
 	PLAYER_WORK *ew ;
 	Uint8 u, v ;
 
-	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->work_func = staff_mv ;
-	ew->disp_flag = 1 ;
-	ew->sub_no = 6 ;
+	if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+	ew->jmp_addr = staff_mv ;
+	ew->in_screen = 1 ;
+	ew->id = 6 ;
 	ew->type = c ;
-	ew->sub_type = col ;
+	ew->type0 = col ;
 	ew->dir = size ;
 	ew->pos.x = x ;
-	ew->obj_flag |= OBJ_POS | OBJ_SCALE | OBJ_FADE | OBJ_UV_SCROLL ;
+	ew->draw_type |= OBJ_POS | OBJ_SCALE | OBJ_FADE | OBJ_UV_SCROLL ;
 	ew->obj_no = 33 ;
 	ew->obj = scene_head->obj[33] ;
 	u = c % 9 ;
@@ -786,16 +786,16 @@ static void staff_name_set( Uint8 c, Float x, Uint8 col, Uint8 size )
 }
 
 /****************************************************************/
-/*			The effects, by their kind (sub_no)					*/
+/*			The effects, by their kind (id)					*/
 /****************************************************************/
 static void staff_mv( PLAYER_WORK *ew )
 {
-	static void ( *credit_ef_jmp[11] )( PLAYER_WORK *ew ) = {
+	static void ( *staff_mv_jmp[11] )( PLAYER_WORK *ew ) = {
 		staff_mv00, staff_mv01, staff_mv02, staff_mv03, staff_mv04, eplogue_mv,
 		staff_mv06, staff_mv07, staff_mv08, staff_mv09, staff_mv0a,
 	} ;
 
-	credit_ef_jmp[ew->sub_no]( ew ) ;
+	staff_mv_jmp[ew->id]( ew ) ;
 }
 
 /* the ending's three pictures, lit by the flashes; they brighten for the closing scene */
@@ -806,20 +806,20 @@ static void staff_mv00( PLAYER_WORK *ew )
 
 	if( !ew->routine_0 ){
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->obj_no = back_obj[ew->type] ;
 		ew->obj = scene_head->obj[back_obj[ew->type]] ;
-		ew->obj_flag |= OBJ_POS | OBJ_FADE ;
+		ew->draw_type |= OBJ_POS | OBJ_FADE ;
 		ew->pos.z = back_z[ew->type] ;
 		ew->col.r = ew->col.g = ew->col.b = 0.5f ;
 	}
 	else if( ew->routine_0 == 1 ){
-		if( Sys->timer7 && Sys->ending_type >= 3 ){
+		if( Sys->cnt_7 && Sys->ending_type >= 3 ){
 			ew->routine_0 ++ ;
 			ew->timer0 = 250 ;
 			ew->spd.x = 0.5f / ew->timer0 ;
 		}
-		if( Sys->timer6 ) ew->col.r = ew->col.g = ew->col.b = 1.0f ;
+		if( Sys->cnt_6 ) ew->col.r = ew->col.g = ew->col.b = 1.0f ;
 		else ew->col.r = ew->col.g = ew->col.b = 0.5f ;
 	}
 	else if( ew->routine_0 == 2 ){
@@ -868,10 +868,10 @@ static void staff_mv01( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->obj_flag |= OBJ_POS | OBJ_SCALE ;
+		ew->draw_type |= OBJ_POS | OBJ_SCALE ;
 		ew->scale.z = 1.0f ;
 		ew->timer0 = 0 ;
-		ew->pos = flash_pos[ew->sub_type] ;
+		ew->pos = flash_pos[ew->type0] ;
 		ew->obj_no = flash_obj[ew->type] ;
 		ew->obj = scene_head->obj[flash_obj[ew->type]] ;
 		ew->pos.z += flash_z[ew->obj_no] ;
@@ -879,7 +879,7 @@ static void staff_mv01( PLAYER_WORK *ew )
 	case 1 :
 		if( -- ew->timer1 >= 0 ) break ;
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 	case 2 :
 		ew->scale.x = motion_float_liner( flash_s[flash_sx[ew->type]], ew->timer0, 4 ) / 16.0f ;
 		ew->scale.y = motion_float_liner( flash_s[flash_sy[ew->type]], ew->timer0, 4 ) / 16.0f ;
@@ -895,10 +895,10 @@ static void staff_mv02( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->spd.y = 0.054545455f ;
 		ew->col.a = 1.0f ;
-		ew->obj_flag |= OBJ_POS | OBJ_ROT_Y | OBJ_TRNSL ;
+		ew->draw_type |= OBJ_POS | OBJ_ROT_Y | OBJ_TRNSL ;
 		ew->obj_no = ew->type + 10 ;
 		ew->obj = scene_head->obj[ew->type + 10] ;
 		if( ew->type ){
@@ -907,19 +907,19 @@ static void staff_mv02( PLAYER_WORK *ew )
 			ew->pos.z = -3000.0f ;
 		}
 		else {
-			ew->obj_flag |= OBJ_FADE ;
+			ew->draw_type |= OBJ_FADE ;
 			ew->col.r = ew->col.g = ew->col.b = 0.6f ;
 		}
 		break ;
 	case 1 :
 		ew->rot.y += ew->spd.y ;
 		if( ew->rot.y >= 360.0f ) ew->rot.y = 0.0f ;
-		if( Sys->timer7 && Sys->ending_type >= 3 ){
+		if( Sys->cnt_7 && Sys->ending_type >= 3 ){
 			ew->routine_0 ++ ;
 			ew->timer0 = 240 ;
 			ew->spd.x = -1.0f / ew->timer0 ;
 		}
-		if( Sys->timer6 ) ew->col.r = ew->col.g = ew->col.b = 1.0f ;
+		if( Sys->cnt_6 ) ew->col.r = ew->col.g = ew->col.b = 1.0f ;
 		else ew->col.r = ew->col.g = ew->col.b = 0.6f ;
 		break ;
 	case 2 :
@@ -952,15 +952,15 @@ static void staff_mv04( PLAYER_WORK *ew )
 		if( -- ew->timer1 >= 0 ) break ;
 		ew->timer1 = 0 ;
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
-		ew->obj_flag |= OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_SCALE ;
+		ew->in_screen = 1 ;
+		ew->draw_type = ew->draw_type | OBJ_POS | OBJ_ROT_X | OBJ_ROT_Y | OBJ_SCALE ;
 		ew->dir = 0 ;
 		if( ew->type <= 6 || ew->type == 11 ){
-			ew->obj_flag |= OBJ_FADE ;
+			ew->draw_type = ew->draw_type | OBJ_FADE ;
 			ew->col.r = ew->col.g = ew->col.b = !ew->type ? 0.3f : 0.8f ;
 		}
 		if( ew->type >= 7 && ew->type <= 10 ){
-			ew->obj_flag |= OBJ_TRNSL ;
+			ew->draw_type |= OBJ_TRNSL ;
 			ew->col.a = 0.0f ;
 			ew->timer1 = 100 ;
 			ew->spd.x = 1.0f / ew->timer1 ;
@@ -982,17 +982,15 @@ static void staff_mv04( PLAYER_WORK *ew )
 				if( !key->flag ) ew->routine_0 = 0 ;
 				else if( key->flag < 0 ) Push_work( ew ) ;
 				else ew->routine_0 ++ ;
-				break ;
+				return ;
 			}
 		}
-		if( 0 ) ad = &anim_tbl[ew->type] ;	/* left out of the build */
 		ad = &anim_tbl[ew->type] ;
 		key = &anim_key[ad->key][ew->dir] ;
 		if( key->flag ){
 			ew->pos = anim_pos[key->pos] ;
 			ew->rot = anim_rot[key->rot] ;
 			ew->scale = anim_scale[key->scale] ;
-			if( 0 ) ew->scale = anim_scale[key->scale] ;	/* left out of the build */
 		}
 		else {
 			key = &anim_key[ad->key][ew->dir] ;
@@ -1027,7 +1025,7 @@ static VEC3 work_pos_calc( VEC3 *a, VEC3 *b, Sint32 n, Sint32 t )
 static void eplogue_mv( PLAYER_WORK *ew )
 {
 	static VEC3 team_mes_pos = { 200.0f, 390.0f, 2.0f } ;
-	PLAYER_WORK *pl = &pl_work[Sys->ending_side] ;
+	PLAYER_WORK *pl = &player_work[Sys->end_pl_id] ;
 #ifdef CVS2_REV2
 	Sint8 groove ;
 #endif
@@ -1035,17 +1033,17 @@ static void eplogue_mv( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->timer0 = 30 ;
-		ew->obj_flag |= OBJ_POS | OBJ_SCALE ;
+		ew->draw_type |= OBJ_POS | OBJ_SCALE ;
 		ew->pos.z = 58.0f ;
 		ew->cam_no = 1 ;
 		ew->scale.x = ew->scale.y = ew->scale.z = 1.0f ;
 #ifdef CVS2_REV2
 		/* an edited groove shows the groove whose gauge it has */
 		if( pl->groove == 6 || pl->groove == 7 ){
-			if( Sys->ed_gauge[Sys->ending_side][pl->groove - 6] == 6 ) groove = 0 ;
-			else groove = Sys->ed_gauge[Sys->ending_side][pl->groove - 6] ;
+			if( Sys->ed_gauge[Sys->end_pl_id][pl->groove - 6] == 6 ) groove = 0 ;
+			else groove = Sys->ed_gauge[Sys->end_pl_id][pl->groove - 6] ;
 		}
 		else groove = pl->groove ;
 		switch( groove ){
@@ -1129,7 +1127,7 @@ static void staff_mv06( PLAYER_WORK *ew )
 		ew->routine_0 ++ ;
 		ew->pos.z = 57.5f ;
 		ew->pos.y = -10.0f ;
-		ew->obj_flag |= OBJ_TRNSL ;
+		ew->draw_type |= OBJ_TRNSL ;
 		ew->col.a = 0.0f ;
 		ew->timer0 = 32 ;
 		ew->spd.x = 1.0f / ew->timer0 ;
@@ -1168,8 +1166,8 @@ static void staff_mv07( PLAYER_WORK *ew )
 {
 	if( !ew->routine_0 ){
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
-		ew->obj_flag |= OBJ_POS | OBJ_TRNSL ;
+		ew->in_screen = 1 ;
+		ew->draw_type |= OBJ_POS | OBJ_TRNSL ;
 		ew->pos.z = 57.5f ;
 		ew->col.a = 0.0f ;
 		ew->timer0 = 32 ;
@@ -1194,16 +1192,16 @@ static void staff_mv08( PLAYER_WORK *ew )
 	switch( ew->routine_0 ){
 	case 0 :
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
-		ew->obj_flag |= OBJ_POS ;
-		ew->obj_no = ew->type * 3 + 44 + ew->sub_type ;
-		ew->obj = scene_head->obj[ew->type * 3 + 44 + ew->sub_type] ;
+		ew->in_screen = 1 ;
+		ew->draw_type |= OBJ_POS ;
+		ew->obj_no = ew->type * 3 + 44 + ew->type0 ;
+		ew->obj = scene_head->obj[ew->type * 3 + 44 + ew->type0] ;
 		ew->timer0 = 30 ;
 		ew->spd.y = 1.0f / ew->timer0 ;
-		ew->obj_flag |= OBJ_POS | OBJ_TRNSL ;
+		ew->draw_type |= OBJ_POS | OBJ_TRNSL ;
 		ew->pos.x = -1.6823f ;
 		ew->pos.y = 1.1642f ;
-		ew->pos.z += member_z[ew->sub_type] ;
+		ew->pos.z += member_z[ew->type0] ;
 		ew->col.a = 0.0f ;
 		break ;
 	case 1 :
@@ -1243,14 +1241,14 @@ static void staff_mv08( PLAYER_WORK *ew )
 /* the frame's second model, kept on it */
 static void staff_mv09( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *mw = ew->master_w ;
+	PLAYER_WORK *mw = ew->master_add ;
 
 	if( !ew->routine_0 ){
 		ew->routine_0 ++ ;
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->obj_no = 39 ;
 		ew->obj = scene_head->obj[39] ;
-		ew->obj_flag |= OBJ_POS | OBJ_SCALE ;
+		ew->draw_type |= OBJ_POS | OBJ_SCALE ;
 	}
 	ew->pos = mw->pos ;
 	ew->scale = mw->scale ;
@@ -1411,22 +1409,22 @@ static Uint8 *name_tbl[96] = {
 /* a letter of a member's name, faded with its picture */
 static void staff_mv0a( PLAYER_WORK *ew )
 {
-	PLAYER_WORK *mw = ew->master_w ;
+	PLAYER_WORK *mw = ew->master_add ;
 	Float *x ;
 	Uint8 *name, c, u, v ;
 
 	if( !ew->routine_0 ){
-		ew->disp_flag = 1 ;
+		ew->in_screen = 1 ;
 		ew->routine_0 ++ ;
 		ew->obj_no = 33 ;
 		ew->obj = scene_head->obj[33] ;
-		ew->obj_flag |= OBJ_POS | OBJ_SCALE | OBJ_TRNSL | OBJ_UV_SCROLL ;
+		ew->draw_type |= OBJ_POS | OBJ_SCALE | OBJ_TRNSL | OBJ_UV_SCROLL ;
 		x = name_x[ew->type] ;
 		name = name_tbl[ew->type] ;
-		ew->pos.x = x[ew->sub_type] + 0.1472f ;
+		ew->pos.x = x[ew->type0] + 0.1472f ;
 		ew->pos.y = 0.5947f ;
 		ew->pos.z = 79.0f ;
-		c = name[ew->sub_type] ;
+		c = name[ew->type0] ;
 		u = c % 9 ;
 		ew->scroll_u = u * FONT_CELL ;
 		v = c / 9 ;

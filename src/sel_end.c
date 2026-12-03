@@ -8,13 +8,13 @@
 
 extern void sel_item00_set( void ) ;
 
-static void sel_end_side( PLAYER_WORK *w ) ;
-static void sel_end_0( PLAYER_WORK *w ) ;
-static void sel_end_1( PLAYER_WORK *w ) ;
-static void sel_end_2( PLAYER_WORK *w ) ;
-static void sel_end_3( PLAYER_WORK *w ) ;
-static void sel_end_4( PLAYER_WORK *w ) ;
-static void sel_end_init( PLAYER_WORK *w ) ;
+static void ratio_sel_sub( PLAYER_WORK *w ) ;
+static void ratio_sub_init( PLAYER_WORK *w ) ;
+static void ratio_sub_wait( PLAYER_WORK *w ) ;
+static void ratio_sub_sel( PLAYER_WORK *w ) ;
+static void ratio_sub_dec( PLAYER_WORK *w ) ;
+static void ratio_sub_end( PLAYER_WORK *w ) ;
+static void ratio_ratio_adjust( PLAYER_WORK *w ) ;
 
 /* each member's ratio, less one, by the team's members and the side's choice */
 Sint8 sel_ratio_tbl[3][3][3] = {
@@ -26,43 +26,43 @@ Sint8 sel_ratio_tbl[3][3][3] = {
 /****************************************************************/
 /*			The ratios chosen, the wait and the fade			*/
 /****************************************************************/
-void sel_end_move( void )
+void ratio_select( void )
 {
 	int i ;
 
-	switch( sel_w.routine_no[2] ){
+	switch( SelectWork.r_no[2] ){
 	case 0:
-		sel_w.routine_no[2] ++ ;
-		sel_w.wait_timer = 1200 ;
-		sel_end_init( &pl_work[0] ) ;
-		sel_end_init( &pl_work[1] ) ;
+		SelectWork.r_no[2] ++ ;
+		SelectWork.free_timer0 = 1200 ;
+		ratio_ratio_adjust( &player_work[0] ) ;
+		ratio_ratio_adjust( &player_work[1] ) ;
 		sel_item00_set() ;
 		dm02_00_set() ;
 		dm02_00_set2() ;
 		break ;
 	case 1:
-		if( sel_w.timer > 120 ){
-			sel_w.wait_timer -- ;
-			if( sel_w.wait_timer <= 0 ) sel_w.wait_timer = 0 ;
+		if( SelectWork.sel_timer > 120 ){
+			SelectWork.free_timer0 -- ;
+			if( SelectWork.free_timer0 <= 0 ) SelectWork.free_timer0 = 0 ;
 		}
-		for( i = 0 ; i < 2 ; i ++ ) sel_end_side( &pl_work[i] ) ;
-		if( sel_w.ratio_side == 3 ){
-			sel_w.routine_no[2] ++ ;
-			if( sel_w.timer < 120 ) sel_w.wait_timer = 160 - sel_w.timer ;
-			else sel_w.wait_timer = 40 ;
+		for( i = 0 ; i < 2 ; i ++ ) ratio_sel_sub( &player_work[i] ) ;
+		if( SelectWork.end_ratio == 3 ){
+			SelectWork.r_no[2] ++ ;
+			if( SelectWork.sel_timer < 120 ) SelectWork.free_timer0 = 160 - SelectWork.sel_timer ;
+			else SelectWork.free_timer0 = 40 ;
 		}
 		break ;
 	case 2:
-		sel_w.wait_timer -- ;
-		if( ( Sint16 )sel_w.wait_timer <= 0 ){
-			sel_w.routine_no[2] ++ ;
-			fade_set( 0, 40, 6 ) ;
+		SelectWork.free_timer0 -- ;
+		if( ( Sint16 )SelectWork.free_timer0 <= 0 ){
+			SelectWork.r_no[2] ++ ;
+			screen_fade_set( 0, 40, SCREEN_WIPE_OUT_A ) ;
 		}
 		break ;
 	case 3:
-		if( fade_cnt() == 0 ){
-			sel_w.wait_timer = 0 ;
-			sel_w.ratio_side = 48 ;
+		if( screen_fade_ck() == 0 ){
+			SelectWork.free_timer0 = 0 ;
+			SelectWork.end_ratio = 48 ;
 		}
 		break ;
 	}
@@ -71,82 +71,82 @@ void sel_end_move( void )
 /****************************************************************/
 /*			A side's step in the ratio's choice					*/
 /****************************************************************/
-static void sel_end_side( PLAYER_WORK *w )
+static void ratio_sel_sub( PLAYER_WORK *w )
 {
 	static void ( *sel_end_jmp[] )( PLAYER_WORK *w ) = {
-		sel_end_0, sel_end_1, sel_end_2, sel_end_3, sel_end_4,
+		ratio_sub_init, ratio_sub_wait, ratio_sub_sel, ratio_sub_dec, ratio_sub_end,
 	} ;
 
-	sel_end_jmp[sel_w.side_step[w->pl_index]]( w ) ;
+	sel_end_jmp[SelectWork.pl_r_no[w->pl_id]]( w ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			A side that chooses starts at its first choice; a	*/
 /*			side with no choice is done at once					*/
 /*--------------------------------------------------------------*/
-static void sel_end_0( PLAYER_WORK *w )
+static void ratio_sub_init( PLAYER_WORK *w )
 {
-	sel_w.side_step[w->pl_index] ++ ;
-	if( !sel_start_ck( w ) || !sel_ratio_ck( w ) ){
-		sel_w.side_step[w->pl_index] = 3 ;
+	SelectWork.pl_r_no[w->pl_id] ++ ;
+	if( !ratio_sel_pl_check( w ) || !ratio_sel_team_check( w ) ){
+		SelectWork.pl_r_no[w->pl_id] = 3 ;
 		dm02_00_set4( w ) ;
-	} else sel_w.ratio_sel[w->pl_index] = 0 ;
+	} else SelectWork.ratio_ratio[w->pl_id] = 0 ;
 }
 
 /*--------------------------------------------------------------*/
 /*			The wait till the select has run 120 frames			*/
 /*--------------------------------------------------------------*/
-static void sel_end_1( PLAYER_WORK *w )
+static void ratio_sub_wait( PLAYER_WORK *w )
 {
-	if( sel_w.timer > 120 ) sel_w.side_step[w->pl_index] ++ ;
+	if( SelectWork.sel_timer > 120 ) SelectWork.pl_r_no[w->pl_id] ++ ;
 }
 
 /*--------------------------------------------------------------*/
 /*			The choice moved left and right, and chosen; the	*/
 /*			time running out chooses it							*/
 /*--------------------------------------------------------------*/
-static void sel_end_2( PLAYER_WORK *w )
+static void ratio_sub_sel( PLAYER_WORK *w )
 {
-	if( sel_w.wait_timer <= 0 ){
-		sel_w.side_step[w->pl_index] ++ ;
+	if( SelectWork.free_timer0 <= 0 ){
+		SelectWork.pl_r_no[w->pl_id] ++ ;
 		dm02_00_set4( w ) ;
 		return ;
 	}
-	if( !sel_w.side_timer[w->pl_index] ){
-		if( w->side_sw->on & ( KEY_START | KEY_BUTTON ) ){
-			sel_w.side_step[w->pl_index] ++ ;
+	if( !SelectWork.free_timer1[w->pl_id] ){
+		if( w->sys_sw_buff->on & ( KEY_START | KEY_BUTTON ) ){
+			SelectWork.pl_r_no[w->pl_id] ++ ;
 			dm02_00_set4( w ) ;
-		} else if( ( w->side_sw->on | w->side_sw->rep ) & KEY_LEFT ){
-			sel_w.ratio_sel[w->pl_index] -- ;
-			sel_w.side_timer[w->pl_index] = 1 ;
-			CpSnd_sl_vo_Req( w->pl_index << 2, 8, 0 ) ;
-		} else if( ( w->side_sw->on | w->side_sw->rep ) & KEY_RIGHT ){
-			sel_w.ratio_sel[w->pl_index] ++ ;
-			sel_w.side_timer[w->pl_index] = 1 ;
-			CpSnd_sl_vo_Req( w->pl_index << 2, 8, 0 ) ;
+		} else if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_LEFT ){
+			SelectWork.ratio_ratio[w->pl_id] -- ;
+			SelectWork.free_timer1[w->pl_id] = 1 ;
+			CpSnd_sl_vo_Req( w->pl_id << 2, 8, 0 ) ;
+		} else if( ( w->sys_sw_buff->on | w->sys_sw_buff->repeat ) & KEY_RIGHT ){
+			SelectWork.ratio_ratio[w->pl_id] ++ ;
+			SelectWork.free_timer1[w->pl_id] = 1 ;
+			CpSnd_sl_vo_Req( w->pl_id << 2, 8, 0 ) ;
 		}
-		sel_w.ratio_sel[w->pl_index] = ( sel_w.ratio_sel[w->pl_index] + 3 ) % 3 ;
-	} else sel_w.side_timer[w->pl_index] -- ;
+		SelectWork.ratio_ratio[w->pl_id] = ( SelectWork.ratio_ratio[w->pl_id] + 3 ) % 3 ;
+	} else SelectWork.free_timer1[w->pl_id] -- ;
 }
 
 /*--------------------------------------------------------------*/
 /*			The side done, its members' ratios set from its		*/
 /*			choice												*/
 /*--------------------------------------------------------------*/
-static void sel_end_3( PLAYER_WORK *w )
+static void ratio_sub_dec( PLAYER_WORK *w )
 {
 	int i ;
 
-	sel_w.side_step[w->pl_index] ++ ;
-	sel_w.ratio_side |= 1 << w->pl_index ;
-	if( Sys->play_side & w->side_bit ) return ;
-	for( i = 0 ; i < 3 ; i ++ ) w->team_ratio[i] = sel_ratio_tbl[w->team_cnt - 1][sel_w.ratio_sel[w->pl_index]][i] ;
+	SelectWork.pl_r_no[w->pl_id] ++ ;
+	SelectWork.end_ratio |= 1 << w->pl_id ;
+	if( Sys->entry_flag & w->pl_flag ) return ;
+	for( i = 0 ; i < 3 ; i ++ ) w->team_ratio[i] = sel_ratio_tbl[w->team_cnt - 1][SelectWork.ratio_ratio[w->pl_id]][i] ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Done												*/
 /*--------------------------------------------------------------*/
-static void sel_end_4( PLAYER_WORK *w )
+static void ratio_sub_end( PLAYER_WORK *w )
 {
 }
 
@@ -154,48 +154,48 @@ static void sel_end_4( PLAYER_WORK *w )
 /*			A side's first choice, the one its members' ratios	*/
 /*			already give										*/
 /****************************************************************/
-static void sel_end_init( PLAYER_WORK *w )
+static void ratio_ratio_adjust( PLAYER_WORK *w )
 {
 	Sint8 ret ;
 
-	ret = sel_ratio_ck( w ) ;
-	if( !ret ) sel_w.ratio_sel[w->pl_index] = 0 ;
-	if( Sys->play_side & w->side_bit ) return ;
-	if( Sys->new_side & ( 1 << w->pl_index ) ) return ;
+	ret = ratio_sel_team_check( w ) ;
+	if( !ret ) SelectWork.ratio_ratio[w->pl_id] = 0 ;
+	if( Sys->entry_flag & w->pl_flag ) return ;
+	if( Sys->sanka_flag & ( 1 << w->pl_id ) ) return ;
 	switch( w->team_cnt ){
 	case 1:
-		sel_w.ratio_sel[w->pl_index] = 0 ;
+		SelectWork.ratio_ratio[w->pl_id] = 0 ;
 		break ;
 	case 2:
 		switch( w->team_ratio[0] ){
 		case 2:
-			sel_w.ratio_sel[w->pl_index] = 1 ;
+			SelectWork.ratio_ratio[w->pl_id] = 1 ;
 			break ;
 		case 0:
-			sel_w.ratio_sel[w->pl_index] = 2 ;
+			SelectWork.ratio_ratio[w->pl_id] = 2 ;
 			break ;
 		case 1:
 		default:
-			sel_w.ratio_sel[w->pl_index] = 0 ;
+			SelectWork.ratio_ratio[w->pl_id] = 0 ;
 			break ;
 		}
 		break ;
 	case 3:
 		switch( w->team_ratio[0] ){
 		case 0:
-			if( w->team_ratio[1] == 1 ) sel_w.ratio_sel[w->pl_index] = 1 ;
-			else sel_w.ratio_sel[w->pl_index] = 2 ;
+			if( w->team_ratio[1] == 1 ) SelectWork.ratio_ratio[w->pl_id] = 1 ;
+			else SelectWork.ratio_ratio[w->pl_id] = 2 ;
 			break ;
 		case 1:
 		default:
-			sel_w.ratio_sel[w->pl_index] = 0 ;
+			SelectWork.ratio_ratio[w->pl_id] = 0 ;
 			break ;
 		}
 		break ;
 	default:
 		w->team_cnt = 1 ;
 		w->team_pl_type[0] = PL_RYU ;
-		sel_w.ratio_sel[w->pl_index] = 0 ;
+		SelectWork.ratio_ratio[w->pl_id] = 0 ;
 		break ;
 	}
 }
@@ -203,16 +203,16 @@ static void sel_end_init( PLAYER_WORK *w )
 /****************************************************************/
 /*			Set if the side started the game					*/
 /****************************************************************/
-Sint8 sel_start_ck( PLAYER_WORK *w )
+Sint8 ratio_sel_pl_check( PLAYER_WORK *w )
 {
-	if( Sys->new_side & ( 1 << w->pl_index ) ) return 1 ;
+	if( Sys->sanka_flag & ( 1 << w->pl_id ) ) return 1 ;
 	return 0 ;
 }
 
 /****************************************************************/
 /*			Set if the side's team has a ratio to share			*/
 /****************************************************************/
-Sint8 sel_ratio_ck( PLAYER_WORK *w )
+Sint8 ratio_sel_team_check( PLAYER_WORK *w )
 {
 	if( w->team_cnt == 1 ) return 0 ;
 	return 1 ;

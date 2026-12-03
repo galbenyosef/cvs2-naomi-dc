@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Sint8	pp_flag ;	/* 3c4: set once both punches are pressed as the Shinkuu Nage holds */
 	Sint8	hold_result ;	/* 3c5: -1 once they are let go too soon, 1 once kept held long enough for its stronger end */
@@ -21,6 +21,6 @@ typedef struct {
 	Uint8	shadow_timer ;	/* 3d0: the frames to the Hard Edge's next shadow */
 	Uint8	shadow_cnt ;	/* 3d1: the Hard Edge's shadows still to fade */
 } PL29_LOCAL ;
-#define	PL29_LW( w )	( ( PL29_LOCAL * )&( w )->tlocal[0] )
+#define	PL29_LW( w )	( ( PL29_LOCAL * )&( w )->local_work[0] )
 
 #endif

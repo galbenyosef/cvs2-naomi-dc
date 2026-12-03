@@ -59,7 +59,7 @@ The players and the round are sent only while `/cvs2/active` is 1.
 ## How it reads the game
 
 Each game program (the arcade's, the US disc's and the Dreamcast's) is built with `port/game/fight.c`, which copies
-the fields above from its own `pl_work` and `sys_work`, compiled with that program's headers. The program hands it
+the fields above from its own `player_work` and `SystemWork`, compiled with that program's headers. The program hands it
 to the host in `HOST_PROGRAM`'s `fight`, and `port/sdl/osc.c` calls the running program's once a frame, after the
 game's frame, so an F9 switch is followed. On Linux and the MiSTer a thread of its own sends it, so the game never
 waits on the network; on the MiSTer that costs the game's thread 0.02 ms a frame (0.15 ms p99) in a fight. A bundle the

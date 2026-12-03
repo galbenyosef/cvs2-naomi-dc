@@ -13,7 +13,7 @@ int dc_team_member(int side, int after) {
     if (side < 0 || side > 1 || after < 0) {
         return -1;
     }
-    w = &pl_work[side];
+    w = &player_work[side];
     at = w->team_no + after;
     if (w->team_no < 0 || at >= w->team_cnt || at >= 4) {
         return -1;

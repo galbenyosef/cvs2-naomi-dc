@@ -1,5 +1,5 @@
 /* The computer's level of play: points, 0 to 255, that the human side earns as the fight goes on,
-   by the time, the vitality and the moves it makes, and the level they give (Sys->cpu_level). */
+   by the time, the vitality and the moves it makes, and the level they give (Sys->nando). */
 #include "player.h"
 
 /* the 32 starts the computer's script picks from, by chance */
@@ -56,23 +56,23 @@ static Sint8 pick_tbl[8][4][12] = {
 } ;
 
 static Sint16 lv_point ;	/* the points, 0 to 255: 8 to a level */
-static Sint16 lv_timer ;	/* the frames to the next points for the time */
+static Sint16 nando_timer ;	/* the frames to the next points for the time */
 static Uint8 lv_hold ;		/* the rounds the points are kept for, after a continue */
 
 #ifdef TARGET_DC
 static Sint8 training_nando_check( void ) ;
 #endif
 static void nando_set_sub( void ) ;
-static void level_fix( void ) ;
-static void level_get( void ) ;
+static void stage_vs_nando( void ) ;
+static void point_change( void ) ;
 static void clr_nando( void ) ;
 static void timer_nando( void ) ;
-static void point_init( void ) ;
-static void level_side_set( void ) ;
-static void side_level_set( PLAYER_WORK *w ) ;
-static void point_add( Sint16 n ) ;
-static void point_clamp( void ) ;
-static Sint8 point_off_ck( PLAYER_WORK *w ) ;
+static void nando_limit( void ) ;
+static void nando_em_set( void ) ;
+static void nando_em_set_sub( PLAYER_WORK *w ) ;
+static void nando_calc( Sint16 n ) ;
+static void nando_cut( void ) ;
+static Sint8 nando_check_ck( PLAYER_WORK *w ) ;
 static void em_level_set( void ) ;
 static void em_level_sub( PLAYER_WORK *w ) ;
 static void oni_country( void ) ;
@@ -82,9 +82,9 @@ static void oni_country( void ) ;
 /*==============================================================*/
 void nando_init( void )
 {
-	Sys->cpu_level = start_lv_tbl[Sys->cpu_difficulty] ;
-	lv_point = Sys->cpu_level << 3 ;
-	lv_timer = 1920 ;
+	Sys->nando = start_lv_tbl[Sys->nando1] ;
+	lv_point = Sys->nando << 3 ;
+	nando_timer = 1920 ;
 	lv_hold = 0 ;
 }
 
@@ -94,19 +94,19 @@ static Sint8 training_nando_check( void )
 {
 	PLAYER_WORK *w ;
 
-	if( Sys->home_mode == HOME_TRAINING ){
+	if( Sys->cs_mode_flag == HOME_TRAINING ){
 		if( Sys->vs_flag == 0 ) return 0 ;
 		else {
-			pl_work[0].cpu_level = 16 ;
-			pl_work[1].cpu_level = 16 ;
-			if( Sys->pause_side == 1 ) w = &pl_work[1] ;
-			else w = &pl_work[0] ;
-			return w->cpu_flag ;
+			player_work[0].pl_nando = 16 ;
+			player_work[1].pl_nando = 16 ;
+			if( Sys->cs_player_flag == 1 ) w = &player_work[1] ;
+			else w = &player_work[0] ;
+			return w->pl_enemy_flag ;
 		}
-	} else if( Sys->home_mode == HOME_VERSUS || Sys->home_mode == HOME_REPLAY ){
-		pl_work[0].cpu_level = 16 ;
-		pl_work[1].cpu_level = 16 ;
-		if( pl_work[0].cpu_flag || pl_work[1].cpu_flag ) return 1 ;
+	} else if( Sys->cs_mode_flag == HOME_VERSUS || Sys->cs_mode_flag == HOME_REPLAY ){
+		player_work[0].pl_nando = 16 ;
+		player_work[1].pl_nando = 16 ;
+		if( player_work[0].pl_enemy_flag || player_work[1].pl_enemy_flag ) return 1 ;
 	} else {
 		if( Sys->vs_flag == 0 ) return 1 ;
 	}
@@ -116,10 +116,10 @@ static Sint8 training_nando_check( void )
 
 static void nando_set_sub( void )
 {
-	point_init() ;
-	point_clamp() ;
-	level_get() ;
-	level_side_set() ;
+	nando_limit() ;
+	nando_cut() ;
+	point_change() ;
+	nando_em_set() ;
 }
 
 /* a round's start */
@@ -127,9 +127,9 @@ void stage_nando( void )
 {
 #ifdef TARGET_DC
 	if( training_nando_check() ) nando_set_sub() ;
-	else level_fix() ;
+	else stage_vs_nando() ;
 #else
-	if( Sys->vs_flag ) level_fix() ;
+	if( Sys->vs_flag ) stage_vs_nando() ;
 	else nando_set_sub() ;
 #endif
 }
@@ -137,23 +137,23 @@ void stage_nando( void )
 /* the time's points started again; the human side's level a middle one */
 void round_nando( void )
 {
-	lv_timer = 1920 ;
+	nando_timer = 1920 ;
 #ifdef TARGET_DC
 	if( Sys->vs_flag ){
 		if( training_nando_check() ) nando_set_sub() ;
-		else level_fix() ;
+		else stage_vs_nando() ;
 	}
 #else
-	if( Sys->vs_flag ) level_fix() ;
+	if( Sys->vs_flag ) stage_vs_nando() ;
 #endif
-	else if( pl_work[0].cpu_flag == 0 ) pl_work[0].cpu_level = 16 ;
-	else pl_work[1].cpu_level = 16 ;
+	else if( player_work[0].pl_enemy_flag == 0 ) player_work[0].pl_nando = 16 ;
+	else player_work[1].pl_nando = 16 ;
 }
 
-static void level_fix( void )
+static void stage_vs_nando( void )
 {
-	pl_work[0].cpu_level = 16 ;
-	pl_work[1].cpu_level = 16 ;
+	player_work[0].pl_nando = 16 ;
+	player_work[1].pl_nando = 16 ;
 }
 
 /* each frame of the fight */
@@ -166,33 +166,33 @@ void nando_move( void )
 #endif
 	em_level_set() ;
 	timer_nando() ;
-	point_clamp() ;
-	level_get() ;
-	level_side_set() ;
+	nando_cut() ;
+	point_change() ;
+	nando_em_set() ;
 }
 
-static void level_get( void )
+static void point_change( void )
 {
-	Sys->cpu_level = lv_point / 8 ;
+	Sys->nando = lv_point / 8 ;
 }
 
 static void clr_nando( void )
 {
-	lv_point -= cut_tbl[Sys->cpu_difficulty] ;
+	lv_point -= cut_tbl[Sys->nando1] ;
 	lv_point -= cut_rand_tbl[Rnd() & 31] ;
 }
 
 /* 8 points each 32 seconds */
 static void timer_nando( void )
 {
-	lv_timer -- ;
-	if( lv_timer <= 0 ){
-		lv_timer = 1920 ;
-		point_add( 8 ) ;
+	nando_timer -- ;
+	if( nando_timer <= 0 ){
+		nando_timer = 1920 ;
+		nando_calc( 8 ) ;
 	}
 }
 
-static void point_init( void )
+static void nando_limit( void )
 {
 	Sint8 n ;
 	Sint16 lv ;
@@ -201,42 +201,42 @@ static void point_init( void )
 		lv_hold -- ;
 	} else {
 #ifdef TARGET_DC
-		if( Sys->home_mode == HOME_SURVIVAL ){	/* survival: by the wins of ten */
-			n = Sys->stage_cnt % 10 ;
+		if( Sys->cs_mode_flag == HOME_SURVIVAL ){	/* survival: by the wins of ten */
+			n = Sys->stage % 10 ;
 			if( n <= 5 ){
-				lv = round_lv_tbl[Sys->cpu_difficulty][n] ;
+				lv = round_lv_tbl[Sys->nando1][n] ;
 				lv_point = lv << 3 ;
 			}
 		} else
 #endif
 		{
-			n = Sys->stage_cnt ;
+			n = Sys->stage ;
 			if( n > 5 ) n = 5 ;
-			lv = round_lv_tbl[Sys->cpu_difficulty][n] ;
+			lv = round_lv_tbl[Sys->nando1][n] ;
 			lv_point = lv << 3 ;
 		}
 	}
 }
 
-static void level_side_set( void )
+static void nando_em_set( void )
 {
-	side_level_set( &pl_work[0] ) ;
-	side_level_set( &pl_work[1] ) ;
+	nando_em_set_sub( &player_work[0] ) ;
+	nando_em_set_sub( &player_work[1] ) ;
 }
 
 /* the computer's side plays at the level */
-static void side_level_set( PLAYER_WORK *w )
+static void nando_em_set_sub( PLAYER_WORK *w )
 {
-	if( w->cpu_flag && w->be_flag ) w->cpu_level = Sys->cpu_level ;
+	if( w->pl_enemy_flag && w->be_flag ) w->pl_nando = Sys->nando ;
 }
 
-static void point_add( Sint16 n )
+static void nando_calc( Sint16 n )
 {
 	lv_point += n ;
-	point_clamp() ;
+	nando_cut() ;
 }
 
-static void point_clamp( void )
+static void nando_cut( void )
 {
 	if( lv_point < 0 ) lv_point = 0 ;
 	else if( lv_point >= 256 ) lv_point = 255 ;
@@ -247,14 +247,14 @@ static void point_clamp( void )
 /*==============================================================*/
 void cont_nando( PLAYER_WORK *w )
 {
-	if( !Sys->country ){
+	if( !Sys->country_flag ){
 		stage_nando() ;
 		lv_hold = 1 ;
 	}
 	if( Rnd() & 1 ) lv_point -= w->cont_cnt * 48 ;
 	else lv_point -= w->cont_cnt * 64 ;
-	point_add( cont_rand_tbl[Rnd() & 31] ) ;
-	point_clamp() ;
+	nando_calc( cont_rand_tbl[Rnd() & 31] ) ;
+	nando_cut() ;
 }
 
 /*==============================================================*/
@@ -264,59 +264,59 @@ void cont_nando( PLAYER_WORK *w )
 void round_end_nando( void )
 {
 	PLAYER_WORK *w ;
-	Sint16 n ;
+	Sint16 work ;
 
 #ifdef TARGET_DC
 	if( training_nando_check() ){
 #else
 	if( Sys->vs_flag == 0 ){
 #endif
-		n = 16 ;
-		if( Sys->round_time < 80 ){
-			n = 6 ;
-			if( Sys->round_time < 60 ){
-				n = 4 ;
-				if( Sys->round_time < 40 ){
-					n = 6 ;
-					if( Sys->round_time < 20 ) n = 10 ;
+		work = 16 ;
+		if( Sys->round_timer0 < 80 ){
+			work = 6 ;
+			if( Sys->round_timer0 < 60 ){
+				work = 4 ;
+				if( Sys->round_timer0 < 40 ){
+					work = 6 ;
+					if( Sys->round_timer0 < 20 ) work = 10 ;
 				}
 			}
 		}
-		point_add( n ) ;
-		if( !pl_work[Sys->winner].cpu_flag ){
-			w = &pl_work[( Sys->winner ^ 1 ) & 1] ;
-			n = 16 ;
-			if( w->vitality < 11200 ){
-				n = 10 ;
-				if( w->vitality < 8000 ){
-					n = 8 ;
-					if( w->vitality < 4800 ){
-						n = 0 ;
-						if( w->vitality < 1600 ) n = -8 ;
+		nando_calc( work ) ;
+		if( !player_work[Sys->win_player].pl_enemy_flag ){
+			w = &player_work[( Sys->win_player ^ 1 ) & 1] ;
+			work = 16 ;
+			if( w->damage_new < 11200 ){
+				work = 10 ;
+				if( w->damage_new < 8000 ){
+					work = 8 ;
+					if( w->damage_new < 4800 ){
+						work = 0 ;
+						if( w->damage_new < 1600 ) work = -8 ;
 					}
 				}
 			}
-			point_add( n ) ;
+			nando_calc( work ) ;
 		}
-		if( Sys->time_over ){
-			n = 2 ;
-			if( pl_work[Sys->winner].cpu_flag ) n = -8 ;
-			point_add( n ) ;
+		if( Sys->time_over_flag ){
+			work = 2 ;
+			if( player_work[Sys->win_player].pl_enemy_flag ) work = -8 ;
+			nando_calc( work ) ;
 		}
 		clr_nando() ;
-		point_clamp() ;
-		level_get() ;
+		nando_cut() ;
+		point_change() ;
 	}
 }
 
 /* no points for the computer's side */
-static Sint8 point_off_ck( PLAYER_WORK *w )
+static Sint8 nando_check_ck( PLAYER_WORK *w )
 {
 #ifdef TARGET_DC
 	if( training_nando_check() == 0 ) return 1 ;
 #endif
 	if( Sys->vs_flag ) return 1 ;
-	if( w->cpu_flag ) return 1 ;
+	if( w->pl_enemy_flag ) return 1 ;
 	return 0 ;
 }
 
@@ -325,38 +325,38 @@ static Sint8 point_off_ck( PLAYER_WORK *w )
 /*==============================================================*/
 void nage_nando( PLAYER_WORK *w )
 {
-	if( point_off_ck( w ) == 0 ) point_add( 1 ) ;
+	if( nando_check_ck( w ) == 0 ) nando_calc( 1 ) ;
 }
 
 void special_nando( PLAYER_WORK *w )
 {
-	if( point_off_ck( w ) == 0 ) point_add( 2 ) ;
+	if( nando_check_ck( w ) == 0 ) nando_calc( 2 ) ;
 }
 
 void super_nando( PLAYER_WORK *w )
 {
-	w->yoke_flag = 1 ;
-	if( point_off_ck( w ) == 0 ) point_add( w->atck_level + 3 ) ;
+	w->pl_guard_req = 1 ;
+	if( nando_check_ck( w ) == 0 ) nando_calc( w->atck_level + 3 ) ;
 }
 
 void atemi_nando( PLAYER_WORK *w )
 {
-	if( point_off_ck( w ) == 0 ) point_add( 4 ) ;
+	if( nando_check_ck( w ) == 0 ) nando_calc( 4 ) ;
 }
 
 /* a combo taken (never true: the attacker's routine_2 is tested for 7 and 5 at once) */
 void combo_nando( PLAYER_WORK *w )
 {
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *vs = w->vs_player ;
 
-	if( point_off_ck( w ) == 0 && w->combo_dm_cnt >= 2 && em->routine_0 == 1 && em->routine_1 == 0
-	 && em->routine_2 == 7 && em->routine_2 == 5 ) point_add( 2 ) ;
+	if( nando_check_ck( w ) == 0 && w->dm_dm_cnt >= 2 && vs->routine_0 == 1 && vs->routine_1 == 0
+	 && vs->routine_2 == 7 && vs->routine_2 == 5 ) nando_calc( 2 ) ;
 }
 
-/* an attack (never true: point_off_ck holds for the computer's side) */
+/* an attack (never true: nando_check_ck holds for the computer's side) */
 void touroku_nando( PLAYER_WORK *w )
 {
-	if( point_off_ck( w ) == 0 && w->cpu_flag ) point_add( 1 ) ;
+	if( nando_check_ck( w ) == 0 && w->pl_enemy_flag ) nando_calc( 1 ) ;
 }
 
 /*==============================================================*/
@@ -364,8 +364,8 @@ void touroku_nando( PLAYER_WORK *w )
 /*==============================================================*/
 static void em_level_set( void )
 {
-	em_level_sub( &pl_work[0] ) ;
-	em_level_sub( &pl_work[1] ) ;
+	em_level_sub( &player_work[0] ) ;
+	em_level_sub( &player_work[1] ) ;
 }
 
 static void em_level_sub( PLAYER_WORK *w )
@@ -373,27 +373,27 @@ static void em_level_sub( PLAYER_WORK *w )
 	Uint8 t ;
 	Uint8 v ;
 
-	if( Sys->play_mode == PLAY_DEMO ){
-		w->em_rank = 3 ;
+	if( Sys->game_status == PLAY_DEMO ){
+		w->em_level = 3 ;
 	} else {
 		t = 0 ;
-		if( Sys->round_time < 80 ){
+		if( Sys->round_timer0 < 80 ){
 			t = 1 ;
-			if( Sys->round_time < 60 ){
+			if( Sys->round_timer0 < 60 ){
 				t = 2 ;
-				if( Sys->round_time < 40 ) t = 3 ;
+				if( Sys->round_timer0 < 40 ) t = 3 ;
 			}
 		}
 		v = 0 ;
-		if( w->vitality < 11200 ){
+		if( w->damage_new < 11200 ){
 			v = 1 ;
-			if( w->vitality < 7200 ){
+			if( w->damage_new < 7200 ){
 				v = 2 ;
-				if( w->vitality < 3200 ) v = 3 ;
+				if( w->damage_new < 3200 ) v = 3 ;
 			}
 		}
-		if( t <= v ) w->em_rank = v ;
-		else w->em_rank = t ;
+		if( t <= v ) w->em_level = v ;
+		else w->em_level = t ;
 	}
 }
 
@@ -403,44 +403,44 @@ static void em_level_sub( PLAYER_WORK *w )
 /*==============================================================*/
 void oni_tbl_set( void )
 {
-	PICK_TBL tbl ;
-	Sint8 *p ;
+	PICK_TBL oni_tbl_work ;
+	Sint8 *ptr ;
 	Sint8 n ;
 	Sint8 i ;
 	Sint8 j ;
 	Sint8 k ;
 
-	if( Sys->country || Sys->play_mode == PLAY_DEMO ){
+	if( Sys->country_flag || Sys->game_status == PLAY_DEMO ){
 		oni_country() ;
 		goto end ;
 	}
-	n = Sys->stage_cnt ;
+	n = Sys->stage ;
 	if( n >= 5 ) n = 5 ;
 	n *= 2 ;
-	p = &pick_tbl[Sys->cpu_difficulty][Sys->round_no & 3][n] ;
+	ptr = &pick_tbl[Sys->nando1][Sys->round & 3][n] ;
 	i = 0 ;
 	while( i < 32 ){
-		tbl.no[i] = 64 ;
+		oni_tbl_work.no[i] = 64 ;
 		i ++ ;
 	}
 	j = 0 ;
-	k = *p ++ ;
+	k = *ptr ++ ;
 	if( k ){
-		for( k -- ; k >= 0 ; k --, j ++ ) tbl.no[j] = 0 ;
+		for( k -- ; k >= 0 ; k --, j ++ ) oni_tbl_work.no[j] = 0 ;
 	}
-	if( k = *p ){
-		for( k -- ; k >= 0 ; k -- ) tbl.no[j] = 32 ;
+	if( k = *ptr ){
+		for( k -- ; k >= 0 ; k -- ) oni_tbl_work.no[j] = 32 ;
 	}
-	if( pl_work[0].cpu_flag ) pl_work[0].em_pick_top = tbl.no[Rnd() & 31] ;
-	else pl_work[1].em_pick_top = tbl.no[Rnd() & 31] ;
+	if( player_work[0].pl_enemy_flag ) player_work[0].em_pick_top = oni_tbl_work.no[Rnd() & 31] ;
+	else player_work[1].em_pick_top = oni_tbl_work.no[Rnd() & 31] ;
 end :
 	;
 }
 
 static void oni_country( void )
 {
-	if( pl_work[0].cpu_flag ) pl_work[0].em_pick_top = 64 ;
-	else pl_work[1].em_pick_top = 64 ;
+	if( player_work[0].pl_enemy_flag ) player_work[0].em_pick_top = 64 ;
+	else player_work[1].em_pick_top = 64 ;
 }
 
 void cpu_level_none( void )

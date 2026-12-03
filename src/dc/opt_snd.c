@@ -1,5 +1,5 @@
 /* The options' sound page: the output, the music and the sounds on or off, and the music test with
-   each song's name; its works, run by opt_snd_obj_main. */
+   each song's name; its works, run by op_sound_move. */
 #include "dc.h"
 #include "scr.h"
 #include "player.h"
@@ -8,23 +8,23 @@
 
 extern char *strcpy( char *s1, const char *s2 ) ;
 extern unsigned long strlen( const char *s ) ;
-extern void sdStreamFadeOutN( Uint16 time ) ;
-extern void option_sound_set( void ) ;	/* the sound output set from option_w.stereo */
+extern void sdStreamFadeOutN( Uint16 timer ) ;
+extern void option_sound_set( void ) ;	/* the sound output set from CS_Option_Work.sound_type */
 
 void sound_option_move( void ) ;
-static void opt_snd_no_add( Sint8 add ) ;
+static void op_sound_add( Sint8 add ) ;
 static void op_sound_enable_sub( Sint8 add ) ;
-static void opt_snd_obj_main( PLAYER_WORK *w ) ;
+static void op_sound_move( PLAYER_WORK *w ) ;
 static void op_sound_000( PLAYER_WORK *w ) ;
 static void op_sound_001( PLAYER_WORK *w ) ;
 static void op_sound_002( PLAYER_WORK *w ) ;
 static void op_sound_003( PLAYER_WORK *w ) ;
-static void opt_snd_obj_4_col( PLAYER_WORK *w ) ;
+static void op_sound_004_sub( PLAYER_WORK *w ) ;
 static void op_sound_004( PLAYER_WORK *w ) ;
 static void op_sound_005( PLAYER_WORK *w ) ;
 static void op_sound_006( PLAYER_WORK *w ) ;
 static void op_sound_set00( void ) ;
-static void opt_snd_name_set( void ) ;
+static void sound_window_set( void ) ;
 
 /* the music test's songs: each one's name, in two lines or three */
 static char *bgm_str[72] = {
@@ -87,163 +87,163 @@ void sound_option_move( void )
 {
 	Uint16 sw ;
 
-	switch( Sys->routine_3 ){
+	switch( Sys->r_no_6 ){
 	case 0:
-		Sys->routine_3 ++ ;
+		Sys->r_no_6 ++ ;
 		cs_option_init_sub() ;
 		scene_file_set( SCENE_OPT_SND ) ;
 		scene_file_set( SCENE_COMMON ) ;
 		break ;
 	case 1:
 		if( LoadBusyCheck() ) return ;
-		Sys->routine_3 ++ ;
-		Sys->timer0 = 20 ;
-		Sys->timer3 = 0 ;
-		Sys->timer1 = 0 ;
+		Sys->r_no_6 ++ ;
+		Sys->cnt_0 = 20 ;
+		Sys->cnt_3 = 0 ;
+		Sys->cnt_1 = 0 ;
 		option_set_common() ;
 		op_sound_set00() ;
-		opt_snd_w[0] = option_w.stereo ^ 1 ;
-		opt_snd_w[1] = option_w.bgm_flag ^ 1 ;
-		opt_snd_w[2] = option_w.se_flag ^ 1 ;
-		fade_set( -1, Sys->timer0, 0 ) ;
+		opt_snd_w[0] = CS_Option_Work.sound_type ^ 1 ;
+		opt_snd_w[1] = CS_Option_Work.bgm_on ^ 1 ;
+		opt_snd_w[2] = CS_Option_Work.se_on ^ 1 ;
+		screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_IN ) ;
 		break ;
 	case 2:
-		Sys->timer0 -- ;
-		if( Sys->timer0 > 0 ) break ;
-		Sys->routine_3 ++ ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 > 0 ) break ;
+		Sys->r_no_6 ++ ;
 		break ;
 	case 3:
-		if( menu_decide() ){
-			if( Sys->timer2 == 5 ){
-				if( !opt_snd_w[2] ) sys_se_req2( 0x92, 8 ) ;
-				Sys->routine_3 = 7 ;
+		if( shot_ok_ck_no_snd() ){
+			if( Sys->cnt_2 == 5 ){
+				if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x92, 8 ) ;
+				Sys->r_no_6 = 7 ;
 				break ;
 			}
-			switch( Sys->timer2 ){
+			switch( Sys->cnt_2 ){
 			case 3:
-				if( option_w.bgm_flag ){
-					if( !opt_snd_w[2] ) sys_se_req2( 0x92, 8 ) ;
-					Sys->routine_3 = 4 ;
-					opt_snd_name_set() ;
-					Sys->timer0 = 30 ;
+				if( CS_Option_Work.bgm_on ){
+					if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x92, 8 ) ;
+					Sys->r_no_6 = 4 ;
+					sound_window_set() ;
+					Sys->cnt_0 = 30 ;
 					sdStreamFadeOutN( 30 ) ;
-				} else if( !opt_snd_w[2] ) sys_se_req2( 0x94, 8 ) ;
+				} else if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x94, 8 ) ;
 				break ;
 			case 4:
-				if( !opt_snd_w[2] ) sys_se_req2( 0x92, 8 ) ;
-				option_w.bgm_flag = option_w.se_flag = 1 ;
+				if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x92, 8 ) ;
+				CS_Option_Work.bgm_on = CS_Option_Work.se_on = 1 ;
 				break ;
 			}
 		}
-		if( !Sys->timer0 ){
-			if( menu_cancel() ){
-				Sys->timer0 = 8 ;
-				if( Sys->timer2 != 5 ){
-					if( !opt_snd_w[2] ) sys_se_req2( 0x93, 8 ) ;
-					Sys->timer2 = 5 ;
+		if( !Sys->cnt_0 ){
+			if( shot_ng_ck_no_snd() ){
+				Sys->cnt_0 = 8 ;
+				if( Sys->cnt_2 != 5 ){
+					if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x93, 8 ) ;
+					Sys->cnt_2 = 5 ;
 					break ;
 				}
 			}
-			sw = menu_sw() ;
+			sw = op_swdata() ;
 			if( sw & ( KEY_UP | KEY_DOWN ) ){
-				Sys->timer0 = 8 ;
-				if( !opt_snd_w[2] ) sys_se_req2( 0x90, 8 ) ;
-				if( sw & KEY_UP ) Sys->timer2 -- ;
-				if( sw & KEY_DOWN ) Sys->timer2 ++ ;
-				Sys->timer2 = ( Sys->timer2 + 6 ) % 6 ;
+				Sys->cnt_0 = 8 ;
+				if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x90, 8 ) ;
+				if( sw & KEY_UP ) Sys->cnt_2 -- ;
+				if( sw & KEY_DOWN ) Sys->cnt_2 ++ ;
+				Sys->cnt_2 = ( Sys->cnt_2 + 6 ) % 6 ;
 			} else if( sw & ( KEY_LEFT | KEY_RIGHT ) ){
-				switch( Sys->timer2 ){
+				switch( Sys->cnt_2 ){
 				case 0:
-					if( !opt_snd_w[2] ) sys_se_req2( 0x91, 8 ) ;
+					if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x91, 8 ) ;
 					if( sw & KEY_LEFT ) opt_snd_w[0] -- ;
 					if( sw & KEY_RIGHT ) opt_snd_w[0] ++ ;
 					opt_snd_w[0] &= 1 ;
 					break ;
 				case 1:
-					if( !opt_snd_w[2] ) sys_se_req2( 0x91, 8 ) ;
-					if( sw & KEY_LEFT ) option_w.bgm_flag -- ;
-					if( sw & KEY_RIGHT ) option_w.bgm_flag ++ ;
-					option_w.bgm_flag &= 1 ;
+					if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x91, 8 ) ;
+					if( sw & KEY_LEFT ) CS_Option_Work.bgm_on -- ;
+					if( sw & KEY_RIGHT ) CS_Option_Work.bgm_on ++ ;
+					CS_Option_Work.bgm_on &= 1 ;
 					break ;
 				case 2:
-					if( !opt_snd_w[2] ) sys_se_req2( 0x91, 8 ) ;
-					if( sw & KEY_LEFT ) option_w.se_flag -- ;
-					if( sw & KEY_RIGHT ) option_w.se_flag ++ ;
-					option_w.se_flag &= 1 ;
+					if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x91, 8 ) ;
+					if( sw & KEY_LEFT ) CS_Option_Work.se_on -- ;
+					if( sw & KEY_RIGHT ) CS_Option_Work.se_on ++ ;
+					CS_Option_Work.se_on &= 1 ;
 					break ;
 				}
 			}
-		} else Sys->timer0 -- ;
+		} else Sys->cnt_0 -- ;
 		break ;
 	case 4:
-		Sys->timer0 -- ;
-		if( Sys->timer0 > 0 ) break ;
-		Sys->routine_3 = 5 ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 > 0 ) break ;
+		Sys->r_no_6 = 5 ;
 		opt_snd_play = 0 ;
-		Sys->timer0 = 30 ;
+		Sys->cnt_0 = 30 ;
 	case 5:
-		if( Sys->timer0 > 0 ){
-			Sys->timer0 -- ;
+		if( Sys->cnt_0 > 0 ){
+			Sys->cnt_0 -- ;
 			break ;
 		}
-		if( menu_cancel() ){
-			if( !opt_snd_w[2] ) sys_se_req2( 0x93, 8 ) ;
-			Sys->routine_3 = 6 ;
-			Sys->timer0 = 30 ;
+		if( shot_ng_ck_no_snd() ){
+			if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x93, 8 ) ;
+			Sys->r_no_6 = 6 ;
+			Sys->cnt_0 = 30 ;
 			if( !opt_snd_w[1] ){
 				bgm_load( BGM_MENU ) ;
 				s3l_fade_in_set( 30 ) ;
 			} else sdStreamStopN() ;
 			break ;
 		}
-		if( menu_decide() ){
+		if( shot_ok_ck_no_snd() ){
 			if( !opt_snd_play ){
 				opt_snd_play = 1 ;
-				song_req( bgm_no[Sys->timer1] ) ;
+				song_req( bgm_no[Sys->cnt_1] ) ;
 				return ;
 			}
 		} else {
-			sw = menu_sw() ;
+			sw = op_swdata() ;
 			if( !( sw & ( KEY_LEFT | KEY_RIGHT ) ) ) break ;
-			if( !opt_snd_w[2] ) sys_se_req2( 0x90, 8 ) ;
+			if( !opt_snd_w[2] ) CpSnd_cm_sd_Req2( 0x90, 8 ) ;
 			if( sw & KEY_LEFT ) op_sound_enable_sub( -1 ) ;
 			if( sw & KEY_RIGHT ) op_sound_enable_sub( 1 ) ;
 			if( opt_snd_play == 0 ) break ;
 		}
 		opt_snd_play = 0 ;
 		sdStreamStopN() ;
-		Sys->timer0 = 30 ;
+		Sys->cnt_0 = 30 ;
 		break ;
 	case 6:
-		Sys->timer0 -- ;
-		if( Sys->timer0 <= 0 ) Sys->routine_3 = 3 ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 <= 0 ) Sys->r_no_6 = 3 ;
 		break ;
 	case 7:
-		Sys->routine_3 ++ ;
-		Sys->timer0 = 21 ;
-		if( option_w.bgm_flag != ( opt_snd_w[1] ^ 1 ) ){
-			if( option_w.bgm_flag ) bgm_load( BGM_MENU ) ;
+		Sys->r_no_6 ++ ;
+		Sys->cnt_0 = 21 ;
+		if( CS_Option_Work.bgm_on != ( opt_snd_w[1] ^ 1 ) ){
+			if( CS_Option_Work.bgm_on ) bgm_load( BGM_MENU ) ;
 			else sdStreamStopN() ;
 		}
-		if( option_w.stereo != ( opt_snd_w[0] ^ 1 ) ){
-			option_w.stereo = opt_snd_w[0] ^ 1 ;
+		if( CS_Option_Work.sound_type != ( opt_snd_w[0] ^ 1 ) ){
+			CS_Option_Work.sound_type = opt_snd_w[0] ^ 1 ;
 			option_sound_set() ;
 		}
-		fade_set( -1, 20, 1 ) ;
+		screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 		break ;
 	case 8:
-		Sys->timer0 -- ;
-		if( Sys->timer0 > 0 ) break ;
-		opt_return() ;
+		Sys->cnt_0 -- ;
+		if( Sys->cnt_0 > 0 ) break ;
+		option_menu_return() ;
 		break ;
 	}
 }
 
 /* the music test's song stepped by add */
-static void opt_snd_no_add( Sint8 add )
+static void op_sound_add( Sint8 add )
 {
-	Sys->timer1 += add ;
-	Sys->timer1 = ( Sys->timer1 + 35 ) % 35 ;
+	Sys->cnt_1 += add ;
+	Sys->cnt_1 = ( Sys->cnt_1 + 35 ) % 35 ;
 }
 
 /* the same, past the songs not yet opened */
@@ -256,8 +256,8 @@ static void op_sound_enable_sub( Sint8 add )
 	default:
 		while( 1 ){
 			n = 0 ;
-			opt_snd_no_add( add ) ;
-			for( i = 0 ; i < 6 ; i ++ ) if( bgm_ng[i] != bgm_no[Sys->timer1] ) n ++ ;
+			op_sound_add( add ) ;
+			for( i = 0 ; i < 6 ; i ++ ) if( bgm_ng[i] != bgm_no[Sys->cnt_1] ) n ++ ;
 			if( n == 6 ) break ;
 		}
 		break ;
@@ -265,15 +265,15 @@ static void op_sound_enable_sub( Sint8 add )
 		if( sec ){
 			while( 1 ){
 				n = 0 ;
-				opt_snd_no_add( add ) ;
-				for( i = 1 ; i < 3 ; i ++ ) if( bgm_ng[i] != bgm_no[Sys->timer1] ) n ++ ;
+				op_sound_add( add ) ;
+				for( i = 1 ; i < 3 ; i ++ ) if( bgm_ng[i] != bgm_no[Sys->cnt_1] ) n ++ ;
 				if( n == 2 ) break ;
 			}
 		} else {
 			while( 1 ){
 				n = 0 ;
-				opt_snd_no_add( add ) ;
-				for( i = 1 ; i < 6 ; i ++ ) if( bgm_ng[i] != bgm_no[Sys->timer1] ) n ++ ;
+				op_sound_add( add ) ;
+				for( i = 1 ; i < 6 ; i ++ ) if( bgm_ng[i] != bgm_no[Sys->cnt_1] ) n ++ ;
 				if( n == 5 ) break ;
 			}
 		}
@@ -282,26 +282,26 @@ static void op_sound_enable_sub( Sint8 add )
 		if( sec ){
 			while( 1 ){
 				n = 0 ;
-				opt_snd_no_add( add ) ;
-				for( i = 0 ; i < 1 ; i ++ ) if( bgm_ng2[i] != bgm_no[Sys->timer1] ) n ++ ;
+				op_sound_add( add ) ;
+				for( i = 0 ; i < 1 ; i ++ ) if( bgm_ng2[i] != bgm_no[Sys->cnt_1] ) n ++ ;
 				if( n == 1 ) break ;
 			}
 		} else {
 			while( 1 ){
 				n = 0 ;
-				opt_snd_no_add( add ) ;
-				for( i = 0 ; i < 4 ; i ++ ) if( bgm_ng2[i] != bgm_no[Sys->timer1] ) n ++ ;
+				op_sound_add( add ) ;
+				for( i = 0 ; i < 4 ; i ++ ) if( bgm_ng2[i] != bgm_no[Sys->cnt_1] ) n ++ ;
 				if( n == 4 ) break ;
 			}
 		}
 		break ;
 	case 3:
-		if( sec ) opt_snd_no_add( add ) ;
+		if( sec ) op_sound_add( add ) ;
 		else {
 			while( 1 ){
 				n = 0 ;
-				opt_snd_no_add( add ) ;
-				for( i = 3 ; i < 6 ; i ++ ) if( bgm_ng[i] != bgm_no[Sys->timer1] ) n ++ ;
+				op_sound_add( add ) ;
+				for( i = 3 ; i < 6 ; i ++ ) if( bgm_ng[i] != bgm_no[Sys->cnt_1] ) n ++ ;
 				if( n == 3 ) break ;
 			}
 		}
@@ -309,7 +309,7 @@ static void op_sound_enable_sub( Sint8 add )
 	}
 }
 
-static void opt_snd_obj_main( PLAYER_WORK *w )
+static void op_sound_move( PLAYER_WORK *w )
 {
 	static void ( *opt_snd_obj_jmp[] )( PLAYER_WORK *w ) = {
 		op_sound_000, op_sound_001, op_sound_002, op_sound_003, op_sound_004, op_sound_005,
@@ -325,9 +325,9 @@ static void op_sound_000( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1:
-		opt_obj_end_ck( w ) ;
+		op_dead_check( w ) ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -343,22 +343,22 @@ static void op_sound_001( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = Sys->timer2 ;
-		w->pos.y = pos_y[Sys->timer2] ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = Sys->cnt_2 ;
+		w->pos.y = pos_y[Sys->cnt_2] ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( MENU_WK( w )->no == Sys->timer2 ) break ;
+		if( op_dead_check( w ) ) break ;
+		if( MENU_WK( w )->no == Sys->cnt_2 ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->no = Sys->timer2 ;
+		MENU_WK( w )->no = Sys->cnt_2 ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		w->pos.y = pos_y[Sys->timer2] ;
+		w->pos.y = pos_y[Sys->cnt_2] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -374,8 +374,8 @@ static void op_sound_002( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		w->obj_flag |= OBJ_ROT_X | OBJ_ROT_Y ;
+		w->in_screen = 1 ;
+		w->draw_type |= OBJ_ROT_X | OBJ_ROT_Y ;
 		w->rot.x = 360.0f ;
 		w->rot.y = 360.0f ;
 		w->timer0 = 10 ;
@@ -391,7 +391,7 @@ static void op_sound_002( PLAYER_WORK *w )
 		w->spd.y = ( w->spd.y - w->pos.y ) / w->timer0 ;
 		w->spd.z = ( w->spd.z - w->pos.z ) / w->timer0 ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 <= 0 ){
 			w->routine_0 ++ ;
@@ -408,12 +408,12 @@ static void op_sound_002( PLAYER_WORK *w )
 		}
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer1 += 4 ;
 		if( w->timer1 > 360 ) w->timer1 = 0 ;
 		w->rot.x = w->timer1 * 2 ;
 		w->rot.y = w->timer1 ;
-		w->pos.y = pos_y[Sys->timer2] ;
+		w->pos.y = pos_y[Sys->cnt_2] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -427,24 +427,24 @@ static void op_sound_003( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
-		MENU_WK( w )->no = Sys->timer2 ;
-		if( MENU_WK( w )->item == Sys->timer2 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		w->in_screen = 1 ;
+		MENU_WK( w )->no = Sys->cnt_2 ;
+		if( MENU_WK( w )->item == Sys->cnt_2 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( MENU_WK( w )->no == Sys->timer2 ) break ;
+		if( op_dead_check( w ) ) break ;
+		if( MENU_WK( w )->no == Sys->cnt_2 ) break ;
 		w->routine_0 ++ ;
 		w->timer0 = 6 ;
-		MENU_WK( w )->no = Sys->timer2 ;
+		MENU_WK( w )->no = Sys->cnt_2 ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
-		if( MENU_WK( w )->item == Sys->timer2 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		if( MENU_WK( w )->item == Sys->cnt_2 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -453,7 +453,7 @@ static void op_sound_003( PLAYER_WORK *w )
 }
 
 /* a setting's choice: lit when it is the setting's, and pulsing under the cursor */
-static void opt_snd_obj_4_col( PLAYER_WORK *w )
+static void op_sound_004_sub( PLAYER_WORK *w )
 {
 	Sint8 val ;
 
@@ -462,17 +462,17 @@ static void opt_snd_obj_4_col( PLAYER_WORK *w )
 		val = opt_snd_w[0] ;
 		break ;
 	case 1:
-		val = option_w.bgm_flag ^ 1 ;
+		val = CS_Option_Work.bgm_on ^ 1 ;
 		break ;
 	case 2:
-		val = option_w.se_flag ^ 1 ;
+		val = CS_Option_Work.se_on ^ 1 ;
 		break ;
 	}
-	if( MENU_WK( w )->item == Sys->timer2 ){
-		if( MENU_WK( w )->no == val ) obj_col_blink( w ) ;
-		else w->col = menu_col_tbl[7] ;
-	} else if( MENU_WK( w )->no == val ) w->col = menu_col_tbl[8] ;
-	else w->col = menu_col_tbl[5] ;
+	if( MENU_WK( w )->item == Sys->cnt_2 ){
+		if( MENU_WK( w )->no == val ) op_item_flash_sub( w ) ;
+		else w->col = op_argb_tbl[7] ;
+	} else if( MENU_WK( w )->no == val ) w->col = op_argb_tbl[8] ;
+	else w->col = op_argb_tbl[5] ;
 }
 
 /* a setting's choice */
@@ -481,27 +481,27 @@ static void op_sound_004( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 		if( MENU_WK( w )->item == 2 ) w->pos.y = -160.0f ;
-		MENU_WK( w )->sub = Sys->timer2 ;
+		MENU_WK( w )->sub = Sys->cnt_2 ;
 		w->routine_1 = 0 ;
 	case 1:
-		if( opt_obj_end_ck( w ) ) break ;
-		if( MENU_WK( w )->sub != ( Uint8 )Sys->timer2 ){
+		if( op_dead_check( w ) ) break ;
+		if( MENU_WK( w )->sub != ( Uint8 )Sys->cnt_2 ){
 			w->routine_0 ++ ;
 			w->timer0 = 6 ;
-			MENU_WK( w )->sub = Sys->timer2 ;
+			MENU_WK( w )->sub = Sys->cnt_2 ;
 			break ;
 		}
-		opt_snd_obj_4_col( w ) ;
+		op_sound_004_sub( w ) ;
 		break ;
 	case 2:
-		if( opt_obj_end_ck( w ) ) break ;
+		if( op_dead_check( w ) ) break ;
 		w->timer0 -- ;
 		if( w->timer0 > 0 ) break ;
 		w->routine_0 = 1 ;
 		w->routine_1 = 0 ;
-		opt_snd_obj_4_col( w ) ;
+		op_sound_004_sub( w ) ;
 		break ;
 	case 99:
 		Push_work( w ) ;
@@ -522,20 +522,20 @@ static void op_sound_006( PLAYER_WORK *w )
 	switch( w->routine_0 ){
 	case 0:
 		w->routine_0 ++ ;
-		w->disp_flag = 1 ;
+		w->in_screen = 1 ;
 	case 1:
-		if( Sys->routine_3 != 5 && Sys->routine_3 != 4 ){
+		if( Sys->r_no_6 != 5 && Sys->r_no_6 != 4 ){
 			w->routine_0 = 99 ;
-			w->disp_flag = 0 ;
+			w->in_screen = 0 ;
 			break ;
 		}
 		font_col_set( FONT_WHITE ) ;
-		name = bgm_name[Sys->timer1] ;
+		name = bgm_name[Sys->cnt_1] ;
 		strcpy( str, name[0] ) ;
 		font_print( 0x1ce - ( int )strlen( str ) / 2 * 10, 310.0f, 11.91f, str ) ;
 		strcpy( str, name[1] ) ;
 		font_print( 0x1ce - ( int )strlen( str ) / 2 * 10, 338.0f, 11.91f, str ) ;
-		if( Sys->timer1 == 23 || Sys->timer1 == 24 ){
+		if( Sys->cnt_1 == 23 || Sys->cnt_1 == 24 ){
 			strcpy( str, name[2] ) ;
 			font_print( 0x1ce - ( int )strlen( str ) / 2 * 10, 366.0f, 11.91f, str ) ;
 		}
@@ -565,55 +565,55 @@ static void op_sound_set00( void )
 	int j ;
 
 	for( i = 0 ; i < sizeof( snd_tbl ) / sizeof( snd_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_snd_obj_main ;
-		w->obj_flag = OBJ_POS ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = op_sound_move ;
+		w->draw_type = OBJ_POS ;
+		w->in_screen = 0 ;
 		w->rate_x = snd_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->type = snd_tbl[i].kind ;
-		w->pos = menu_vec_tbl[0] ;
-		w->rot = menu_vec_tbl[1] ;
-		w->col = menu_col_tbl[snd_tbl[i].col] ;
-		if( w->col.r != 1.0f || w->col.g != 1.0f || w->col.b != 1.0f ) w->obj_flag |= OBJ_FADE ;
-		if( w->col.a != 1.0f ) w->obj_flag |= OBJ_TRNSL ;
+		w->pos = op_p3_tbl[0] ;
+		w->rot = op_p3_tbl[1] ;
+		w->col = op_argb_tbl[snd_tbl[i].col] ;
+		if( w->col.r != 1.0f || w->col.g != 1.0f || w->col.b != 1.0f ) w->draw_type |= OBJ_FADE ;
+		if( w->col.a != 1.0f ) w->draw_type |= OBJ_TRNSL ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 		MENU_WK( w )->item = 0 ;
 	}
 	for( j = 0 ; j < 6 ; j ++ ){
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_snd_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = op_sound_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = j + 5 ;
 		MENU_WK( w )->item = j ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->type = 3 ;
-		w->pos = menu_vec_tbl[0] ;
-		w->rot = menu_vec_tbl[1] ;
-		if( MENU_WK( w )->item == 0 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		w->pos = op_p3_tbl[0] ;
+		w->rot = op_p3_tbl[1] ;
+		if( MENU_WK( w )->item == 0 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 	}
 	for( i = 0 ; i < sizeof( snd_val_tbl ) / sizeof( snd_val_tbl[0] ) ; i ++ ){
-		if( ( w = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-		w->work_func = opt_snd_obj_main ;
-		w->obj_flag = OBJ_POS | OBJ_FADE ;
-		w->disp_flag = 0 ;
+		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
+		w->jmp_addr = op_sound_move ;
+		w->draw_type = OBJ_POS | OBJ_FADE ;
+		w->in_screen = 0 ;
 		w->rate_x = snd_val_tbl[i].model ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->no = snd_val_tbl[i].val ;
 		MENU_WK( w )->item = snd_val_tbl[i].no ;
 		MENU_WK( w )->type = 4 ;
-		w->pos = menu_vec_tbl[0] ;
-		w->rot = menu_vec_tbl[1] ;
-		if( MENU_WK( w )->item == 0 ) w->col = menu_col_tbl[7] ;
-		else w->col = menu_col_tbl[5] ;
+		w->pos = op_p3_tbl[0] ;
+		w->rot = op_p3_tbl[1] ;
+		if( MENU_WK( w )->item == 0 ) w->col = op_argb_tbl[7] ;
+		else w->col = op_argb_tbl[5] ;
 		w->timer0 = 0 ;
 		w->timer1 = 0 ;
 	}
@@ -621,18 +621,18 @@ static void op_sound_set00( void )
 }
 
 /* the work that shows the music test's song */
-static void opt_snd_name_set( void )
+static void sound_window_set( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = Pull_work( 0, 3, 1 ) ) == 0 ) return ;
-	w->work_func = opt_snd_obj_main ;
-	w->obj_flag = OBJ_POS ;
-	w->disp_flag = 0 ;
+	if( ( w = Pull_work( NULL, 3, 1 ) ) == NULL ) return ;
+	w->jmp_addr = op_sound_move ;
+	w->draw_type = OBJ_POS ;
+	w->in_screen = 0 ;
 	w->rate_x = 31 ;
 	w->obj_no = w->rate_x ;
 	w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 	MENU_WK( w )->type = 6 ;
-	w->pos = menu_vec_tbl[0] ;
-	w->rot = menu_vec_tbl[1] ;
+	w->pos = op_p3_tbl[0] ;
+	w->rot = op_p3_tbl[1] ;
 }

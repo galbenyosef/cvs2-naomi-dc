@@ -2,7 +2,7 @@
 0C0200CC pad_read test_sys
 0C0200D0 jamma_read test_sys
 0C0203B8 jamma_key_get test_sys
-0C020438 key_repeat
+0C020438 CS_key_repeat
 0C02048E peri_ck test_sys
 0C020578 VBlankInIrq
 0C0205B6 system_init
@@ -976,13 +976,13 @@
 0C06E71C pad_peri
 0C06E724 matrix_stack
 0C06F764 common_tex_work
-0C0BEE5C task_wait
+0C0BEE5C SystemSleep
 0C0BEE60 vsync_count
 0C0BEE68 vsync_flag
 0C0BEE6C rom_dma_flag
-0C0BEE70 sw_work
+0C0BEE70 Psw
 0C0BEF10 Sys
-0C0BEF14 sys_work
+0C0BEF14 SystemWork
 0C0F2258 set_change test_mode
 0C0F225C set_work test_mode
 0C0F2270 test_sw test_mode

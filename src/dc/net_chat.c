@@ -11,16 +11,16 @@ extern int isdigit( int c ) ;
 
 extern KEYBOARD net_kbd ;
 extern char net_my_id[8] ;	/* the player's own name */
-extern Sint16 net_help_no ;	/* the help shown: the chat is scrolled by hand */
+extern Sint16 CHAT_LOG_VIEW ;	/* the help shown: the chat is scrolled by hand */
 extern Sint8 net_menu3_state ;
 
 /* nothing */
-void net_chat_nop( void )
+void nfExit( void )
 {
 }
 
 /* a line added: the oldest dropped when the ring is full */
-void net_chat_add( void )
+void line_up( void )
 {
 	Sint32 old ;
 
@@ -30,12 +30,12 @@ void net_chat_add( void )
 		old = net_chat_p->old_no ;
 		net_chat_p->old_no ++ ;
 		if( net_chat_p->old_no >= 50 ) net_chat_p->old_no -= 50 ;
-		if( net_help_no && old == net_chat_p->disp_no ) net_chat_p->disp_no = net_chat_p->old_no ;
+		if( CHAT_LOG_VIEW && old == net_chat_p->disp_no ) net_chat_p->disp_no = net_chat_p->old_no ;
 	}
 }
 
 /* scrolled up: 1 a line, 5 a page (page up), 0 not; held, it repeats */
-Sint16 net_chat_up( void )
+Sint16 chat_lever_up_ck( void )
 {
 	static Uint8 up_rep = 0 ;
 
@@ -71,7 +71,7 @@ Sint16 net_chat_up( void )
 }
 
 /* and down (page down) */
-Sint16 net_chat_down( void )
+Sint16 chat_lever_down_ck( void )
 {
 	static Uint8 down_rep = 0 ;
 
@@ -107,7 +107,7 @@ Sint16 net_chat_down( void )
 }
 
 /* a line said: one too long is broken over two */
-void net_chat_say( char *name, char *title, char *text, Uint8 col0, Uint8 col1, Uint8 col2, Uint8 col3 )
+void chat_msg_add( char *name, char *title, char *text, Uint8 col0, Uint8 col1, Uint8 col2, Uint8 col3 )
 {
 	char buf[44] ;
 	int len ;
@@ -117,7 +117,7 @@ void net_chat_say( char *name, char *title, char *text, Uint8 col0, Uint8 col1, 
 
 	strcpy( net_chat_p->name[net_chat_p->new_no], name ) ;
 	strcpy( net_chat_p->handle[net_chat_p->new_no], title ) ;
-	net_chat_p->unk_cf0[net_chat_p->new_no] = col0 ;
+	net_chat_p->col0[net_chat_p->new_no] = col0 ;
 	net_chat_p->name_col[net_chat_p->new_no] = col1 ;
 	net_chat_p->handle_col[net_chat_p->new_no] = col2 ;
 	net_chat_p->text_col[net_chat_p->new_no] = col3 ;
@@ -147,11 +147,11 @@ loop :
 end :
 		buf[i] = 0 ;
 		strcpy( net_chat_p->text[net_chat_p->new_no], buf ) ;
-		net_chat_add() ;
+		line_up() ;
 		net_chat_p->handle[net_chat_p->new_no][0] = 0 ;
 	}
 	strcpy( net_chat_p->text[net_chat_p->new_no], text ) ;
-	net_chat_add() ;
+	line_up() ;
 }
 
 /* the chat cleared */
@@ -161,7 +161,7 @@ void chat_msg_clean( void )
 }
 
 /* a line's colour: for its name (kind 0), its handle (1) or its text (2) */
-void net_chat_col( int i, Uint8 kind )
+void Set_ChatMessageColor( int i, Uint8 kind )
 {
 	static char sys_name[] = "CAPCOM" ;
 	static Uint8 col_tbl[8] = { 0x1f, 0x02, 0x18, 0x04, 0x15, 0x19, 0x03, 0x00 } ;
@@ -190,7 +190,7 @@ void net_chat_col( int i, Uint8 kind )
 	case 2 :
 		if( !( kind = net_chat_p->text_col[i] ) || !isdigit( kind ) ){
 			if( !sys ){
-				if( !net_help_no ) font_col_set( FONT_WHITE ) ;
+				if( !CHAT_LOG_VIEW ) font_col_set( FONT_WHITE ) ;
 				else font_col_set( FONT_CYAN ) ;
 			}
 			else font_col_set( 28 ) ;
@@ -201,7 +201,7 @@ void net_chat_col( int i, Uint8 kind )
 }
 
 /* the chat drawn, from the first line shown, scrolled by hand while the help is shown */
-void net_chat_disp( void )
+void chat_msg_disp( void )
 {
 	char buf[128] ;
 	Float kana_w ;
@@ -220,7 +220,7 @@ void net_chat_disp( void )
 	kana_w = 17.8f ;
 	line_h = 18.2f ;
 	z = 858.0f ;
-	if( !net_cont_sent ){
+	if( !Play_Junle ){
 		lines = 10 ;
 		y0 = 103.0f ;
 	}
@@ -228,9 +228,9 @@ void net_chat_disp( void )
 		y0 = 91.0f ;
 		lines = 13 ;
 	}
-	if( net_help_no ){
+	if( CHAT_LOG_VIEW ){
 		if( !net_menu3_state ){
-			if( ( n = net_chat_up() ) ){
+			if( ( n = chat_lever_up_ck() ) ){
 				for( i = 0 ; i < n ; i ++ ){
 					if( net_chat_p->old_no != net_chat_p->disp_no ){
 						no = net_chat_p->disp_no - 1 ;
@@ -243,7 +243,7 @@ void net_chat_disp( void )
 				}
 			}
 			else {
-				if( ( n = net_chat_down() ) ){
+				if( ( n = chat_lever_down_ck() ) ){
 					for( i = 0 ; i < n ; i ++ ){
 						no = net_chat_p->new_no - net_chat_p->disp_no ;
 						if( no < 0 ) no += 50 ;
@@ -271,11 +271,11 @@ void net_chat_disp( void )
 	for( l = +0 ; l < lines ; l ++ ){
 		x = 40.0f ;
 		if( net_chat_p->handle[no][0] && net_chat_p->name[no][0] ){
-			net_chat_col( no, 0 ) ;
+			Set_ChatMessageColor( no, 0 ) ;
 			font_str_zen( net_chat_p->name[no], buf ) ;
 			font_print( x, l * line_h + y0, z, buf ) ;
 			x = 40.0f + 6 * 17.8f ;	/* past six full-width characters */
-			net_chat_col( no, 1 ) ;
+			Set_ChatMessageColor( no, 1 ) ;
 			font_print( x, l * line_h + y0, z, net_chat_p->handle[no] ) ;
 			len = strlen( net_chat_p->handle[no] ) ;
 			x += len / 2.0f * kana_w ;
@@ -284,7 +284,7 @@ void net_chat_disp( void )
 		font_print( x, l * line_h + y0, z, " " ) ;
 		x += 8.9f ;
 		net_chat_p->text[no][40] = 0 ;
-		net_chat_col( no, 2 ) ;
+		Set_ChatMessageColor( no, 2 ) ;
 		font_print( x, l * line_h + y0, z, net_chat_p->text[no] ) ;
 		no ++ ;
 		if( no >= 50 ) no = 0 ;

@@ -181,15 +181,50 @@ static void load(const char* path) {
 
 static OP* kept[64];
 static int nkept;
+int hunt_poked;
+
+typedef struct {
+    uint32_t addr, val;
+    int size;
+} HUNT_POKE;
+
+static HUNT_POKE* hunt_pokes;     /* this frame's writes */
+static int hunt_npokes;
+static int pokes_most;
+
+/* the writes by frame, written again when a frame is run again */
+static struct {
+    unsigned frame;
+    int n, most;
+    HUNT_POKE* p;
+} pokes[128];
+
+static void hunt_poke(const HUNT_POKE* p) {
+    if (p->size == 1) {
+        *(volatile uint8_t*)(uintptr_t)p->addr = (uint8_t)p->val;
+    } else if (p->size == 2) {
+        *(volatile uint16_t*)(uintptr_t)p->addr = (uint16_t)p->val;
+    } else {
+        *(volatile uint32_t*)(uintptr_t)p->addr = p->val;
+    }
+}
 
 static void poke(const OP* o) {
-    if (o->size == 1) {
-        *(volatile uint8_t*)(uintptr_t)o->addr = (uint8_t)o->val;
-    } else if (o->size == 2) {
-        *(volatile uint16_t*)(uintptr_t)o->addr = (uint16_t)o->val;
-    } else {
-        *(volatile uint32_t*)(uintptr_t)o->addr = o->val;
+    HUNT_POKE p;
+    p.addr = o->addr;
+    p.val = o->val;
+    p.size = o->size;
+    hunt_poked = 1;
+    hunt_poke(&p);
+    if (hunt_npokes == pokes_most) {
+        HUNT_POKE* more = realloc(hunt_pokes, (size_t)(pokes_most + 1024) * sizeof *more);
+        if (more == NULL) {
+            return;
+        }
+        hunt_pokes = more;
+        pokes_most += 1024;
     }
+    hunt_pokes[hunt_npokes++] = p;
 }
 
 static uint32_t peek(uint32_t a, int size) {
@@ -223,7 +258,7 @@ int hunt_init(int no_log) {
         s = s ? s + 1 : NULL;
     }
     quiet = no_log || (getenv("CVS2_HUNT_LOG") != NULL && strcmp(getenv("CVS2_HUNT_LOG"), "0") == 0);
-    timer_addr = sym("sys_work") + 0x18;    /* vblank_cnt, till a timer op names another */
+    timer_addr = sym("SystemWork") + 0x18;    /* system_timer, till a timer op names another */
     if (getenv("CVS2_HUNT_TRACE") != NULL) {
         trace = fopen(getenv("CVS2_HUNT_TRACE"), "wb");
     }
@@ -235,6 +270,7 @@ int hunt_frame(HOST_INPUT* in, unsigned frame) {
     uint32_t timer = peek(timer_addr, 4);
     int i;
     in->coin = 0;
+    hunt_npokes = 0;
     if (timer == last_timer) {
         /* the game did not move: keep what is held */
         in->player[0] = late[0], in->player[1] = late[1];
@@ -324,9 +360,45 @@ int hunt_frame(HOST_INPUT* in, unsigned frame) {
     in->coin = late_coin;
     late[0] = held[0], late[1] = held[1];
     late_coin = coin_now;
+    last_timer = peek(timer_addr, 4);   /* as the script's writes left it: a netplay side may ask again before the
+                                           next frame */
     if (pc >= nops && trace != NULL) {     /* the script done: the trace whole, however the host then stops */
         fclose(trace);
         trace = NULL;
     }
     return pc >= nops;
+}
+
+/* the writes before the frame, to be written again each time it is run (a frame waited for may be given some at
+   each try) */
+void hunt_keep(unsigned f) {
+    int k = (int)(f % 128), n;
+    if (pokes[k].frame != f) {
+        pokes[k].frame = f;
+        pokes[k].n = 0;
+    }
+    n = pokes[k].n + hunt_npokes;
+    if (n > pokes[k].most) {
+        HUNT_POKE* more = realloc(pokes[k].p, (size_t)n * sizeof *more);
+        if (more == NULL) {
+            host_log("hunt: no memory for the script's writes");
+            return;
+        }
+        pokes[k].p = more;
+        pokes[k].most = n;
+    }
+    if (hunt_npokes > 0) {
+        memcpy(pokes[k].p + pokes[k].n, hunt_pokes, (size_t)hunt_npokes * sizeof *hunt_pokes);
+    }
+    pokes[k].n = n;
+    hunt_npokes = 0;
+}
+
+void hunt_again(unsigned f) {
+    int k;
+    if (pokes[f % 128].frame == f) {
+        for (k = 0; k < pokes[f % 128].n; k++) {
+            hunt_poke(&pokes[f % 128].p[k]);
+        }
+    }
 }

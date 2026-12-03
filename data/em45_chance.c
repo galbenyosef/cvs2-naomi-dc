@@ -1,6 +1,6 @@
 /* Shin Gouki (a boss) (fighter 45): the computer's play, its chances (kakuritu_sub): for each
    level of play, 32 bits, of which one is taken at random. A part of EM2D_DAT.BIN on the Dreamcast;
-   PL_ADRS's cpu_chance_adrs points here. */
+   PL_ADRS's bin_emr points here. */
 #include "player.h"
 
 extern const Sint32 em45_chance[];

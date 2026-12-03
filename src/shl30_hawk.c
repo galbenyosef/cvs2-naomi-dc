@@ -10,9 +10,9 @@ static void hawk_move( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void hawk_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv00_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void hawk_00_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv01_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_01_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv01_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void hawk_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv02_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void hawk_02_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
@@ -20,69 +20,69 @@ static void hawk_03( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void hawk_03_0( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void hawk_03_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv03_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_04( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv04( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv04_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv04_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_04_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv04_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_05( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv05( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv05_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv05_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_05_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv05_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_06( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_06_0( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_06_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv06( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv06_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv06_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv06_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_07( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv07( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv07_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv07_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_07_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv07_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_07_3( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_08( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv07_03( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv08( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv08_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv08_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_08_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv08_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_08_3( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_09( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv08_03( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv09( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv09_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv09_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv09_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_10( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv0a( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv0a_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv0a_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_10_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv0a_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv0a_03( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_11( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv0b( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv0b_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_11_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_12( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv0b_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv0c( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv0c_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv0c_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_12_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv0c_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_12_3( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_die( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_free( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_11_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_01_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_03_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_04_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_01_ck2( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_05_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_06_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_07_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_12_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_08_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_09_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static int hawk_10_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv0c_03( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_die( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_ers( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_ere_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_amube_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_etwo_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_tukamaru_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_eye_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_iru_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_siri_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_win_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_win2_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_lose_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_app_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static int pet1e_foot_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void pet1e_char_set( PLAYER_WORK *ew, Sint8 no ) ;
-static void hawk_char_set2( PLAYER_WORK *ew, Sint8 no ) ;
-static void hawk_act_set( PLAYER_WORK *ew, Sint8 no ) ;
+static void pet1e_char_set2( PLAYER_WORK *ew, Sint8 no ) ;
+static void action_set( PLAYER_WORK *ew, Sint8 no ) ;
 static int basho_ck( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 no ) ;
-static int hawk_near_ck( PLAYER_WORK *ew, Sint16 x, Sint16 y ) ;
-static int hawk_win_ck( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_side_set( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 front ) ;
+static int basho_ck2( PLAYER_WORK *ew, Sint16 x, Sint16 y ) ;
+static int basho_ck3( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void prio_sub( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 front ) ;
 static void pet1e_pos_set( PLAYER_WORK *ew, PLAYER_WORK *w, XYZ *pos, int no ) ;
-static int hawk_shot_hit_ck( PLAYER_WORK *ew ) ;
-static int hawk_shot_ck( PLAYER_WORK *ew ) ;
+static int pet1e_hit_stop_ck( PLAYER_WORK *ew ) ;
+static int pet1e_hit_ck( PLAYER_WORK *ew ) ;
 
 /* the places about her it flies to, by the step that asks: x and y from her feet */
 static Sint16 hawk_pos_tbl[10] = { 8, 58, -4, 31, 0, 144, 8, 68, 3, 60 } ;
@@ -90,21 +90,21 @@ static Sint16 hawk_pos_tbl[10] = { 8, 58, -4, 31, 0, 144, 8, 68, 3, 60 } ;
 /****************************************************************/
 /*			Mamahaha set up to follow her						*/
 /****************************************************************/
-void shl30_hawk_set( PLAYER_WORK *w )
+void pet1e_set( PLAYER_WORK *w )
 {
 	PLAYER_WORK *ew ;
 
-	if( ( ew = Pull_work( 0, 0, 0 ) ) ){
-		ew->work_func = shl30_hawk_main ;
-		ew->master_w = w ;
+	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
+		ew->jmp_addr = shl30_hawk_main ;
+		ew->master_add = w ;
 		w->ef_w = ew ;
 		ew->pl_type = w->pl_type ;
 		ew->be_flag = -1 ;
-		ew->char_side = w->pl_index ;
-		ew->spr_x1_flag = 0 ;
-		ew->prio = w->prio ;
-		ew->sub_prio = w->sub_prio + 1 ;
-		ew->obj_flag = w->obj_flag ;
+		ew->pl_no = w->pl_id ;
+		ew->square_flag = 0 ;
+		ew->obj_prio = w->obj_prio ;
+		ew->prio_level = w->prio_level + 1 ;
+		ew->draw_type = w->draw_type ;
 		ew->col = w->col ;
 		ew->scale = w->scale ;
 	}
@@ -119,16 +119,16 @@ static void shl30_hawk_main( PLAYER_WORK *ew )
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
 		hawk_init,
 		hawk_move,
-		hawk_die,
-		hawk_free
+		pet1e_die,
+		pet1e_ers
 	} ;
-	PLAYER_WORK *w = ew->master_w ;
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *w = ew->master_add ;
+	PLAYER_WORK *em = w->vs_player ;
 
-	ew->obj_flag = w->obj_flag ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
 	ew->scale = w->scale ;
-	if( em->sa_stop_flag == 0 ) tbl[ew->routine_0]( ew, w ) ;
+	if( em->pl_special_req == 0 ) tbl[ew->routine_0]( ew, w ) ;
 }
 
 /*==============================================================*/
@@ -138,20 +138,20 @@ static void shl30_hawk_main( PLAYER_WORK *ew )
 static void hawk_init( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_0 ++ ;
-	ew->pl_adrs = w->pl_adrs ;
+	ew->table_bin = w->table_bin ;
 	ew->dir = 0 ;
-	hawk_char_set2( ew, 3 ) ;
+	pet1e_char_set2( ew, 3 ) ;
 	ew->col.r = ew->col.g = ew->col.b = 1.0f ;
-	ew->col_flag = 1 ;
-	ew->col_no = w->col_no ;
-	ew->rl_flag = w->rl_flag ;
+	ew->color_flag = 1 ;
+	ew->obj_color = w->obj_color ;
+	ew->chr_dir = w->chr_dir ;
 	ew->xyz = w->xyz ;
 	ew->xyz.y.w.h += ( Sint16 )( 128.0f * ew->scale.y ) ;
-	ew->disp_flag = 1 ;
-	ew->size_top = ew->size_bottom = 16 ;
-	ew->size_right = ew->size_left = 32 ;
-	ew->trnsl_src = 4 ;
-	ew->trnsl_dst = 5 ;
+	ew->in_screen = 1 ;
+	ew->range_u = ew->range_d = 16 ;
+	ew->range_l = ew->range_r = 32 ;
+	ew->src_mode = 4 ;
+	ew->dst_mode = 5 ;
 	PL1E_LW( w )->idle_timer = 0 ;
 	hawk_move( ew, w ) ;
 }
@@ -164,31 +164,31 @@ static void hawk_move( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
 		hawk_00,
-		hawk_01,
+		pet1e_mv01,
 		hawk_02,
 		hawk_03,
-		hawk_04,
-		hawk_05,
-		hawk_06,
-		hawk_07,
-		hawk_08,
-		hawk_09,
-		hawk_10,
-		hawk_11,
-		hawk_12
+		pet1e_mv04,
+		pet1e_mv05,
+		pet1e_mv06,
+		pet1e_mv07,
+		pet1e_mv08,
+		pet1e_mv09,
+		pet1e_mv0a,
+		pet1e_mv0b,
+		pet1e_mv0c
 	} ;
 
 	if( ew->pl_type != w->pl_type ){
-		ew->disp_flag = 0 ;
-		hawk_free( ew, w ) ;
+		ew->in_screen = 0 ;
+		pet1e_ers( ew, w ) ;
 		return ;
 	}
-	if( ew->routine_1 != 6 && pl_sa_freeze_ck() == 1 ) return ;
-	ew->disp_flag = w->disp_flag ;
-	if( w->elem_disp == 5 ) ew->disp_flag = 0 ;
-	ew->obj_flag = w->obj_flag ;
+	if( ew->routine_1 != 6 && special_req_ck() == 1 ) return ;
+	ew->in_screen = w->in_screen ;
+	if( w->elem_disp == 5 ) ew->in_screen = 0 ;
+	ew->draw_type = w->draw_type ;
 	ew->col = w->col ;
-	ew->prio = w->prio ;
+	ew->obj_prio = w->obj_prio ;
 	tbl[ew->routine_1]( ew, w ) ;
 }
 
@@ -210,9 +210,9 @@ static void mv00_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ew->routine_2 ++ ;
 	PL1E_LW( w )->hawk_flag = 1 ;
 	PL1E_LW( w )->hawk_act_no = 0 ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	pet1e_char_set( ew, 3 ) ;
-	hawk_side_set( ew, w, 1 ) ;
+	prio_sub( ew, w, 1 ) ;
 	hawk_00_1( ew, w ) ;
 }
 
@@ -221,28 +221,28 @@ static void hawk_00_1( PLAYER_WORK *ew, PLAYER_WORK *w )
 	XYZ pos ;
 	int dx ;
 
-	ew->rl_flag = w->rl_flag ;
-	if( w->routine_1 == 4 && w->win_no == 3 ) ew->rl_flag = w->rl_flag ^ 1 ;
+	ew->chr_dir = w->chr_dir ;
+	if( w->routine_1 == 4 && w->win_pause_no == 3 ) ew->chr_dir = w->chr_dir ^ 1 ;
 	ef_char_move( ew ) ;
-	if( hawk_09_ck( ew, w ) ) return ;
-	if( hawk_07_ck( ew, w ) ) return ;
-	if( hawk_12_ck( ew, w ) ) return ;
-	if( hawk_08_ck( ew, w ) ) return ;
-	if( hawk_11_ck( ew, w ) ) return ;
-	if( hawk_01_ck( ew, w ) ) return ;
-	if( hawk_03_ck( ew, w ) ) return ;
-	if( hawk_04_ck( ew, w ) ) return ;
-	if( hawk_05_ck( ew, w ) ) return ;
-	if( hawk_06_ck( ew, w ) ) return ;
-	if( hawk_10_ck( ew, w ) ) return ;
+	if( pet1e_app_ck( ew, w ) ) return ;
+	if( pet1e_win_ck( ew, w ) ) return ;
+	if( pet1e_win2_ck( ew, w ) ) return ;
+	if( pet1e_lose_ck( ew, w ) ) return ;
+	if( pet1e_ere_ck( ew, w ) ) return ;
+	if( pet1e_amube_ck( ew, w ) ) return ;
+	if( pet1e_etwo_ck( ew, w ) ) return ;
+	if( pet1e_tukamaru_ck( ew, w ) ) return ;
+	if( pet1e_iru_ck( ew, w ) ) return ;
+	if( pet1e_siri_ck( ew, w ) ) return ;
+	if( pet1e_foot_ck( ew, w ) ) return ;
 	if( basho_ck( ew, w, 4 ) == 0 ){
 		pet1e_pos_set( ew, w, &pos, 4 ) ;
-		ew->dir = pl30_dir_get( &ew->xyz, &pos ) ;
+		ew->dir = pl1e_get_dir( &ew->xyz, &pos ) ;
 		pl1e_rate_sub( ew, 120 ) ;
 	}
 	dx = ew->xyz.x.w.h - w->xyz.x.w.h ;
 	if( dx > ( Sint16 )( ew->scale.x * 96.0f ) || dx < ( Sint16 )-( ew->scale.x * 96.0f ) ){
-		hawk_act_set( ew, 2 ) ;
+		action_set( ew, 2 ) ;
 		PL1E_LW( w )->hawk_flag = 0 ;
 	}
 }
@@ -250,11 +250,11 @@ static void hawk_00_1( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 /*			1: flown at the opponent							*/
 /*==============================================================*/
-static void hawk_01( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
 		mv01_00,
-		hawk_01_1
+		mv01_01
 	} ;
 
 	tbl[ew->routine_2]( ew, w ) ;
@@ -270,26 +270,26 @@ static void mv01_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 	PLAYER_WORK *sw ;
 
 	ew->routine_2 ++ ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	pet1e_char_set( ew, 11 ) ;
 	sw = pshl1e_set( ew, 0, 0 ) ;
 	ew->ef_w = sw ;
-	pl_sound_set( w, 41 ) ;
+	CpSnd_pl_vo_Req( w, 41 ) ;
 	pl_rate_clr( ew ) ;
 	ew->rate_x = spd_tbl[ew->pl_color * 2] ;
 	ew->rate_y = spd_tbl[ew->pl_color * 2 + 1] ;
-	if( ew->rl_flag ) ew->rate_x = -ew->rate_x ;
-	hawk_01_1( ew, w ) ;
+	if( ew->chr_dir ) ew->rate_x = -ew->rate_x ;
+	mv01_01( ew, w ) ;
 }
 
-static void hawk_01_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv01_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
-	if( hawk_shot_hit_ck( ew ) ) return ;
+	if( pet1e_hit_stop_ck( ew ) ) return ;
 	ef_char_move( ew ) ;
 	pl_rate_add( ew ) ;
-	if( w->ground_y >= ew->xyz.y.w.h ){
-		ew->xyz.y.w.h = w->ground_y ;
-		hawk_act_set( ew, 2 ) ;
+	if( w->land_pos >= ew->xyz.y.w.h ){
+		ew->xyz.y.w.h = w->land_pos ;
+		action_set( ew, 2 ) ;
 	}
 }
 
@@ -303,7 +303,7 @@ static void hawk_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 		hawk_02_1
 	} ;
 
-	if( hawk_11_ck( ew, w ) == 0 ) tbl[ew->routine_2]( ew, w ) ;
+	if( pet1e_ere_ck( ew, w ) == 0 ) tbl[ew->routine_2]( ew, w ) ;
 }
 
 static void mv02_01( PLAYER_WORK *ew, PLAYER_WORK *w )
@@ -321,7 +321,7 @@ static void hawk_02_1( PLAYER_WORK *ew, PLAYER_WORK *w )
 
 	ef_char_move( ew ) ;
 	pet1e_pos_set( ew, w, &pos, 4 ) ;
-	ew->dir = pl30_dir_get( &ew->xyz, &pos ) ;
+	ew->dir = pl1e_get_dir( &ew->xyz, &pos ) ;
 	if( PL1E_LW( w )->hawk_turn_flag == 0 ) pl1e_rate_sub( ew, 120 ) ;
 	else pl1e_rate_sub( ew, 300 ) ;
 	if( PL1E_LW( w )->hawk_turn_flag == 0 ){
@@ -329,11 +329,11 @@ static void hawk_02_1( PLAYER_WORK *ew, PLAYER_WORK *w )
 		if( dx > ( Sint16 )( ew->scale.x * 80.0f ) || dx < ( Sint16 )-( ew->scale.x * 80.0f ) ){
 			PL1E_LW( w )->hawk_turn_flag = 1 ;
 			pet1e_char_set( ew, 6 ) ;
-			if( ew->dir - 16 > 0 ) ew->rl_flag = 0 ;
-			else ew->rl_flag = 1 ;
+			if( ew->dir - 16 > 0 ) ew->chr_dir = 0 ;
+			else ew->chr_dir = 1 ;
 		}
 	}
-	if( basho_ck( ew, w, 4 ) ) hawk_act_set( ew, 0 ) ;
+	if( basho_ck( ew, w, 4 ) ) action_set( ew, 0 ) ;
 }
 
 /*==============================================================*/
@@ -361,17 +361,17 @@ static void hawk_03_0( PLAYER_WORK *ew, PLAYER_WORK *w )
 	PLAYER_WORK *sw ;
 
 	ew->routine_2 ++ ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	pet1e_char_set( ew, 9 ) ;
 	ew->rate_x = spd_tbl[ew->pl_color * 4] ;
 	ew->rate_gx = spd_tbl[ew->pl_color * 4 + 1] ;
 	ew->rate_y = spd_tbl[ew->pl_color * 4 + 2] ;
 	ew->rate_gy = spd_tbl[ew->pl_color * 4 + 3] ;
-	if( ew->rl_flag ){
+	if( ew->chr_dir ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
 	}
-	ew->sub_type = ew->pl_color ;
+	ew->type0 = ew->pl_color ;
 	sw = pshl1e_set( ew, 1, 0 ) ;
 	ew->ef_w = sw ;
 	CpSnd_wk_vo_Req( ew, 42 ) ;
@@ -385,24 +385,24 @@ static void hawk_03_1( PLAYER_WORK *ew, PLAYER_WORK *w )
 
 	ef_char_move( ew ) ;
 	pl_rate_add( ew ) ;
-	if( hawk_shot_ck( ew ) == 1 ){
+	if( pet1e_hit_ck( ew ) == 1 ){
 		ew->routine_2 ++ ;
 		pet1e_char_set( ew, 10 ) ;
 		pl_rate_clr( ew ) ;
-		if( !ew->rl_flag ) ew->dir = 4 ;
+		if( !ew->chr_dir ) ew->dir = 4 ;
 		else ew->dir = 28 ;
 		ew->timer0 = time_tbl[ew->pl_color] ;
 		ew->timer1 = 20 ;
 		PL1E_LW( w )->shot_timer = 20 ;
 		return ;
 	}
-	if( hawk_shot_ck( ew ) == -1 ) hawk_act_set( ew, 2 ) ;
-	if( ew->rate_y >= 0 ) hawk_act_set( ew, 2 ) ;
+	if( pet1e_hit_ck( ew ) == -1 ) action_set( ew, 2 ) ;
+	if( ew->rate_y >= 0 ) action_set( ew, 2 ) ;
 }
 
 static void mv03_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
-	PLAYER_WORK *em = w->em_w ;
+	PLAYER_WORK *em = w->vs_player ;
 	PLAYER_WORK *sw ;
 	Sint8 dir = 0 ;
 	Sint8 d ;
@@ -413,28 +413,28 @@ static void mv03_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 		ew->timer1 = 1 ;
 		pos = em->xyz ;
 		pos.y.w.h += ( Sint16 )( 64.0f * ew->scale.y ) ;
-		ew->dir = pl30_dir_get( &ew->xyz, &pos ) ;
+		ew->dir = pl1e_get_dir( &ew->xyz, &pos ) ;
 		d = ( dir - ew->dir ) & 31 ;
 		if( d - 16 < 0 ) ew->dir ++ ;
 		else ew->dir -- ;
 	}
 	pl1e_rate_sub( ew, 120 ) ;
-	if( hawk_shot_ck( ew ) ){
+	if( pet1e_hit_ck( ew ) ){
 		ew->timer1 = 20 ;
 		PL1E_LW( w )->shot_timer = 20 ;
-		if( !ew->rl_flag ) ew->dir = 4 ;
+		if( !ew->chr_dir ) ew->dir = 4 ;
 		else ew->dir = 28 ;
 	}
 	switch( PL1E_LW( w )->shot_timer ){
 	case 0 :
 		break ;
 	case 1 :
-		if( ew->sub_type ){
-			if( em->vitality < 0 ){
-				hawk_act_set( ew, 2 ) ;
+		if( ew->type0 ){
+			if( em->damage_new < 0 ){
+				action_set( ew, 2 ) ;
 				return ;
 			}
-			ew->sub_type -- ;
+			ew->type0 -- ;
 			sw = pshl1e_set( ew, 1, 1 ) ;
 	ew->ef_w = sw ;
 			CpSnd_wk_vo_Req( ew, 43 ) ;
@@ -442,43 +442,43 @@ static void mv03_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 	default :
 		PL1E_LW( w )->shot_timer -- ;
 	}
-	if( ew->timer0 -- == 0 ) hawk_act_set( ew, 2 ) ;
+	if( ew->timer0 -- == 0 ) action_set( ew, 2 ) ;
 }
 
 /*==============================================================*/
 /*			4: flown up over her and held there while she		*/
 /*			stands												*/
 /*==============================================================*/
-static void hawk_04( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv04( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
+		mv04_00,
 		mv04_01,
-		hawk_04_1,
 		mv04_02
 	} ;
 
-	if( w->routine_0 != 1 || w->routine_1 != 0 ) hawk_act_set( ew, 2 ) ;
+	if( w->routine_0 != 1 || w->routine_1 != 0 ) action_set( ew, 2 ) ;
 	else tbl[ew->routine_2]( ew, w ) ;
 }
 
-static void mv04_01( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv04_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_2 ++ ;
-	hawk_side_set( ew, w, 0 ) ;
-	ew->rl_flag = w->rl_flag ;
-	hawk_04_1( ew, w ) ;
+	prio_sub( ew, w, 0 ) ;
+	ew->chr_dir = w->chr_dir ;
+	mv04_01( ew, w ) ;
 }
 
-static void hawk_04_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv04_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	XYZ pos ;
 
 	ef_char_move( ew ) ;
 	pos = w->xyz ;
-	if( !hawk_near_ck( ew, pos.x.w.h + hawk_pos_tbl[4] * ew->scale.x, w->ground_y + hawk_pos_tbl[5] * ew->scale.x ) ){
+	if( !basho_ck2( ew, pos.x.w.h + hawk_pos_tbl[4] * ew->scale.x, w->land_pos + hawk_pos_tbl[5] * ew->scale.x ) ){
 		pet1e_pos_set( ew, w, &pos, 4 ) ;
-		pos.y.w.h = w->ground_y + ( Sint16 )( hawk_pos_tbl[5] * ew->scale.y ) ;
-		ew->dir = pl30_dir_get( &ew->xyz, &pos ) ;
+		pos.y.w.h = w->land_pos + ( Sint16 )( hawk_pos_tbl[5] * ew->scale.y ) ;
+		ew->dir = pl1e_get_dir( &ew->xyz, &pos ) ;
 		pl1e_rate_sub( ew, 380 ) ;
 	}
 	if( PL1E_LW( w )->ride_flag ){
@@ -490,11 +490,11 @@ static void hawk_04_1( PLAYER_WORK *ew, PLAYER_WORK *w )
 static void mv04_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ef_char_move( ew ) ;
-	ew->rl_flag = w->rl_waza ;
-	if( hawk_01_ck2( ew, w ) ) return ;
+	ew->chr_dir = w->pl_chr_dir ;
+	if( pet1e_eye_ck( ew, w ) ) return ;
 	if( PL1E_LW( w )->ride_flag == 0 ){
-		hawk_side_set( ew, w, 1 ) ;
-		hawk_act_set( ew, 2 ) ;
+		prio_sub( ew, w, 1 ) ;
+		action_set( ew, 2 ) ;
 		return ;
 	}
 	ew->xyz.x.w.h = w->xyz.x.w.h ;
@@ -504,37 +504,37 @@ static void mv04_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 /*			5: a dive down to the floor and along it			*/
 /*==============================================================*/
-static void hawk_05( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv05( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
+		mv05_00,
 		mv05_01,
-		hawk_05_1,
 		mv05_02
 	} ;
 
-	if( w->routine_0 != 1 || w->routine_1 != 0 ) hawk_act_set( ew, 2 ) ;
+	if( w->routine_0 != 1 || w->routine_1 != 0 ) action_set( ew, 2 ) ;
 	else tbl[ew->routine_2]( ew, w ) ;
 }
 
-static void mv05_01( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv05_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_2 ++ ;
-	hawk_side_set( ew, w, 0 ) ;
-	ew->rl_flag = w->rl_flag ;
+	prio_sub( ew, w, 0 ) ;
+	ew->chr_dir = w->chr_dir ;
 	ew->pl_color = w->atck_level ;
 	ew->rate_x = 0xc0000 ;
 	ew->rate_gx = -0x20000 ;
 	ew->rate_y = -0x48000 ;
 	ew->rate_gy = 0 ;
-	ew->rate_y = -( ( ( ew->xyz.y.w.h - ( Sint16 )( w->ground_y + 64.0f * ew->scale.y ) ) / 10 ) << 16 ) ;
-	if( ew->rl_flag ){
+	ew->rate_y = -( ( ( ew->xyz.y.w.h - ( Sint16 )( w->land_pos + 64.0f * ew->scale.y ) ) / 10 ) << 16 ) ;
+	if( ew->chr_dir ){
 		ew->rate_x = -ew->rate_x ;
 		ew->rate_gx = -ew->rate_gx ;
 	}
-	hawk_05_1( ew, w ) ;
+	mv05_01( ew, w ) ;
 }
 
-static void hawk_05_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv05_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static Sint32 spd_tbl[3] = { -0x60000, -0x60000, -0x60000 } ;	/* along the floor, by the strength */
 	static Sint16 time_tbl[3] = { 23, 24, 25 } ;	/* and for how long */
@@ -542,74 +542,74 @@ static void hawk_05_1( PLAYER_WORK *ew, PLAYER_WORK *w )
 
 	ef_char_move( ew ) ;
 	pl_rate_add( ew ) ;
-	if( ew->xyz.y.w.h <= w->ground_y + 64.0f * ew->scale.y ){
-		ew->xyz.y.w.h = w->ground_y + ( Sint16 )( 48.0f * ew->scale.y ) ;
+	if( ew->xyz.y.w.h <= w->land_pos + 64.0f * ew->scale.y ){
+		ew->xyz.y.w.h = w->land_pos + ( Sint16 )( 48.0f * ew->scale.y ) ;
 		ew->routine_2 ++ ;
 		pet1e_char_set( ew, 15 ) ;
 		pl_rate_clr( w ) ;
 		ew->rate_x = spd_tbl[ew->pl_color] ;
-		if( ew->rl_flag ) ew->rate_x = -ew->rate_x ;
+		if( ew->chr_dir ) ew->rate_x = -ew->rate_x ;
 		ew->timer0 = time_tbl[ew->pl_color] ;
 		sw = pshl1e_set( ew, 2, 0 ) ;
 	ew->ef_w = sw ;
 		CpSnd_wk_vo_Req( ew, 41 ) ;
-		ew->timer2 = 0 ;
+		ew->utimer = 0 ;
 	}
 }
 
 static void mv05_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
-	if( hawk_shot_hit_ck( ew ) ) return ;
+	if( pet1e_hit_stop_ck( ew ) ) return ;
 	ef_char_move( ew ) ;
-	if( ew->timer2 != 0 ){
-		ew->timer2 -- ;
+	if( ew->utimer != 0 ){
+		ew->utimer -- ;
 		return ;
 	}
 	pl_rate_add_x( ew ) ;
 	if( ew->timer0 -- == 0 ){
 		pl_rate_clr( ew ) ;
-		hawk_side_set( ew, w, 1 ) ;
-		hawk_act_set( ew, 2 ) ;
+		prio_sub( ew, w, 1 ) ;
+		action_set( ew, 2 ) ;
 	}
 }
 
 /*==============================================================*/
 /*			6: flown up off the screen while her prayer lasts	*/
 /*==============================================================*/
-static void hawk_06( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv06( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
-		hawk_06_0,
-		hawk_06_1,
+		mv06_00,
+		mv06_01,
 		mv06_02
 	} ;
 
 	if( w->routine_0 != 1 || w->routine_1 != 0 ){
-		hawk_act_set( ew, 2 ) ;
-		ew->disp_flag = 1 ;
+		action_set( ew, 2 ) ;
+		ew->in_screen = 1 ;
 		return ;
 	}
 	tbl[ew->routine_2]( ew, w ) ;
 }
 
-static void hawk_06_0( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv06_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_2 ++ ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	pet1e_char_set( ew, 3 ) ;
 	pl_rate_clr( ew ) ;
 	ew->rate_y = 0x60000 ;
-	hawk_06_1( ew, w ) ;
+	mv06_01( ew, w ) ;
 }
 
-static void hawk_06_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv06_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ef_char_move( ew ) ;
 	pl_rate_add_y( ew ) ;
-	if( w->ground_y + 192.0f * ew->scale.y <= ew->xyz.y.w.h ){
-		ew->xyz.y.w.h = w->ground_y + ( Sint16 )( 208.0f * ew->scale.y ) ;
+	if( w->land_pos + 192.0f * ew->scale.y <= ew->xyz.y.w.h ){
+		ew->xyz.y.w.h = w->land_pos + ( Sint16 )( 208.0f * ew->scale.y ) ;
 		ew->routine_2 ++ ;
-		ew->disp_flag = 0 ;
+		ew->in_screen = 0 ;
 	}
 }
 
@@ -617,41 +617,41 @@ static void mv06_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ef_char_move( ew ) ;
 	if( PL1E_LW( w )->pray_timer == 0 ){
-		hawk_act_set( ew, 2 ) ;
-		ew->disp_flag = 1 ;
+		action_set( ew, 2 ) ;
+		ew->in_screen = 1 ;
 	}
 }
 
 /*==============================================================*/
 /*			7: to her hand, for her to hold on to				*/
 /*==============================================================*/
-static void hawk_07( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv07( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
+		mv07_00,
 		mv07_01,
-		hawk_07_1,
 		mv07_02,
-		hawk_07_3
+		mv07_03
 	} ;
 
 	tbl[ew->routine_2]( ew, w ) ;
 }
 
-static void mv07_01( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv07_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_2 ++ ;
 	pet1e_char_set( ew, 3 ) ;
-	hawk_side_set( ew, w, 0 ) ;
-	hawk_07_1( ew, w ) ;
+	prio_sub( ew, w, 0 ) ;
+	mv07_01( ew, w ) ;
 }
 
-static void hawk_07_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv07_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	XYZ pos ;
 
 	ef_char_move( ew ) ;
 	pet1e_pos_set( ew, w, &pos, 0 ) ;
-	ew->dir = pl30_dir_get( &ew->xyz, &pos ) ;
+	ew->dir = pl1e_get_dir( &ew->xyz, &pos ) ;
 	pl1e_rate_sub( ew, 100 ) ;
 	if( basho_ck( ew, w, 0 ) ){
 		ew->routine_2 ++ ;
@@ -668,7 +668,7 @@ static void mv07_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 	}
 }
 
-static void hawk_07_3( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv07_03( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ef_char_move( ew ) ;
 }
@@ -676,33 +676,33 @@ static void hawk_07_3( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 /*			8: to her other hand								*/
 /*==============================================================*/
-static void hawk_08( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv08( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
+		mv08_00,
 		mv08_01,
-		hawk_08_1,
 		mv08_02,
-		hawk_08_3
+		mv08_03
 	} ;
 
 	tbl[ew->routine_2]( ew, w ) ;
 }
 
-static void mv08_01( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv08_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_2 ++ ;
 	pet1e_char_set( ew, 3 ) ;
-	hawk_side_set( ew, w, 1 ) ;
-	hawk_08_1( ew, w ) ;
+	prio_sub( ew, w, 1 ) ;
+	mv08_01( ew, w ) ;
 }
 
-static void hawk_08_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv08_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	XYZ pos ;
 
 	ef_char_move( ew ) ;
 	pet1e_pos_set( ew, w, &pos, 2 ) ;
-	ew->dir = pl30_dir_get( &ew->xyz, &pos ) ;
+	ew->dir = pl1e_get_dir( &ew->xyz, &pos ) ;
 	pl1e_rate_sub( ew, 100 ) ;
 	if( basho_ck( ew, w, 2 ) ){
 		ew->routine_2 ++ ;
@@ -719,7 +719,7 @@ static void mv08_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 	}
 }
 
-static void hawk_08_3( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv08_03( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ef_char_move( ew ) ;
 }
@@ -727,15 +727,15 @@ static void hawk_08_3( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 /*			9: held by her, from the start of her move			*/
 /*==============================================================*/
-static void hawk_09( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv09( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
-	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
+	static void ( *pet1e_mv09_jmp[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
 		mv09_00,
 		mv09_01,
 		mv09_02
 	} ;
 
-	tbl[ew->routine_2]( ew, w ) ;
+	pet1e_mv09_jmp[ew->routine_2]( ew, w ) ;
 }
 
 static void mv09_00( PLAYER_WORK *ew, PLAYER_WORK *w )
@@ -743,9 +743,9 @@ static void mv09_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 	XYZ pos ;
 
 	ew->routine_2 ++ ;
-	ew->rl_flag = w->rl_flag ;
+	ew->chr_dir = w->chr_dir ;
 	pet1e_char_set( ew, 14 ) ;
-	hawk_side_set( ew, w, 1 ) ;
+	prio_sub( ew, w, 1 ) ;
 	pet1e_pos_set( ew, w, &pos, 6 ) ;
 	ew->xyz = pos ;
 	mv09_01( ew, w ) ;
@@ -753,7 +753,7 @@ static void mv09_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 
 static void mv09_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
-	if( !Sys->move_stop ){
+	if( !Sys->wait_appear_flag ){
 		ef_char_move( ew ) ;
 		if( !w->cg_type == 1 ){
 			ew->routine_2 ++ ;
@@ -765,43 +765,43 @@ static void mv09_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 static void mv09_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ef_char_move( ew ) ;
-	if( w->cg_type == 2 ) hawk_act_set( ew, 2 ) ;
+	if( w->cg_type == 2 ) action_set( ew, 2 ) ;
 }
 
 /*==============================================================*/
 /*			10: perched on her arm while she stands idle		*/
 /*==============================================================*/
-static void hawk_10( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv0a( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
+		mv0a_00,
 		mv0a_01,
-		hawk_10_1,
 		mv0a_02,
 		mv0a_03
 	} ;
 
-	if( w->routine_0 != 1 || w->routine_1 || w->routine_2 != 0 || w->stand_flag ){
+	if( w->routine_0 != 1 || w->routine_1 || w->routine_2 != 0 || w->pl_stand_flag ){
 		PL1E_LW( w )->idle_timer = 0 ;
-		hawk_act_set( ew, 2 ) ;
+		action_set( ew, 2 ) ;
 	}
 	else tbl[ew->routine_2]( ew, w ) ;
 }
 
-static void mv0a_01( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv0a_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_2 ++ ;
 	pet1e_char_set( ew, 3 ) ;
-	hawk_side_set( ew, w, 1 ) ;
-	hawk_10_1( ew, w ) ;
+	prio_sub( ew, w, 1 ) ;
+	mv0a_01( ew, w ) ;
 }
 
-static void hawk_10_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv0a_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	XYZ pos ;
 
 	ef_char_move( ew ) ;
 	pet1e_pos_set( ew, w, &pos, 8 ) ;
-	ew->dir = pl30_dir_get( &ew->xyz, &pos ) ;
+	ew->dir = pl1e_get_dir( &ew->xyz, &pos ) ;
 	pl1e_rate_sub( ew, 80 ) ;
 	if( basho_ck( ew, w, 8 ) ){
 		ew->routine_2 ++ ;
@@ -817,7 +817,7 @@ static Sint8 hawk_arm_tbl[7 * 2] = {
 static void mv0a_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ef_char_move( ew ) ;
-	if( ew->rl_flag == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h + ( Sint16 )( hawk_arm_tbl[w->cg_prm * 2] * ew->scale.x ) ;
+	if( ew->chr_dir == 0 ) ew->xyz.x.w.h = w->xyz.x.w.h + ( Sint16 )( hawk_arm_tbl[w->cg_prm * 2] * ew->scale.x ) ;
 	else ew->xyz.x.w.h = w->xyz.x.w.h - ( Sint16 )( hawk_arm_tbl[w->cg_prm * 2] * ew->scale.x ) ;
 	ew->xyz.y.w.h = w->xyz.y.w.h + ( Sint16 )( hawk_arm_tbl[w->cg_prm * 2 + 1] * ew->scale.y ) ;
 	if( ew->cg_end_flag < 0 ){
@@ -836,23 +836,23 @@ static void mv0a_03( PLAYER_WORK *ew, PLAYER_WORK *w )
 
 	ef_char_move( ew ) ;
 	ew->xyz = w->xyz ;
-	if( ew->rl_flag == 0 ) ew->xyz.x.w.h += ( Sint16 )( hawk_arm_tbl[w->cg_prm * 2] * ew->scale.x ) ;
+	if( ew->chr_dir == 0 ) ew->xyz.x.w.h += ( Sint16 )( hawk_arm_tbl[w->cg_prm * 2] * ew->scale.x ) ;
 	else ew->xyz.x.w.h -= ( Sint16 )( hawk_arm_tbl[w->cg_prm * 2] * ew->scale.x ) ;
 	ew->xyz.y.w.h += ( Sint16 )( hawk_arm_tbl[w->cg_prm * 2 + 1] * ew->scale.y ) ;
 	if( ew->cg_end_flag < 0 ){
 		i = Rnd() & 31 ;
 		switch( rnd_tbl[i] ){
 		case 0 :
-			hawk_char_set2( ew, 8 ) ;
+			pet1e_char_set2( ew, 8 ) ;
 			break ;
 		case 1 :
-			hawk_char_set2( ew, 17 ) ;
+			pet1e_char_set2( ew, 17 ) ;
 			break ;
 		case 2 :
-			hawk_char_set2( ew, 14 ) ;
+			pet1e_char_set2( ew, 14 ) ;
 			break ;
 		case 3 :
-			hawk_char_set2( ew, 18 ) ;
+			pet1e_char_set2( ew, 18 ) ;
 			break ;
 		}
 	}
@@ -861,11 +861,11 @@ static void mv0a_03( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 /*			11: flown at the opponent from her super combo 9	*/
 /*==============================================================*/
-static void hawk_11( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv0b( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
 		mv0b_00,
-		hawk_11_1
+		mv0b_01
 	} ;
 
 	tbl[ew->routine_2]( ew, w ) ;
@@ -881,59 +881,59 @@ static void mv0b_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 	PLAYER_WORK *sw ;
 
 	ew->routine_2 ++ ;
-	ew->timer2 = 0 ;
-	ew->rl_flag = w->rl_flag ;
+	ew->utimer = 0 ;
+	ew->chr_dir = w->chr_dir ;
 	pet1e_char_set( ew, 11 ) ;
 	sw = pshl1e_set( ew, 4, 0 ) ;
 	ew->ef_w = sw ;
-	pl_sound_set( w, 41 ) ;
+	CpSnd_pl_vo_Req( w, 41 ) ;
 	pl_rate_clr( ew ) ;
 	ew->rate_x = spd_tbl[ew->pl_color * 2] ;
 	ew->rate_y = spd_tbl[ew->pl_color * 2 + 1] ;
-	if( ew->rl_flag ) ew->rate_x = -ew->rate_x ;
-	hawk_11_1( ew, w ) ;
+	if( ew->chr_dir ) ew->rate_x = -ew->rate_x ;
+	mv0b_01( ew, w ) ;
 }
 
-static void hawk_11_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv0b_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
-	if( hawk_shot_hit_ck( ew ) ) return ;
+	if( pet1e_hit_stop_ck( ew ) ) return ;
 	ef_char_move( ew ) ;
-	if( ew->timer2 != 0 ){
-		ew->timer2 -- ;
+	if( ew->utimer != 0 ){
+		ew->utimer -- ;
 		return ;
 	}
 	pl_rate_add( ew ) ;
-	if( w->ground_y >= ew->xyz.y.w.h ){
-		ew->xyz.y.w.h = w->ground_y ;
+	if( w->land_pos >= ew->xyz.y.w.h ){
+		ew->xyz.y.w.h = w->land_pos ;
 		ew->ef_w = 0 ;
-		hawk_act_set( ew, 2 ) ;
+		action_set( ew, 2 ) ;
 	}
 }
 
 /*==============================================================*/
 /*			12: to the effect of her third win pose				*/
 /*==============================================================*/
-static void hawk_12( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv0c( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
+		mv0c_00,
 		mv0c_01,
-		hawk_12_1,
 		mv0c_02,
-		hawk_12_3
+		mv0c_03
 	} ;
 
 	tbl[ew->routine_2]( ew, w ) ;
 }
 
-static void mv0c_01( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv0c_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_2 ++ ;
 	pet1e_char_set( ew, 3 ) ;
-	hawk_side_set( ew, w, 1 ) ;
-	hawk_12_1( ew, w ) ;
+	prio_sub( ew, w, 1 ) ;
+	mv0c_01( ew, w ) ;
 }
 
-static void hawk_12_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv0c_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	PLAYER_WORK *ef = PL1E_LW( w )->win_ef_w ;
 	XYZ pos ;
@@ -941,15 +941,15 @@ static void hawk_12_1( PLAYER_WORK *ew, PLAYER_WORK *w )
 
 	ef_char_move( ew ) ;
 	pos = ef->xyz ;
-	if( ef->rl_flag == 0 ) pos.x.w.h += ( Sint16 )( 6.0f * ef->scale.x ) ;
+	if( ef->chr_dir == 0 ) pos.x.w.h += ( Sint16 )( 6.0f * ef->scale.x ) ;
 	else pos.x.w.h -= ( Sint16 )( 6.0f * ef->scale.x ) ;
 	pos.y.w.h += ( Sint16 )( 52.0f * ef->scale.y ) ;
-	ew->dir = pl30_dir_get( &ew->xyz, &pos ) ;
+	ew->dir = pl1e_get_dir( &ew->xyz, &pos ) ;
 	pl1e_rate_sub( ew, 200 ) ;
-	ck = hawk_win_ck( ew, w ) ;
-	if( ck == 0 ) ew->rl_flag = w->rl_flag ^ 1 ;
+	ck = basho_ck3( ew, w ) ;
+	if( ck == 0 ) ew->chr_dir = w->chr_dir ^ 1 ;
 	else {
-		ew->rl_flag = w->rl_flag ;
+		ew->chr_dir = w->chr_dir ;
 		if( ck == 1 ){
 			ew->routine_2 ++ ;
 			pet1e_char_set( ew, 12 ) ;
@@ -962,11 +962,11 @@ static void mv0c_02( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ef_char_move( ew ) ;
 	if( ew->cg_end_flag < 0 ){
 		ew->routine_2 ++ ;
-		hawk_char_set2( ew, 14 ) ;
+		pet1e_char_set2( ew, 14 ) ;
 	}
 }
 
-static void hawk_12_3( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv0c_03( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ef_char_move( ew ) ;
 }
@@ -974,14 +974,14 @@ static void hawk_12_3( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 /*			The end												*/
 /*==============================================================*/
-static void hawk_die( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_die( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_0 ++ ;
-	ew->disp_flag = 0 ;
-	hawk_free( ew, w ) ;
+	ew->in_screen = 0 ;
+	pet1e_ers( ew, w ) ;
 }
 
-static void hawk_free( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_ers( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	Push_work( ew ) ;
 }
@@ -990,142 +990,142 @@ static void hawk_free( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*			What her moves ask of it, each to its act: 1 if		*/
 /*			asked												*/
 /*==============================================================*/
-static int hawk_11_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_ere_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( PL1E_LW( w )->hawk_act_no == 9 ){
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 11 ) ;
+		action_set( ew, 11 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_01_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_amube_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( PL1E_LW( w )->hawk_act_no == 1 ){
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 1 ) ;
+		action_set( ew, 1 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_03_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_etwo_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( PL1E_LW( w )->hawk_act_no == 2 ){
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 3 ) ;
+		action_set( ew, 3 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_04_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_tukamaru_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( PL1E_LW( w )->hawk_act_no == 3 ){
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 4 ) ;
+		action_set( ew, 4 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_01_ck2( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_eye_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( PL1E_LW( w )->hawk_act_no == 1 ){
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 1 ) ;
+		action_set( ew, 1 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_05_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_iru_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( PL1E_LW( w )->hawk_act_no == 4 ){
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 5 ) ;
+		action_set( ew, 5 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_06_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_siri_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( PL1E_LW( w )->hawk_act_no == 5 ){
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 6 ) ;
+		action_set( ew, 6 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_07_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_win_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( PL1E_LW( w )->hawk_act_no == 6 ){
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 7 ) ;
+		action_set( ew, 7 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_12_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_win2_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	PL1E_LOCAL *lw = PL1E_LW( w ) ;
 
 	if( lw->hawk_act_no == 10 && lw->win_ef_w && lw->win_ef_step == 2 ){
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 12 ) ;
+		action_set( ew, 12 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_08_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_lose_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( w->routine_0 == 1 && w->routine_1 == 5 ){
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 8 ) ;
+		action_set( ew, 8 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_09_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_app_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( PL1E_LW( w )->hawk_act_no == 7 ){
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
-		hawk_act_set( ew, 9 ) ;
+		action_set( ew, 9 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
-static int hawk_10_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int pet1e_foot_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
-	if( w->routine_0 == 1 && w->routine_1 == 0 && w->routine_2 == 0 && !w->stand_flag ){
+	if( w->routine_0 == 1 && w->routine_1 == 0 && w->routine_2 == 0 && !w->pl_stand_flag ){
 		if( PL1E_LW( w )->idle_timer ++ > 300 ) PL1E_LW( w )->hawk_act_no = 8 ;
 	}
 	else PL1E_LW( w )->idle_timer = 0 ;
@@ -1133,7 +1133,7 @@ static int hawk_10_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 		PL1E_LW( w )->hawk_act_no = 0 ;
 		PL1E_LW( w )->hawk_flag = 0 ;
 		PL1E_LW( w )->idle_timer = 0 ;
-		hawk_act_set( ew, 10 ) ;
+		action_set( ew, 10 ) ;
 		ew->pl_color = w->atck_level ;
 		return 1 ;
 	}
@@ -1146,26 +1146,26 @@ static int hawk_10_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 static void pet1e_char_set( PLAYER_WORK *ew, Sint8 no )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	if( PL1E_LW( w )->hawk_char_no != no ){
 		PL1E_LW( w )->hawk_char_no = no ;
 		ef_char_set( ew, tbl, no ) ;
 	}
 }
 
-static void hawk_char_set2( PLAYER_WORK *ew, Sint8 no )
+static void pet1e_char_set2( PLAYER_WORK *ew, Sint8 no )
 {
-	PLAYER_WORK *w = ew->master_w ;
+	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
 	Sint32 *tbl ;
 
-	hd = ( PL_CHAR_HEAD * )w->pl_adrs->char_adrs ;
-	tbl = ( Sint32 * )( hd->ef_tbl + w->pl_adrs->char_adrs ) ;
+	hd = ( PL_CHAR_HEAD * )w->table_bin->bin_tbl ;
+	tbl = ( Sint32 * )( hd->ef_tbl + w->table_bin->bin_tbl ) ;
 	PL1E_LW( w )->hawk_char_no = no ;
 	ef_char_set( ew, tbl, no ) ;
 }
@@ -1173,11 +1173,11 @@ static void hawk_char_set2( PLAYER_WORK *ew, Sint8 no )
 /*==============================================================*/
 /*			An act started from its first step					*/
 /*==============================================================*/
-static void hawk_act_set( PLAYER_WORK *ew, Sint8 no )
+static void action_set( PLAYER_WORK *ew, Sint8 no )
 {
 	ew->routine_1 = no ;
 	ew->routine_2 = ew->routine_3 = 0 ;
-	ew->ef_w = 0 ;
+	ew->ef_w = NULL ;
 }
 
 /*==============================================================*/
@@ -1187,7 +1187,7 @@ static int basho_ck( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 no )
 {
 	FIXED x, y ;
 
-	if( w->rl_flag == 0 ) x.w.h = w->xyz.x.w.h + ( Sint16 )( hawk_pos_tbl[no] * ew->scale.x ) ;
+	if( w->chr_dir == 0 ) x.w.h = w->xyz.x.w.h + ( Sint16 )( hawk_pos_tbl[no] * ew->scale.x ) ;
 	else x.w.h = w->xyz.x.w.h - ( Sint16 )( hawk_pos_tbl[no] * ew->scale.x ) ;
 	y.w.h = w->xyz.y.w.h + ( Sint16 )( hawk_pos_tbl[no + 1] * ew->scale.y ) ;
 	if( ew->xyz.x.w.h - x.w.h < 3 && ew->xyz.x.w.h - x.w.h > -3 ){
@@ -1199,7 +1199,7 @@ static int basho_ck( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 no )
 /*==============================================================*/
 /*			1 once it is at x and y								*/
 /*==============================================================*/
-static int hawk_near_ck( PLAYER_WORK *ew, Sint16 x, Sint16 y )
+static int basho_ck2( PLAYER_WORK *ew, Sint16 x, Sint16 y )
 {
 	if( ew->xyz.x.w.h - x < 3 && ew->xyz.x.w.h - x > -3 ){
 		if( ew->xyz.y.w.h - y < 3 && ew->xyz.y.w.h - y > -3 ) return 1 ;
@@ -1211,12 +1211,12 @@ static int hawk_near_ck( PLAYER_WORK *ew, Sint16 x, Sint16 y )
 /*			How near it is to her win pose's effect: 1 there,	*/
 /*			2 close, 0 not										*/
 /*==============================================================*/
-static int hawk_win_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
+static int basho_ck3( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	PLAYER_WORK *ef = PL1E_LW( w )->win_ef_w ;
 	FIXED x, y ;
 
-	if( ef->rl_flag == 0 ) x.w.h = ef->xyz.x.w.h + ( Sint16 )( 6.0f * ef->scale.x ) ;
+	if( ef->chr_dir == 0 ) x.w.h = ef->xyz.x.w.h + ( Sint16 )( 6.0f * ef->scale.x ) ;
 	else x.w.h = ef->xyz.x.w.h - ( Sint16 )( 6.0f * ef->scale.x ) ;
 	y.w.h = ef->xyz.y.w.h + ( Sint16 )( 52.0f * ef->scale.y ) ;
 	if( ew->xyz.x.w.h - x.w.h < 3 && ew->xyz.x.w.h - x.w.h > -3
@@ -1229,10 +1229,10 @@ static int hawk_win_ck( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 /*			Drawn in front of her (1) or behind					*/
 /*==============================================================*/
-static void hawk_side_set( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 front )
+static void prio_sub( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 front )
 {
-	if( front == 0 ) ew->sub_prio = -1 ;
-	else ew->sub_prio = 1 ;
+	if( front == 0 ) ew->prio_level = -1 ;
+	else ew->prio_level = 1 ;
 }
 
 /*==============================================================*/
@@ -1241,7 +1241,7 @@ static void hawk_side_set( PLAYER_WORK *ew, PLAYER_WORK *w, Uint8 front )
 static void pet1e_pos_set( PLAYER_WORK *ew, PLAYER_WORK *w, XYZ *pos, int no )
 {
 	*pos = w->xyz ;
-	if( w->rl_flag == 0 ) pos->x.w.h += ( Sint16 )( hawk_pos_tbl[no] * ew->scale.x ) ;
+	if( w->chr_dir == 0 ) pos->x.w.h += ( Sint16 )( hawk_pos_tbl[no] * ew->scale.x ) ;
 	else pos->x.w.h -= ( Sint16 )( hawk_pos_tbl[no] * ew->scale.x ) ;
 	pos->y.w.h += ( Sint16 )( hawk_pos_tbl[++ no] * ew->scale.y ) ;
 }
@@ -1249,12 +1249,12 @@ static void pet1e_pos_set( PLAYER_WORK *ew, PLAYER_WORK *w, XYZ *pos, int no )
 /*==============================================================*/
 /*			1 while its shot's hit stops it						*/
 /*==============================================================*/
-static int hawk_shot_hit_ck( PLAYER_WORK *ew )
+static int pet1e_hit_stop_ck( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *sw = ew->ef_w ;
 
-	if( sw && sw->be_flag && sw->routine_0 == 1 && sw->pl_type == ew->pl_type && sw->char_side == ew->char_side
-	 && ew == sw->ef_w && sw->hit_stop2 ) return 1 ;
+	if( sw && sw->be_flag && sw->routine_0 == 1 && sw->pl_type == ew->pl_type && sw->pl_no == ew->pl_no
+	 && ew == sw->ef_w && sw->hs_timer2 ) return 1 ;
 	return 0 ;
 }
 
@@ -1262,13 +1262,13 @@ static int hawk_shot_hit_ck( PLAYER_WORK *ew )
 /*			Its shot: -1 once it has ended, its hit's number	*/
 /*			once it hits, 0 else								*/
 /*==============================================================*/
-static int hawk_shot_ck( PLAYER_WORK *ew )
+static int pet1e_hit_ck( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *sw = ew->ef_w ;
 
-	if( sw && sw->be_flag && sw->pl_type == ew->pl_type && sw->char_side == ew->char_side && ew == sw->ef_w ){
+	if( sw && sw->be_flag && sw->pl_type == ew->pl_type && sw->pl_no == ew->pl_no && ew == sw->ef_w ){
 		if( sw->routine_0 >= 2 ) return -1 ;
-		if( sw->routine_0 == 1 && sw->att_hit_ok ) return sw->att_hit_ok ;
+		if( sw->routine_0 == 1 && sw->hit_flag ) return sw->hit_flag ;
 	}
 	return 0 ;
 }

@@ -4,7 +4,7 @@
 
 #include "pl_work.h"
 
-/* the character's own work, in tlocal */
+/* the character's own work, in local_work */
 typedef struct {
 	Uint8	move_timer ;	/* 3c4: a move's count: the roll's time, the taunt's turns */
 	Uint8	unk_3c5[0x3c9 - 0x3c5] ;
@@ -13,6 +13,6 @@ typedef struct {
 	Uint16	punch_on ;	/* 3cc: the punches held */
 	Uint16	hazard_kick ;	/* 3ce: the kicks of the Tropical Hazard's command */
 } PL07_LOCAL ;
-#define	PL07_LW( w )	( ( PL07_LOCAL * )( w )->tlocal )
+#define	PL07_LW( w )	( ( PL07_LOCAL * )( w )->local_work )
 
 #endif

@@ -1,5 +1,5 @@
 /* Orochi Iori (fighter 31): the computer's play, its third scripts, dodging. A part of EM1F_DAT.BIN
-   on the Dreamcast; PL_ADRS's cpu_yoke_adrs points here.
+   on the Dreamcast; PL_ADRS's bin_emy points here.
 
    em31_yoke_tbl         a picker for each of the opponent's frames, by its frame_act's yoke_no
                          (yoke_reset)

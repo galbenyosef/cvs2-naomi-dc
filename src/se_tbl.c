@@ -2068,7 +2068,7 @@ SE_DATA *pl_se_tbl[PL_MAX] = {
 	pl42_se_tbl, pl43_se_tbl, pl44_se_tbl, pl45_se_tbl, pl46_se_tbl, pl47_se_tbl
 } ;
 
-/* each stage's and scene's, by stg_sound_load's stage_no and the scenes' numbers after it */
+/* each stage's and scene's, by stg_sound_load's stage_type and the scenes' numbers after it */
 SE_DATA *scene_se_tbl[20] = {
 	stg00_se_tbl, stg01_se_tbl, stg02_se_tbl, stg03_se_tbl, stg04_se_tbl,
 	stg05_se_tbl, stg06_se_tbl, stg07_se_tbl, stg08_se_tbl, stg09_se_tbl,

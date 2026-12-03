@@ -17,7 +17,7 @@
 
 #define NET_FILE_BUFF	( ( Uint8 * )RAM_ADRS( 0x0C510000 ) )	/* where a file from the server is kept */
 
-extern Sint8 net_my_side ;	/* in a network game, the side that is this console's */
+extern Sint8 USER_PL_ID ;	/* in a network game, the side that is this console's */
 extern void *memset( void *s, int c, unsigned long n ) ;
 extern void *memcpy( void *s1, const void *s2, unsigned long n ) ;
 extern unsigned long strlen( const char *s ) ;
@@ -27,14 +27,14 @@ extern int strncmp( const char *s1, const char *s2, unsigned long n ) ;
 extern char *strstr( const char *s1, const char *s2 ) ;
 extern int sprintf( char *s, const char *fmt, ... ) ;
 extern void sdStreamStopN( void ) ;
-extern void back_color_set( int no ) ;	/* the background colour, by number */
+extern void bg_set( int no ) ;	/* the background colour, by number */
 extern void sdStrVolumeSetN( Uint8 vol ) ;	/* the song's volume */
 extern int ppp_close( void ) ;
 extern Sint32 modem_finish( void ) ;
 extern int sock_close( int s ) ;	/* the socket closed */
-extern void net_other_set( void *data ) ;
+extern void get_net_vsconf( void *data ) ;
 extern void net_rule_set( void *data ) ;
-extern void net_game_max_set( void ) ;
+extern void ReBattle_Max_Set( void ) ;
 
 /* the network library's sockets */
 typedef struct fd_set {
@@ -53,20 +53,20 @@ extern int sock_write( int s, void *buf, int n ) ;
 
 /* the network game's other modules */
 extern void net_char_load( Uint8 no ) ;
-extern void net_gauge_set( Uint8 steps ) ;
-extern void net_gauge_step( void ) ;
-extern void net_gauge_full( void ) ;
+extern void nwInit_ProgressBar( Uint8 steps ) ;
+extern void nwAdd_ProgressBar( void ) ;
+extern void nwSetMax_ProgressBar( void ) ;
 extern void nwSetEff_CapcomInfomation( void ) ;
 extern void nwSetEff_RankUpDown( int a ) ;
 extern void tk_dcon_junle_sel( void ) ;
 extern void tk_dcon_in_junle( void ) ;
-extern void net_rooms_end( void ) ;
+extern void net_vs_room_obj_init( void ) ;
 extern void net_vs_room_obj( void ) ;
-extern void net_room_help_set( void ) ;
-extern void net_reg_sel_init( void ) ;
+extern void net_vs_room_set( void ) ;
+extern void search_init( void ) ;
 extern void search_move( void ) ;
 extern Sint32 message_move( void ) ;
-extern void net_search_set( int mode, Sint8 *p ) ;
+extern void nwSetEff_AutoFight( int mode, Sint8 *p ) ;
 extern void tk_disp_dialog5( Sint8 *p ) ;
 extern void vs_char_set( void ) ;
 extern void Set_DispPrivateStatus( void ) ;
@@ -74,38 +74,38 @@ extern void tk_tournament_entrance( void ) ;
 extern void tk_tournament_lobby( void ) ;
 extern void tk_tournament_gallery( void ) ;
 extern void set_tournament( void ) ;
-extern void net_entry_time_set( void ) ;
+extern void set_rest_time( void ) ;
 extern Sint32 nwSetMenu_Invitation( NET_FILE *file ) ;
 extern Sint32 net_file_sum_ck( Uint8 *data ) ;
 extern void dummy_fade_in( Uint32 col, int a, int time ) ;
 extern void dummy_fade_out( Uint32 col, int a, int time ) ;
-extern Sint8 net_sel_move( void *p, Uint8 a, int b ) ;
-extern Sint8 net_sel_move2( Sint8 *p, int a, int b ) ;
-extern void net_sel_move_shut( Sint8 *p, int a, int b, Sint8 *tbl ) ;
+extern Sint8 tk_lever_ck( void *p, Uint8 a, int b ) ;
+extern Sint8 tk_ns_lever_ck( Sint8 *p, int a, int b ) ;
+extern void tk_lever_ck4( Sint8 *p, int a, int b, Sint8 *tbl ) ;
 extern void tk_bg_set( void ) ;
 extern Sint16 tk_sw_OK_ck( void ) ;
-extern Sint16 net_cancel_ck( void ) ;
-extern Sint16 net_trg_ck( int key ) ;
-extern void net_wk_kill( void ) ;
-extern void net_bgm_fade_out( int a, int b ) ;
-extern void net_bgm_fade_out2( int a, int b ) ;
+extern Sint16 tk_sw_CANCEL_ck( void ) ;
+extern Sint16 tk_sw_on_ck( int key ) ;
+extern void Dcon_Work_Init( void ) ;
+extern void CpSnd_BGM_fade_out( int a, int b ) ;
+extern void CpSnd_BGM_fade_out2( int a, int b ) ;
 extern void Sound_Heart_SYSTEM( int a, int b ) ;
 extern void kbd_exit( void ) ;
-extern Sint32 kb_other_key( void ) ;
-extern void kb_open( int a, int b, char *str, int c, int d ) ;
-extern Sint32 kb_main( void ) ;
-extern Sint32 net_str_ck( char *str ) ;
-extern void net_user_clear( void ) ;
+extern Sint32 kb_input_ck( void ) ;
+extern void kb_input_init( int a, int b, char *str, int c, int d ) ;
+extern Sint32 kb_input_sub( void ) ;
+extern Sint32 check_chat_kinsoku( char *str ) ;
+extern void nwInit_UserProfile( void ) ;
 extern Sint32 nwSetChar_RulesAndRegulation( NET_FILE *file ) ;
-extern void net_chat_say( char *a, char *b, char *c, Uint8 d, Uint8 e, Uint8 f, Uint8 g ) ;
+extern void chat_msg_add( char *a, char *b, char *c, Uint8 d, Uint8 e, Uint8 f, Uint8 g ) ;
 extern void chat_msg_clean( void ) ;
-extern void net_chat_disp( void ) ;
-extern void net_tex_init( void ) ;
-extern void net_page_make( void ) ;
-extern void net_page_turn( void ) ;
-extern void net_my_set( void *data ) ;
-extern void net_rule_init( void *data ) ;
-extern void patch_mem_set( void ) ;
+extern void chat_msg_disp( void ) ;
+extern void data_init_1line( void ) ;
+extern void data_set_1line( void ) ;
+extern void change_cm_disp( void ) ;
+extern void set_net_vsconf( void *data ) ;
+extern void net_rule_default( void *data ) ;
+extern void net_patch_start( void ) ;
 
 extern const char net_version[] ;	/* the game's version */
 extern const char *sys_version ;	/* the game's version (system.c) */
@@ -115,9 +115,9 @@ static Sint8 unk_8C1C0AC0 = 1 ;
 static Uint8 unk_8C1C0AC1[3] = { 0, 0, 0 } ;	/* unused */
 static const char *net_version_p = net_version ;	/* the game's version, as 0x6820 sends it */
 static Sint8 net_menu_shut[10] = { 0, 0, 0, 0, 0, 0, 0, -1, 0, 0 } ;	/* the menu's five choices, open (0) or shut (-1); then again, the third shut */
-static NET_PKT net_pkt ;	/* the command to send */
+static NET_PKT send_work ;	/* the command to send */
 static NET_HDR net_hdr ;	/* the command read: its header */
-static Uint8 net_cmd_buf[768] ;	/* and what follows it */
+static Uint8 recv_work[768] ;	/* and what follows it */
 static fd_set net_fds ;
 static struct timeval net_tv ;
 static Uint8 net_back_routine_0, net_back_routine_1, net_back_routine_2, net_back_routine_3 ;	/* the steps to go back to */
@@ -131,7 +131,7 @@ static Uint8 net_draw_req_page ;	/* the draw's page asked for */
 static Uint8 net_lost_why ;	/* why the line was lost */
 static Uint16 net_blk_rest ;
 static Uint16 net_blk_size ;
-static Uint8 net_menu_return ;
+static Uint8 form_tournament ;
 static Sint8 net_list_kind ;
 static Sint8 net_list_cnt ;
 static Sint8 net_list_got ;
@@ -142,7 +142,7 @@ static Uint8 net_exit_menu_step ;
 static Sint8 net_exit_menu_sel ;
 static Sint16 net_exit_menu_timer ;
 static Uint32 net_cmd_left ;	/* the bytes of the command still to read */
-static char net_code_buf[128] ;	/* a string coded */
+static char encode_buff[128] ;	/* a string coded */
 static NET_LINE net_text_line[50] ;	/* the text's lines */
 static NET_LINE *net_line_p ;	/* the line read or drawn */
 static NET_LINE *net_line_prev ;	/* the line before it */
@@ -169,52 +169,52 @@ extern Sint8 net_outside_flag ;	/* an outside line is dialled first */
 extern char net_outside_no[] ;	/* its number */
 extern Sint8 net_dial_type ;	/* the dial type: 0 tone, 1 pulse */
 extern Uint8 net_line_up ;	/* the line is open */
-extern Uint8 net_routine_0 ;	/* the connection's step */
-extern Uint8 net_routine_1 ;
-extern Uint8 net_routine_2 ;
-extern Uint8 net_routine_3 ;
-extern Uint8 net_routine_4 ;
-extern Uint8 net_routine_5 ;
+extern Uint8 COM_R_No_0 ;	/* the connection's step */
+extern Uint8 COM_R_No_1 ;
+extern Uint8 COM_R_No_2 ;
+extern Uint8 COM_R_No_3 ;
+extern Uint8 COM_R_No_4 ;
+extern Uint8 COM_R_No_5 ;
 extern Uint8 net_redial_step ;
 extern Uint8 net_close_ck_step ;
 extern Uint8 net_line_close_step ;	/* the line's closing step */
-extern Sint8 net_conn_stat ;	/* how the connection went: below 0 why it failed */
+extern Sint8 COM_RET ;	/* how the connection went: below 0 why it failed */
 extern Uint8 net_login_kind ;
-extern Sint16 net_timer ;
+extern Sint16 Vs_Cnt_0 ;
 extern Sint16 net_dial_left ;
 extern Sint16 net_timer2 ;
 extern Uint8 net_exit_flag ;	/* set while the network game closes: no reset */
 extern char net_dial_no[] ;	/* the number dialled */
 extern Sint8 net_cursor ;	/* the room under the cursor */
 extern Sint8 net_panel_sel ;
-extern Uint8 net_sel_done ;
+extern Uint8 Shot_ptr ;
 extern Uint8 unk_8C26A40D ;
 extern Uint16 net_total_games ;
 extern Uint16 net_total_win ;
 extern Uint16 net_total_lose ;
 extern Uint16 net_total_draw ;
 extern Uint8 net_my_rank_old ;
-extern Sint8 net_call_ok ;
+extern Sint8 Hear_Come_Enable ;
 extern Uint8 net_entry_ans ;
-extern Uint8 net_entry_state ;	/* the entry's state */
-extern Uint8 net_tour_entered ;
-extern Uint8 net_draw_made ;
+extern Uint8 Tournament_status ;	/* the entry's state */
+extern Uint8 Tr_matching_chat ;
+extern Uint8 Tour_exit_flag ;
 extern Uint8 net_draw_on ;
-extern Uint16 net_gallery_no ;
-extern Sint16 net_sec_left ;	/* the seconds left */
+extern Uint16 TOURNAMENT_NUMBER ;
+extern Sint16 rest_entry_time ;	/* the seconds left */
 extern Sint8 net_sec_frames ;
 extern char net_lobby_mes[128] ;
 extern char net_tour_text[128] ;
 extern char net_entry_text[128] ;
 extern char net_draw_buf[128] ;
 extern Uint8 net_entry_now ;
-extern Uint8 net_entry_cnt ;	/* the entries */
-extern Uint8 net_draw_block ;
-extern Uint8 net_draw_round ;
+extern Uint8 ENTRY_MAX ;	/* the entries */
+extern Uint8 DispBlockNumber ;
+extern Uint8 DispBlockLevel ;
 extern Uint8 net_draw_place_cnt ;
 extern Sint8 net_entry_last_page ;
 extern Sint8 net_entry_page ;
-extern Uint8 net_entry_req_no ;
+extern Uint8 FirstEntryNo ;
 extern Uint8 net_entry_got ;
 extern NET_ENTRY net_my_entry ;	/* our own entry */
 extern NET_ENTRY net_entry_list[10] ;
@@ -224,17 +224,17 @@ extern NET_ENTRY net_draw_round_3[1][8] ;
 extern NET_ENTRY net_tour_top[2] ;
 extern NET_ENTRY *net_draw_page_p ;	/* the draw's page shown */
 extern int net_sock ;	/* the socket to the game's server */
-extern NET_USER net_user_wk ;	/* the player's details */
+extern NET_USER user_prof ;	/* the player's details */
 extern char net_my_id[8] ;
 extern char net_my_handle[18] ;
 extern char net_fight_time[] ;
 extern char net_my_data[] ;
-extern Uint16 net_game_cnt ;	/* the games played */
+extern Uint16 BATTLE_CNT ;	/* the games played */
 extern Uint16 net_win_cnt ;	/* won, lost and drawn */
 extern Uint16 net_lose_cnt ;	/* won, lost and drawn */
 extern Uint16 net_draw_cnt ;	/* won, lost and drawn */
-extern Uint32 net_my_money ;
-extern Uint8 net_my_rank ;
+extern Uint32 USER_MONEY ;
+extern Uint8 USER_RANK ;
 extern Uint32 net_my_place ;
 extern Uint32 net_ranked_cnt ;
 extern Uint16 net_my_win ;
@@ -261,23 +261,23 @@ extern Uint8 net_caller_col2 ;
 extern Uint8 net_caller_col3 ;
 extern Uint8 net_caller_col0 ;
 extern char net_kbd_text[128] ;
-extern Sint16 net_help_no ;	/* the help shown */
+extern Sint16 CHAT_LOG_VIEW ;	/* the help shown */
 extern Uint8 net_srv_mes_flag ;
 extern char net_srv_title[18] ;
 extern char net_srv_mes[128] ;
 extern Uint16 net_room_people[10] ;
-extern Uint16 net_lobby_people[10] ;	/* [0] the people in the tournament's lobby */
-extern Sint8 net_srv_ans ;
+extern Uint16 LOBBY_JOIN[10] ;	/* [0] the people in the tournament's lobby */
+extern Sint8 SearchErrorNo ;
 extern char net_target_id[8] ;
 extern char net_my_mes[128] ;
-extern Uint8 net_srv_exit ;
-extern Sint8 net_end_code ;
-extern NET_ROOM net_room_list[10] ;
+extern Uint8 VS_USER_FAIL ;
+extern Sint8 NET_FLAG ;
+extern NET_ROOM RoomInfo[10] ;
 extern Sint8 net_room_last_page ;	/* the last page */
 extern Sint8 net_room_page ;	/* the page shown */
 extern Sint8 net_room_first ;	/* the first room shown */
 extern Sint8 net_room_known ;	/* the rooms known on the page */
-extern Sint8 net_keep_no ;
+extern Sint8 RoomErrorFlag ;
 extern Sint8 net_room_sel ;	/* the room chosen, on the page */
 extern Sint16 net_room_cnt ;	/* the rooms */
 extern char net_rules[250] ;
@@ -286,7 +286,7 @@ extern Sint8 net_menu3_state ;
 extern Uint8 net_menu3_ok ;
 extern Sint16 net_menu3_ans ;
 extern Uint8 net_frames_flag ;
-extern Sint32 net_frames_on ;
+extern Sint32 isp_connect_timer ;
 extern Sint16 net_alive_timer ;
 extern Uint16 net_cmd_seen ;
 extern Sint32 net_idle_timer ;
@@ -306,20 +306,20 @@ extern Uint8 net_win_decided ;
 extern Sint8 net_list_step ;
 extern Uint8 unk_8C26D2E3 ;
 extern Uint8 unk_8C26D2E4 ;
-extern NET_LISTS net_lists ;
+extern NET_LISTS NetPub ;
 extern NET_BUF *net_buf ;	/* the lists' buffer */
 extern Sint8 net_stop_sel ;
 extern Uint8 net_choice_done ;
-extern Sint8 net_page_sel[3] ;
+extern Sint8 lobby_cursor[3] ;
 extern Uint16 net_req_cnt ;
 extern Uint8 net_news_err ;
 extern char net_news_title[64] ;	/* the news's title */
-extern char net_news_text[768] ;	/* the server's news */
+extern char warning_message[768] ;	/* the server's news */
 extern Sint16 net_news_sec ;	/* the seconds the news is shown */
 extern Sint8 net_news_frames ;	/* the frames of a second */
 extern char net_handle_buf[18] ;
 extern char net_entry_id[3][8] ;	/* the entries' names, from the memory card */
-extern char net_entry_handle[3][18] ;
+extern char tmp_user_handle[3][18] ;
 extern Uint8 net_entry_id_cnt ;
 extern Uint8 net_entry_used ;	/* the entry used */
 extern Uint8 net_news_kinds ;	/* the news kept */
@@ -327,7 +327,7 @@ extern Uint8 net_news_kind_no ;
 extern Uint8 unk_8C26D704 ;
 extern char net_news_kind_name[4][64] ;
 extern char net_news_kind_mes[4][768] ;
-extern Uint8 *net_file_p ;	/* the file's bytes, as they are checked or sent */
+extern Uint8 *download_ptr ;	/* the file's bytes, as they are checked or sent */
 extern Uint8 net_file_cnt ;
 extern char net_file_line[3][768] ;
 extern char net_file_name[3][128] ;
@@ -364,13 +364,13 @@ extern Uint8 net_news_cnt ;	/* the news listed */
 extern Uint8 net_news_no[5] ;	/* their numbers */
 extern char net_news_titles[5][128] ;
 extern char net_news_texts[5][768] ;
-extern Uint8 net_topic_cnt ;	/* the server's topics, taken so far */
+extern Uint8 reguration_read_num ;	/* the server's topics, taken so far */
 extern char net_topic_ver[8] ;
 extern char net_topic_seen[8] ;
 extern char net_topic_title[10][128] ;
 extern char net_topic_text[10][768] ;
 extern Uint8 net_topic_new ;
-extern char net_ans_str[] ;
+extern char anser_string[] ;
 extern Uint8 net_call_kind ;
 extern Uint8 net_disp_set ;
 extern Uint8 net_card_busy ;
@@ -378,7 +378,7 @@ extern Sint16 unk_8C273BFE ;
 extern Sint16 unk_8C273C00 ;
 extern Sint16 net_kbd_on ;
 extern char net_ver_buf[] ;	/* a version: ours, then the server's */
-extern Uint8 net_mes_decided ;
+extern Uint8 dialog_signal ;
 
 void lobby_act_00_00( void ) ;
 void lobby_act_00_01( void ) ;
@@ -391,7 +391,7 @@ void lobby_act_00_07( void ) ;
 void lobby_act_00_08( void ) ;
 void lobby_act_00_09( void ) ;
 void lobby_act_00_10( void ) ;
-void net_set_0( void ) ;
+void lobby_act_21_00( void ) ;
 void lobby_act_21_01( void ) ;
 void lobby_act_21_02( void ) ;
 void lobby_act_21_03( void ) ;
@@ -400,7 +400,7 @@ void lobby_act_22_01( void ) ;
 void lobby_act_23_00( void ) ;
 void lobby_act_23_01( void ) ;
 void lobby_act_23_02( void ) ;
-void net_set_9( void ) ;
+void lobby_act_24_00( void ) ;
 void lobby_act_24_01( void ) ;
 void lobby_act_24_02( void ) ;
 void lobby_act_25_00( void ) ;
@@ -420,10 +420,10 @@ void lobby_act_28_02( void ) ;
 void lobby_act_28_03( void ) ;
 void lobby_act_13_00( void ) ;
 void lobby_act_13_01( void ) ;
-void net_menu_2( void ) ;
+void lobby_act_13_02( void ) ;
 void lobby_act_13_03( void ) ;
 void lobby_act_13_04( void ) ;
-void net_menu_5( void ) ;
+void lobby_act_13_05( void ) ;
 void lobby_act_01_00( void ) ;
 void lobby_act_01_01( void ) ;
 void lobby_act_01_02( void ) ;
@@ -431,7 +431,7 @@ void lobby_act_01_03( void ) ;
 void lobby_act_01_04( void ) ;
 void lobby_act_01_05( void ) ;
 void lobby_act_01_06( void ) ;
-void net_room_7( void ) ;
+void lobby_act_02_00( void ) ;
 void lobby_act_02_01( void ) ;
 void lobby_act_02_02( void ) ;
 void lobby_act_02_03( void ) ;
@@ -439,7 +439,7 @@ void lobby_act_02_04( void ) ;
 void lobby_act_02_05( void ) ;
 void lobby_act_02_06( void ) ;
 void lobby_act_11_00( void ) ;
-void net_list_7( void ) ;
+void lobby_act_11_01( void ) ;
 void lobby_act_11_02( void ) ;
 void lobby_act_11_03( void ) ;
 void lobby_act_11_04( void ) ;
@@ -458,18 +458,18 @@ void lobby_act_05_00( void ) ;
 void lobby_act_05_01( void ) ;
 void lobby_act_05_02( void ) ;
 void lobby_act_05_03( void ) ;
-void net_mode_16_set( void ) ;
+void To_ReadyBattle( void ) ;
 void lobby_act_16( void ) ;
-void net_match_20( void ) ;
+void lobby_act_16_00( void ) ;
 void lobby_act_16_01( void ) ;
 void lobby_act_16_02( void ) ;
 void lobby_act_16_03( void ) ;
-Sint32 net_call_ck( void ) ;
-void net_match_24( void ) ;
+Sint32 Check_CallSign( void ) ;
+void lobby_act_10_00( void ) ;
 void lobby_act_10_01( void ) ;
-void net_match_26( void ) ;
+void lobby_act_10_02( void ) ;
 void lobby_act_10_03( void ) ;
-void net_match_27( void ) ;
+void lobby_act_10x_00( void ) ;
 void lobby_act_10x_01( void ) ;
 void lobby_act_10x_02( void ) ;
 void lobby_act_10x_03( void ) ;
@@ -477,25 +477,25 @@ void lobby_act_10x_04( void ) ;
 void lobby_act_10x_05( void ) ;
 void lobby_act_10x_06( void ) ;
 void lobby_act_10xx_00( void ) ;
-void net_match_35( void ) ;
-Sint32 net_name_list_ck( char list[][32], char *name ) ;
-Sint32 net_name_list_add( char list[][32], char *name ) ;
+void lobby_act_10xx_01( void ) ;
+Sint32 tk_blacklist_check( char list[][32], char *name ) ;
+Sint32 tk_blacklist_add( char list[][32], char *name ) ;
 void lobby_act_08_00( void ) ;
 void lobby_act_08_01( void ) ;
 void lobby_act_08_02( void ) ;
 void net_line_close_set( void ) ;
-Sint32 net_line_close_ck( void ) ;
-void net_mode_9_2_set( Uint8 a ) ;
-void net_match_40( void ) ;
-void net_mode_14_set( void ) ;
+Sint32 tk_logout( void ) ;
+void To_JunleTopPage( Uint8 a ) ;
+void lobby_act_09( void ) ;
+void To_VsUserLost( void ) ;
 void lobby_act_14_00( void ) ;
 void lobby_act_14_01( void ) ;
-void net_match_43( void ) ;
+void lobby_act_14_02( void ) ;
 void lobby_act_14_03( void ) ;
-void net_mode_15_set( void ) ;
+void To_DirectConnect( void ) ;
 void lobby_act_15( void ) ;
 void lobby_act_17_00( void ) ;
-void net_match_47( void ) ;
+void lobby_act_17_01( void ) ;
 void lobby_act_17_02( void ) ;
 void lobby_act_17_03( void ) ;
 void lobby_act_17_04( void ) ;
@@ -511,143 +511,143 @@ void lobby_act_17_10( void ) ;
 void DispTourLobbyString( void ) ;
 void lobby_act_18_00( void ) ;
 void lobby_act_18_01( void ) ;
-void net_match_59( void ) ;
+void lobby_act_18_02( void ) ;
 void lobby_act_18_03( void ) ;
 void lobby_act_18_04( void ) ;
 void To_TournamentStart( void ) ;
 void lobby_act_18_05( void ) ;
-void net_match_63( void ) ;
+void lobby_act_18_06( void ) ;
 void To_tournament_reentry( Uint8 mode ) ;
-void net_lobby_people_disp( void ) ;
+void DispTourLobbyString2( void ) ;
 void DispGalleryString( void ) ;
-void net_mode_20_set( void ) ;
+void To_TournamentGallery( void ) ;
 void Ck_key_gallery( void ) ;
 void Ck_key_tour_schedule( void ) ;
 void Ck_key_tour_chat( void ) ;
 void Set_DispEntryPtr( void ) ;
 void Tournament_page_sub( void ) ;
-Uint16 net_draw_block_page( Uint8 kind, Uint8 no ) ;
-Uint8 net_draw_kinds( void ) ;
-Sint8 net_draw_pages( Uint8 kind ) ;
-Sint8 net_draw_places( Uint8 kind ) ;
-void net_call_main( void ) ;
-void net_line_lost_set( Uint8 mes ) ;
+Uint16 Block2LevelBlock( Uint8 kind, Uint8 no ) ;
+Uint8 GetMaxLevel( void ) ;
+Sint8 GetMaxBlockNumber( Uint8 kind ) ;
+Sint8 GetMaxLine( Uint8 kind ) ;
+void lobby_act_search( void ) ;
+void To_ErrorLogOut( Uint8 mes ) ;
 void Set_ErrorDialog( Sint8 mes ) ;
 void task_bar_sub_return_game( void ) ;
 Sint32 Task_bar_ck( void ) ;
 void edit_chat_msg( void ) ;
 void send_publicity_data( void ) ;
-Sint32 net_ans_get( void ) ;
-void net_ans_str_get( void ) ;
-Sint32 net_cmd_ck( Uint16 *cmd ) ;
+Sint32 Check_RequestResult( void ) ;
+void GetAnserString( void ) ;
+Sint32 Check_RecvData( Uint16 *cmd ) ;
 void recv_three_data( Uint16 *cmd ) ;
-void net_cmd_other( Uint16 *cmd ) ;
+void recv_data_lost( Uint16 *cmd ) ;
 void Scrap_RecvData( void ) ;
-void net_send_6001( void ) ;
-void net_send_6002( void ) ;
-void net_recv_6003( void ) ;
-void net_recv_6004( void ) ;
-void net_send_6101( void ) ;
+void Send_LineCheck( void ) ;
+void Send_LogOut( void ) ;
+void Acc_ShotDown( void ) ;
+void Acc_VsUserLost( void ) ;
+void Send_Ans_ConnectionId( void ) ;
 void Acc_WarningMessage( void ) ;
-void net_send_6103( void ) ;
-void net_send_6110( void ) ;
-void net_recv_6111( void ) ;
-void net_recv_6112( void ) ;
-void net_send_6112( void ) ;
-void net_send_6113( void ) ;
-void net_send_6114( void ) ;
-void net_send_6115( void ) ;
-void net_send_6116( Uint8 no ) ;
-void net_send_6117( void ) ;
-void net_send_6120( void ) ;
-void net_send_6121( void ) ;
-void net_send_6122( Uint16 size ) ;
-void net_send_6123( void ) ;
-void net_send_6124( void ) ;
-void net_send_613a( void ) ;
-void net_send_6131( void ) ;
-void net_send_6132( void ) ;
-void net_send_6133( void ) ;
-void net_send_6134( void ) ;
-void net_send_6135( void ) ;
-void net_send_6136( void ) ;
-void net_send_6137( void ) ;
-void net_send_6138( void ) ;
-void net_send_6139( void ) ;
-void net_recv_6142( void ) ;
-void net_recv_6144( void ) ;
-void net_recv_6145( void ) ;
-void net_send_6141( void ) ;
-void net_send_6142( void ) ;
-void net_send_6143( void ) ;
-void net_send_6144( Sint8 no ) ;
-void net_send_6145( Sint8 no ) ;
-void net_send_6148( void ) ;
-Sint32 net_page_place( Uint8 n, Uint16 no ) ;
-void net_recv_6205( void ) ;
-void net_recv_6307( void ) ;
-Sint32 net_recv_6209( void ) ;
-void net_send_6205( Sint16 no ) ;
+void Send_Ans_WarningMessage( void ) ;
+void Send_LoginType( void ) ;
+void Acc_UserHandle( void ) ;
+void Acc_UserRegistResult( void ) ;
+void Send_UserHandle( void ) ;
+void Send_StartLogin( void ) ;
+void Send_PlatformCode( void ) ;
+void Send_CountryCode( void ) ;
+void Send_GameCode( Uint8 no ) ;
+void Send_GameVersion( void ) ;
+void Send_BattleResult( void ) ;
+void Send_ReplayHeader( void ) ;
+void Send_ReplayData( Uint16 size ) ;
+void Send_ReplayFooter( void ) ;
+void Send_ReplayPing( void ) ;
+void Send_EncodeStart( void ) ;
+void Send_UserTelephone( void ) ;
+void Send_UserName( void ) ;
+void Send_UserAddress( void ) ;
+void Send_UserCallNumber( void ) ;
+void Send_UserAge( void ) ;
+void Send_UserMailAddress( void ) ;
+void Send_UserDirectMail( void ) ;
+void Send_UserWork( void ) ;
+void Send_EndUserRegist( void ) ;
+void Acc_KDDICharges( void ) ;
+void Acc_RankRanking( void ) ;
+void Acc_WinLose( void ) ;
+void Send_StartLobby( void ) ;
+void Send_Req_KDDICharges( void ) ;
+void Send_GameParamater( void ) ;
+void Send_Req_RankRanking( Sint8 no ) ;
+void Send_Req_WinLose( Sint8 no ) ;
+void Send_DeviceData( void ) ;
+Sint32 Unit2ClientUnit( Uint8 n, Uint16 no ) ;
+void Acc_PlazaJoin( void ) ;
+void Acc_PlazaRemove( void ) ;
+Sint32 Acc_SiteMovement( void ) ;
+void Send_Req_PlazaJoin( Sint16 no ) ;
 void Send_Req_PlazaEntry( Sint16 no ) ;
-void net_send_6208( void ) ;
-void net_send_6209( void ) ;
-void net_recv_6303( void ) ;
-void net_send_6303( Sint16 no ) ;
-void net_send_6305( Sint16 no ) ;
-void net_send_6306( void ) ;
-void net_recv_6401( void ) ;
+void Send_Req_GoToTop( void ) ;
+void Send_Req_SiteMovement( void ) ;
+void Acc_LobbyJoin( void ) ;
+void Send_Req_LobbyJoin( Sint16 no ) ;
+void Send_Req_LobbyEntry( Sint16 no ) ;
+void Send_Req_PlazaExit( void ) ;
+void Acc_RoomMax( void ) ;
 void Acc_RoomTitle( void ) ;
-void net_recv_6403( void ) ;
+void Acc_RoomJoin( void ) ;
 void Acc_RoomStatus( void ) ;
-void net_recv_640c( void ) ;
-void net_send_6401( void ) ;
-void net_send_6402( Sint16 no ) ;
-void net_send_6403( Sint16 no ) ;
-void net_send_6404( Sint16 no ) ;
-void net_send_6406( Sint16 no ) ;
-void net_send_6408( void ) ;
-void net_recv_6505( void ) ;
-void net_recv_6506( void ) ;
-void net_send_6501( void ) ;
-void net_send_6504_on( void ) ;
-void net_send_6504_off( void ) ;
-void net_send_6506( void ) ;
+void Acc_LobbyRemove( void ) ;
+void Send_Req_RoomMax( void ) ;
+void Send_Req_RoomTitle( Sint16 no ) ;
+void Send_Req_RoomJoin( Sint16 no ) ;
+void Send_Req_RoomStatus( Sint16 no ) ;
+void Send_Req_RoomEntry( Sint16 no ) ;
+void Send_Req_LobbyExit( void ) ;
+void Acc_RoomRemove( void ) ;
+void Acc_WaitJoin( void ) ;
+void Send_Req_RoomExit( void ) ;
+void Send_Req_MatchingEntry( void ) ;
+void Send_Req_MatchingEntryCancel( void ) ;
+void Send_Req_WaitJoin( void ) ;
 void Acc_ChatMessage( void ) ;
 Sint32 Acc_UserSite( void ) ;
-void net_recv_6706( void ) ;
-void net_recv_6708( void ) ;
-Sint32 net_recv_6707( void ) ;
-void net_send_6701( void ) ;
-void net_send_6703( void ) ;
-void net_send_6706( Sint8 no ) ;
+void Acc_ManagerMessage( void ) ;
+void Acc_CallSign( void ) ;
+Sint32 Acc_Ans_CallRequest( void ) ;
+void Send_ChatMessage( void ) ;
+void Send_Req_UserSite( void ) ;
+void Send_Ans_ManagerMessage( Sint8 no ) ;
 void Send_CallRequest( Sint8 no ) ;
-void net_send_6708( Sint8 no ) ;
-void net_recv_6902( void ) ;
+void Send_Ans_CallSigh( Sint8 no ) ;
+void Acc_PlayerSide( void ) ;
 void Acc_VsPlayerInfomation( void ) ;
-void net_recv_6904( void ) ;
-void net_recv_6905( void ) ;
-void net_recv_6906( void ) ;
-void net_send_6902( Sint8 no ) ;
-void net_send_6903( void ) ;
-void net_send_6904( void ) ;
-void net_send_6905( void ) ;
-void net_send_6906( void ) ;
-void net_recv_6801( void ) ;
-void net_recv_6802( void ) ;
-void net_send_6801( void ) ;
-void net_send_6802( Uint8 no ) ;
-void net_recv_6841( void ) ;
-void net_recv_6842( void ) ;
-void net_recv_6843( void ) ;
-void net_recv_6845( void ) ;
-void net_send_6841( void ) ;
+void Acc_RuleData( void ) ;
+void Acc_BattleCode( void ) ;
+void Acc_MatchingTelNumber( void ) ;
+void Send_Req_PlayerSide( Sint8 no ) ;
+void Send_Req_VsPlayerInfomation( void ) ;
+void Send_Req_RuleData( void ) ;
+void Send_Req_BattleCode( void ) ;
+void Send_Req_MatchingTelNumber( void ) ;
+void Acc_NewsTag( void ) ;
+void Acc_NewsText( void ) ;
+void Send_Req_NewsTag( void ) ;
+void Send_Req_NewsText( Uint8 no ) ;
+void Acc_DownLoadTag( void ) ;
+void Acc_DownLoadHeader( void ) ;
+void Acc_DownLoadData( void ) ;
+void Acc_DownLoadPing( void ) ;
+void Send_Req_DownLoadTag( void ) ;
 void Send_Req_DownLoadData( Uint8 no ) ;
 void Send_DownLoadPing( void ) ;
 void Acc_PatchInfomation( void ) ;
 void Acc_PatchHeader( void ) ;
 void Acc_PatchData( void ) ;
 void Acc_PatchPing( void ) ;
-void net_send_6861( void ) ;
+void Send_Req_PatchData( void ) ;
 void Send_PatchPing( void ) ;
 void Acc_TopRankingTag( void ) ;
 void Acc_TopRankingSuu( void ) ;
@@ -658,80 +658,80 @@ void Send_Req_TopRanking( Uint8 no, Uint16 page, Uint16 n ) ;
 void Acc_InvitationTag( void ) ;
 void Acc_InvitationText( void ) ;
 void Acc_Ans_InvitationAgree( void ) ;
-void net_recv_6813( void ) ;
+void Acc_InvitationButton( void ) ;
 void Send_Req_InvitationTag( void ) ;
 void Send_Req_InvitationText( Uint8 no ) ;
 void Send_Req_InvitationAgree( Uint8 no ) ;
-void net_send_6813( Uint8 no ) ;
-void net_recv_6820( void ) ;
-void net_recv_6821( Uint8 no ) ;
-void net_recv_6822( void ) ;
-void net_recv_6823( void ) ;
-void net_send_6820( void ) ;
-void net_send_6823( void ) ;
-void net_recv_6830( void ) ;
-void net_recv_6831( void ) ;
-void net_recv_6832( void ) ;
-void net_recv_6833( void ) ;
-void net_recv_6834( void ) ;
-void net_recv_6835( void ) ;
-void net_recv_6836( void ) ;
-void net_send_6830( void ) ;
-void net_send_6831( Sint8 no ) ;
-void net_send_6832( Sint8 no ) ;
-void net_send_6833( Sint8 no ) ;
-void net_send_6835( Sint8 no ) ;
-void net_send_7001( void ) ;
-void net_send_7002( void ) ;
+void Send_Req_InvitationButton( Uint8 no ) ;
+void Acc_RegurationHeader( void ) ;
+void Acc_RegurationText( Uint8 no ) ;
+void Acc_RegurationFooter( void ) ;
+void Acc_Ans_RegurationAgree( void ) ;
+void Send_Req_RegurationHeader( void ) ;
+void Send_RegurationAgree( void ) ;
+void Acc_PubInfomation( void ) ;
+void Acc_PubTextData( void ) ;
+void Acc_PubTime( void ) ;
+void Acc_PubGraphHeader( void ) ;
+void Acc_PubGraphData( void ) ;
+void Acc_PubWallHeader( void ) ;
+void Acc_PubWallData( void ) ;
+void Send_Req_PubInfomation( void ) ;
+void Send_Req_PubTextData( Sint8 no ) ;
+void Send_Req_PubTime( Sint8 no ) ;
+void Send_Req_PubGraphData( Sint8 no ) ;
+void Send_Req_PubWallData( Sint8 no ) ;
+void Send_Req_TourEntry( void ) ;
+void Send_Req_TrMyEntry( void ) ;
 void Send_Req_FightTournament( void ) ;
 void Send_Req_TrEndSignal( void ) ;
 void Send_BattleResultTournament( void ) ;
 void Send_Req_TournamentStatus( void ) ;
 void Send_Req_TrEntryJoin( void ) ;
 void Send_Req_TrEntryList( Uint8 no ) ;
-void net_send_700a( void ) ;
-void net_send_700c( void ) ;
-void net_send_700d( void ) ;
-void net_send_700e( void ) ;
-void net_send_700f( Uint8 no ) ;
-void net_send_7010( void ) ;
-Sint32 net_recv_7001_ans( void ) ;
-Sint32 net_recv_7001( void ) ;
-void net_recv_7002( void ) ;
-Sint32 net_recv_7003( void ) ;
-Sint32 net_recv_7005( void ) ;
-void net_recv_7006( void ) ;
-void net_recv_7007( void ) ;
-void net_recv_7008( Sint32 no ) ;
-void net_recv_700a( void ) ;
-void net_recv_700c( void ) ;
-void net_recv_700d( void ) ;
-void net_recv_700e( void ) ;
-void net_recv_700f( void ) ;
-void net_recv_7010( void ) ;
-void net_recv_7011( void ) ;
-void net_recv_7013( Sint32 no ) ;
-void net_scr_reset( Uint8 flag ) ;
+void Send_Req_TrBattleInfomation( void ) ;
+void Send_Req_TrInfomation( void ) ;
+void Send_Req_TrTitle( void ) ;
+void Send_Req_TrGameRule( void ) ;
+void Send_Req_TournamentBlock( Uint8 no ) ;
+void Send_Req_TrEntryTime( void ) ;
+Sint32 Acc_TourEntry( void ) ;
+Sint32 Acc_TrEntryAgain( void ) ;
+void Acc_TrMyEntry( void ) ;
+Sint32 Acc_FightAnswerTour( void ) ;
+Sint32 Acc_TrEndSignal( void ) ;
+void Acc_TournamentStatus( void ) ;
+void Acc_TourEntryJoin( void ) ;
+void Acc_TrEntryList( Sint32 no ) ;
+void Acc_TrBattleInfomation( void ) ;
+void Acc_TrInfomation( void ) ;
+void Acc_TourTitle( void ) ;
+void Acc_TrGameRule( void ) ;
+void Acc_TournamentBlock( void ) ;
+void Acc_TrEntryTime( void ) ;
+void Acc_TrStartSignal( void ) ;
+void Acc_TrEntryListAuto( Sint32 no ) ;
+void nwReload_LobbyChar( Uint8 flag ) ;
 
 /* the lobby's state cleared before the log-in */
 void lobby_act_00_00( void )
 {
-	net_routine_2 ++ ;
+	COM_R_No_2 ++ ;
 	memset( net_entry_id, 0, 24 ) ;
-	memset( net_entry_handle, 0, 54 ) ;
-	memset( net_news_text, 0, 768 ) ;
+	memset( tmp_user_handle, 0, 54 ) ;
+	memset( warning_message, 0, 768 ) ;
 	net_srv_mes_flag = 0 ;
 	net_list_pages = 0 ;
 	memset( net_srv_lines, 0, 128 ) ;
 	memset( net_list_title, 0, 768 ) ;
 	memset( net_topic_ver, 0, 8 ) ;
 	net_card_busy = 0 ;
-	net_frames_on = 0 ;
+	isp_connect_timer = 0 ;
 	net_frames_flag = 1 ;
 	net_idle_timer = 54000 ;
-	net_menu_return = net_page_sel[0] = net_page_sel[1] = net_page_sel[2] = 0 ;
+	form_tournament = lobby_cursor[0] = lobby_cursor[1] = lobby_cursor[2] = 0 ;
 	net_call = 0 ;
-	net_srv_exit = 0 ;
+	VS_USER_FAIL = 0 ;
 	memset( net_rules, 0, 250 ) ;
 	memset( net_riv_handle, 0, 18 ) ;
 	memset( net_riv_mes, 0, 128 ) ;
@@ -740,26 +740,26 @@ void lobby_act_00_00( void )
 	memset( net_caller_mes, 0, 128 ) ;
 	net_menu3_ans = net_menu3_state = 0 ;
 	net_menu3_ok = 1 ;
-	net_call_ok = 1 ;
+	Hear_Come_Enable = 1 ;
 	if( net_login_kind != 3 ){
 		net_total_win = net_total_lose = net_total_draw = net_total_games = 0 ;
 	}
 	net_entry_ans = 128 ;
 	net_draw_on = 0 ;
 	net_entry_now = 0 ;
-	net_entry_cnt = 0 ;
-	net_sec_left = 0 ;
+	ENTRY_MAX = 0 ;
+	rest_entry_time = 0 ;
 	net_sec_frames = 60 ;
 	memset( net_lobby_mes, 0, 128 ) ;
 	net_req_cnt = 0 ;
 	memset( net_room_people, 0, 20 ) ;
-	memset( net_lobby_people, 0, 20 ) ;
+	memset( LOBBY_JOIN, 0, 20 ) ;
 	net_list_frames = 30 ;
 	net_list_step = 0 ;
 	unk_8C26D2E3 = 0 ;
 	unk_8C26D2E4 = 0 ;
 	net_list_got = 0 ;
-	net_tex_init() ;
+	data_init_1line() ;
 	net_win_shut = 0 ;
 	net_win_keys_on = 0 ;
 	net_win_decided = 0 ;
@@ -777,45 +777,45 @@ void lobby_act_00_01( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
+		COM_R_No_3 ++ ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_LOGIN :
-			net_send_6101() ;
+			Send_Ans_ConnectionId() ;
 			break ;
 		case NC_LOGIN_NEWS :
 			Acc_WarningMessage() ;
-			if( net_news_text[0] == 0 ){
-				net_routine_3 = 5 ;
+			if( warning_message[0] == 0 ){
+				COM_R_No_3 = 5 ;
 			} else {
-				net_routine_3 ++ ;
+				COM_R_No_3 ++ ;
 				net_news_frames = 60 ;
-				net_w.timer[0] = 12 ;
-				net_mes_answer( 24 ) ;
+				dcon_tk_w.timer[0] = 12 ;
+				tk_erase_dialog( 24 ) ;
 			}
 			break ;
 		case NC_LOGIN_KIND :
-			net_routine_3 = 5 ;
+			COM_R_No_3 = 5 ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
 	case 2 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
 			if( net_news_err == 0 ){
-				net_w.timer[0] = 312 ;
-				nwSetEff_FreeDialog( 20, net_news_text ) ;
+				dcon_tk_w.timer[0] = 312 ;
+				nwSetEff_FreeDialog( 20, warning_message ) ;
 			} else {
-				net_line_lost_set( 3 ) ;
+				To_ErrorLogOut( 3 ) ;
 			}
 		}
 		break ;
@@ -829,9 +829,9 @@ void lobby_act_00_01( void )
 				if( net_news_sec < 0 ) net_news_sec = 0 ;
 			}
 		} else {
-			if( net_trg_ck( 0x1010 ) ){
-				net_routine_3 ++ ;
-				net_send_6103() ;
+			if( tk_sw_on_ck( 0x1010 ) ){
+				COM_R_No_3 ++ ;
+				Send_Ans_WarningMessage() ;
 			}
 			font_col_set( FONT_YELLOW ) ;
 			font_zoom_set( 1.0f, 1.0f ) ;
@@ -839,19 +839,19 @@ void lobby_act_00_01( void )
 		}
 		break ;
 	case 4 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_LOGIN_KIND :
-			net_routine_3 = 5 ;
+			COM_R_No_3 = 5 ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
 	case 5 :
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -862,116 +862,116 @@ void lobby_act_00_02( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
+		COM_R_No_3 ++ ;
 		net_topic_new = 0 ;
-		net_send_6820() ;
+		Send_Req_RegurationHeader() ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_TOPIC_VER :
-			net_topic_cnt = 0 ;
-			if( net_ans_get() == 0 ){
-				net_recv_6820() ;
+			reguration_read_num = 0 ;
+			if( Check_RequestResult() == 0 ){
+				Acc_RegurationHeader() ;
 				break ;
 			}
-			net_routine_3 = 7 ;
+			COM_R_No_3 = 7 ;
 			break ;
 		case NC_TOPIC :
-			net_recv_6821( net_topic_cnt ) ;
-			net_topic_cnt ++ ;
+			Acc_RegurationText( reguration_read_num ) ;
+			reguration_read_num ++ ;
 			break ;
 		case NC_TOPIC_END :
-			net_recv_6822() ;
+			Acc_RegurationFooter() ;
 			if( net_login_kind == 3 || strncmp( net_topic_ver, net_topic_seen, 4 ) == 0 ){
-				net_routine_3 = 7 ;
+				COM_R_No_3 = 7 ;
 			} else {
-				net_routine_3 ++ ;
+				COM_R_No_3 ++ ;
 				net_topic_new = 1 ;
 			}
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
 	case 2 :
-		net_routine_3 ++ ;
-		net_wk_kill() ;
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-		net_menu_wk.mode = 1 ;
-		help_main( &net_menu_wk ) ;
+		COM_R_No_3 ++ ;
+		Dcon_Work_Init() ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
+		network_work.mode = 1 ;
+		nwSetMenu_RulesAndRegulation( &network_work ) ;
 		break ;
 	case 3 :
 		Scrap_RecvData() ;
-		switch( help_main( &net_menu_wk ) ){
+		switch( nwSetMenu_RulesAndRegulation( &network_work ) ){
 		case 0 :
-			net_routine_3 ++ ;
-			net_send_6823() ;
+			COM_R_No_3 ++ ;
+			Send_RegurationAgree() ;
 			break ;
 		case 1 :
-			net_line_lost_set( 0 ) ;
+			To_ErrorLogOut( 0 ) ;
 			break ;
 		case -1 :
 			break ;
 		}
 		break ;
 	case 4 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_TOPIC_SEEN :
-			net_recv_6823() ;
-			net_routine_3 ++ ;
-			net_w.timer[0] = 20 ;
-			fade_set( 0xff000000, 20, 1 ) ;
+			Acc_Ans_RegurationAgree() ;
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 20 ;
+			screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 		}
 		break ;
 	case 5 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
-			net_scr_reset( 0 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
+			nwReload_LobbyChar( 0 ) ;
 			tk_bg_set() ;
-			net_w.timer[0] = 212 ;
-			nwSetEff_FreeDialog( 20, net_ans_str ) ;
-			fade_set( 0xff000000, 20, 0 ) ;
+			dcon_tk_w.timer[0] = 212 ;
+			nwSetEff_FreeDialog( 20, anser_string ) ;
+			screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 		}
 		break ;
 	case 6 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 || ( net_w.timer[0] < 120 && net_trg_ck( 0x1010 ) ) ) net_routine_3 ++ ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 || ( dcon_tk_w.timer[0] < 120 && tk_sw_on_ck( 0x1010 ) ) ) COM_R_No_3 ++ ;
 		break ;
 	case 7 :
-		net_routine_3 ++ ;
+		COM_R_No_3 ++ ;
 		break ;
 	case 8 :
 		Scrap_RecvData() ;
-		net_routine_3 ++ ;
+		COM_R_No_3 ++ ;
 		break ;
 	case 9 :
-		net_send_6110() ;
+		Send_LoginType() ;
 		switch( net_login_kind ){
 		case 0 :
-			net_routine_2 = 4 ;
+			COM_R_No_2 = 4 ;
 			break ;
 		case 1 :
 		case 2 :
-			net_routine_2 = 3 ;
+			COM_R_No_2 = 3 ;
 			break ;
 		case 3 :
-			net_routine_2 = 7 ;
+			COM_R_No_2 = 7 ;
 			break ;
 		default :
 			return ;
 		}
-		net_routine_3 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -981,74 +981,74 @@ void lobby_act_00_03( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 20 ;
-		fade_set( 0xff000000, 20, 1 ) ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 20 ;
+		screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
-			net_wk_kill() ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
+			Dcon_Work_Init() ;
 			tk_bg_set() ;
-			net_w.timer[0] = 32 ;
+			dcon_tk_w.timer[0] = 32 ;
 			tk_disp_dialog( 81 ) ;
-			fade_set( 0xff000000, 20, 0 ) ;
+			screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 		}
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
-			net_gauge_set( 9 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
+			nwInit_ProgressBar( 9 ) ;
 		}
 		break ;
 	case 3 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_USER_TEL :
-			net_send_613a() ;
-			net_send_6131() ;
-			net_gauge_step() ;
+			Send_EncodeStart() ;
+			Send_UserTelephone() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_USER_NAME :
-			net_send_6132() ;
-			net_gauge_step() ;
+			Send_UserName() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_USER_ADDRESS :
-			net_send_6133() ;
-			net_gauge_step() ;
+			Send_UserAddress() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_USER_TEL2 :
-			net_send_6134() ;
-			net_gauge_step() ;
+			Send_UserCallNumber() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_USER_AGE :
-			net_send_6135() ;
-			net_gauge_step() ;
+			Send_UserAge() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_USER_MAIL :
-			net_send_6136() ;
-			net_gauge_step() ;
+			Send_UserMailAddress() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_USER_WANT :
-			net_send_6137() ;
-			net_gauge_step() ;
+			Send_UserDirectMail() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case 0x6138 :
-			net_send_6138() ;
-			net_gauge_step() ;
+			Send_UserWork() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_USER_END :
-			net_send_6139() ;
-			net_gauge_full() ;
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
+			Send_EndUserRegist() ;
+			nwSetMax_ProgressBar() ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -1060,61 +1060,61 @@ void lobby_act_00_04( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
+		COM_R_No_3 ++ ;
 		net_entry_used = 0 ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_ID_LIST :
-			net_recv_6111() ;
-			net_routine_3 ++ ;
-			net_w.timer[0] = 20 ;
-			fade_set( 0xff000000, 20, 1 ) ;
+			Acc_UserHandle() ;
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 20 ;
+			screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
 	case 2 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
-			net_wk_kill() ;
-			fade_set( 0xff000000, 20, 0 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
+			Dcon_Work_Init() ;
+			screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 		}
 		break ;
 	case 3 :
 		if( net_login_kind == 1 || net_entry_id_cnt == 0 ){
-			net_routine_2 = 5 ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 = 5 ;
+			COM_R_No_3 = 0 ;
 			return ;
 		}
-		net_routine_3 ++ ;
-		net_wk_kill() ;
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-		nwSetMenu_SelectHandleName( &net_menu_wk ) ;
+		COM_R_No_3 ++ ;
+		Dcon_Work_Init() ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
+		nwSetMenu_SelectHandleName( &network_work ) ;
 		break ;
 	case 4 :
 		Scrap_RecvData() ;
-		switch( nwSetMenu_SelectHandleName( &net_menu_wk ) ){
+		switch( nwSetMenu_SelectHandleName( &network_work ) ){
 		case 0 :
-			net_routine_2 = 7 ;
-			net_routine_3 = 0 ;
-			net_entry_used = net_menu_wk.sel_no ;
+			COM_R_No_2 = 7 ;
+			COM_R_No_3 = 0 ;
+			net_entry_used = network_work.sel_no ;
 			strncpy( net_my_id, net_entry_id[net_entry_used], 6 ) ;
-			strcpy( net_my_handle, net_entry_handle[net_entry_used] ) ;
+			strcpy( net_my_handle, tmp_user_handle[net_entry_used] ) ;
 			break ;
 		case 1 :
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
-			net_entry_used = net_menu_wk.sel_no ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
+			net_entry_used = network_work.sel_no ;
 			strncpy( net_my_id, net_entry_id[net_entry_used], 6 ) ;
-			strcpy( net_my_handle, net_entry_handle[net_entry_used] ) ;
+			strcpy( net_my_handle, tmp_user_handle[net_entry_used] ) ;
 			break ;
 		case -1 :
 			break ;
@@ -1131,18 +1131,18 @@ void lobby_act_00_04( void )
 void lobby_act_00_05( void )
 {
 	Scrap_RecvData() ;
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_wk_kill() ;
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-		net_name_sel( &net_menu_wk ) ;
+		COM_R_No_3 ++ ;
+		Dcon_Work_Init() ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
+		net_name_sel( &network_work ) ;
 		break ;
 	case 1 :
-		switch( net_name_sel( &net_menu_wk ) ){
+		switch( net_name_sel( &network_work ) ){
 		case 1 :
-			net_routine_2 = 6 ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 = 6 ;
+			COM_R_No_3 = 0 ;
 			switch( net_login_kind ){
 			case 0 :
 			case 2 :
@@ -1156,14 +1156,14 @@ void lobby_act_00_05( void )
 				return ;
 			}
 			strcpy( net_my_handle, net_handle_buf ) ;
-			net_send_6112() ;
+			Send_UserHandle() ;
 			break ;
 		case -1 :
 			return ;
 		case 0 :
 		case -2 :
-			net_routine_2 = 4 ;
-			net_routine_3 = 3 ;
+			COM_R_No_2 = 4 ;
+			COM_R_No_3 = 3 ;
 			break ;
 		}
 		break ;
@@ -1177,22 +1177,22 @@ void lobby_act_00_06( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_MY_ID :
-			net_routine_3 ++ ;
-			net_recv_6112() ;
+			COM_R_No_3 ++ ;
+			Acc_UserRegistResult() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
 	case 1 :
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -1203,120 +1203,120 @@ void lobby_act_00_07( void )
 	Uint16 cmd ;
 	Uint32 i ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 20 ;
-		fade_set( 0xff000000, 20, 1 ) ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 20 ;
+		screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
-			net_wk_kill() ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
+			Dcon_Work_Init() ;
 			tk_bg_set() ;
-			net_w.timer[0] = 32 ;
+			dcon_tk_w.timer[0] = 32 ;
 			tk_disp_dialog( 81 ) ;
-			fade_set( 0xff000000, 20, 0 ) ;
+			screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 		}
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
-			net_send_6113() ;
-			net_gauge_set( 17 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
+			Send_StartLogin() ;
+			nwInit_ProgressBar( 17 ) ;
 		}
 		break ;
 	case 3 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case 0x6114 :
-			net_send_6114() ;
-			net_gauge_step() ;
+			Send_PlatformCode() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case 0x6115 :
-			net_send_6115() ;
-			net_gauge_step() ;
+			Send_CountryCode() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case 0x6116 :
-			net_send_6116( unk_8C1C0AC0 ) ;
-			net_gauge_step() ;
+			Send_GameCode( unk_8C1C0AC0 ) ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_VERSION :
-			net_send_6117() ;
-			net_gauge_step() ;
+			Send_GameVersion() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_RESULT :
-			net_send_6120() ;
-			net_gauge_step() ;
+			Send_BattleResult() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_UPLOAD_HEAD :
-			net_routine_3 ++ ;
+			COM_R_No_3 ++ ;
 			net_file_sum = 0 ;
 			net_file_sent = 0 ;
 			net_blk_rest = 0 ;
-			net_file_p = ( Uint8 * )&replay_file ;
+			download_ptr = ( Uint8 * )&ReplayWork ;
 			net_file_size = 0x3980 ;
 			for( i = 0 ; i < net_file_size ; i ++ ){
-				net_file_sum += *net_file_p ;
-				net_file_p ++ ;
+				net_file_sum += *download_ptr ;
+				download_ptr ++ ;
 			}
-			net_file_p = ( Uint8 * )&replay_file ;
+			download_ptr = ( Uint8 * )&ReplayWork ;
 			net_blk_size = 0x200 ;
 			net_file_blocks = net_file_size / net_blk_size ;
 			net_blk_rest = net_file_size % net_blk_size ;
-			net_send_6121() ;
+			Send_ReplayHeader() ;
 			break ;
 		case NC_LOBBY_DONE :
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
-			net_gauge_step() ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
+			nwAdd_ProgressBar() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
 	case 4 :
-		if( net_cmd_ck( &cmd ) ){
+		if( Check_RecvData( &cmd ) ){
 			switch( cmd ){
 			case NC_LOBBY_DONE :
-				net_routine_2 ++ ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 ++ ;
+				COM_R_No_3 = 0 ;
 				return ;
 			default :
-				net_cmd_other( &cmd ) ;
+				recv_data_lost( &cmd ) ;
 				break ;
 			}
 		}
-		net_send_6122( net_blk_size ) ;
+		Send_ReplayData( net_blk_size ) ;
 		net_file_sent ++ ;
 		if( net_file_sent >= net_file_blocks ){
 			if( !net_blk_rest ){
-				net_routine_3 = 3 ;
-				net_send_6123() ;
+				COM_R_No_3 = 3 ;
+				Send_ReplayFooter() ;
 			} else {
 				net_blk_size = net_blk_rest ;
 				net_blk_rest = 0 ;
 			}
 		} else if( ( net_file_sent & 3 ) == 0 ){
-			net_routine_3 = 5 ;
-			net_send_6124() ;
+			COM_R_No_3 = 5 ;
+			Send_ReplayPing() ;
 		}
 		break ;
 	case 5 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_LOBBY_DONE :
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
 			return ;
 		case NC_UPLOAD_ACK :
-			net_routine_3 = 4 ;
+			COM_R_No_3 = 4 ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -1328,66 +1328,66 @@ void lobby_act_00_08( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_send_6801() ;
-		net_gauge_step() ;
+		COM_R_No_3 ++ ;
+		Send_Req_NewsTag() ;
+		nwAdd_ProgressBar() ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_NEWS_KINDS :
-			net_recv_6801() ;
+			Acc_NewsTag() ;
 			if( net_news_kinds ){
 				net_news_kind_no = 0 ;
-				net_send_6802( 0 ) ;
-				net_gauge_step() ;
+				Send_Req_NewsText( 0 ) ;
+				nwAdd_ProgressBar() ;
 				break ;
 			}
-			net_send_6142() ;
-			net_gauge_step() ;
+			Send_Req_KDDICharges() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_NEWS_KIND_MES :
-			net_recv_6802() ;
+			Acc_NewsText() ;
 			net_news_kind_no ++ ;
 			if( net_news_kinds > net_news_kind_no ){
-				net_send_6802( net_news_kind_no ) ;
+				Send_Req_NewsText( net_news_kind_no ) ;
 				break ;
 			}
-			if( net_news_text[0] ){
+			if( warning_message[0] ){
 				strcpy( net_news_kind_name[net_news_kinds], net_news_title ) ;
-				strcpy( net_news_kind_mes[net_news_kinds], net_news_text ) ;
+				strcpy( net_news_kind_mes[net_news_kinds], warning_message ) ;
 				net_news_kinds ++ ;
 			}
-			net_send_6142() ;
-			net_gauge_step() ;
+			Send_Req_KDDICharges() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_MONEY :
-			net_recv_6142() ;
-			net_send_6841() ;
-			net_gauge_step() ;
+			Acc_KDDICharges() ;
+			Send_Req_DownLoadTag() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_FILE_LIST :
-			net_recv_6841() ;
-			net_my_set( net_my_data ) ;
-			net_send_6143() ;
+			Acc_DownLoadTag() ;
+			set_net_vsconf( net_my_data ) ;
+			Send_GameParamater() ;
 			Send_Req_InvitationTag() ;
-			net_gauge_step() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_SRV_LINES :
-			if( net_ans_get() == 0 ) Acc_InvitationTag() ;
-			net_send_6861() ;
-			net_gauge_step() ;
+			if( Check_RequestResult() == 0 ) Acc_InvitationTag() ;
+			Send_Req_PatchData() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_PATCH_VER :
-			if( net_ans_get() == 0 ){
-				net_file_p = patch_buf ;
+			if( Check_RequestResult() == 0 ){
+				download_ptr = patch_buf ;
 				Acc_PatchInfomation() ;
 				break ;
 			}
-			net_send_700c() ;
-			net_gauge_step() ;
+			Send_Req_TrInfomation() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_PATCH_HEAD :
 			Acc_PatchHeader() ;
@@ -1401,54 +1401,54 @@ void lobby_act_00_08( void )
 			break ;
 		case NC_PATCH_END :
 			if( net_file_sum_ck( patch_buf ) == 0 ){
-				net_send_6861() ;
+				Send_Req_PatchData() ;
 				break ;
 			}
-			patch_mem_set() ;
-			net_send_700c() ;
-			net_gauge_step() ;
+			net_patch_start() ;
+			Send_Req_TrInfomation() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_LOBBY_MES :
-			net_recv_700c() ;
+			Acc_TrInfomation() ;
 			Send_Req_TrEntryJoin() ;
-			net_gauge_step() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_ENTRY_CNT :
-			net_recv_7007() ;
+			Acc_TourEntryJoin() ;
 			net_rank_no = 0 ;
-			net_send_6144( 0 ) ;
-			net_gauge_step() ;
+			Send_Req_RankRanking( 0 ) ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_RANK :
-			net_recv_6144() ;
+			Acc_RankRanking() ;
 			net_rank_no = 0 ;
-			net_send_6145( 0 ) ;
-			net_gauge_step() ;
+			Send_Req_WinLose( 0 ) ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_RECORD :
-			net_recv_6145() ;
-			net_send_6148() ;
+			Acc_WinLose() ;
+			Send_DeviceData() ;
 			Send_Req_TopRankingTag() ;
-			net_gauge_step() ;
+			nwAdd_ProgressBar() ;
 			break ;
 		case NC_RANK_NAMES :
 			Acc_TopRankingTag() ;
-			if( net_cont_sent && net_login_kind == 3 ) Send_BattleResultTournament() ;
-			else net_routine_3 ++ ;
+			if( Play_Junle && net_login_kind == 3 ) Send_BattleResultTournament() ;
+			else COM_R_No_3 ++ ;
 			break ;
 		case NC_ENTRY :
-			net_routine_3 ++ ;
-			net_recv_7001() ;
+			COM_R_No_3 ++ ;
+			Acc_TrEntryAgain() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
 	case 2 :
-		net_gauge_full() ;
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		nwSetMax_ProgressBar() ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -1457,38 +1457,38 @@ void lobby_act_00_08( void )
 void lobby_act_00_09( void )
 {
 	Scrap_RecvData() ;
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 20 ;
-		fade_set( 0xff000000, 20, 1 ) ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 20 ;
+		screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ) net_routine_3 ++ ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ) COM_R_No_3 ++ ;
 		break ;
 	case 2 :
-		net_routine_3 ++ ;
-		net_wk_kill() ;
+		COM_R_No_3 ++ ;
+		Dcon_Work_Init() ;
 		nwSetEff_CapcomInfomation() ;
-		net_w.timer[0] = 20 ;
-		fade_set( 0xff000000, 20, 0 ) ;
+		dcon_tk_w.timer[0] = 20 ;
+		screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 		break ;
 	case 3 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 300 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 300 ;
 		}
 		break ;
 	case 4 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 || ( net_w.timer[0] < 240 && net_trg_ck( 0x1010 ) ) ) net_routine_3 ++ ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 || ( dcon_tk_w.timer[0] < 240 && tk_sw_on_ck( 0x1010 ) ) ) COM_R_No_3 ++ ;
 		break ;
 	case 5 :
-		net_send_6141() ;
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		Send_StartLobby() ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -1497,41 +1497,41 @@ void lobby_act_00_09( void )
 void lobby_act_00_10( void )
 {
 	Scrap_RecvData() ;
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 20 ;
-		fade_set( 0xff000000, 20, 1 ) ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 20 ;
+		screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 		break ;
 	case 1 :
-		if( -- net_w.timer[0] > 0 ) break ;
-		if( net_my_rank < 20 && net_my_rank != net_my_rank_old && net_login_kind == 3 ){
-			net_wk_kill() ;
+		if( -- dcon_tk_w.timer[0] > 0 ) break ;
+		if( USER_RANK < 20 && USER_RANK != net_my_rank_old && net_login_kind == 3 ){
+			Dcon_Work_Init() ;
 			screen_init() ;
-			if( net_my_rank > net_my_rank_old ) nwSetEff_RankUpDown( 0 ) ;
+			if( USER_RANK > net_my_rank_old ) nwSetEff_RankUpDown( 0 ) ;
 			else nwSetEff_RankUpDown( 1 ) ;
-			net_routine_3 ++ ;
-			net_w.timer[0] = 300 ;
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 300 ;
 		} else {
-			net_routine_3 = 4 ;
+			COM_R_No_3 = 4 ;
 		}
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 20 ;
-			fade_set( 0xff000000, 20, 1 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 20 ;
+			screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 		}
 		break ;
 	case 3 :
-		if( -- net_w.timer[0] > 0 ) break ;
-		net_routine_3 ++ ;
+		if( -- dcon_tk_w.timer[0] > 0 ) break ;
+		COM_R_No_3 ++ ;
 	case 4 :
-		net_wk_kill() ;
+		Dcon_Work_Init() ;
 		net_login_kind = 3 ;
-		net_my_rank_old = net_my_rank ;
-		net_rule_init( net_rules ) ;
+		net_my_rank_old = USER_RANK ;
+		net_rule_default( net_rules ) ;
 		net_tour_bgm = 0 ;
 		bgm_load( BGM_MENU ) ;
 		if( ( net_entry_ans & 0x80 ) == 0 ){
@@ -1539,39 +1539,39 @@ void lobby_act_00_10( void )
 			else To_tournament_reentry( 2 ) ;
 		} else {
 			Send_Req_TrEntryJoin() ;
-			net_send_7010() ;
-			net_routine_1 = 21 ;
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
-			fade_set( 0xff000000, 20, 0 ) ;
+			Send_Req_TrEntryTime() ;
+			COM_R_No_1 = 21 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
+			screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 		}
 		break ;
 	}
 }
 
 /* the network's settings: their first step, the entries read from the memory card */
-void net_set_0( void )
+void lobby_act_21_00( void )
 {
-	net_routine_2 = 1 ;
-	net_menu_return = 0 ;
-	net_wk_kill() ;
-	memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-	nwSetMenu_LobbyTop( &net_menu_wk ) ;
+	COM_R_No_2 = 1 ;
+	form_tournament = 0 ;
+	Dcon_Work_Init() ;
+	memset( &network_work, 0, sizeof( network_work ) ) ;
+	nwSetMenu_LobbyTop( &network_work ) ;
 }
 
 /* the entries read from the memory card, until the reading ends */
 void lobby_act_21_01( void )
 {
-	if( net_call_ck() ) return ;
+	if( Check_CallSign() ) return ;
 	Scrap_RecvData() ;
-	switch( nwSetMenu_LobbyTop( &net_menu_wk ) ){
+	switch( nwSetMenu_LobbyTop( &network_work ) ){
 	case 0 :
 	case 1 :
 	case 2 :
 	case 3 :
 	case 4 :
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case -1 :
 		break ;
@@ -1582,32 +1582,32 @@ void lobby_act_21_01( void )
 void lobby_act_21_02( void )
 {
 	Scrap_RecvData() ;
-	net_page_sel[1] = 0 ;
-	switch( net_page_sel[0] ){
+	lobby_cursor[1] = 0 ;
+	switch( lobby_cursor[0] ){
 	case 0 :
-		net_routine_1 = 13 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 13 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case 1 :
-		net_routine_1 = 22 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 22 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case 2 :
-		net_routine_1 = 23 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 23 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case 3 :
-		net_routine_1 = 24 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 24 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case 4 :
-		net_routine_1 = 28 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 28 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -1615,33 +1615,33 @@ void lobby_act_21_02( void )
 /* the settings' menu again from its top */
 void lobby_act_21_03( void )
 {
-	net_page_sel[0] = net_page_sel[1] = net_page_sel[2] = 0 ;
-	net_set_0() ;
+	lobby_cursor[0] = lobby_cursor[1] = lobby_cursor[2] = 0 ;
+	lobby_act_21_00() ;
 }
 
 /* a new entry: the memory card's work cleared, the entry made */
 void lobby_act_22_00( void )
 {
-	net_routine_2 ++ ;
-	net_routine_3 = 0 ;
+	COM_R_No_2 ++ ;
+	COM_R_No_3 = 0 ;
 	net_news_kind_no = 0 ;
 	unk_8C26D704 = 0 ;
-	net_wk_kill() ;
-	memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
+	Dcon_Work_Init() ;
+	memset( &network_work, 0, sizeof( network_work ) ) ;
 	nfInit( 3 ) ;
-	net_news_kind_sel( &net_menu_wk ) ;
+	nwSetMenu_Infomation( &network_work ) ;
 }
 
 /* the entry made, until it ends */
 void lobby_act_22_01( void )
 {
-	if( net_call_ck() ) return ;
+	if( Check_CallSign() ) return ;
 	Scrap_RecvData() ;
-	switch( net_news_kind_sel( &net_menu_wk ) ){
+	switch( nwSetMenu_Infomation( &network_work ) ){
 	case 0 :
-		net_routine_1 = 21 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 21 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case -1 :
 		break ;
@@ -1651,22 +1651,22 @@ void lobby_act_22_01( void )
 /* an entry changed: the memory card's work cleared */
 void lobby_act_23_00( void )
 {
-	net_routine_2 ++ ;
-	memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
+	COM_R_No_2 ++ ;
+	memset( &network_work, 0, sizeof( network_work ) ) ;
 	nfInit( 3 ) ;
-	help_main( &net_menu_wk ) ;
+	nwSetMenu_RulesAndRegulation( &network_work ) ;
 }
 
 /* the entry changed, until it ends; then the screen fades */
 void lobby_act_23_01( void )
 {
-	if( net_call_ck() ) return ;
+	if( Check_CallSign() ) return ;
 	Scrap_RecvData() ;
-	switch( help_main( &net_menu_wk ) ){
+	switch( nwSetMenu_RulesAndRegulation( &network_work ) ){
 	case 0 :
-		net_routine_2 ++ ;
-		net_w.timer[0] = 20 ;
-		fade_set( 0xff000000, 20, 1 ) ;
+		COM_R_No_2 ++ ;
+		dcon_tk_w.timer[0] = 20 ;
+		screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 		break ;
 	case -1 :
 		break ;
@@ -1676,44 +1676,44 @@ void lobby_act_23_01( void )
 /* the fade, then back to the settings' menu */
 void lobby_act_23_02( void )
 {
-	net_w.timer[0] -- ;
-	if( net_w.timer[0] < 0 ){
-		net_scr_reset( 1 ) ;
-		net_routine_1 = 21 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
-		fade_set( 0xff000000, 20, 0 ) ;
+	dcon_tk_w.timer[0] -- ;
+	if( dcon_tk_w.timer[0] < 0 ){
+		nwReload_LobbyChar( 1 ) ;
+		COM_R_No_1 = 21 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
+		screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 	}
 }
 
 /* an entry erased: the one chosen */
-void net_set_9( void )
+void lobby_act_24_00( void )
 {
-	net_routine_2 = 1 ;
-	net_wk_kill() ;
-	memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-	net_menu_wk.sel_no = net_page_sel[1] ;
-	nwSetMenu_DataBase( &net_menu_wk ) ;
+	COM_R_No_2 = 1 ;
+	Dcon_Work_Init() ;
+	memset( &network_work, 0, sizeof( network_work ) ) ;
+	network_work.sel_no = lobby_cursor[1] ;
+	nwSetMenu_DataBase( &network_work ) ;
 }
 
 /* the entry erased, until it ends */
 void lobby_act_24_01( void )
 {
-	if( net_call_ck() ) return ;
+	if( Check_CallSign() ) return ;
 	Scrap_RecvData() ;
-	switch( nwSetMenu_DataBase( &net_menu_wk ) ){
+	switch( nwSetMenu_DataBase( &network_work ) ){
 	case 0 :
 	case 1 :
 	case 2 :
-		net_page_sel[1] = net_menu_wk.sel_no ;
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		lobby_cursor[1] = network_work.sel_no ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case 3 :
 	case -2 :
-		net_routine_1 = 21 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 21 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case -1 :
 		break ;
@@ -1723,21 +1723,21 @@ void lobby_act_24_01( void )
 /* the entry erased: the mode the setting chosen leads to */
 void lobby_act_24_02( void )
 {
-	switch( net_page_sel[1] ){
+	switch( lobby_cursor[1] ){
 	case 0 :
-		net_routine_1 = 25 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 25 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case 1 :
-		net_routine_1 = 26 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 26 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case 2 :
-		net_routine_1 = 27 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 27 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -1745,26 +1745,26 @@ void lobby_act_24_02( void )
 /* an entry checked: the memory card's work cleared */
 void lobby_act_25_00( void )
 {
-	net_routine_2 ++ ;
-	net_routine_3 = 0 ;
-	net_wk_kill() ;
-	memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
+	COM_R_No_2 ++ ;
+	COM_R_No_3 = 0 ;
+	Dcon_Work_Init() ;
+	memset( &network_work, 0, sizeof( network_work ) ) ;
 	nfInit( 3 ) ;
-	nwSetMenu_DbRanking( &net_menu_wk ) ;
+	nwSetMenu_DbRanking( &network_work ) ;
 }
 
 /* the entry checked, until it ends */
 void lobby_act_25_01( void )
 {
-	if( net_call_ck() ) return ;
+	if( Check_CallSign() ) return ;
 	Scrap_RecvData() ;
-	switch( nwSetMenu_DbRanking( &net_menu_wk ) ){
+	switch( nwSetMenu_DbRanking( &network_work ) ){
 	case -1 :
 		break ;
 	case -2 :
-		net_routine_1 = 24 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 24 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -1774,24 +1774,24 @@ void lobby_act_25_02( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
+		COM_R_No_3 ++ ;
 		Send_Req_TopRankingTag() ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_RANK_NAMES :
 			Acc_TopRankingTag() ;
-			net_routine_2 = 1 ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 = 1 ;
+			COM_R_No_3 = 0 ;
 			net_rank_req_page = 1 ;
 			net_rank_last_page = 5 ;
 			Send_Req_TopRanking( 0, 1, 1 ) ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -1803,8 +1803,8 @@ void lobby_act_25_02( void )
 /* a list's item asked for */
 void nwReq_TopRankingSuu( Uint8 no )
 {
-	net_routine_2 = 3 ;
-	net_routine_3 = 0 ;
+	COM_R_No_2 = 3 ;
+	COM_R_No_3 = 0 ;
 	net_rank_no = no ;
 	Send_Req_TopRankingSuu( no ) ;
 }
@@ -1812,8 +1812,8 @@ void nwReq_TopRankingSuu( Uint8 no )
 /* a list's pages asked for, five from the one given */
 void nwReq_TopRankingData( Uint16 page )
 {
-	net_routine_2 = 3 ;
-	net_routine_3 = 0 ;
+	COM_R_No_2 = 3 ;
+	COM_R_No_3 = 0 ;
 	net_rank_req_page = page ;
 	net_rank_last_page = page + 4 ;
 	memset( net_rank_page, 0, sizeof( net_rank_page ) ) ;
@@ -1825,40 +1825,40 @@ void lobby_act_25_03( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_RANK_PLAYERS :
 			Acc_TopRankingSuu() ;
-			net_send_6144( net_rank_no ) ;
+			Send_Req_RankRanking( net_rank_no ) ;
 			break ;
 		case NC_RANK :
-			net_recv_6144() ;
-			net_send_6145( net_rank_no ) ;
+			Acc_RankRanking() ;
+			Send_Req_WinLose( net_rank_no ) ;
 			break ;
 		case NC_RECORD :
-			net_recv_6145() ;
-			net_routine_2 = 1 ;
-			net_routine_3 = 0 ;
+			Acc_WinLose() ;
+			COM_R_No_2 = 1 ;
+			COM_R_No_3 = 0 ;
 			break ;
 		case NC_RANK_PAGE :
-			if( net_ans_get() == 0 ){
+			if( Check_RequestResult() == 0 ){
 				Acc_TopRanking() ;
 				net_rank_req_page ++ ;
 				if( net_rank_req_page > net_rank_last_page ){
-					net_routine_2 = 1 ;
-					net_routine_3 = 0 ;
+					COM_R_No_2 = 1 ;
+					COM_R_No_3 = 0 ;
 				} else {
 					Send_Req_TopRanking( net_rank_no, net_rank_req_page, 1 ) ;
 				}
 			} else {
-				net_routine_2 = 1 ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 = 1 ;
+				COM_R_No_3 = 0 ;
 			}
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -1870,26 +1870,26 @@ void lobby_act_25_03( void )
 /* an entry sent: the memory card's work cleared */
 void lobby_act_26_00( void )
 {
-	net_routine_2 ++ ;
-	net_wk_kill() ;
-	memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-	nwSetMenu_DbDownLoad( &net_menu_wk ) ;
+	COM_R_No_2 ++ ;
+	Dcon_Work_Init() ;
+	memset( &network_work, 0, sizeof( network_work ) ) ;
+	nwSetMenu_DbDownLoad( &network_work ) ;
 }
 
 /* the entry sent, until it ends */
 void lobby_act_26_01( void )
 {
-	if( net_call_ck() ) return ;
+	if( Check_CallSign() ) return ;
 	Scrap_RecvData() ;
-	switch( nwSetMenu_DbDownLoad( &net_menu_wk ) ){
+	switch( nwSetMenu_DbDownLoad( &network_work ) ){
 	case -1 :
 		break ;
 	case 1 :
 	case -2 :
-		net_call_ok = 1 ;
-		net_routine_1 = 24 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		Hear_Come_Enable = 1 ;
+		COM_R_No_1 = 24 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -1899,21 +1899,21 @@ void lobby_act_26_02( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_send_6841() ;
+		COM_R_No_3 ++ ;
+		Send_Req_DownLoadTag() ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_FILE_LIST :
-			net_routine_2 = 1 ;
-			net_routine_3 = 0 ;
-			net_recv_6841() ;
+			COM_R_No_2 = 1 ;
+			COM_R_No_3 = 0 ;
+			Acc_DownLoadTag() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -1925,9 +1925,9 @@ void lobby_act_26_02( void )
 /* file no asked for: taken into its buffer from the start */
 void nwReq_DownLoadData( Uint8 no )
 {
-	net_routine_2 = 3 ;
-	net_routine_3 = 0 ;
-	net_file_p = NET_FILE_BUFF ;
+	COM_R_No_2 = 3 ;
+	COM_R_No_3 = 0 ;
+	download_ptr = NET_FILE_BUFF ;
 	net_file_sent = 0 ;
 	Send_Req_DownLoadData( no ) ;
 }
@@ -1937,41 +1937,41 @@ void lobby_act_26_03( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_FILE_HEAD :
-			if( net_ans_get() == 0 ){
-				net_recv_6842() ;
-				net_gauge_set( net_file_blocks ) ;
+			if( Check_RequestResult() == 0 ){
+				Acc_DownLoadHeader() ;
+				nwInit_ProgressBar( net_file_blocks ) ;
 				break ;
 			}
-			net_menu_wk.file_err = 1 ;
-			net_routine_2 = 1 ;
-			net_routine_3 = 0 ;
+			network_work.file_err = 1 ;
+			COM_R_No_2 = 1 ;
+			COM_R_No_3 = 0 ;
 			break ;
 		case NC_FILE_BLOCK :
-			if( net_ans_get() == 0 ){
-				net_recv_6843() ;
-				net_gauge_step() ;
+			if( Check_RequestResult() == 0 ){
+				Acc_DownLoadData() ;
+				nwAdd_ProgressBar() ;
 			} else {
-				net_menu_wk.file_err = 1 ;
-				net_routine_2 = 1 ;
-				net_routine_3 = 0 ;
+				network_work.file_err = 1 ;
+				COM_R_No_2 = 1 ;
+				COM_R_No_3 = 0 ;
 			}
 			break ;
 		case NC_FILE_END :
-			net_routine_2 = 1 ;
-			net_routine_3 = 0 ;
-			net_gauge_full() ;
+			COM_R_No_2 = 1 ;
+			COM_R_No_3 = 0 ;
+			nwSetMax_ProgressBar() ;
 			break ;
 		case NC_FILE_ECHO :
-			net_recv_6845() ;
+			Acc_DownLoadPing() ;
 			Send_DownLoadPing() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -1983,29 +1983,29 @@ void lobby_act_26_03( void )
 /* the file saved: the memory card's work cleared */
 void lobby_act_27_00( void )
 {
-	net_routine_2 ++ ;
-	net_wk_kill() ;
-	memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-	nwSetMenu_BalloonMessage( &net_menu_wk ) ;
+	COM_R_No_2 ++ ;
+	Dcon_Work_Init() ;
+	memset( &network_work, 0, sizeof( network_work ) ) ;
+	nwSetMenu_BalloonMessage( &network_work ) ;
 }
 
 /* the file saved, until it ends */
 void lobby_act_27_01( void )
 {
-	if( net_call_ck() ) return ;
+	if( Check_CallSign() ) return ;
 	Scrap_RecvData() ;
-	switch( nwSetMenu_BalloonMessage( &net_menu_wk ) ){
+	switch( nwSetMenu_BalloonMessage( &network_work ) ){
 	case -1 :
 		break ;
 	case 0 :
 	case 1 :
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 		break ;
 	case -2 :
-		net_routine_1 = 24 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 24 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -2014,41 +2014,41 @@ void lobby_act_27_01( void )
 void lobby_act_27_02( void )
 {
 	Scrap_RecvData() ;
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_my_set( net_my_data ) ;
-		net_send_6143() ;
+		COM_R_No_3 ++ ;
+		set_net_vsconf( net_my_data ) ;
+		Send_GameParamater() ;
 		memory_card_move_init() ;
-		net_w.timer[0] = 20 ;
-		fade_set( 0xffffffff, 20, 1 ) ;
+		dcon_tk_w.timer[0] = 20 ;
+		screen_fade_set( 0xffffffff, 20, SCREEN_FADE_OUT ) ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ) net_routine_3 ++ ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ) COM_R_No_3 ++ ;
 		break ;
 	case 2 :
 		net_card_busy = 1 ;
 		if( memory_card_move( CARD_SYS | CARD_SAVE ) ){
-			net_routine_3 ++ ;
-			net_wk_kill() ;
-			net_scr_reset( 1 ) ;
-			memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-			net_menu_wk.sel_no = net_page_sel[1] ;
-			nwSetMenu_DataBase( &net_menu_wk ) ;
-			net_w.timer[0] = 20 ;
-			fade_set( 0xffffffff, 20, 0 ) ;
+			COM_R_No_3 ++ ;
+			Dcon_Work_Init() ;
+			nwReload_LobbyChar( 1 ) ;
+			memset( &network_work, 0, sizeof( network_work ) ) ;
+			network_work.sel_no = lobby_cursor[1] ;
+			nwSetMenu_DataBase( &network_work ) ;
+			dcon_tk_w.timer[0] = 20 ;
+			screen_fade_set( 0xffffffff, 20, SCREEN_FADE_IN ) ;
 		} else {
 			net_disp_set = 1 ;
-			SysTransSet( scene_disp_c ) ;
+			GameTransSet( scene_disp_c ) ;
 		}
 		break ;
 	case 3 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_1 = 24 ;
-			net_routine_2 = 1 ;
-			net_routine_3 = 0 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_1 = 24 ;
+			COM_R_No_2 = 1 ;
+			COM_R_No_3 = 0 ;
 		}
 		break ;
 	}
@@ -2057,30 +2057,30 @@ void lobby_act_27_02( void )
 /* the server's news: the memory card's work and the lists cleared */
 void lobby_act_28_00( void )
 {
-	net_routine_2 = 2 ;
-	net_routine_3 = 0 ;
-	net_wk_kill() ;
-	memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
+	COM_R_No_2 = 2 ;
+	COM_R_No_3 = 0 ;
+	Dcon_Work_Init() ;
+	memset( &network_work, 0, sizeof( network_work ) ) ;
 	memset( net_list_title, 0, sizeof( net_list_title ) ) ;
 	memset( net_news_no, 0, sizeof( net_news_no ) ) ;
 	memset( net_news_titles, 0, sizeof( net_news_titles ) ) ;
 	net_news_cnt = 0 ;
 	nfInit( 3 ) ;
-	nwSetMenu_Invitation( &net_menu_wk ) ;
+	nwSetMenu_Invitation( &network_work ) ;
 }
 
 /* the memory card, until it ends */
 void lobby_act_28_01( void )
 {
-	if( net_call_ck() ) return ;
+	if( Check_CallSign() ) return ;
 	Scrap_RecvData() ;
-	switch( nwSetMenu_Invitation( &net_menu_wk ) ){
+	switch( nwSetMenu_Invitation( &network_work ) ){
 	case -1 :
 		break ;
 	case -2 :
-		net_routine_1 = 21 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 21 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -2088,8 +2088,8 @@ void lobby_act_28_01( void )
 /* list no of the news asked for, the lists cleared */
 void nwReq_InvitationText( Uint8 no )
 {
-	net_routine_2 = 2 ;
-	net_routine_3 = 1 ;
+	COM_R_No_2 = 2 ;
+	COM_R_No_3 = 1 ;
 	memset( net_list_title, 0, sizeof( net_list_title ) ) ;
 	memset( net_news_no, 0, sizeof( net_news_no ) ) ;
 	memset( net_news_titles, 0, sizeof( net_news_titles ) ) ;
@@ -2102,45 +2102,45 @@ void lobby_act_28_02( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
+		COM_R_No_3 ++ ;
 		Send_Req_InvitationText( 0 ) ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_NEWS_LIST :
 			Acc_InvitationText() ;
 			if( net_news_cnt ){
-				net_routine_3 ++ ;
+				COM_R_No_3 ++ ;
 				net_news_got = 1 ;
-				net_send_6813( net_news_no[0] ) ;
+				Send_Req_InvitationButton( net_news_no[0] ) ;
 			} else {
-				net_routine_2 = 1 ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 = 1 ;
+				COM_R_No_3 = 0 ;
 			}
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
 	case 2 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_NEWS :
-			net_recv_6813() ;
+			Acc_InvitationButton() ;
 			net_news_got ++ ;
 			if( net_news_got <= net_news_cnt ){
-				net_send_6813( net_news_no[net_news_got - 1] ) ;
+				Send_Req_InvitationButton( net_news_no[net_news_got - 1] ) ;
 			} else {
-				net_routine_2 = 1 ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 = 1 ;
+				COM_R_No_3 = 0 ;
 			}
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -2150,8 +2150,8 @@ void lobby_act_28_02( void )
 /* the news shown asked for (no is not read) */
 void nwReq_InvitationRequest( Uint8 no )
 {
-	net_routine_2 = 3 ;
-	net_routine_3 = 0 ;
+	COM_R_No_2 = 3 ;
+	COM_R_No_3 = 0 ;
 	Send_Req_InvitationAgree( no ) ;
 }
 
@@ -2160,17 +2160,17 @@ void lobby_act_28_03( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_NEWS_ANS :
 			Acc_Ans_InvitationAgree() ;
-			net_routine_2 = 1 ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 = 1 ;
+			COM_R_No_3 = 0 ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -2183,18 +2183,18 @@ void lobby_act_28_03( void )
 void lobby_act_13_00( void )
 {
 	Scrap_RecvData() ;
-	net_wk_kill() ;
-	net_routine_2 = 1 ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_sel_done = 0 ;
+	Dcon_Work_Init() ;
+	COM_R_No_2 = 1 ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	Shot_ptr = 0 ;
 	net_tour_bgm = 0 ;
-	net_menu_return = 0 ;
+	form_tournament = 0 ;
 	tk_dcon_junle_sel() ;
-	net_entry_time_set() ;
-	net_send_6205( 1 ) ;
+	set_rest_time() ;
+	Send_Req_PlazaJoin( 1 ) ;
 	Send_Req_TrEntryJoin() ;
-	net_send_7010() ;
+	Send_Req_TrEntryTime() ;
 	Send_Req_TournamentStatus() ;
 }
 
@@ -2203,59 +2203,59 @@ void lobby_act_13_01( void )
 {
 	Uint16 cmd ;
 
-	if( net_call_ck() ) return ;
-	net_w.timer[0] = 0 ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_CallSign() ) return ;
+	dcon_tk_w.timer[0] = 0 ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
-			if( net_entry_state != 1 ) net_sec_left = 0 ;
-			net_send_700c() ;
+			Acc_TournamentStatus() ;
+			if( Tournament_status != 1 ) rest_entry_time = 0 ;
+			Send_Req_TrInfomation() ;
 			Send_Req_TrEntryJoin() ;
 			break ;
 		case NC_LOBBY_MES :
-			net_recv_700c() ;
+			Acc_TrInfomation() ;
 			break ;
 		case NC_ENTRY_CNT :
-			net_recv_7007() ;
+			Acc_TourEntryJoin() ;
 			break ;
 		case NC_GAME_PEOPLE :
-			net_recv_6205() ;
+			Acc_PlazaJoin() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
 	if( Task_bar_ck() ) return ;
-	if( net_trg_ck( 0x1010 ) ){
+	if( tk_sw_on_ck( 0x1010 ) ){
 		Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-		net_routine_2 ++ ;
-		net_sel_done = 1 ;
-		net_w.timer[0] = 0 ;
-	} else if( net_trg_ck( KEY_MK ) ){
+		COM_R_No_2 ++ ;
+		Shot_ptr = 1 ;
+		dcon_tk_w.timer[0] = 0 ;
+	} else if( tk_sw_on_ck( KEY_MK ) ){
 		Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-		net_routine_1 = 21 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
+		COM_R_No_1 = 21 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
 	} else {
-		net_sel_move( &net_page_sel[1], 1, SEL_UD_STOP ) ;
+		tk_lever_ck( &lobby_cursor[1], 1, SEL_UD_STOP ) ;
 	}
 }
 
 /* the choice sent to the server */
-void net_menu_2( void )
+void lobby_act_13_02( void )
 {
 	Scrap_RecvData() ;
 	unk_8C26A40D = 0 ;
-	net_cont_sent = net_page_sel[1] ;
-	net_w.timer[0] = 0 ;
-	switch( net_page_sel[1] ){
+	Play_Junle = lobby_cursor[1] ;
+	dcon_tk_w.timer[0] = 0 ;
+	switch( lobby_cursor[1] ){
 	case 0 :
 	case 1 :
-		Send_Req_PlazaEntry( net_page_sel[1] + 1 ) ;
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		Send_Req_PlazaEntry( lobby_cursor[1] + 1 ) ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -2265,29 +2265,29 @@ void lobby_act_13_03( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) == 0 ) return ;
+	if( Check_RecvData( &cmd ) == 0 ) return ;
 	switch( cmd ){
 	case NC_MENU_SEL :
-		if( net_ans_get() == 0 ){
-			if( !net_cont_sent ){
-				net_routine_1 = 1 ;
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
-				net_routine_4 = 0 ;
+		if( Check_RequestResult() == 0 ){
+			if( !Play_Junle ){
+				COM_R_No_1 = 1 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
+				COM_R_No_4 = 0 ;
 			} else {
-				net_routine_2 ++ ;
+				COM_R_No_2 ++ ;
 				Send_Req_TournamentStatus() ;
 			}
 		} else {
-			net_routine_1 = 13 ;
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
-			net_routine_4 = 0 ;
-			net_page_sel[1] = 0 ;
+			COM_R_No_1 = 13 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
+			COM_R_No_4 = 0 ;
+			lobby_cursor[1] = 0 ;
 		}
 		break ;
 	default :
-		net_cmd_other( &cmd ) ;
+		recv_data_lost( &cmd ) ;
 		break ;
 	}
 }
@@ -2297,30 +2297,30 @@ void lobby_act_13_04( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) == 0 ) return ;
+	if( Check_RecvData( &cmd ) == 0 ) return ;
 	switch( cmd ){
 	case NC_ENTRY_STATE :
-		net_recv_7006() ;
-		net_routine_1 = 17 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
-		net_routine_4 = 0 ;
+		Acc_TournamentStatus() ;
+		COM_R_No_1 = 17 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
+		COM_R_No_4 = 0 ;
 		break ;
 	default :
-		net_cmd_other( &cmd ) ;
+		recv_data_lost( &cmd ) ;
 		break ;
 	}
 }
 
 /* the menu again, its cursor on the first choice or, after a game, the second */
-void net_menu_5( void )
+void lobby_act_13_05( void )
 {
-	if( net_menu_return == 0 ){
-		net_page_sel[0] = net_page_sel[1] = net_page_sel[2] = 0 ;
+	if( form_tournament == 0 ){
+		lobby_cursor[0] = lobby_cursor[1] = lobby_cursor[2] = 0 ;
 	} else {
-		net_page_sel[0] = 0 ;
-		net_page_sel[1] = 1 ;
-		net_page_sel[2] = 0 ;
+		lobby_cursor[0] = 0 ;
+		lobby_cursor[1] = 1 ;
+		lobby_cursor[2] = 0 ;
 	}
 	lobby_act_13_00() ;
 }
@@ -2328,28 +2328,28 @@ void net_menu_5( void )
 /* mode 1: its first step */
 void lobby_act_01_00( void )
 {
-	net_routine_2 ++ ;
-	net_sel_done = 0 ;
+	COM_R_No_2 ++ ;
+	Shot_ptr = 0 ;
 }
 
 /* the menu set up */
 void lobby_act_01_01( void )
 {
 	Scrap_RecvData() ;
-	net_routine_2 ++ ;
-	net_wk_kill() ;
+	COM_R_No_2 ++ ;
+	Dcon_Work_Init() ;
 	tk_dcon_in_junle() ;
-	net_send_6205( 1 ) ;
-	memset( net_lobby_people, 0, sizeof( net_lobby_people ) ) ;
-	net_send_6303( 2 ) ;
-	net_send_6303( 3 ) ;
+	Send_Req_PlazaJoin( 1 ) ;
+	memset( LOBBY_JOIN, 0, sizeof( LOBBY_JOIN ) ) ;
+	Send_Req_LobbyJoin( 2 ) ;
+	Send_Req_LobbyJoin( 3 ) ;
 }
 
 /* a frame's wait */
 void lobby_act_01_02( void )
 {
 	Scrap_RecvData() ;
-	net_routine_2 ++ ;
+	COM_R_No_2 ++ ;
 }
 
 /* the menu up: the server's messages, then a game chosen or the way back */
@@ -2358,42 +2358,42 @@ void lobby_act_01_03( void )
 	Uint16 cmd ;
 	Sint8 *tbl ;
 
-	if( net_call_ck() ) return ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_CallSign() ) return ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALL_ANS :
-			net_recv_6708() ;
+			Acc_CallSign() ;
 			return ;
 		case NC_GAME_PEOPLE :
-			net_recv_6205() ;
+			Acc_PlazaJoin() ;
 			break ;
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_GAMES_OUT :
-			net_recv_6307() ;
-			net_routine_2 = 6 ;
-			net_routine_3 = 0 ;
+			Acc_PlazaRemove() ;
+			COM_R_No_2 = 6 ;
+			COM_R_No_3 = 0 ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
 	if( Task_bar_ck() ) return ;
-	if( net_trg_ck( 0x1010 ) ){
+	if( tk_sw_on_ck( 0x1010 ) ){
 		Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-		net_routine_2 ++ ;
-		net_sel_done = 1 ;
-		net_w.timer[0] = 16 ;
-	} else if( net_trg_ck( KEY_MK ) ){
+		COM_R_No_2 ++ ;
+		Shot_ptr = 1 ;
+		dcon_tk_w.timer[0] = 16 ;
+	} else if( tk_sw_on_ck( KEY_MK ) ){
 		Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-		net_routine_2 = 6 ;
-		net_routine_3 = 2 ;
+		COM_R_No_2 = 6 ;
+		COM_R_No_3 = 2 ;
 	} else {
 		tbl = net_menu_shut ;
-		if( net_my_win + net_my_lose >= 50 ) net_sel_move_shut( &net_page_sel[2], 4, SEL_UD_STOP, tbl + 5 ) ;
-		else net_sel_move_shut( &net_page_sel[2], 4, SEL_UD_STOP, tbl ) ;
+		if( net_my_win + net_my_lose >= 50 ) tk_lever_ck4( &lobby_cursor[2], 4, SEL_UD_STOP, tbl + 5 ) ;
+		else tk_lever_ck4( &lobby_cursor[2], 4, SEL_UD_STOP, tbl ) ;
 	}
 }
 
@@ -2401,51 +2401,51 @@ void lobby_act_01_03( void )
 void lobby_act_01_04( void )
 {
 	Scrap_RecvData() ;
-	if( !net_page_sel[2] ){
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
-		net_send_6305( 1 ) ;
+	if( !lobby_cursor[2] ){
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
+		Send_Req_LobbyEntry( 1 ) ;
 		return ;
 	}
-	net_w.timer[0] -- ;
-	if( net_w.timer[0] < 0 ){
-		net_w.timer[0] = 0 ;
-		net_wk_kill() ;
-		switch( net_page_sel[2] ){
+	dcon_tk_w.timer[0] -- ;
+	if( dcon_tk_w.timer[0] < 0 ){
+		dcon_tk_w.timer[0] = 0 ;
+		Dcon_Work_Init() ;
+		switch( lobby_cursor[2] ){
 		case 1 :
-			net_routine_1 = 5 ;
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
+			COM_R_No_1 = 5 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
 			net_cursor = 0 ;
-			net_sel_done = 0 ;
+			Shot_ptr = 0 ;
 			net_stop_sel = 0 ;
-			net_search_set( 1, &net_cursor ) ;
+			nwSetEff_AutoFight( 1, &net_cursor ) ;
 			break ;
 		case 2 :
-			net_routine_1 = 6 ;
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
+			COM_R_No_1 = 6 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
 			net_cursor = 0 ;
-			net_sel_done = 0 ;
+			Shot_ptr = 0 ;
 			net_stop_sel = 0 ;
-			net_search_set( 2, &net_cursor ) ;
+			nwSetEff_AutoFight( 2, &net_cursor ) ;
 			break ;
 		case 3 :
-			net_routine_1 = 7 ;
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
+			COM_R_No_1 = 7 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
 			net_cursor = 0 ;
-			net_sel_done = 0 ;
-			net_srv_exit = 0 ;
-			net_reg_sel_init() ;
+			Shot_ptr = 0 ;
+			VS_USER_FAIL = 0 ;
+			search_init() ;
 			search_move() ;
 			break ;
 		case 4 :
-			net_routine_1 = 8 ;
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
+			COM_R_No_1 = 8 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
 			net_cursor = 0 ;
-			net_sel_done = 0 ;
+			Shot_ptr = 0 ;
 			lobby_act_08_00() ;
 			break ;
 		}
@@ -2457,30 +2457,30 @@ void lobby_act_01_05( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) == 0 ) return ;
+	if( Check_RecvData( &cmd ) == 0 ) return ;
 	switch( cmd ){
 	case NC_GAME_SEL :
-		if( net_ans_get() == 0 ){
-			net_routine_1 = 2 ;
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
-			net_routine_4 = 0 ;
+		if( Check_RequestResult() == 0 ){
+			COM_R_No_1 = 2 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
+			COM_R_No_4 = 0 ;
 			net_room_first = 1 ;
 			net_room_known = 0 ;
 			net_room_page = 0 ;
-			net_keep_no = 0 ;
+			RoomErrorFlag = 0 ;
 			net_cursor = 0 ;
-			net_sel_done = 0 ;
+			Shot_ptr = 0 ;
 			net_req_cnt = 0 ;
 		} else {
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
-			net_page_sel[2] = 0 ;
-			net_w.timer[0] = 0 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
+			lobby_cursor[2] = 0 ;
+			dcon_tk_w.timer[0] = 0 ;
 		}
 		break ;
 	default :
-		net_cmd_other( &cmd ) ;
+		recv_data_lost( &cmd ) ;
 		break ;
 	}
 }
@@ -2490,39 +2490,39 @@ void lobby_act_01_06( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 92 ;
-		nwSetEff_FreeDialog( 20, net_ans_str ) ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 92 ;
+		nwSetEff_FreeDialog( 20, anser_string ) ;
 	case 1 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) break ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) break ;
 	case 2 :
-		net_routine_3 ++ ;
-		net_send_6306() ;
+		COM_R_No_3 ++ ;
+		Send_Req_PlazaExit() ;
 		break ;
 	case 3 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_GAMES_EXIT :
-			if( net_ans_get() == 0 ){
-				net_routine_1 = 13 ;
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
-				net_page_sel[2] = 0 ;
-				net_w.timer[0] = 0 ;
+			if( Check_RequestResult() == 0 ){
+				COM_R_No_1 = 13 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
+				lobby_cursor[2] = 0 ;
+				dcon_tk_w.timer[0] = 0 ;
 			} else {
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
-				net_page_sel[2] = 0 ;
-				net_w.timer[0] = 0 ;
-				net_mes_answer( 20 ) ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
+				lobby_cursor[2] = 0 ;
+				dcon_tk_w.timer[0] = 0 ;
+				tk_erase_dialog( 20 ) ;
 			}
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -2530,22 +2530,22 @@ void lobby_act_01_06( void )
 }
 
 /* mode 2: the list of rooms cleared, from the page shown */
-void net_room_7( void )
+void lobby_act_02_00( void )
 {
 	Scrap_RecvData() ;
-	net_routine_2 ++ ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
+	COM_R_No_2 ++ ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
 	net_room_first = net_room_page * 10 + 1 ;
 	net_room_known = 0 ;
-	net_keep_no = 0 ;
+	RoomErrorFlag = 0 ;
 	net_cursor = 0 ;
-	net_sel_done = 0 ;
+	Shot_ptr = 0 ;
 	net_req_cnt = 0 ;
-	memset( net_room_list, 0, sizeof( net_room_list ) ) ;
-	net_send_6401() ;
-	net_wk_kill() ;
-	net_rooms_end() ;
+	memset( RoomInfo, 0, sizeof( RoomInfo ) ) ;
+	Send_Req_RoomMax() ;
+	Dcon_Work_Init() ;
+	net_vs_room_obj_init() ;
 	net_vs_room_obj() ;
 }
 
@@ -2554,11 +2554,11 @@ void lobby_act_02_01( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) == 0 ) return ;
+	if( Check_RecvData( &cmd ) == 0 ) return ;
 	switch( cmd ){
 	case NC_ROOM_CNT :
-		net_routine_2 ++ ;
-		net_recv_6401() ;
+		COM_R_No_2 ++ ;
+		Acc_RoomMax() ;
 		net_room_last_page = ( net_room_cnt - 1 ) / 10 ;
 		if( net_room_first > net_room_cnt - 9 ) net_room_first = net_room_cnt - net_room_cnt % 10 + 1 ;
 		if( net_room_last_page < net_room_page ){
@@ -2567,7 +2567,7 @@ void lobby_act_02_01( void )
 		}
 		break ;
 	default :
-		net_cmd_other( &cmd ) ;
+		recv_data_lost( &cmd ) ;
 		break ;
 	}
 }
@@ -2579,55 +2579,55 @@ void lobby_act_02_02( void )
 	Sint32 i, no, ok ;
 	Uint16 n ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
+		COM_R_No_3 ++ ;
 		net_room_known = 0 ;
-		memset( net_room_list, 0, sizeof( net_room_list ) ) ;
+		memset( RoomInfo, 0, sizeof( RoomInfo ) ) ;
 		for( i = 0 ; i < 10 ; i ++ ){
-			net_room_list[i].no = net_room_first + i ;
-			net_room_list[i].known = 0 ;
+			RoomInfo[i].no = net_room_first + i ;
+			RoomInfo[i].known = 0 ;
 		}
-		net_w.timer[0] = net_room_known ;
+		dcon_tk_w.timer[0] = net_room_known ;
 	case 1 :
-		no = net_room_first + net_w.timer[0] ;
-		net_send_6403( no ) ;
-		net_send_6404( no ) ;
-		net_send_6402( no ) ;
+		no = net_room_first + dcon_tk_w.timer[0] ;
+		Send_Req_RoomJoin( no ) ;
+		Send_Req_RoomStatus( no ) ;
+		Send_Req_RoomTitle( no ) ;
 		no ++ ;
-		net_w.timer[0] ++ ;
+		dcon_tk_w.timer[0] ++ ;
 		i = no - net_room_first ;
 		if( no > net_room_cnt || i > 9 ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 0 ;
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 0 ;
 		}
 		break ;
 	case 2 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_ROOM_PEOPLE :
-			if( !net_ans_get() ) net_recv_6403() ;
+			if( !Check_RequestResult() ) Acc_RoomJoin() ;
 			else {
-				net_routine_3 ++ ;
+				COM_R_No_3 ++ ;
 				return ;
 			}
 			break ;
 		case NC_ROOM_STATE :
-			if( !net_ans_get() ) Acc_RoomStatus() ;
+			if( !Check_RequestResult() ) Acc_RoomStatus() ;
 			else {
-				net_routine_3 ++ ;
+				COM_R_No_3 ++ ;
 				return ;
 			}
 			break ;
 		case NC_ROOM_NAME :
-			if( !net_ans_get() ) Acc_RoomTitle() ;
+			if( !Check_RequestResult() ) Acc_RoomTitle() ;
 			else {
-				net_routine_3 ++ ;
+				COM_R_No_3 ++ ;
 				return ;
 			}
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		ok = 1 ;
@@ -2636,8 +2636,8 @@ void lobby_act_02_02( void )
 		if( ok ) do {	/* ok tested before the first pass too */
 			no = net_room_first + i ;
 			if( no > net_room_cnt ) break ;
-			n = net_page_place( 10, no ) ;
-			if( ( net_room_list[n].known & 7 ) != 7 ){
+			n = Unit2ClientUnit( 10, no ) ;
+			if( ( RoomInfo[n].known & 7 ) != 7 ){
 				ok = 0 ;
 				break ;
 			}
@@ -2647,15 +2647,15 @@ void lobby_act_02_02( void )
 		if( ok ){
 			net_room_first += 10 ;
 			if( net_room_first > net_room_cnt ) net_room_first = net_room_cnt ;
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
 		}
 		break ;
 	case 3 :
 		net_room_first += 10 ;
 		if( net_room_first > net_room_cnt ) net_room_first = net_room_cnt ;
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 		break ;
 	}
 }
@@ -2665,75 +2665,75 @@ void lobby_act_02_03( void )
 {
 	Uint16 cmd ;
 
-	if( net_call_ck() ) return ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_CallSign() ) return ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ROOM_STATE :
 			Acc_RoomStatus() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_ROOM_NAME :
 			Acc_RoomTitle() ;
 			break ;
 		case NC_CALL_ANS :
-			net_recv_6708() ;
+			Acc_CallSign() ;
 			return ;
 		case NC_ROOMS_OUT :
-			net_recv_640c() ;
-			net_routine_2 = 6 ;
-			net_routine_3 = 0 ;
+			Acc_LobbyRemove() ;
+			COM_R_No_2 = 6 ;
+			COM_R_No_3 = 0 ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
 	if( Task_bar_ck() ) return ;
-	if( net_trg_ck( 0x1010 ) ){
-		if( net_room_list[net_cursor].state == 4 ){
+	if( tk_sw_on_ck( 0x1010 ) ){
+		if( RoomInfo[net_cursor].state == 4 ){
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-			net_routine_2 = 5 ;
-			net_routine_3 = 0 ;
-			net_keep_no = 1 ;
-			net_sel_done = 1 ;
-			net_timer = 0 ;
+			COM_R_No_2 = 5 ;
+			COM_R_No_3 = 0 ;
+			RoomErrorFlag = 1 ;
+			Shot_ptr = 1 ;
+			Vs_Cnt_0 = 0 ;
 			tk_disp_dialog( 72 ) ;
-		} else if( net_room_list[net_cursor].state == 7 ){
+		} else if( RoomInfo[net_cursor].state == 7 ){
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-			net_routine_2 = 5 ;
-			net_routine_3 = 0 ;
-			net_keep_no = 2 ;
-			net_sel_done = 1 ;
-			net_timer = 0 ;
+			COM_R_No_2 = 5 ;
+			COM_R_No_3 = 0 ;
+			RoomErrorFlag = 2 ;
+			Shot_ptr = 1 ;
+			Vs_Cnt_0 = 0 ;
 			tk_disp_dialog( 71 ) ;
 		} else {
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-			net_send_6406( net_room_list[net_cursor].no ) ;
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
-			net_routine_4 = 0 ;
-			net_routine_5 = 0 ;
-			net_sel_done = 1 ;
-			net_keep_no = 0 ;
+			Send_Req_RoomEntry( RoomInfo[net_cursor].no ) ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
+			COM_R_No_4 = 0 ;
+			COM_R_No_5 = 0 ;
+			Shot_ptr = 1 ;
+			RoomErrorFlag = 0 ;
 			net_room_sel = net_cursor ;
-			net_help_no = 0 ;
-			net_w.timer[0] = 0 ;
+			CHAT_LOG_VIEW = 0 ;
+			dcon_tk_w.timer[0] = 0 ;
 		}
-	} else if( net_trg_ck( KEY_MK ) ){
+	} else if( tk_sw_on_ck( KEY_MK ) ){
 		Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-		net_routine_2 = 6 ;
-		net_routine_3 = 2 ;
-	} else if( net_sel_move( &net_room_page, net_room_last_page, SEL_LR_STOP ) ){
-		net_routine_2 = 2 ;
-		net_routine_3 = 0 ;
+		COM_R_No_2 = 6 ;
+		COM_R_No_3 = 2 ;
+	} else if( tk_lever_ck( &net_room_page, net_room_last_page, SEL_LR_STOP ) ){
+		COM_R_No_2 = 2 ;
+		COM_R_No_3 = 0 ;
 		net_cursor = 0 ;
 		net_room_first = net_room_page * 10 + 1 ;
 		net_room_known = 0 ;
 	} else {
 		if( !net_room_known ) return ;
-		net_sel_move( &net_cursor, net_room_known - 1, SEL_UD_STOP ) ;
+		tk_lever_ck( &net_cursor, net_room_known - 1, SEL_UD_STOP ) ;
 	}
 }
 
@@ -2742,26 +2742,26 @@ void lobby_act_02_04( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) == 0 ) return ;
+	if( Check_RecvData( &cmd ) == 0 ) return ;
 	switch( cmd ){
 	case NC_ROOM_SEL :
-		if( net_ans_get() == 0 ){
-			net_routine_1 = 11 ;
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
+		if( Check_RequestResult() == 0 ){
+			COM_R_No_1 = 11 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
 			return ;
 		} else {
-			net_ans_str_get() ;
-			net_routine_2 = 5 ;
-			net_routine_3 = 0 ;
-			net_keep_no = 3 ;
-			net_sel_done = 0 ;
-			net_timer = 0 ;
-			nwSetEff_FreeDialog( 20, net_ans_str ) ;
+			GetAnserString() ;
+			COM_R_No_2 = 5 ;
+			COM_R_No_3 = 0 ;
+			RoomErrorFlag = 3 ;
+			Shot_ptr = 0 ;
+			Vs_Cnt_0 = 0 ;
+			nwSetEff_FreeDialog( 20, anser_string ) ;
 		}
 		break ;
 	default :
-		net_cmd_other( &cmd ) ;
+		recv_data_lost( &cmd ) ;
 		break ;
 	}
 }
@@ -2771,36 +2771,36 @@ void lobby_act_02_05( void )
 {
 	Uint16 cmd ;
 
-	if( net_call_ck() ) return ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_CallSign() ) return ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
+			Acc_TournamentStatus() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_CALL_ANS :
-			net_recv_6708() ;
-			net_timer = 600 ;
-			net_keep_no = 0 ;
+			Acc_CallSign() ;
+			Vs_Cnt_0 = 600 ;
+			RoomErrorFlag = 0 ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	if( net_timer ++ >= 600 || net_timer >= 60 && net_trg_ck( 0x1030 ) ){
-		net_routine_2 = 3 ;
-		net_routine_3 = 0 ;
-		net_sel_done = 0 ;
-		if( net_keep_no == 1 ) net_mes_answer( 72 ) ;
-		else if( net_keep_no == 2 ) net_mes_answer( 71 ) ;
-		else net_mes_answer( 20 ) ;
-		net_keep_no = 0 ;
+	if( Vs_Cnt_0 ++ >= 600 || Vs_Cnt_0 >= 60 && tk_sw_on_ck( 0x1030 ) ){
+		COM_R_No_2 = 3 ;
+		COM_R_No_3 = 0 ;
+		Shot_ptr = 0 ;
+		if( RoomErrorFlag == 1 ) tk_erase_dialog( 72 ) ;
+		else if( RoomErrorFlag == 2 ) tk_erase_dialog( 71 ) ;
+		else tk_erase_dialog( 20 ) ;
+		RoomErrorFlag = 0 ;
 	}
 }
 
@@ -2809,39 +2809,39 @@ void lobby_act_02_06( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 92 ;
-		nwSetEff_FreeDialog( 20, net_ans_str ) ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 92 ;
+		nwSetEff_FreeDialog( 20, anser_string ) ;
 	case 1 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) break ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) break ;
 	case 2 :
-		net_routine_3 ++ ;
-		net_send_6408() ;
+		COM_R_No_3 ++ ;
+		Send_Req_LobbyExit() ;
 		break ;
 	case 3 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_ROOMS_EXIT :
-			if( net_ans_get() == 0 ){
-				net_routine_1 = 1 ;
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
-				net_page_sel[2] = 0 ;
-				net_w.timer[0] = 0 ;
+			if( Check_RequestResult() == 0 ){
+				COM_R_No_1 = 1 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
+				lobby_cursor[2] = 0 ;
+				dcon_tk_w.timer[0] = 0 ;
 			} else {
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
-				net_page_sel[2] = 0 ;
-				net_w.timer[0] = 0 ;
-				net_mes_answer( 20 ) ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
+				lobby_cursor[2] = 0 ;
+				dcon_tk_w.timer[0] = 0 ;
+				tk_erase_dialog( 20 ) ;
 			}
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -2851,33 +2851,33 @@ void lobby_act_02_06( void )
 /* mode 9: its first step */
 void lobby_act_11_00( void )
 {
-	net_routine_2 ++ ;
+	COM_R_No_2 ++ ;
 	chat_msg_clean() ;
 }
 
 /* mode 9: the cursor cleared */
-void net_list_7( void )
+void lobby_act_11_01( void )
 {
-	net_routine_2 ++ ;
-	net_wk_kill() ;
+	COM_R_No_2 ++ ;
+	Dcon_Work_Init() ;
 	net_cursor = 0 ;
 	net_req_cnt = 0 ;
-	net_room_help_set() ;
+	net_vs_room_set() ;
 }
 
 /* the room set up */
 void lobby_act_11_02( void )
 {
-	net_chat_disp() ;
-	net_routine_2 ++ ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_help_no = 0 ;
-	net_sel_done = 0 ;
-	net_w.timer[0] = 0 ;
+	chat_msg_disp() ;
+	COM_R_No_2 ++ ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	CHAT_LOG_VIEW = 0 ;
+	Shot_ptr = 0 ;
+	dcon_tk_w.timer[0] = 0 ;
 	Send_Req_TournamentStatus() ;
-	net_send_6403( net_room_list[net_room_sel].no ) ;
-	net_send_6506() ;
+	Send_Req_RoomJoin( RoomInfo[net_room_sel].no ) ;
+	Send_Req_WaitJoin() ;
 }
 
 /* in the room: the server's messages, the help, a choice or the way back; the second choice's window */
@@ -2885,12 +2885,12 @@ void lobby_act_11_03( void )
 {
 	Uint16 cmd ;
 
-	if( net_call_ck() ) return ;
-	net_chat_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_CallSign() ) return ;
+	chat_msg_disp() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
+			Acc_TournamentStatus() ;
 			break ;
 		case NC_CALLED :
 			Acc_ChatMessage() ;
@@ -2899,71 +2899,71 @@ void lobby_act_11_03( void )
 			Acc_RoomTitle() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_REQ_CNT :
-			net_recv_6506() ;
+			Acc_WaitJoin() ;
 			break ;
 		case NC_CALL_ANS :
-			net_recv_6708() ;
+			Acc_CallSign() ;
 			return ;
 		case NC_ROOM_OUT :
-			net_recv_6505() ;
-			net_routine_2 = 6 ;
-			net_routine_3 = 0 ;
+			Acc_RoomRemove() ;
+			COM_R_No_2 = 6 ;
+			COM_R_No_3 = 0 ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
 	if( Task_bar_ck() ) return ;
-	if( net_routine_4 == 0 ){
-		if( net_trg_ck( 0xc00 ) || net_kbd.shift_new & PDD_KEY_CTRL_LGUI ){
-			net_help_no ^= 1 ;
-		} else if( net_help_no && net_trg_ck( KEY_MK ) ){
-			net_help_no = 0 ;
+	if( COM_R_No_4 == 0 ){
+		if( tk_sw_on_ck( 0xc00 ) || net_kbd.shift_new & PDD_KEY_CTRL_LGUI ){
+			CHAT_LOG_VIEW ^= 1 ;
+		} else if( CHAT_LOG_VIEW && tk_sw_on_ck( KEY_MK ) ){
+			CHAT_LOG_VIEW = 0 ;
 			return ;
 		}
-		if( net_help_no ){
-			if( net_trg_ck( KEY_MK ) ) net_help_no = 0 ;
+		if( CHAT_LOG_VIEW ){
+			if( tk_sw_on_ck( KEY_MK ) ) CHAT_LOG_VIEW = 0 ;
 			else return ;
 		}
-		if( net_trg_ck( 0x1010 ) ){
+		if( tk_sw_on_ck( 0x1010 ) ){
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			switch( net_cursor ){
 			case 0 :
-				net_routine_2 = 4 ;
-				net_routine_3 = 0 ;
-				net_sel_done = 1 ;
-				net_w.timer[0] = 16 ;
+				COM_R_No_2 = 4 ;
+				COM_R_No_3 = 0 ;
+				Shot_ptr = 1 ;
+				dcon_tk_w.timer[0] = 16 ;
 				break ;
 			case 2 :
-				net_routine_2 = 5 ;
-				net_routine_3 = 0 ;
-				net_sel_done = 1 ;
-				net_w.timer[0] = 16 ;
+				COM_R_No_2 = 5 ;
+				COM_R_No_3 = 0 ;
+				Shot_ptr = 1 ;
+				dcon_tk_w.timer[0] = 16 ;
 				break ;
 			case 1 :
-				net_routine_4 ++ ;
-				net_routine_5 = 0 ;
+				COM_R_No_4 ++ ;
+				COM_R_No_5 = 0 ;
 				break ;
 			}
-		} else if( net_trg_ck( KEY_MK ) ){
+		} else if( tk_sw_on_ck( KEY_MK ) ){
 			Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-			net_routine_2 = 6 ;
-			net_routine_3 = 2 ;
-		} else if( kb_other_key() ){
-			net_routine_4 ++ ;
-			net_routine_5 = 0 ;
+			COM_R_No_2 = 6 ;
+			COM_R_No_3 = 2 ;
+		} else if( kb_input_ck() ){
+			COM_R_No_4 ++ ;
+			COM_R_No_5 = 0 ;
 			edit_chat_msg() ;
 		} else {
-			if( net_trg_ck( KEY_LEFT ) ){
+			if( tk_sw_on_ck( KEY_LEFT ) ){
 				if( net_cursor == 2 ){
 					net_cursor = 0 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 				}
-			} else if( net_trg_ck( KEY_RIGHT ) ){
+			} else if( tk_sw_on_ck( KEY_RIGHT ) ){
 				if( !net_cursor ){
 					net_cursor = 2 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
@@ -2979,11 +2979,11 @@ void lobby_act_11_04( void )
 {
 	Uint16 cmd ;
 
-	net_chat_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	chat_msg_disp() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
+			Acc_TournamentStatus() ;
 			break ;
 		case NC_CALLED :
 			Acc_ChatMessage() ;
@@ -2992,34 +2992,34 @@ void lobby_act_11_04( void )
 			Acc_RoomTitle() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_REQ_CNT :
-			net_recv_6506() ;
+			Acc_WaitJoin() ;
 			break ;
 		case NC_ROOM_OUT :
-			net_recv_6505() ;
-			net_routine_2 = 6 ;
-			net_routine_3 = 0 ;
+			Acc_RoomRemove() ;
+			COM_R_No_2 = 6 ;
+			COM_R_No_3 = 0 ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	net_w.timer[0] -- ;
-	if( net_w.timer[0] < 0 ){
-		net_routine_1 = 4 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
-		net_routine_4 = 0 ;
+	dcon_tk_w.timer[0] -- ;
+	if( dcon_tk_w.timer[0] < 0 ){
+		COM_R_No_1 = 4 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
+		COM_R_No_4 = 0 ;
 		net_cursor = 0 ;
-		net_sel_done = 0 ;
-		net_srv_exit = 0 ;
-		net_wk_kill() ;
-		net_reg_sel_init() ;
+		Shot_ptr = 0 ;
+		VS_USER_FAIL = 0 ;
+		Dcon_Work_Init() ;
+		search_init() ;
 		search_move() ;
-		net_w.timer[0] = 0 ;
+		dcon_tk_w.timer[0] = 0 ;
 	}
 }
 
@@ -3028,11 +3028,11 @@ void lobby_act_11_05( void )
 {
 	Uint16 cmd ;
 
-	net_chat_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	chat_msg_disp() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
+			Acc_TournamentStatus() ;
 			break ;
 		case NC_CALLED :
 			Acc_ChatMessage() ;
@@ -3041,30 +3041,30 @@ void lobby_act_11_05( void )
 			Acc_RoomTitle() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_REQ_CNT :
-			net_recv_6506() ;
+			Acc_WaitJoin() ;
 			break ;
 		case NC_ROOM_OUT :
-			net_recv_6505() ;
-			net_routine_2 = 6 ;
-			net_routine_3 = 0 ;
+			Acc_RoomRemove() ;
+			COM_R_No_2 = 6 ;
+			COM_R_No_3 = 0 ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	net_w.timer[0] -- ;
-	if( net_w.timer[0] < 0 ){
-		net_routine_1 = 3 ;
-		net_routine_2 = 0 ;
-		net_sel_done = 0 ;
+	dcon_tk_w.timer[0] -- ;
+	if( dcon_tk_w.timer[0] < 0 ){
+		COM_R_No_1 = 3 ;
+		COM_R_No_2 = 0 ;
+		Shot_ptr = 0 ;
 		net_panel_sel = 0 ;
 		net_choice_done = 0 ;
-		net_srv_exit = 0 ;
-		net_send_6504_on() ;
+		VS_USER_FAIL = 0 ;
+		Send_Req_MatchingEntry() ;
 		net_req_cnt ++ ;
 	}
 }
@@ -3074,24 +3074,24 @@ void lobby_act_11_06( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 92 ;
-		nwSetEff_FreeDialog( 20, net_ans_str ) ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 92 ;
+		nwSetEff_FreeDialog( 20, anser_string ) ;
 	case 1 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) break ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) break ;
 	case 2 :
-		net_routine_3 ++ ;
-		net_send_6501() ;
+		COM_R_No_3 ++ ;
+		Send_Req_RoomExit() ;
 		break ;
 	case 3 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
+			Acc_TournamentStatus() ;
 			break ;
 		case NC_CALLED :
 			Acc_ChatMessage() ;
@@ -3100,24 +3100,24 @@ void lobby_act_11_06( void )
 			Acc_RoomTitle() ;
 			break ;
 		case NC_ROOM_EXIT :
-			if( net_ans_get() == 0 ){
-				net_routine_1 = 2 ;
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
+			if( Check_RequestResult() == 0 ){
+				COM_R_No_1 = 2 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
 			} else {
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
-				net_mes_answer( 20 ) ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
+				tk_erase_dialog( 20 ) ;
 			}
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_REQ_CNT :
-			net_recv_6506() ;
+			Acc_WaitJoin() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -3129,64 +3129,64 @@ void lobby_act_03_00( void )
 {
 	Uint16 cmd ;
 
-	net_chat_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	chat_msg_disp() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
+			Acc_TournamentStatus() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_REQ_CNT :
-			net_recv_6506() ;
+			Acc_WaitJoin() ;
 			break ;
 		case NC_MATCH :
-			net_mode_16_set() ;
+			To_ReadyBattle() ;
 			return ;
 		case NC_WAIT :
-			if( net_ans_get() == 0 ){
+			if( Check_RequestResult() == 0 ){
 			} else {
-				net_routine_1 = 11 ;
-				net_routine_2 = 2 ;
-				net_routine_3 = 0 ;
+				COM_R_No_1 = 11 ;
+				COM_R_No_2 = 2 ;
+				COM_R_No_3 = 0 ;
 			}
 			break ;
 		case NC_ROOM_OUT :
-			net_recv_6505() ;
-			net_routine_2 = 2 ;
-			net_routine_3 = 0 ;
+			Acc_RoomRemove() ;
+			COM_R_No_2 = 2 ;
+			COM_R_No_3 = 0 ;
 			return ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
 			}
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	if( net_routine_4 ){
+	if( COM_R_No_4 ){
 		edit_chat_msg() ;
 		return ;
 	}
-	if( net_trg_ck( 0x1010 ) && net_panel_sel == 2 ){
-		net_send_6504_off() ;
-		net_routine_2 ++ ;
+	if( tk_sw_on_ck( 0x1010 ) && net_panel_sel == 2 ){
+		Send_Req_MatchingEntryCancel() ;
+		COM_R_No_2 ++ ;
 		net_choice_done = 1 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-	} else if( kb_other_key() ){
-		net_routine_4 ++ ;
-		net_routine_5 = 0 ;
-	} else if( net_trg_ck( KEY_LEFT ) ){
+	} else if( kb_input_ck() ){
+		COM_R_No_4 ++ ;
+		COM_R_No_5 = 0 ;
+	} else if( tk_sw_on_ck( KEY_LEFT ) ){
 		if( net_panel_sel == 2 ){
 			net_panel_sel = 0 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
-	} else if( net_trg_ck( KEY_RIGHT ) || net_trg_ck( KEY_MK ) ){
+	} else if( tk_sw_on_ck( KEY_RIGHT ) || tk_sw_on_ck( KEY_MK ) ){
 		if( !net_panel_sel ){
 			net_panel_sel = 2 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
@@ -3199,40 +3199,40 @@ void lobby_act_03_01( void )
 {
 	Uint16 cmd ;
 
-	net_chat_disp() ;
-	if( net_cmd_ck( &cmd ) == 0 ) return ;
+	chat_msg_disp() ;
+	if( Check_RecvData( &cmd ) == 0 ) return ;
 	switch( cmd ){
 	case NC_CALLED :
 		Acc_ChatMessage() ;
 		break ;
 	case NC_ENTRY_STATE :
-		net_recv_7006() ;
+		Acc_TournamentStatus() ;
 		break ;
 	case NC_ROOM_PEOPLE :
-		net_recv_6403() ;
+		Acc_RoomJoin() ;
 		break ;
 	case NC_MATCH :
-		net_mode_16_set() ;
+		To_ReadyBattle() ;
 		return ;
 	case NC_WAIT :
-		if( net_ans_get() == 0 ){
-			net_routine_1 = 11 ;
-			net_routine_2 = 2 ;
-			net_routine_3 = 0 ;
+		if( Check_RequestResult() == 0 ){
+			COM_R_No_1 = 11 ;
+			COM_R_No_2 = 2 ;
+			COM_R_No_3 = 0 ;
 			if( net_req_cnt ) net_req_cnt -- ;
 		} else {
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
 		}
 		break ;
 	case NC_ROOM_OUT :
-		net_recv_6505() ;
-		net_routine_2 = 2 ;
-		net_routine_3 = 0 ;
+		Acc_RoomRemove() ;
+		COM_R_No_2 = 2 ;
+		COM_R_No_3 = 0 ;
 		return ;
 	default :
-		if( net_srv_exit ) net_mode_14_set() ;
-		else net_cmd_other( &cmd ) ;
+		if( VS_USER_FAIL ) To_VsUserLost() ;
+		else recv_data_lost( &cmd ) ;
 		break ;
 	}
 }
@@ -3242,68 +3242,68 @@ void lobby_act_03_02( void )
 {
 	Uint16 cmd ;
 
-	net_chat_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	chat_msg_disp() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
+			Acc_TournamentStatus() ;
 			break ;
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		case NC_REQ_CNT :
-			net_recv_6506() ;
+			Acc_WaitJoin() ;
 			break ;
 		case NC_ROOM_NAME :
 			Acc_RoomTitle() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_MATCH :
-			net_mode_16_set() ;
+			To_ReadyBattle() ;
 			return ;
 		case NC_ROOM_EXIT :
-			if( net_ans_get() == 0 ){
-				net_routine_1 = 2 ;
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
+			if( Check_RequestResult() == 0 ){
+				COM_R_No_1 = 2 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
 			} else {
-				net_routine_1 = 11 ;
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
+				COM_R_No_1 = 11 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
 			}
 			return ;
 		case NC_WAIT :
-			if( net_ans_get() == 0 ){
-				net_routine_3 = 3 ;
+			if( Check_RequestResult() == 0 ){
+				COM_R_No_3 = 3 ;
 			} else {
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
 			}
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 92 ;
-		nwSetEff_FreeDialog( 20, net_ans_str ) ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 92 ;
+		nwSetEff_FreeDialog( 20, anser_string ) ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) break ;
-		net_routine_3 ++ ;
-		net_mes_answer( 20 ) ;
-		net_send_6504_off() ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) break ;
+		COM_R_No_3 ++ ;
+		tk_erase_dialog( 20 ) ;
+		Send_Req_MatchingEntryCancel() ;
 		break ;
 	case 2 :
 		break ;
 	case 3 :
-		net_routine_3 ++ ;
-		net_send_6501() ;
+		COM_R_No_3 ++ ;
+		Send_Req_RoomExit() ;
 		break ;
 	case 4 :
 		break ;
@@ -3311,40 +3311,40 @@ void lobby_act_03_02( void )
 }
 
 /* the server's answers: the next step */
-void net_match_2( void )
+void Hall_search_request( void )
 {
 	Send_CallRequest( 0 ) ;
-	net_routine_2 ++ ;
-	net_srv_ans = net_routine_3 = 0 ;
+	COM_R_No_2 ++ ;
+	SearchErrorNo = COM_R_No_3 = 0 ;
 }
 
-void net_match_3( void )
+void Koso_message_request( void )
 {
 	Send_CallRequest( 1 ) ;
 	if( net_call == 0 ){
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 	} else {
 		net_call_step ++ ;
 		net_call_step2 = 0 ;
 	}
-	net_srv_ans = 0 ;
+	SearchErrorNo = 0 ;
 }
 
-void net_match_4( void )
+void Request_UserSite( void )
 {
-	net_send_6703() ;
-	net_routine_2 ++ ;
-	net_routine_3 = 0 ;
-	net_srv_ans = 0 ;
+	Send_Req_UserSite() ;
+	COM_R_No_2 ++ ;
+	COM_R_No_3 = 0 ;
+	SearchErrorNo = 0 ;
 }
 
-void net_match_5( void )
+void Reqest_SiteMovement( void )
 {
-	net_send_6209() ;
-	net_routine_2 = 4 ;
-	net_routine_3 = 0 ;
-	net_srv_ans = 0 ;
+	Send_Req_SiteMovement() ;
+	COM_R_No_2 = 4 ;
+	COM_R_No_3 = 0 ;
+	SearchErrorNo = 0 ;
 }
 
 /* back to the room the fight was asked from */
@@ -3352,52 +3352,52 @@ void Move_PreferenceRoom( void )
 {
 	Uint16 no ;
 
-	net_routine_1 = 11 ;
-	net_routine_2 = 0 ;
-	net_routine_3 = 0 ;
+	COM_R_No_1 = 11 ;
+	COM_R_No_2 = 0 ;
+	COM_R_No_3 = 0 ;
 	net_cursor = 0 ;
-	net_w.timer[0] = 0 ;
+	dcon_tk_w.timer[0] = 0 ;
 	net_req_cnt = 0 ;
-	net_keep_no = 0 ;
-	net_wk_kill() ;
-	net_room_help_set() ;
-	net_help_no = 0 ;
+	RoomErrorFlag = 0 ;
+	Dcon_Work_Init() ;
+	net_vs_room_set() ;
+	CHAT_LOG_VIEW = 0 ;
 	chat_msg_clean() ;
-	memset( net_room_list, 0, sizeof( net_room_list ) ) ;
-	no = net_page_place( 10, net_req.room ) ;
-	net_room_list[no].no = net_req.room ;
-	net_room_list[no].known = 0 ;
+	memset( RoomInfo, 0, sizeof( RoomInfo ) ) ;
+	no = Unit2ClientUnit( 10, Site_info.room ) ;
+	RoomInfo[no].no = Site_info.room ;
+	RoomInfo[no].known = 0 ;
 	net_room_sel = no ;
-	net_room_page = ( net_req.room - 1 ) / 10 ;
+	net_room_page = ( Site_info.room - 1 ) / 10 ;
 	Send_Req_TournamentStatus() ;
-	net_send_6402( net_req.room ) ;
-	net_send_6403( net_req.room ) ;
+	Send_Req_RoomTitle( Site_info.room ) ;
+	Send_Req_RoomJoin( Site_info.room ) ;
 }
 
 /* the mode's first step again */
-void net_match_7( void )
+void Return_BattleApplyMode( void )
 {
-	net_routine_2 = 0 ;
-	net_routine_3 = 0 ;
-	net_srv_ans = 0 ;
-	net_reg_sel_init() ;
+	COM_R_No_2 = 0 ;
+	COM_R_No_3 = 0 ;
+	SearchErrorNo = 0 ;
+	search_init() ;
 	search_move() ;
 }
 
 /* the fight off: back to the room, or to mode 1 */
-void net_match_8( void )
+void Hall_search_return( void )
 {
 	if( net_call == 0 ){
-		if( net_routine_1 != 7 ){
-			net_routine_2 = 3 ;
-			net_routine_3 = 0 ;
+		if( COM_R_No_1 != 7 ){
+			COM_R_No_2 = 3 ;
+			COM_R_No_3 = 0 ;
 			net_req_cnt = 0 ;
 			Send_Req_TournamentStatus() ;
-			net_send_6506() ;
+			Send_Req_WaitJoin() ;
 		} else {
-			net_routine_1 = 1 ;
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
+			COM_R_No_1 = 1 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
 		}
 		net_menu3_ans = 0 ;
 	} else {
@@ -3419,23 +3419,23 @@ void lobby_act_04_00( void )
 	Uint16 cmd ;
 	char buf[8] ;	/* not used */
 
-	if( net_call_ck() ) return ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_CallSign() ) return ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		case NC_CALL_ANS :
-			if( net_call_ok ){
-				net_recv_6708() ;
+			if( Hear_Come_Enable ){
+				Acc_CallSign() ;
 				return ;
-			} else net_send_6708( 2 ) ;
+			} else Send_Ans_CallSigh( 2 ) ;
 			break ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
@@ -3447,76 +3447,76 @@ void lobby_act_04_01( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		case NC_MATCH :
-			net_mode_16_set() ;
+			To_ReadyBattle() ;
 			return ;
 		case NC_FIND :
 			if( Acc_UserSite() ){
-				net_w.timer[0] = 600 ;
-				net_routine_3 = 1 ;
-				net_srv_ans = 1 ;
+				dcon_tk_w.timer[0] = 600 ;
+				COM_R_No_3 = 1 ;
+				SearchErrorNo = 1 ;
 				return ;
 			}
-			net_w.timer[0] = 600 ;
-			net_routine_2 = 4 ;
-			net_routine_3 = 0 ;
-			net_srv_ans = 2 ;
+			dcon_tk_w.timer[0] = 600 ;
+			COM_R_No_2 = 4 ;
+			COM_R_No_3 = 0 ;
+			SearchErrorNo = 2 ;
 			return ;
 		case NC_CALL :
-			if( net_recv_6707() ){
-				net_w.timer[0] = 600 ;
-				net_routine_3 = 1 ;
-				net_srv_ans = 1 ;
+			if( Acc_Ans_CallRequest() ){
+				dcon_tk_w.timer[0] = 600 ;
+				COM_R_No_3 = 1 ;
+				SearchErrorNo = 1 ;
 				return ;
 			} else {
-				net_w.timer[0] = 600 ;
-				net_routine_3 = 1 ;
-				net_srv_ans = 1 ;
+				dcon_tk_w.timer[0] = 600 ;
+				COM_R_No_3 = 1 ;
+				SearchErrorNo = 1 ;
 				return ;
 			}
 		case NC_FIGHT_REQ :
-			if( net_recv_6209() ){ }
-			net_w.timer[0] = 600 ;
-			net_routine_3 = 1 ;
-			net_srv_ans = 1 ;
+			if( Acc_SiteMovement() ){ }
+			dcon_tk_w.timer[0] = 600 ;
+			COM_R_No_3 = 1 ;
+			SearchErrorNo = 1 ;
 			return ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 		}
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) ){
+		if( Check_RecvData( &cmd ) ){
 			switch( cmd ){
 			case NC_CALLED :
 				Acc_ChatMessage() ;
 				break ;
 			default :
-				if( net_srv_exit ){
-					net_mode_14_set() ;
+				if( VS_USER_FAIL ){
+					To_VsUserLost() ;
 					return ;
-				} else net_cmd_other( &cmd ) ;
+				} else recv_data_lost( &cmd ) ;
 			}
 		}
-		if( -- net_w.timer[0] < 0 ){
-			net_routine_2 = 2 ;
-			net_routine_3 = 0 ;
-			net_srv_exit = 0 ;
+		if( -- dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_2 = 2 ;
+			COM_R_No_3 = 0 ;
+			VS_USER_FAIL = 0 ;
 			return ;
 		}
-		if( net_w.timer[0] < 540 && ( tk_sw_OK_ck() || net_cancel_ck() ) ){
-			net_routine_2 = 2 ;
-			net_routine_3 = 0 ;
-			net_srv_exit = 0 ;
+		if( dcon_tk_w.timer[0] < 540 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
+			COM_R_No_2 = 2 ;
+			COM_R_No_3 = 0 ;
+			VS_USER_FAIL = 0 ;
 			return ;
 		}
 		break ;
@@ -3529,37 +3529,37 @@ void lobby_act_04_02( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 		}
 	}
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 0 ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 0 ;
 		dummy_fade_out( 0xff000000, 0, 20 ) ;
 		break ;
 	case 1 :
-		if( ++ net_w.timer[0] >= 20 ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 0 ;
-			net_wk_kill() ;
-			net_reg_sel_init() ;
+		if( ++ dcon_tk_w.timer[0] >= 20 ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 0 ;
+			Dcon_Work_Init() ;
+			search_init() ;
 			search_move() ;
 		}
 		break ;
 	case 2 :
-		if( ++ net_w.timer[0] >= 20 ){
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
+		if( ++ dcon_tk_w.timer[0] >= 20 ){
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
 		}
 		break ;
 	}
@@ -3570,21 +3570,21 @@ void lobby_act_04_03( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 		}
 	}
-	net_routine_1 = 11 ;
-	net_routine_2 = 1 ;
-	net_routine_3 = 0 ;
+	COM_R_No_1 = 11 ;
+	COM_R_No_2 = 1 ;
+	COM_R_No_3 = 0 ;
 	net_cursor = 0 ;
 }
 
@@ -3593,56 +3593,56 @@ void lobby_act_04_04( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		case NC_FIGHT_REQ :
-			if( net_recv_6209() ){
-				net_w.timer[0] = 600 ;
-				net_routine_3 = 1 ;
-				net_srv_ans = 2 ;
+			if( Acc_SiteMovement() ){
+				dcon_tk_w.timer[0] = 600 ;
+				COM_R_No_3 = 1 ;
+				SearchErrorNo = 2 ;
 			} else {
-				net_w.timer[0] = 600 ;
-				net_routine_3 = 1 ;
-				net_srv_ans = 1 ;
+				dcon_tk_w.timer[0] = 600 ;
+				COM_R_No_3 = 1 ;
+				SearchErrorNo = 1 ;
 			}
 			return ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 		}
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) ){
+		if( Check_RecvData( &cmd ) ){
 			switch( cmd ){
 			case NC_CALLED :
 				Acc_ChatMessage() ;
 				break ;
 			default :
-				if( net_srv_exit ){
-					net_mode_14_set() ;
+				if( VS_USER_FAIL ){
+					To_VsUserLost() ;
 					return ;
-				} else net_cmd_other( &cmd ) ;
+				} else recv_data_lost( &cmd ) ;
 			}
 		}
-		if( -- net_w.timer[0] >= 0 ){
-			if( net_w.timer[0] >= 540 || !( tk_sw_OK_ck() || net_cancel_ck() ) ) break ;
+		if( -- dcon_tk_w.timer[0] >= 0 ){
+			if( dcon_tk_w.timer[0] >= 540 || !( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ) break ;
 		}
-		if( net_srv_ans == 1 ) Move_PreferenceRoom() ;
+		if( SearchErrorNo == 1 ) Move_PreferenceRoom() ;
 		else {
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
-			net_wk_kill() ;
-			net_reg_sel_init() ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
+			Dcon_Work_Init() ;
+			search_init() ;
 			search_move() ;
 		}
-		net_srv_exit = 0 ;
+		VS_USER_FAIL = 0 ;
 		return ;
 	default :
 		break ;
@@ -3655,37 +3655,37 @@ void lobby_act_04_05( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 		}
 	}
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 0 ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 0 ;
 		dummy_fade_out( 0xff000000, 0, 20 ) ;
 		break ;
 	case 1 :
-		if( ++ net_w.timer[0] >= 20 ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 0 ;
-			net_wk_kill() ;
-			net_reg_sel_init() ;
+		if( ++ dcon_tk_w.timer[0] >= 20 ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 0 ;
+			Dcon_Work_Init() ;
+			search_init() ;
 			search_move() ;
 		}
 		break ;
 	case 2 :
-		if( ++ net_w.timer[0] >= 20 ){
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
+		if( ++ dcon_tk_w.timer[0] >= 20 ){
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
 		}
 		break ;
 	}
@@ -3696,41 +3696,41 @@ void lobby_act_05_00( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_srv_exit = 0 ;
-		if( net_routine_1 == 5 ){
-			net_req.game = 1 ;
-			net_req.req_kind = 2 ;
+		COM_R_No_3 ++ ;
+		VS_USER_FAIL = 0 ;
+		if( COM_R_No_1 == 5 ){
+			Site_info.game = 1 ;
+			Site_info.req_kind = 2 ;
 		} else {
-			net_req.game = 1 ;
-			net_req.req_kind = 3 ;
+			Site_info.game = 1 ;
+			Site_info.req_kind = 3 ;
 		}
-		net_req.room = 1 ;
-		net_send_6209() ;
+		Site_info.room = 1 ;
+		Send_Req_SiteMovement() ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_FIGHT_REQ :
-			if( net_ans_get() == 0 ){
-				net_routine_2 ++ ;
-				net_routine_3 = 0 ;
-				net_send_6504_on() ;
+			if( Check_RequestResult() == 0 ){
+				COM_R_No_2 ++ ;
+				COM_R_No_3 = 0 ;
+				Send_Req_MatchingEntry() ;
 				break ;
 			} else {
-				net_routine_1 = 1 ;
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
+				COM_R_No_1 = 1 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
 			}
 			break ;
 		default :
-			if( net_srv_exit ) net_mode_14_set() ;
-			else net_cmd_other( &cmd ) ;
+			if( VS_USER_FAIL ) To_VsUserLost() ;
+			else recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -3742,40 +3742,40 @@ void lobby_act_05_01( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_MATCH :
-			net_mode_16_set() ;
+			To_ReadyBattle() ;
 			break ;
 		case NC_WAIT :
-			if( net_ans_get() == 0 ) net_routine_3 = 1 ;
+			if( Check_RequestResult() == 0 ) COM_R_No_3 = 1 ;
 			else {
-				net_routine_2 = 3 ;
-				net_routine_3 = 0 ;
-				net_w.timer[0] = 0 ;
+				COM_R_No_2 = 3 ;
+				COM_R_No_3 = 0 ;
+				dcon_tk_w.timer[0] = 0 ;
 			}
 			break ;
 		default :
-			if( net_srv_exit ) net_mode_14_set() ;
-			else net_cmd_other( &cmd ) ;
+			if( VS_USER_FAIL ) To_VsUserLost() ;
+			else recv_data_lost( &cmd ) ;
 			break ;
 		}
 		return ;
 	}
-	if( net_trg_ck( KEY_LEFT ) && net_cursor ){
+	if( tk_sw_on_ck( KEY_LEFT ) && net_cursor ){
 		net_cursor = 0 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-	} else if( net_trg_ck( KEY_RIGHT ) && !net_cursor || net_trg_ck( KEY_MK ) && !net_cursor ){
+	} else if( tk_sw_on_ck( KEY_RIGHT ) && !net_cursor || tk_sw_on_ck( KEY_MK ) && !net_cursor ){
 		net_cursor = 1 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-	} else if( net_trg_ck( 0x1010 ) && net_cursor && net_routine_3 ){
-		net_send_6504_off() ;
-		net_routine_2 = 2 ;
-		net_routine_3 = 0 ;
-		net_w.timer[0] = 0 ;
+	} else if( tk_sw_on_ck( 0x1010 ) && net_cursor && COM_R_No_3 ){
+		Send_Req_MatchingEntryCancel() ;
+		COM_R_No_2 = 2 ;
+		COM_R_No_3 = 0 ;
+		dcon_tk_w.timer[0] = 0 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 		net_stop_sel = 1 ;
 	}
@@ -3786,28 +3786,28 @@ void lobby_act_05_02( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) == 0 ) return ;
+	if( Check_RecvData( &cmd ) == 0 ) return ;
 	switch( cmd ){
 	case NC_LOBBY_PEOPLE :
-		net_recv_6303() ;
+		Acc_LobbyJoin() ;
 		break ;
 	case NC_MATCH :
-		net_mode_16_set() ;
+		To_ReadyBattle() ;
 		break ;
 	case NC_WAIT :
-		if( net_ans_get() == 0 ){
-			net_routine_2 = 3 ;
-			net_routine_3 = 0 ;
-			net_w.timer[0] = 0 ;
+		if( Check_RequestResult() == 0 ){
+			COM_R_No_2 = 3 ;
+			COM_R_No_3 = 0 ;
+			dcon_tk_w.timer[0] = 0 ;
 			net_stop_sel = 2 ;
 		} else {
-			net_routine_2 -- ;
+			COM_R_No_2 -- ;
 			net_stop_sel = 0 ;
 		}
 		break ;
 	default :
-		if( net_srv_exit ) net_mode_14_set() ;
-		else net_cmd_other( &cmd ) ;
+		if( VS_USER_FAIL ) To_VsUserLost() ;
+		else recv_data_lost( &cmd ) ;
 		break ;
 	}
 }
@@ -3817,30 +3817,30 @@ void lobby_act_05_03( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_req.game = 1 ;
-		net_req.req_kind = 0 ;
-		net_req.room = 0 ;
-		net_send_6209() ;
+		COM_R_No_3 ++ ;
+		Site_info.game = 1 ;
+		Site_info.req_kind = 0 ;
+		Site_info.room = 0 ;
+		Send_Req_SiteMovement() ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_FIGHT_REQ :
-			if( net_ans_get() == 0 ){
-				net_routine_1 = 1 ;
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
+			if( Check_RequestResult() == 0 ){
+				COM_R_No_1 = 1 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
 			}
 			return ;
 		default :
-			if( net_srv_exit ) net_mode_14_set() ;
-			else net_cmd_other( &cmd ) ;
+			if( VS_USER_FAIL ) To_VsUserLost() ;
+			else recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
@@ -3848,12 +3848,12 @@ void lobby_act_05_03( void )
 }
 
 /* the line to the other side lost: mode 16 */
-void net_mode_16_set( void )
+void To_ReadyBattle( void )
 {
-	net_routine_1 = 16 ;
-	net_routine_2 = 0 ;
-	net_routine_3 = 0 ;
-	net_game_cnt = net_win_cnt = net_lose_cnt = net_draw_cnt = 0 ;
+	COM_R_No_1 = 16 ;
+	COM_R_No_2 = 0 ;
+	COM_R_No_3 = 0 ;
+	BATTLE_CNT = net_win_cnt = net_lose_cnt = net_draw_cnt = 0 ;
 	unk_8C26CA3C = 0 ;
 }
 
@@ -3861,25 +3861,25 @@ void net_mode_16_set( void )
 void lobby_act_16( void )
 {
 	static void ( *net_16_jmp[] )( void ) = {
-		net_match_20, lobby_act_16_01, lobby_act_16_02, lobby_act_16_03,
+		lobby_act_16_00, lobby_act_16_01, lobby_act_16_02, lobby_act_16_03,
 	} ;
 
-	net_16_jmp[net_routine_2]() ;
+	net_16_jmp[COM_R_No_2]() ;
 }
 
 /* the message that the line was lost, and its menu */
-void net_match_20( void )
+void lobby_act_16_00( void )
 {
 	Uint16 cmd ;
 
-	net_routine_2 ++ ;
+	COM_R_No_2 ++ ;
 	net_cursor = 3 ;
-	net_w.timer[0] = 600 ;
+	dcon_tk_w.timer[0] = 600 ;
 	net_choice_done = 0 ;
-	net_wk_kill() ;
+	Dcon_Work_Init() ;
 	tk_disp_dialog5( &net_cursor ) ;
-	if( net_cmd_ck( &cmd ) ) net_cmd_other( &cmd ) ;
-	if( net_srv_exit ) net_mode_14_set() ;
+	if( Check_RecvData( &cmd ) ) recv_data_lost( &cmd ) ;
+	if( VS_USER_FAIL ) To_VsUserLost() ;
 }
 
 /* the menu: a choice, or the time up */
@@ -3887,13 +3887,13 @@ void lobby_act_16_01( void )
 {
 	Uint16 cmd ;
 
-	net_w.timer[0] -- ;
-	if( net_trg_ck( 0x1010 ) || net_w.timer[0] <= 0 ){
-		net_routine_2 ++ ;
+	dcon_tk_w.timer[0] -- ;
+	if( tk_sw_on_ck( 0x1010 ) || dcon_tk_w.timer[0] <= 0 ){
+		COM_R_No_2 ++ ;
 		net_choice_done = 1 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-		net_send_6902( net_cursor ) ;
-	} else if( net_trg_ck( KEY_LEFT ) ){
+		Send_Req_PlayerSide( net_cursor ) ;
+	} else if( tk_sw_on_ck( KEY_LEFT ) ){
 		if( net_cursor == 3 ){
 			net_cursor = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
@@ -3901,7 +3901,7 @@ void lobby_act_16_01( void )
 			net_cursor = 3 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
-	} else if( net_trg_ck( KEY_RIGHT ) ){
+	} else if( tk_sw_on_ck( KEY_RIGHT ) ){
 		if( net_cursor == 3 ){
 			net_cursor = 2 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
@@ -3910,8 +3910,8 @@ void lobby_act_16_01( void )
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
 	}
-	if( net_cmd_ck( &cmd ) ) net_cmd_other( &cmd ) ;
-	if( net_srv_exit ) net_mode_14_set() ;
+	if( Check_RecvData( &cmd ) ) recv_data_lost( &cmd ) ;
+	if( VS_USER_FAIL ) To_VsUserLost() ;
 }
 
 /* the server's answers to the choice, then the screen faded out */
@@ -3919,43 +3919,43 @@ void lobby_act_16_02( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_SIDE :
-			net_recv_6902() ;
-			net_send_6903() ;
+			Acc_PlayerSide() ;
+			Send_Req_VsPlayerInfomation() ;
 			break ;
 		case NC_RIVAL :
 			Acc_VsPlayerInfomation() ;
-			net_send_6904() ;
+			Send_Req_RuleData() ;
 			break ;
 		case NC_RULES :
-			net_recv_6904() ;
-			net_send_6905() ;
+			Acc_RuleData() ;
+			Send_Req_BattleCode() ;
 			break ;
 		case NC_FIGHT_TIME :
-			net_recv_6905() ;
-			net_my_side -- ;
-			if( !net_my_side ){
-				net_send_6906() ;
+			Acc_BattleCode() ;
+			USER_PL_ID -- ;
+			if( !USER_PL_ID ){
+				Send_Req_MatchingTelNumber() ;
 				break ;
 			}
-			net_routine_2 ++ ;
-			net_w.timer[0] = 20 ;
-			fade_set( 0xff000000, 20, 1 ) ;
+			COM_R_No_2 ++ ;
+			dcon_tk_w.timer[0] = 20 ;
+			screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		case NC_DIAL_NO :
-			net_recv_6906() ;
-			net_routine_2 ++ ;
-			net_w.timer[0] = 20 ;
-			fade_set( 0xff000000, 20, 1 ) ;
+			Acc_MatchingTelNumber() ;
+			COM_R_No_2 ++ ;
+			dcon_tk_w.timer[0] = 20 ;
+			screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	if( net_srv_exit ) net_mode_14_set() ;
+	if( VS_USER_FAIL ) To_VsUserLost() ;
 }
 
 /* after the fade, the network game's menu again */
@@ -3963,35 +3963,35 @@ void lobby_act_16_03( void )
 {
 	Uint16 cmd ;
 
-	net_w.timer[0] -- ;
-	if( net_w.timer[0] < 0 ){
-		net_mode_15_set() ;
-		net_wk_kill() ;
+	dcon_tk_w.timer[0] -- ;
+	if( dcon_tk_w.timer[0] < 0 ){
+		To_DirectConnect() ;
+		Dcon_Work_Init() ;
 		vs_char_set() ;
-		net_w.timer[0] = 20 ;
-		fade_set( 0xff000000, 20, 0 ) ;
+		dcon_tk_w.timer[0] = 20 ;
+		screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 		return ;
 	}
-	if( net_cmd_ck( &cmd ) ) net_cmd_other( &cmd ) ;
-	if( net_srv_exit ) net_mode_14_set() ;
+	if( Check_RecvData( &cmd ) ) recv_data_lost( &cmd ) ;
+	if( VS_USER_FAIL ) To_VsUserLost() ;
 }
 
 /* the line to the server lost or a fight's call to answer: 1 when the step is taken over */
-Sint32 net_call_ck( void )
+Sint32 Check_CallSign( void )
 {
-	if( net_call || net_srv_mes_flag && net_call_ok ){
-		net_call_main() ;
+	if( net_call || net_srv_mes_flag && Hear_Come_Enable ){
+		lobby_act_search() ;
 		return 1 ;
 	}
 	return 0 ;
 }
 
 /* the fight's call: a key, then its count */
-void net_match_24( void )
+void lobby_act_10_00( void )
 {
 	switch( net_call_step2 ){
 	case 0 :
-		if( net_win_ck( 0 ) == 0 ) return ;
+		if( herecome_open( 0 ) == 0 ) return ;
 		net_call_step2 ++ ;
 		net_call_wait = 10 ;
 		break ;
@@ -4014,7 +4014,7 @@ void lobby_act_10_01( void )
 	Uint16 cmd ;
 	char buf[32] ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
@@ -4023,21 +4023,21 @@ void lobby_act_10_01( void )
 			Acc_RoomStatus() ;
 			break ;
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 		}
 	}
-	if( net_sel_move2( &net_win_ans, 2, SEL_LR_STOP ) ){
+	if( tk_ns_lever_ck( &net_win_ans, 2, SEL_LR_STOP ) ){
 		Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-	} else if( net_trg_ck( KEY_MK ) && ( net_win_ans == 0 || net_win_ans == 1 ) ){
+	} else if( tk_sw_on_ck( KEY_MK ) && ( net_win_ans == 0 || net_win_ans == 1 ) ){
 		net_win_ans = 2 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 	}
@@ -4051,31 +4051,31 @@ void lobby_act_10_01( void )
 		net_win_shut = 1 ;
 		net_win_ans = 2 ;
 	}
-	if( net_trg_ck( 0x1010 ) || net_win_shut ){
+	if( tk_sw_on_ck( 0x1010 ) || net_win_shut ){
 		net_call_step ++ ;
 		net_win_decided = 1 ;
-		net_w.timer[0] = 16 ;
+		dcon_tk_w.timer[0] = 16 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 	}
 }
 
 /* the fight's call answered, after the wait */
-void net_match_26( void )
+void lobby_act_10_02( void )
 {
-	net_w.timer[0] -- ;
-	if( net_w.timer[0] < 0 ){
+	dcon_tk_w.timer[0] -- ;
+	if( dcon_tk_w.timer[0] < 0 ){
 		net_win_decided = 0 ;
 		if( !net_win_ans && !net_win_shut ){
-			net_mode_16_set() ;
-			net_cont_sent = 0 ;
-			net_send_6708( 1 ) ;
+			To_ReadyBattle() ;
+			Play_Junle = 0 ;
+			Send_Ans_CallSigh( 1 ) ;
 		} else if( net_win_ans == 1 && !net_win_shut ){
 			net_call_step = 4 ;
 			net_call_step2 = 0 ;
-			net_send_6708( 0 ) ;
+			Send_Ans_CallSigh( 0 ) ;
 		} else if( net_win_ans == 2 || net_win_shut ){
 			net_call_step = 3 ;
-			net_send_6708( 0 ) ;
+			Send_Ans_CallSigh( 0 ) ;
 		}
 	}
 }
@@ -4083,7 +4083,7 @@ void net_match_26( void )
 /* a mode set up as it is entered */
 void lobby_act_10_03( void )
 {
-	net_w.timer[0] = 0 ;
+	dcon_tk_w.timer[0] = 0 ;
 	net_call = 0 ;
 	net_win_shut = 0 ;
 	net_win_keys_on = 0 ;
@@ -4095,30 +4095,30 @@ void lobby_act_10_03( void )
 	net_call_step2 = 0 ;
 	unk_8C26D24E = 0 ;
 	unk_8C26D24F = 0 ;
-	net_wk_kill() ;
+	Dcon_Work_Init() ;
 	screen_init() ;
-	switch( net_routine_1 ){
+	switch( COM_R_No_1 ){
 	case 1 :
 		tk_dcon_in_junle() ;
 		break ;
 	case 2 :
-		net_rooms_end() ;
+		net_vs_room_obj_init() ;
 		net_vs_room_obj() ;
 		break ;
 	case 11 :
 		net_req_cnt = 0 ;
-		net_send_6506() ;
-		net_room_help_set() ;
-		net_routine_4 = 0 ;
-		net_routine_3 = 0 ;
+		Send_Req_WaitJoin() ;
+		net_vs_room_set() ;
+		COM_R_No_4 = 0 ;
+		COM_R_No_3 = 0 ;
 		memset( net_kbd_text, 0, 128 ) ;
-		net_send_6403( net_room_list[net_room_sel].no ) ;
+		Send_Req_RoomJoin( RoomInfo[net_room_sel].no ) ;
 		break ;
 	case 3 :
 		break ;
 	case 4 :
 	case 7 :
-		net_reg_sel_init() ;
+		search_init() ;
 		search_move() ;
 		break ;
 	case 5 :
@@ -4137,57 +4137,57 @@ void lobby_act_10_03( void )
 	case 20 :
 		break ;
 	case 21 :
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-		nwSetMenu_LobbyTop( &net_menu_wk ) ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
+		nwSetMenu_LobbyTop( &network_work ) ;
 		break ;
 	case 24 :
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-		net_menu_wk.sel_no = net_page_sel[1] ;
-		nwSetMenu_DataBase( &net_menu_wk ) ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
+		network_work.sel_no = lobby_cursor[1] ;
+		nwSetMenu_DataBase( &network_work ) ;
 		break ;
 	case 22 :
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-		net_news_kind_sel( &net_menu_wk ) ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
+		nwSetMenu_Infomation( &network_work ) ;
 		break ;
 	case 23 :
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-		net_menu_wk.routine_0 = 1 ;
-		nwSetChar_RulesAndRegulation( &net_menu_wk ) ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
+		network_work.routine_0 = 1 ;
+		nwSetChar_RulesAndRegulation( &network_work ) ;
 		break ;
 	case 25 :
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-		nwSetMenu_DbRanking( &net_menu_wk ) ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
+		nwSetMenu_DbRanking( &network_work ) ;
 		break ;
 	case 26 :
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-		nwSetMenu_DbDownLoad( &net_menu_wk ) ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
+		nwSetMenu_DbDownLoad( &network_work ) ;
 		break ;
 	case 27 :
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
-		nwSetMenu_BalloonMessage( &net_menu_wk ) ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
+		nwSetMenu_BalloonMessage( &network_work ) ;
 		break ;
 	case 28 :
-		net_routine_2 = 2 ;
-		net_routine_3 = 0 ;
-		memset( &net_menu_wk, 0, sizeof( net_menu_wk ) ) ;
+		COM_R_No_2 = 2 ;
+		COM_R_No_3 = 0 ;
+		memset( &network_work, 0, sizeof( network_work ) ) ;
 		memset( net_list_title, 0, 0x300 ) ;
 		memset( net_news_no, 0, 5 ) ;
 		memset( net_news_titles, 0, 0x280 ) ;
 		net_news_cnt = 0 ;
-		nwSetMenu_Invitation( &net_menu_wk ) ;
+		nwSetMenu_Invitation( &network_work ) ;
 		break ;
 	}
 }
 
 /* the call from the other side: a key, then its count and the name checked */
-void net_match_27( void )
+void lobby_act_10x_00( void )
 {
 	switch( net_call_step2 ){
 	case 0 :
-		if( net_win_ck( 0 ) == 0 ) return ;
+		if( herecome_open( 0 ) == 0 ) return ;
 		net_call_step2 ++ ;
 		net_call_wait = 10 ;
-		net_send_6708( 1 ) ;
+		Send_Ans_CallSigh( 1 ) ;
 		break ;
 	case 1 :
 		net_call_wait -- ;
@@ -4209,7 +4209,7 @@ void lobby_act_10x_01( void )
 
 	switch( net_call_step2 ){
 	case 0 :
-		if( net_cmd_ck( &cmd ) ){
+		if( Check_RecvData( &cmd ) ){
 			switch( cmd ){
 			case NC_CALLED :
 				Acc_ChatMessage() ;
@@ -4218,34 +4218,34 @@ void lobby_act_10x_01( void )
 				Acc_RoomStatus() ;
 				break ;
 			case NC_ROOM_PEOPLE :
-				net_recv_6403() ;
+				Acc_RoomJoin() ;
 				break ;
 			case NC_LOBBY_PEOPLE :
-				net_recv_6303() ;
+				Acc_LobbyJoin() ;
 				break ;
 			default :
-				if( net_srv_exit ){
-					net_mode_14_set() ;
+				if( VS_USER_FAIL ){
+					To_VsUserLost() ;
 					return ;
-				} else net_cmd_other( &cmd ) ;
+				} else recv_data_lost( &cmd ) ;
 			}
 		}
-		if( strncmp( net_riv_id, "CAPCOM", 6 ) && net_sel_move2( &net_win_ans, 2, SEL_LR_STOP ) ){
+		if( strncmp( net_riv_id, "CAPCOM", 6 ) && tk_ns_lever_ck( &net_win_ans, 2, SEL_LR_STOP ) ){
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-		} else if( net_trg_ck( KEY_MK ) && ( net_win_ans == 0 || net_win_ans == 1 ) ){
+		} else if( tk_sw_on_ck( KEY_MK ) && ( net_win_ans == 0 || net_win_ans == 1 ) ){
 			net_win_ans = 2 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
-		if( net_trg_ck( 0x1010 ) ){
+		if( tk_sw_on_ck( 0x1010 ) ){
 			net_call_step2 ++ ;
 			net_win_decided = 1 ;
-			net_w.timer[0] = 16 ;
+			dcon_tk_w.timer[0] = 16 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 		}
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] >= 0 ) return ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] >= 0 ) return ;
 		net_win_decided = 0 ;
 		switch( net_win_ans ){
 		case 0 :
@@ -4257,7 +4257,7 @@ void lobby_act_10x_01( void )
 			net_call_step2 = 0 ;
 			break ;
 		case 2 :
-			net_match_8() ;
+			Hall_search_return() ;
 			break ;
 		}
 		break ;
@@ -4269,7 +4269,7 @@ void lobby_act_10x_02( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
@@ -4278,29 +4278,29 @@ void lobby_act_10x_02( void )
 			Acc_RoomStatus() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 		}
 	}
 	switch( net_call_step2 ){
 	case 0 :
 		net_call_step2 ++ ;
-		net_w.timer[0] = 12 ;
+		dcon_tk_w.timer[0] = 12 ;
 		break ;
 	case 1 :
-		if( -- net_w.timer[0] > 0 ) break ;
+		if( -- dcon_tk_w.timer[0] > 0 ) break ;
 		net_call_step ++ ;
 		net_call_step2 = 0 ;
 		net_win_ans = 0 ;
-		net_reg_sel_init() ;
+		search_init() ;
 		message_move() ;
 		break ;
 	}
@@ -4311,7 +4311,7 @@ void lobby_act_10x_03( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
@@ -4320,16 +4320,16 @@ void lobby_act_10x_03( void )
 			Acc_RoomStatus() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 		}
 	}
 	message_move() ;
@@ -4342,17 +4342,17 @@ void lobby_act_10x_04( void )
 
 	switch( net_call_step2 ){
 	case 0 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_CALL :
-			if( net_recv_6707() ){
+			if( Acc_Ans_CallRequest() ){
 				net_call_step2 ++ ;
-				net_srv_ans = 2 ;
-				net_w.timer[0] = 300 ;
+				SearchErrorNo = 2 ;
+				dcon_tk_w.timer[0] = 300 ;
 			} else {
 				net_call_step2 ++ ;
-				net_srv_ans = 1 ;
-				net_w.timer[0] = 300 ;
+				SearchErrorNo = 1 ;
+				dcon_tk_w.timer[0] = 300 ;
 			}
 			return ;
 		case NC_CALLED :
@@ -4362,20 +4362,20 @@ void lobby_act_10x_04( void )
 			Acc_RoomStatus() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 		}
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) ){
+		if( Check_RecvData( &cmd ) ){
 			switch( cmd ){
 			case NC_CALLED :
 				Acc_ChatMessage() ;
@@ -4384,30 +4384,30 @@ void lobby_act_10x_04( void )
 				Acc_RoomStatus() ;
 				break ;
 			case NC_LOBBY_PEOPLE :
-				net_recv_6303() ;
+				Acc_LobbyJoin() ;
 				break ;
 			case NC_ROOM_PEOPLE :
-				net_recv_6403() ;
+				Acc_RoomJoin() ;
 				break ;
 			default :
-				if( net_srv_exit ){
-					net_mode_14_set() ;
+				if( VS_USER_FAIL ){
+					To_VsUserLost() ;
 					return ;
-				} else net_cmd_other( &cmd ) ;
+				} else recv_data_lost( &cmd ) ;
 			}
 		}
-		if( -- net_w.timer[0] < 0 ){
+		if( -- dcon_tk_w.timer[0] < 0 ){
 			net_call_step ++ ;
 			net_call_step2 = 0 ;
-			net_srv_exit = 0 ;
-			if( net_srv_ans == 1 ) net_match_8() ;
+			VS_USER_FAIL = 0 ;
+			if( SearchErrorNo == 1 ) Hall_search_return() ;
 			return ;
 		}
-		if( net_w.timer[0] < 240 && ( tk_sw_OK_ck() || net_cancel_ck() ) ){
+		if( dcon_tk_w.timer[0] < 240 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
 			net_call_step ++ ;
 			net_call_step2 = 0 ;
-			net_srv_exit = 0 ;
-			if( net_srv_ans == 1 ) net_match_8() ;
+			VS_USER_FAIL = 0 ;
+			if( SearchErrorNo == 1 ) Hall_search_return() ;
 			return ;
 		}
 		break ;
@@ -4420,7 +4420,7 @@ void lobby_act_10x_05( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
@@ -4429,33 +4429,33 @@ void lobby_act_10x_05( void )
 			Acc_RoomStatus() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		default :
-			if( net_srv_exit ){
-				net_mode_14_set() ;
+			if( VS_USER_FAIL ){
+				To_VsUserLost() ;
 				return ;
-			} else net_cmd_other( &cmd ) ;
+			} else recv_data_lost( &cmd ) ;
 		}
 	}
 	switch( net_call_step2 ){
 	case 0 :
 		net_call_step2 ++ ;
-		net_w.timer[0] = 0 ;
+		dcon_tk_w.timer[0] = 0 ;
 		break ;
 	case 1 :
-		if( ++ net_w.timer[0] < 20 ) return ;
+		if( ++ dcon_tk_w.timer[0] < 20 ) return ;
 		net_call_step2 ++ ;
-		net_w.timer[0] = 0 ;
-		net_wk_kill() ;
-		net_reg_sel_init() ;
+		dcon_tk_w.timer[0] = 0 ;
+		Dcon_Work_Init() ;
+		search_init() ;
 		message_move() ;
 		break ;
 	case 2 :
-		if( ++ net_w.timer[0] >= 20 ){
+		if( ++ dcon_tk_w.timer[0] >= 20 ){
 			net_call_step = 3 ;
 			net_call_step2 = 0 ;
 		}
@@ -4468,7 +4468,7 @@ void lobby_act_10x_06( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
@@ -4477,74 +4477,74 @@ void lobby_act_10x_06( void )
 			Acc_RoomStatus() ;
 			break ;
 		case NC_ROOM_PEOPLE :
-			net_recv_6403() ;
+			Acc_RoomJoin() ;
 			break ;
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 		}
 	}
 	switch( net_call_step2 ){
 	case 0 :
 		net_call_step2 ++ ;
 		net_call_ans = 1 ;
-		net_w.timer[0] = 32 ;
+		dcon_tk_w.timer[0] = 32 ;
 		if( net_call == 1 ) tk_disp_dialog2( 96, &net_call_ans ) ;
 		else tk_disp_dialog2( 93, &net_call_ans ) ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ) net_call_step2 ++ ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ) net_call_step2 ++ ;
 		break ;
 	case 2 :
-		if( net_sel_move2( &net_call_ans, 1, SEL_UD_STOP ) ){
+		if( tk_ns_lever_ck( &net_call_ans, 1, SEL_UD_STOP ) ){
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-		} else if( net_trg_ck( KEY_MK ) && !net_call_ans ){
+		} else if( tk_sw_on_ck( KEY_MK ) && !net_call_ans ){
 			net_call_ans = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
-		if( net_trg_ck( 0x1010 ) ){
-			net_mes_decided = 1 ;
+		if( tk_sw_on_ck( 0x1010 ) ){
+			dialog_signal = 1 ;
 			net_call_step2 ++ ;
-			net_w.timer[0] = 16 ;
+			dcon_tk_w.timer[0] = 16 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 		}
 		break ;
 	case 3 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
 			if( net_call_ans ){
-				net_match_8() ;
+				Hall_search_return() ;
 				break ;
 			}
 			net_call_step2 = 4 ;
-			net_w.timer[0] = 12 ;
-			if( net_call == 1 ) net_mes_answer( 96 ) ;
-			else net_mes_answer( 93 ) ;
-			if( ( net_call == 1 ? net_name_list_add( net_refuse_list_1, net_riv_id ) : net_name_list_add( net_refuse_list_2, net_riv_id ) ) == 0 ) break ;
+			dcon_tk_w.timer[0] = 12 ;
+			if( net_call == 1 ) tk_erase_dialog( 96 ) ;
+			else tk_erase_dialog( 93 ) ;
+			if( ( net_call == 1 ? tk_blacklist_add( net_refuse_list_1, net_riv_id ) : tk_blacklist_add( net_refuse_list_2, net_riv_id ) ) == 0 ) break ;
 			net_call_step2 = 5 ;
 		}
 		break ;
 	case 4 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] ) break ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] ) break ;
 		net_call_step2 = 6 ;
-		net_w.timer[0] = 332 ;
+		dcon_tk_w.timer[0] = 332 ;
 		if( net_call == 1 ) tk_disp_dialog( 97 ) ;
 		else tk_disp_dialog( 94 ) ;
 		break ;
 	case 5 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] ) break ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] ) break ;
 		net_call_step2 ++ ;
-		net_w.timer[0] = 332 ;
+		dcon_tk_w.timer[0] = 332 ;
 		tk_disp_dialog( 111 ) ;
 		break ;
 	case 6 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 || net_w.timer[0] < 298 && net_trg_ck( 0x1030 ) ) net_match_8() ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 || dcon_tk_w.timer[0] < 298 && tk_sw_on_ck( 0x1030 ) ) Hall_search_return() ;
 		break ;
 	}
 }
@@ -4558,10 +4558,10 @@ void lobby_act_10xx_00( void )
 	case 0 :
 		net_call_step2 ++ ;
 		fight_appear() ;
-		net_send_6706( 0 ) ;
+		Send_Ans_ManagerMessage( 0 ) ;
 		break ;
 	case 1 :
-		if( net_win_ck( 0 ) == 0 ) return ;
+		if( herecome_open( 0 ) == 0 ) return ;
 		net_call_step2 ++ ;
 		net_call_wait = 600 ;
 		break ;
@@ -4583,13 +4583,13 @@ void lobby_act_10xx_00( void )
 }
 
 /* the call sent: the server's messages and the choice, then after the wait the mode set up again */
-void net_match_35( void )
+void lobby_act_10xx_01( void )
 {
 	Uint16 cmd ;
 
 	switch( net_call_step2 ){
 	case 0 :
-		if( net_cmd_ck( &cmd ) ){
+		if( Check_RecvData( &cmd ) ){
 			switch( cmd ){
 			case NC_CALLED :
 				Acc_ChatMessage() ;
@@ -4598,33 +4598,33 @@ void net_match_35( void )
 				Acc_RoomStatus() ;
 				break ;
 			case NC_ROOM_PEOPLE :
-				net_recv_6403() ;
+				Acc_RoomJoin() ;
 				break ;
 			case NC_LOBBY_PEOPLE :
-				net_recv_6303() ;
+				Acc_LobbyJoin() ;
 				break ;
 			default :
-				net_cmd_other( &cmd ) ;
+				recv_data_lost( &cmd ) ;
 			}
 		}
-		if( net_sel_move2( &net_win_ans, 1, SEL_LR_STOP ) ){
+		if( tk_ns_lever_ck( &net_win_ans, 1, SEL_LR_STOP ) ){
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-		} else if( net_trg_ck( KEY_MK ) && !net_win_ans ){
+		} else if( tk_sw_on_ck( KEY_MK ) && !net_win_ans ){
 			net_win_ans = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
-		if( net_trg_ck( 0x1010 ) && net_win_ans == 1 ){
+		if( tk_sw_on_ck( 0x1010 ) && net_win_ans == 1 ){
 			net_call_step2 ++ ;
 			net_win_decided = 1 ;
-			net_w.timer[0] = 16 ;
+			dcon_tk_w.timer[0] = 16 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 		}
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
 			net_win_decided = 0 ;
-			net_send_6706( 1 ) ;
+			Send_Ans_ManagerMessage( 1 ) ;
 			net_srv_mes_flag = 0 ;
 			lobby_act_10_03() ;
 		}
@@ -4633,14 +4633,14 @@ void net_match_35( void )
 }
 
 /* both lists of names cleared */
-void net_name_list_clear( void )
+void tk_blacklist_init( void )
 {
 	memset( net_refuse_list_2, 0, sizeof( net_refuse_list_2 ) ) ;
 	memset( net_refuse_list_1, 0, sizeof( net_refuse_list_1 ) ) ;
 }
 
 /* 1 when the name is on the list */
-Sint32 net_name_list_ck( char list[][32], char *name )
+Sint32 tk_blacklist_check( char list[][32], char *name )
 {
 	int i ;
 
@@ -4653,7 +4653,7 @@ Sint32 net_name_list_ck( char list[][32], char *name )
 }
 
 /* the name put on the list: 1 when it is full */
-Sint32 net_name_list_add( char list[][32], char *name )
+Sint32 tk_blacklist_add( char list[][32], char *name )
 {
 	int i ;
 
@@ -4669,8 +4669,8 @@ Sint32 net_name_list_add( char list[][32], char *name )
 /* mode 8: the step to the help */
 void lobby_act_08_00( void )
 {
-	net_routine_2 ++ ;
-	net_wk_kill() ;
+	COM_R_No_2 ++ ;
+	Dcon_Work_Init() ;
 	Set_DispPrivateStatus() ;
 }
 
@@ -4679,25 +4679,25 @@ void lobby_act_08_01( void )
 {
 	Uint16 cmd ;
 
-	if( net_call_ck() ) return ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_CallSign() ) return ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALL_ANS :
-			net_recv_6708() ;
+			Acc_CallSign() ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 		}
 	}
 	if( Task_bar_ck() ) return ;
-	if( net_trg_ck( 0x1010 ) ){
-		net_routine_2 ++ ;
-		net_sel_done = 1 ;
-		net_w.timer[0] = 16 ;
+	if( tk_sw_on_ck( 0x1010 ) ){
+		COM_R_No_2 ++ ;
+		Shot_ptr = 1 ;
+		dcon_tk_w.timer[0] = 16 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-	} else if( net_trg_ck( KEY_MK ) ){
-		net_routine_2 ++ ;
-		net_w.timer[0] = 16 ;
+	} else if( tk_sw_on_ck( KEY_MK ) ){
+		COM_R_No_2 ++ ;
+		dcon_tk_w.timer[0] = 16 ;
 		Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 	}
 }
@@ -4706,11 +4706,11 @@ void lobby_act_08_01( void )
 void lobby_act_08_02( void )
 {
 	Scrap_RecvData() ;
-	if( -- net_w.timer[0] == 0 ){
-		net_routine_1 = 1 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
-		net_w.timer[0] = 0 ;
+	if( -- dcon_tk_w.timer[0] == 0 ){
+		COM_R_No_1 = 1 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
+		dcon_tk_w.timer[0] = 0 ;
 	}
 }
 
@@ -4719,70 +4719,70 @@ void lobby_act_09_00( void )
 {
 	net_exit_flag = 1 ;
 	Scrap_RecvData() ;
-	switch( net_routine_4 ){
+	switch( COM_R_No_4 ){
 	case 0 :
-		net_routine_4 ++ ;
-		net_routine_3 = 0 ;
-		net_timer = 1 ;
+		COM_R_No_4 ++ ;
+		COM_R_No_3 = 0 ;
+		Vs_Cnt_0 = 1 ;
 		screen_init() ;
-		tk_disp_dialog2( 33, &net_timer ) ;
-		net_w.timer[0] = 0 ;
+		tk_disp_dialog2( 33, &Vs_Cnt_0 ) ;
+		dcon_tk_w.timer[0] = 0 ;
 	case 1 :
-		if( net_w.timer[0] ++ < 32 ) break ;
-		net_routine_4 ++ ;
+		if( dcon_tk_w.timer[0] ++ < 32 ) break ;
+		COM_R_No_4 ++ ;
 	case 2 :
-		if( net_trg_ck( 0x1010 ) ){
-			net_mes_decided = 1 ;
+		if( tk_sw_on_ck( 0x1010 ) ){
+			dialog_signal = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-			if( net_timer == 0 ){
-				net_routine_4 ++ ;
+			if( Vs_Cnt_0 == 0 ){
+				COM_R_No_4 ++ ;
 				break ;
 			}
-			net_routine_0 = net_back_routine_0 ;
-			net_routine_1 = net_back_routine_1 ;
-			net_routine_2 = net_back_routine_2 ;
-			net_routine_3 = net_back_routine_3 ;
-			net_routine_4 = 0 ;
-			net_routine_5 = 0 ;
+			COM_R_No_0 = net_back_routine_0 ;
+			COM_R_No_1 = net_back_routine_1 ;
+			COM_R_No_2 = net_back_routine_2 ;
+			COM_R_No_3 = net_back_routine_3 ;
+			COM_R_No_4 = 0 ;
+			COM_R_No_5 = 0 ;
 			net_menu3_ans = 0 ;
-			net_mes_answer( 33 ) ;
+			tk_erase_dialog( 33 ) ;
 			break ;
 		}
-		if( net_trg_ck( KEY_MK ) ){
+		if( tk_sw_on_ck( KEY_MK ) ){
 			Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-			net_routine_0 = net_back_routine_0 ;
-			net_routine_1 = net_back_routine_1 ;
-			net_routine_2 = net_back_routine_2 ;
-			net_routine_3 = net_back_routine_3 ;
-			net_routine_4 = 0 ;
-			net_routine_5 = 0 ;
+			COM_R_No_0 = net_back_routine_0 ;
+			COM_R_No_1 = net_back_routine_1 ;
+			COM_R_No_2 = net_back_routine_2 ;
+			COM_R_No_3 = net_back_routine_3 ;
+			COM_R_No_4 = 0 ;
+			COM_R_No_5 = 0 ;
 			net_menu3_ans = 0 ;
-			net_mes_answer( 33 ) ;
+			tk_erase_dialog( 33 ) ;
 			break ;
 		}
-		net_sel_move( &net_timer, 1, SEL_UD_STOP ) ;
+		tk_lever_ck( &Vs_Cnt_0, 1, SEL_UD_STOP ) ;
 		break ;
 	case 3 :
-		net_routine_4 ++ ;
+		COM_R_No_4 ++ ;
 		screen_init() ;
 		if( net_lost_why == 0 ){
-			net_w.timer[0] = 20 ;
-			net_bgm_fade_out( 30, 0 ) ;
-			fade_set( 0xffffffff, 20, 1 ) ;
+			dcon_tk_w.timer[0] = 20 ;
+			CpSnd_BGM_fade_out( 30, 0 ) ;
+			screen_fade_set( 0xffffffff, 20, SCREEN_FADE_OUT ) ;
 		} else {
-			net_w.timer[0] = 1 ;
+			dcon_tk_w.timer[0] = 1 ;
 			sdStrVolumeSetN( 0 ) ;
 		}
 		net_bgm_on = 0 ;
 	case 4 :
-		if( -- net_w.timer[0] > 0 ) break ;
-		net_routine_4 ++ ;
-		net_wk_kill() ;
-		back_color_set( 1 ) ;
+		if( -- dcon_tk_w.timer[0] > 0 ) break ;
+		COM_R_No_4 ++ ;
+		Dcon_Work_Init() ;
+		bg_set( 1 ) ;
 		net_line_close_set() ;
 		break ;
 	case 5 :
-		net_routine_4 ++ ;
+		COM_R_No_4 ++ ;
 		if( !net_lost_why ){
 			net_dial_left = 10 ;
 			break ;
@@ -4793,35 +4793,35 @@ void lobby_act_09_00( void )
 		Set_ErrorDialog( net_lost_why ) ;
 		break ;
 	case 6 :
-		if( net_line_close_ck() ) net_routine_4 ++ ;
+		if( tk_logout() ) COM_R_No_4 ++ ;
 		break ;
 	case 7 :
 		if( net_lost_why == 0 ){
-			net_routine_0 = 16 ;
-			net_routine_1 = 0 ;
-			net_routine_2 = 0 ;
-			net_routine_3 = 0 ;
-			net_routine_4 = 0 ;
-			back_color_set( 1 ) ;
-			net_conn_stat = -11 ;
+			COM_R_No_0 = 16 ;
+			COM_R_No_1 = 0 ;
+			COM_R_No_2 = 0 ;
+			COM_R_No_3 = 0 ;
+			COM_R_No_4 = 0 ;
+			bg_set( 1 ) ;
+			COM_RET = -11 ;
 			break ;
 		}
-		if( net_trg_ck( 0x1010 ) ){
-			net_routine_4 ++ ;
-			net_w.timer[0] = 20 ;
-			fade_set( 0xffffffff, 20, 1 ) ;
+		if( tk_sw_on_ck( 0x1010 ) ){
+			COM_R_No_4 ++ ;
+			dcon_tk_w.timer[0] = 20 ;
+			screen_fade_set( 0xffffffff, 20, SCREEN_FADE_OUT ) ;
 		}
 		break ;
 	case 8 :
-		if( -- net_w.timer[0] > 0 ) break ;
-		net_routine_0 = 16 ;
-		net_routine_1 = 0 ;
-		net_routine_2 = 0 ;
-		net_routine_3 = 0 ;
-		net_routine_4 = 0 ;
-		net_conn_stat = -9 ;
+		if( -- dcon_tk_w.timer[0] > 0 ) break ;
+		COM_R_No_0 = 16 ;
+		COM_R_No_1 = 0 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_3 = 0 ;
+		COM_R_No_4 = 0 ;
+		COM_RET = -9 ;
 		net_lost_why = 0 ;
-		back_color_set( 1 ) ;
+		bg_set( 1 ) ;
 		break ;
 	}
 }
@@ -4842,7 +4842,7 @@ int net_exit_ck( void )
 		net_line_close_set() ;
 		break ;
 	case 1 :
-		if( net_line_close_ck() ) net_exit_step ++ ;
+		if( tk_logout() ) net_exit_step ++ ;
 		break ;
 	case 2 :
 		if( modem_finish() == 0 ) net_exit_step ++ ;
@@ -4862,7 +4862,7 @@ void net_line_close_set( void )
 }
 
 /* the line closed, step by step: 1 when it is */
-Sint32 net_line_close_ck( void )
+Sint32 tk_logout( void )
 {
 	Sint32 ret = 0 ;
 
@@ -4874,15 +4874,15 @@ Sint32 net_line_close_ck( void )
 		break ;
 	case 1 :
 		net_close_ck_step ++ ;
-		net_send_6002() ;
+		Send_LogOut() ;
 		break ;
 	case 2 :
 		net_close_ck_step ++ ;
-		net_timer = 60 ;
+		Vs_Cnt_0 = 60 ;
 		sock_close( net_sock ) ;
 		break ;
 	case 3 :
-		if( -- net_timer < 0 ){
+		if( -- Vs_Cnt_0 < 0 ){
 			net_close_ck_step ++ ;
 			net_line_close_step = 0 ;
 		}
@@ -4898,15 +4898,15 @@ Sint32 net_line_close_ck( void )
 }
 
 /* back to mode 9's second step */
-void net_mode_9_1_set( void )
+void To_TopPage( void )
 {
-	net_wk_kill() ;
+	Dcon_Work_Init() ;
 	net_kbd_open = 0 ;
-	net_routine_1 = 9 ;
-	net_routine_2 = 1 ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_routine_5 = 0 ;
+	COM_R_No_1 = 9 ;
+	COM_R_No_2 = 1 ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	COM_R_No_5 = 0 ;
 }
 
 /* the server asked, its answer; or a message, then back to the steps kept */
@@ -4914,46 +4914,46 @@ void lobby_act_09_01( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_send_6208() ;
+		COM_R_No_3 ++ ;
+		Send_Req_GoToTop() ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case 0x6208 :
-			if( net_ans_get() == 0 ){
-				net_routine_1 = 21 ;
-				net_routine_2 = 3 ;
-				net_routine_3 = 0 ;
+			if( Check_RequestResult() == 0 ){
+				COM_R_No_1 = 21 ;
+				COM_R_No_2 = 3 ;
+				COM_R_No_3 = 0 ;
 				net_menu3_ans = 0 ;
 			} else {
-				net_line_lost_set( 2 ) ;
+				To_ErrorLogOut( 2 ) ;
 			}
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 12 ;
-			net_mes_answer( 20 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 12 ;
+			tk_erase_dialog( 20 ) ;
 		}
 		break ;
 	case 3 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_0 = net_back_routine_0 ;
-			net_routine_1 = net_back_routine_1 ;
-			net_routine_2 = net_back_routine_2 ;
-			net_routine_3 = net_back_routine_3 ;
-			net_routine_4 = 0 ;
-			net_routine_5 = 0 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_0 = net_back_routine_0 ;
+			COM_R_No_1 = net_back_routine_1 ;
+			COM_R_No_2 = net_back_routine_2 ;
+			COM_R_No_3 = net_back_routine_3 ;
+			COM_R_No_4 = 0 ;
+			COM_R_No_5 = 0 ;
 			net_menu3_ans = 0 ;
 		}
 		break ;
@@ -4961,20 +4961,20 @@ void lobby_act_09_01( void )
 }
 
 /* back to mode 9's third step: 0 the screen cleared */
-void net_mode_9_2_set( Uint8 a )
+void To_JunleTopPage( Uint8 a )
 {
 	if( a == 0 ){
-		net_wk_kill() ;
-		net_menu_return = 0 ;
+		Dcon_Work_Init() ;
+		form_tournament = 0 ;
 	} else {
-		net_menu_return = 1 ;
+		form_tournament = 1 ;
 	}
 	net_kbd_open = 0 ;
-	net_routine_1 = 9 ;
-	net_routine_2 = 2 ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_routine_5 = 0 ;
+	COM_R_No_1 = 9 ;
+	COM_R_No_2 = 2 ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	COM_R_No_5 = 0 ;
 }
 
 /* the server asked, its answer; or a message, then back to the steps kept */
@@ -4982,46 +4982,46 @@ void lobby_act_09_02( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_send_6208() ;
+		COM_R_No_3 ++ ;
+		Send_Req_GoToTop() ;
 		break ;
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case 0x6208 :
-			if( net_ans_get() == 0 ){
-				net_routine_1 = 13 ;
-				net_routine_2 = 5 ;
-				net_routine_3 = 0 ;
+			if( Check_RequestResult() == 0 ){
+				COM_R_No_1 = 13 ;
+				COM_R_No_2 = 5 ;
+				COM_R_No_3 = 0 ;
 				net_menu3_ans = 0 ;
 			} else {
-				net_line_lost_set( 2 ) ;
+				To_ErrorLogOut( 2 ) ;
 			}
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 12 ;
-			net_mes_answer( 20 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 12 ;
+			tk_erase_dialog( 20 ) ;
 		}
 		break ;
 	case 3 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ){
-			net_routine_0 = net_back_routine_0 ;
-			net_routine_1 = net_back_routine_1 ;
-			net_routine_2 = net_back_routine_2 ;
-			net_routine_3 = net_back_routine_3 ;
-			net_routine_4 = 0 ;
-			net_routine_5 = 0 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ){
+			COM_R_No_0 = net_back_routine_0 ;
+			COM_R_No_1 = net_back_routine_1 ;
+			COM_R_No_2 = net_back_routine_2 ;
+			COM_R_No_3 = net_back_routine_3 ;
+			COM_R_No_4 = 0 ;
+			COM_R_No_5 = 0 ;
 			net_menu3_ans = 0 ;
 		}
 		break ;
@@ -5029,21 +5029,21 @@ void lobby_act_09_02( void )
 }
 
 /* the way out of the network game, or the server asked */
-void net_match_40( void )
+void lobby_act_09( void )
 {
-	if( !net_routine_2 ) lobby_act_09_00() ;
-	else if( net_routine_2 == 1 ) lobby_act_09_01() ;
+	if( !COM_R_No_2 ) lobby_act_09_00() ;
+	else if( COM_R_No_2 == 1 ) lobby_act_09_01() ;
 	else lobby_act_09_02() ;
 }
 
 /* mode 14: the call or the line given up, its work cleared */
-void net_mode_14_set( void )
+void To_VsUserLost( void )
 {
-	net_routine_1 = 14 ;
-	net_routine_2 = 0 ;
-	net_routine_3 = 0 ;
+	COM_R_No_1 = 14 ;
+	COM_R_No_2 = 0 ;
+	COM_R_No_3 = 0 ;
 	net_call = 0 ;
-	net_srv_exit = 0 ;
+	VS_USER_FAIL = 0 ;
 	net_win_shut = 0 ;
 	net_win_keys_on = 0 ;
 	net_win_decided = 0 ;
@@ -5059,30 +5059,30 @@ void net_mode_14_set( void )
 /* mode 14: the music stopped and the screen faded out */
 void lobby_act_14_00( void )
 {
-	net_routine_2 ++ ;
+	COM_R_No_2 ++ ;
 	sdStrVolumeSetN( 0 ) ;
 	net_bgm_on = 0 ;
-	fade_set( 0xff000000, 1, 1 ) ;
+	screen_fade_set( 0xff000000, 1, SCREEN_FADE_OUT ) ;
 }
 
 /* the message that the line was lost, faded in */
 void lobby_act_14_01( void )
 {
-	net_routine_2 ++ ;
-	net_timer = 0 ;
-	net_wk_kill() ;
+	COM_R_No_2 ++ ;
+	Vs_Cnt_0 = 0 ;
+	Dcon_Work_Init() ;
 	tk_bg_set() ;
 	tk_disp_dialog( 74 ) ;
-	net_w.timer[0] = 20 ;
-	fade_set( 0xff000000, 20, 0 ) ;
+	dcon_tk_w.timer[0] = 20 ;
+	screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 }
 
 /* the message shown until the time or a key */
-void net_match_43( void )
+void lobby_act_14_02( void )
 {
-	if( net_timer ++ >= 600 || net_timer >= 152 && net_trg_ck( 0x1030 ) ){
-		net_routine_2 ++ ;
-		net_w.timer[0] = 20 ;
+	if( Vs_Cnt_0 ++ >= 600 || Vs_Cnt_0 >= 152 && tk_sw_on_ck( 0x1030 ) ){
+		COM_R_No_2 ++ ;
+		dcon_tk_w.timer[0] = 20 ;
 		dummy_fade_out( 0xff000000, 0, 20 ) ;
 	}
 }
@@ -5090,10 +5090,10 @@ void net_match_43( void )
 /* after the fade, back to the room's menu with its music */
 void lobby_act_14_03( void )
 {
-	if( -- net_w.timer[0] ) return ;
-	if( net_cont_sent ) To_tournament_reentry( 3 ) ;
+	if( -- dcon_tk_w.timer[0] ) return ;
+	if( Play_Junle ) To_tournament_reentry( 3 ) ;
 	else {
-		net_mode_9_1_set() ;
+		To_TopPage() ;
 		net_bgm_on = 1 ;
 		net_tour_bgm = 0 ;
 		bgm_load( BGM_MENU ) ;
@@ -5101,67 +5101,67 @@ void lobby_act_14_03( void )
 }
 
 /* mode 15: the network game left */
-void net_mode_15_set( void )
+void To_DirectConnect( void )
 {
-	net_routine_1 = 15 ;
-	net_routine_2 = 0 ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_routine_5 = 0 ;
+	COM_R_No_1 = 15 ;
+	COM_R_No_2 = 0 ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	COM_R_No_5 = 0 ;
 	net_redial_step = 0 ;
-	net_timer = 300 ;
+	Vs_Cnt_0 = 300 ;
 }
 
 /* mode 15: the music faded, then the network game's work reset */
 void lobby_act_15( void )
 {
 	Scrap_RecvData() ;
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		if( -- net_timer >= 0 ) break ;
-		net_routine_3 ++ ;
-		net_timer = 15 ;
-		net_bgm_fade_out2( 15, 0 ) ;
+		if( -- Vs_Cnt_0 >= 0 ) break ;
+		COM_R_No_3 ++ ;
+		Vs_Cnt_0 = 15 ;
+		CpSnd_BGM_fade_out2( 15, 0 ) ;
 		net_bgm_on = 0 ;
 	case 1 :
-		if( -- net_timer >= 0 ) break ;
-		if( !net_cont_sent ){
+		if( -- Vs_Cnt_0 >= 0 ) break ;
+		if( !Play_Junle ){
 			net_tour_bgm = 0 ;
 			bgm_load( BGM_MENU ) ;
 			sdStrVolumeSetN( 0 ) ;
 		}
 		/* the network game cleared, block by block: its steps, the call, the scores, the rival */
-		net_routine_0 = 4 ;
+		COM_R_No_0 = 4 ;
 		net_redial_step = 0 ;
-		net_routine_5 = 0 ;
-		net_routine_4 = 0 ;
+		COM_R_No_5 = 0 ;
+		COM_R_No_4 = 0 ;
 steps :
-		net_routine_3 = 0 ;
-		net_routine_2 = 0 ;
-		net_routine_1 = 0 ;
+		COM_R_No_3 = 0 ;
+		COM_R_No_2 = 0 ;
+		COM_R_No_1 = 0 ;
 call :
 		net_call = 0 ;
-		net_send_6002() ;
-		net_end_code = 1 ;
+		Send_LogOut() ;
+		NET_FLAG = 1 ;
 		net_draw_cnt = 0 ;
 		net_lose_cnt = 0 ;
 		net_win_cnt = 0 ;
-		net_game_cnt = 0 ;
+		BATTLE_CNT = 0 ;
 rival :
 		unk_8C26CA3C = 0 ;
-		net_other_set( net_riv_data ) ;
+		get_net_vsconf( net_riv_data ) ;
 		net_rule_set( net_rules ) ;
-		net_game_max_set() ;
+		ReBattle_Max_Set() ;
 		break ;
 	}
 }
 
 /* "entries open" shown while the entries are taken */
-void net_entry_open_disp( void )
+void DispTourEntranceString( void )
 {
 	font_zoom_set( 1.0f, 1.0f ) ;
 	font_col_set( 16 ) ;
-	if( net_entry_state ) font_print( 394.0f, 48.0f, 858.0f, "エントリー受付中" ) ;
+	if( Tournament_status ) font_print( 394.0f, 48.0f, 858.0f, "エントリー受付中" ) ;
 	font_zoom_set( 1.0f, 1.0f ) ;
 }
 
@@ -5169,8 +5169,8 @@ void net_entry_open_disp( void )
 void lobby_act_17_00( void )
 {
 	Scrap_RecvData() ;
-	net_routine_2 ++ ;
-	net_wk_kill() ;
+	COM_R_No_2 ++ ;
+	Dcon_Work_Init() ;
 	memset( net_tour_entry, 0, sizeof( net_tour_entry ) ) ;
 	memset( net_draw_round_2, 0, sizeof( net_draw_round_2 ) ) ;
 	memset( net_draw_round_3, 0, sizeof( net_draw_round_3 ) ) ;
@@ -5179,45 +5179,45 @@ void lobby_act_17_00( void )
 	memset( net_tour_text, 0, sizeof( net_tour_text ) ) ;
 	memset( net_entry_text, 0, sizeof( net_entry_text ) ) ;
 	net_cursor = 0 ;
-	net_sel_done = 0 ;
-	net_draw_made = 0 ;
-	net_tour_entered = 0 ;
+	Shot_ptr = 0 ;
+	Tour_exit_flag = 0 ;
+	Tr_matching_chat = 0 ;
 	net_draw_on = 0 ;
 	net_tour_bgm = 0 ;
-	net_entry_req_no = 1 ;
+	FirstEntryNo = 1 ;
 	net_entry_got = 0 ;
 	net_entry_page = 0 ;
-	switch( net_entry_state ){
+	switch( Tournament_status ){
 	case 0 :
 	case 1 :
-		net_send_700d() ;
+		Send_Req_TrTitle() ;
 		tk_tournament_entrance() ;
 		break ;
 	case 2 :
 	case 3 :
-		net_mode_20_set() ;
+		To_TournamentGallery() ;
 		break ;
 	}
 }
 
 /* the entry: the server's messages */
-void net_match_47( void )
+void lobby_act_17_01( void )
 {
 	Uint16 cmd ;
 
-	net_entry_open_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourEntranceString() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_TOUR_TEXT :
-			net_recv_700d() ;
-			net_send_700e() ;
+			Acc_TourTitle() ;
+			Send_Req_TrGameRule() ;
 			break ;
 		case NC_ENTRY_TEXT :
-			net_recv_700e() ;
-			net_routine_2 ++ ;
+			Acc_TrGameRule() ;
+			COM_R_No_2 ++ ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
@@ -5226,12 +5226,12 @@ void net_match_47( void )
 /* the entry: its list asked for, or its menu */
 void lobby_act_17_02( void )
 {
-	net_entry_open_disp() ;
-	if( net_entry_state == 1 ){
-		net_routine_2 ++ ;
-		Send_Req_TrEntryList( net_entry_req_no ) ;
+	DispTourEntranceString() ;
+	if( Tournament_status == 1 ){
+		COM_R_No_2 ++ ;
+		Send_Req_TrEntryList( FirstEntryNo ) ;
 	} else {
-		net_routine_2 += 2 ;
+		COM_R_No_2 += 2 ;
 		Send_Req_TournamentStatus() ;
 	}
 }
@@ -5241,29 +5241,29 @@ void lobby_act_17_03( void )
 {
 	Uint16 cmd ;
 
-	net_entry_open_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourEntranceString() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_NO :
-			net_recv_7008( 0 ) ;
-			net_entry_req_no ++ ;
+			Acc_TrEntryList( 0 ) ;
+			FirstEntryNo ++ ;
 			net_entry_got ++ ;
-			if( net_entry_req_no > net_entry_cnt || net_entry_got > 7 ) net_routine_2 ++ ;
-			else net_routine_2 -- ;
+			if( FirstEntryNo > ENTRY_MAX || net_entry_got > 7 ) COM_R_No_2 ++ ;
+			else COM_R_No_2 -- ;
 			break ;
 		case NC_ENTRY_PAGE :
-			net_recv_7013( 0 ) ;
+			Acc_TrEntryListAuto( 0 ) ;
 			break ;
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
-			if( net_entry_state == 0 ) To_TournamentFailure() ;
+			Acc_TournamentStatus() ;
+			if( Tournament_status == 0 ) To_TournamentFailure() ;
 			return ;
 		case NC_GALLERY :
-			net_recv_7011() ;
-			net_mode_20_set() ;
+			Acc_TrStartSignal() ;
+			To_TournamentGallery() ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
@@ -5275,110 +5275,110 @@ void lobby_act_17_04( void )
 	Uint16 cmd ;
 	Uint8 kind ;
 
-	net_entry_open_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourEntranceString() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_PAGE :
-			net_recv_7013( 0 ) ;
+			Acc_TrEntryListAuto( 0 ) ;
 			break ;
 		case NC_ENTRY_STATE :
-			kind = net_entry_state ;
-			net_recv_7006() ;
-			if( kind == 1 && net_entry_state == 0 ){
+			kind = Tournament_status ;
+			Acc_TournamentStatus() ;
+			if( kind == 1 && Tournament_status == 0 ){
 				To_TournamentFailure() ;
-			} else if( kind == 0 && net_entry_state == 1 ){
-				net_entry_req_no = 1 ;
+			} else if( kind == 0 && Tournament_status == 1 ){
+				FirstEntryNo = 1 ;
 				net_entry_got = 0 ;
 				net_entry_page = 0 ;
-				net_routine_2 = 2 ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 = 2 ;
+				COM_R_No_3 = 0 ;
 				memset( net_entry_list, 0, sizeof( net_entry_list ) ) ;
-			} else if( net_entry_state == 2 ){
-				net_mode_20_set() ;
+			} else if( Tournament_status == 2 ){
+				To_TournamentGallery() ;
 			}
 			return ;
 		case NC_GALLERY :
-			net_recv_7011() ;
-			net_mode_20_set() ;
+			Acc_TrStartSignal() ;
+			To_TournamentGallery() ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
 	switch( net_cursor ){
 	case 0 :
 		if( tk_sw_OK_ck() ){
-			net_sel_done = 1 ;
-			net_w.timer[0] = 20 ;
+			Shot_ptr = 1 ;
+			dcon_tk_w.timer[0] = 20 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-			if( net_entry_state == 0 ){
-				net_routine_2 = 8 ;
-				net_routine_3 = 0 ;
-				net_keep_no = 104 ;
-				net_timer = 0 ;
+			if( Tournament_status == 0 ){
+				COM_R_No_2 = 8 ;
+				COM_R_No_3 = 0 ;
+				RoomErrorFlag = 104 ;
+				Vs_Cnt_0 = 0 ;
 				tk_disp_dialog( 104 ) ;
 			} else {
-				net_send_7001() ;
-				net_routine_2 += 2 ;
-				net_routine_3 = 0 ;
+				Send_Req_TourEntry() ;
+				COM_R_No_2 += 2 ;
+				COM_R_No_3 = 0 ;
 			}
-		} else if( net_cancel_ck() ){
+		} else if( tk_sw_CANCEL_ck() ){
 			net_cursor = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-		} else if( net_trg_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT || net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
+		} else if( tk_sw_on_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT || net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
 			net_cursor = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-		} else if( net_trg_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
+		} else if( tk_sw_on_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
 			net_cursor = 2 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
 		break ;
 	case 1 :
 		if( tk_sw_OK_ck() ){
-			net_sel_done = 1 ;
-			net_w.timer[0] = 20 ;
+			Shot_ptr = 1 ;
+			dcon_tk_w.timer[0] = 20 ;
 			To_TournamentExit() ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-		} else if( net_trg_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
+		} else if( tk_sw_on_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
 			net_cursor = 0 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-		} else if( net_trg_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
+		} else if( tk_sw_on_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
 			net_cursor = 2 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
 		break ;
 	case 2 :
-		if( net_trg_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
-			if( net_entry_state == 1 ){
+		if( tk_sw_on_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
+			if( Tournament_status == 1 ){
 				if( ++ net_entry_page > net_entry_last_page ){
 					net_entry_page = net_entry_last_page ;
 					break ;
 				}
-				net_entry_req_no = net_entry_page * 8 + 1 ;
+				FirstEntryNo = net_entry_page * 8 + 1 ;
 				net_entry_got = 0 ;
-				net_routine_2 = 2 ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 = 2 ;
+				COM_R_No_3 = 0 ;
 				memset( net_entry_list, 0, sizeof( net_entry_list ) ) ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 			}
-		} else if( net_trg_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
-			if( net_entry_state == 1 ){
+		} else if( tk_sw_on_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
+			if( Tournament_status == 1 ){
 				if( -- net_entry_page < 0 ){
 					net_entry_page = 0 ;
 					break ;
 				}
-				net_entry_req_no = net_entry_page * 8 + 1 ;
+				FirstEntryNo = net_entry_page * 8 + 1 ;
 				net_entry_got = 0 ;
-				net_routine_2 = 2 ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 = 2 ;
+				COM_R_No_3 = 0 ;
 				memset( net_entry_list, 0, sizeof( net_entry_list ) ) ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 			}
-		} else if( net_cancel_ck() ){
+		} else if( tk_sw_CANCEL_ck() ){
 			net_cursor = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-		} else if( net_trg_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN || net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
+		} else if( tk_sw_on_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN || net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
 			net_cursor = 0 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 			return ;
@@ -5393,10 +5393,10 @@ void lobby_act_17_04( void )
 /* mode 17: the entry's message, kept from the mode it was called in */
 void To_TournamentExit( void )
 {
-	net_keep_no = net_routine_1 ;
-	net_routine_1 = 17 ;
-	net_routine_2 = 5 ;
-	net_routine_3 = 0 ;
+	RoomErrorFlag = COM_R_No_1 ;
+	COM_R_No_1 = 17 ;
+	COM_R_No_2 = 5 ;
+	COM_R_No_3 = 0 ;
 	Send_Req_TournamentStatus() ;
 }
 
@@ -5405,30 +5405,30 @@ void lobby_act_17_05( void )
 {
 	Uint16 cmd ;
 
-	if( net_keep_no == 17 ) net_entry_open_disp() ;
-	else if( net_keep_no == 18 ) DispTourLobbyString() ;
-	else if( net_keep_no == 19 ) net_lobby_people_disp() ;
-	else if( net_keep_no == 20 ) DispGalleryString() ;
-	if( net_cmd_ck( &cmd ) ){
+	if( RoomErrorFlag == 17 ) DispTourEntranceString() ;
+	else if( RoomErrorFlag == 18 ) DispTourLobbyString() ;
+	else if( RoomErrorFlag == 19 ) DispTourLobbyString2() ;
+	else if( RoomErrorFlag == 20 ) DispGalleryString() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
-			net_send_700c() ;
+			Acc_TournamentStatus() ;
+			Send_Req_TrInfomation() ;
 			Send_Req_TrEntryJoin() ;
 			break ;
 		case NC_LOBBY_MES :
-			net_recv_700c() ;
+			Acc_TrInfomation() ;
 			if( net_tour_bgm ){
 				sdStrVolumeSetN( 0 ) ;
 				net_bgm_on = 1 ;
 				net_tour_bgm = 0 ;
 				bgm_load( BGM_MENU ) ;
 			}
-			net_mode_9_2_set( 1 ) ;
-			net_keep_no = 0 ;
+			To_JunleTopPage( 1 ) ;
+			RoomErrorFlag = 0 ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
@@ -5439,38 +5439,38 @@ void lobby_act_17_06( void )
 {
 	Uint16 cmd ;
 
-	net_entry_open_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourEntranceString() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY :
-			switch( net_recv_7001_ans() ){
+			switch( Acc_TourEntry() ){
 			case 1 :
-				net_routine_2 = 8 ;
-				net_routine_3 = 0 ;
-				net_keep_no = 103 ;
-				net_timer = 0 ;
+				COM_R_No_2 = 8 ;
+				COM_R_No_3 = 0 ;
+				RoomErrorFlag = 103 ;
+				Vs_Cnt_0 = 0 ;
 				tk_disp_dialog( 103 ) ;
 				break ;
 			case 0 :
-				net_entry_state = 1 ;
-				net_routine_1 = 18 ;
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
-				net_w.timer[0] = 0 ;
+				Tournament_status = 1 ;
+				COM_R_No_1 = 18 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
+				dcon_tk_w.timer[0] = 0 ;
 				return ;
 			case 2 :
-				net_routine_2 = 8 ;
-				net_routine_3 = 0 ;
-				net_keep_no = 105 ;
-				net_timer = 0 ;
+				COM_R_No_2 = 8 ;
+				COM_R_No_3 = 0 ;
+				RoomErrorFlag = 105 ;
+				Vs_Cnt_0 = 0 ;
 				tk_disp_dialog( 105 ) ;
 				break ;
 			case 3 :
-				net_entry_state = 0 ;
-				net_routine_2 = 8 ;
-				net_routine_3 = 0 ;
-				net_keep_no = 104 ;
-				net_timer = 0 ;
+				Tournament_status = 0 ;
+				COM_R_No_2 = 8 ;
+				COM_R_No_3 = 0 ;
+				RoomErrorFlag = 104 ;
+				Vs_Cnt_0 = 0 ;
 				tk_disp_dialog( 104 ) ;
 				break ;
 			case 4 :
@@ -5479,7 +5479,7 @@ void lobby_act_17_06( void )
 			Send_Req_TournamentStatus() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
@@ -5489,9 +5489,9 @@ void lobby_act_17_06( void )
 void lobby_act_17_07( void )
 {
 	Scrap_RecvData() ;
-	net_routine_1 = 18 ;
-	net_routine_2 = 0 ;
-	net_routine_3 = 0 ;
+	COM_R_No_1 = 18 ;
+	COM_R_No_2 = 0 ;
+	COM_R_No_3 = 0 ;
 }
 
 /* the entry's message: the server's messages, then after a key or the time the step it leads to */
@@ -5500,78 +5500,78 @@ void lobby_act_17_08( void )
 	Uint16 cmd ;
 	Uint8 kind ;
 
-	net_entry_open_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourEntranceString() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_PAGE :
-			net_recv_7013( 0 ) ;
+			Acc_TrEntryListAuto( 0 ) ;
 			break ;
 		case NC_ENTRY_STATE :
-			kind = net_entry_state ;
-			net_recv_7006() ;
-			if( kind == 1 && net_entry_state == 0 ){
-				net_routine_3 = 2 ;
-				net_w.timer[0] = 32 ;
-				net_mes_answer( net_keep_no ) ;
-			} else if( kind == 0 && net_entry_state == 1 ){
-				net_routine_3 = 3 ;
-				net_w.timer[0] = 32 ;
-				net_mes_answer( net_keep_no ) ;
-			} else if( net_entry_state == 2 ){
-				net_routine_3 = 1 ;
-				net_w.timer[0] = 32 ;
-				net_mes_answer( net_keep_no ) ;
+			kind = Tournament_status ;
+			Acc_TournamentStatus() ;
+			if( kind == 1 && Tournament_status == 0 ){
+				COM_R_No_3 = 2 ;
+				dcon_tk_w.timer[0] = 32 ;
+				tk_erase_dialog( RoomErrorFlag ) ;
+			} else if( kind == 0 && Tournament_status == 1 ){
+				COM_R_No_3 = 3 ;
+				dcon_tk_w.timer[0] = 32 ;
+				tk_erase_dialog( RoomErrorFlag ) ;
+			} else if( Tournament_status == 2 ){
+				COM_R_No_3 = 1 ;
+				dcon_tk_w.timer[0] = 32 ;
+				tk_erase_dialog( RoomErrorFlag ) ;
 			}
 			break ;
 		case NC_GALLERY :
-			net_recv_7011() ;
-			net_routine_3 = 1 ;
-			net_w.timer[0] = 32 ;
-			net_mes_answer( net_keep_no ) ;
+			Acc_TrStartSignal() ;
+			COM_R_No_3 = 1 ;
+			dcon_tk_w.timer[0] = 32 ;
+			tk_erase_dialog( RoomErrorFlag ) ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		if( net_timer ++ >= 300 || net_timer >= 60 && ( tk_sw_OK_ck() || net_cancel_ck() ) ){
-			net_routine_2 = 4 ;
-			net_routine_3 = 0 ;
-			net_mes_answer( net_keep_no ) ;
+		if( Vs_Cnt_0 ++ >= 300 || Vs_Cnt_0 >= 60 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
+			COM_R_No_2 = 4 ;
+			COM_R_No_3 = 0 ;
+			tk_erase_dialog( RoomErrorFlag ) ;
 			Send_Req_TournamentStatus() ;
-			net_sel_done = 0 ;
-			net_keep_no = 0 ;
+			Shot_ptr = 0 ;
+			RoomErrorFlag = 0 ;
 		}
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] == 0 ){
-			net_mode_20_set() ;
-			net_sel_done = 0 ;
-			net_keep_no = 0 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] == 0 ){
+			To_TournamentGallery() ;
+			Shot_ptr = 0 ;
+			RoomErrorFlag = 0 ;
 		}
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] == 0 ){
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] == 0 ){
 			To_TournamentFailure() ;
-			net_keep_no = 0 ;
-			net_sel_done = 0 ;
+			RoomErrorFlag = 0 ;
+			Shot_ptr = 0 ;
 		}
 		break ;
 	case 3 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] == 0 ){
-			net_entry_req_no = 1 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] == 0 ){
+			FirstEntryNo = 1 ;
 			net_entry_got = 0 ;
 			net_entry_page = 0 ;
-			net_routine_2 = 2 ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 = 2 ;
+			COM_R_No_3 = 0 ;
 			memset( net_entry_list, 0, sizeof( net_entry_list ) ) ;
-			net_keep_no = 0 ;
-			net_sel_done = 0 ;
+			RoomErrorFlag = 0 ;
+			Shot_ptr = 0 ;
 		}
 		break ;
 	}
@@ -5580,14 +5580,14 @@ void lobby_act_17_08( void )
 /* mode 17's ninth step: the entries closed */
 void To_TournamentFailure( void )
 {
-	net_routine_1 = 17 ;
-	net_routine_2 = 9 ;
-	net_routine_3 = 0 ;
-	net_tour_entered = 0 ;
+	COM_R_No_1 = 17 ;
+	COM_R_No_2 = 9 ;
+	COM_R_No_3 = 0 ;
+	Tr_matching_chat = 0 ;
 	kbd_exit() ;
-	net_help_no = 0 ;
-	net_sec_left = 0 ;
-	net_timer = 0 ;
+	CHAT_LOG_VIEW = 0 ;
+	rest_entry_time = 0 ;
+	Vs_Cnt_0 = 0 ;
 	tk_disp_dialog( 109 ) ;
 }
 
@@ -5596,46 +5596,46 @@ void lobby_act_17_09( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
 		Scrap_RecvData() ;
-		net_routine_3 ++ ;
-		net_w.timer[0] = 332 ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 332 ;
 		Send_Req_TournamentStatus() ;
 		Send_Req_TrEntryJoin() ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ) net_w.timer[0] = 0 ;
-		if( net_cmd_ck( &cmd ) ){
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ) dcon_tk_w.timer[0] = 0 ;
+		if( Check_RecvData( &cmd ) ){
 			switch( cmd ){
 			case NC_ENTRY_STATE :
-				net_recv_7006() ;
-				net_send_700c() ;
+				Acc_TournamentStatus() ;
+				Send_Req_TrInfomation() ;
 				break ;
 			case NC_LOBBY_MES :
-				net_recv_700c() ;
-				net_routine_3 ++ ;
+				Acc_TrInfomation() ;
+				COM_R_No_3 ++ ;
 				break ;
 			default :
-				net_cmd_other( &cmd ) ;
+				recv_data_lost( &cmd ) ;
 				break ;
 			}
 		}
 		break ;
 	case 2 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 || net_w.timer[0] < 240 && ( tk_sw_OK_ck() || net_cancel_ck() ) ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 32 ;
-			net_mes_answer( 109 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 || dcon_tk_w.timer[0] < 240 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 32 ;
+			tk_erase_dialog( 109 ) ;
 		}
 		break ;
 	case 3 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] <= 0 ) net_mode_9_2_set( 1 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] <= 0 ) To_JunleTopPage( 1 ) ;
 		break ;
 	}
 }
@@ -5643,16 +5643,16 @@ void lobby_act_17_09( void )
 /* mode 17's tenth step: the tournament closed */
 void To_TournamentClose( void )
 {
-	net_routine_1 = 17 ;
-	net_routine_2 = 10 ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_routine_5 = 0 ;
-	net_entry_state = 0 ;
-	net_draw_made = 1 ;
+	COM_R_No_1 = 17 ;
+	COM_R_No_2 = 10 ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	COM_R_No_5 = 0 ;
+	Tournament_status = 0 ;
+	Tour_exit_flag = 1 ;
 	kbd_exit() ;
-	net_help_no = 0 ;
-	net_timer = 0 ;
+	CHAT_LOG_VIEW = 0 ;
+	Vs_Cnt_0 = 0 ;
 	tk_disp_dialog( 107 ) ;
 }
 
@@ -5661,53 +5661,53 @@ void lobby_act_17_10( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
 		Scrap_RecvData() ;
-		net_routine_3 ++ ;
-		net_w.timer[0] = 332 ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 332 ;
 		Send_Req_TournamentStatus() ;
 		Send_Req_TrEntryJoin() ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ) net_w.timer[0] = 0 ;
-		if( net_cmd_ck( &cmd ) ){
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ) dcon_tk_w.timer[0] = 0 ;
+		if( Check_RecvData( &cmd ) ){
 			switch( cmd ){
 			case NC_ENTRY_STATE :
-				net_recv_7006() ;
-				net_send_700c() ;
+				Acc_TournamentStatus() ;
+				Send_Req_TrInfomation() ;
 				break ;
 			case NC_LOBBY_MES :
-				net_recv_700c() ;
-				net_routine_3 ++ ;
+				Acc_TrInfomation() ;
+				COM_R_No_3 ++ ;
 				break ;
 			default :
-				net_cmd_other( &cmd ) ;
+				recv_data_lost( &cmd ) ;
 				break ;
 			}
 		}
 		break ;
 	case 2 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 || net_w.timer[0] < 240 && ( tk_sw_OK_ck() || net_cancel_ck() ) ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 32 ;
-			net_mes_answer( 107 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 || dcon_tk_w.timer[0] < 240 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 32 ;
+			tk_erase_dialog( 107 ) ;
 		}
 		break ;
 	case 3 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] <= 0 ){
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] <= 0 ){
 			if( net_tour_bgm ){
 				sdStrVolumeSetN( 0 ) ;
 				net_bgm_on = 1 ;
 				net_tour_bgm = 0 ;
 				bgm_load( BGM_MENU ) ;
 			}
-			net_mode_9_2_set( 1 ) ;
+			To_JunleTopPage( 1 ) ;
 		}
 		break ;
 	}
@@ -5718,7 +5718,7 @@ void DispTourLobbyString( void )
 {
 	font_zoom_set( 1.0f, 1.0f ) ;
 	font_col_set( 16 ) ;
-	if( net_tour_entered ) font_print( 392.0f, 37.0f, 858.0f, "登録状況" ) ;
+	if( Tr_matching_chat ) font_print( 392.0f, 37.0f, 858.0f, "登録状況" ) ;
 	else if( net_draw_on == 0 ) font_print( 392.0f, 37.0f, 858.0f, "エントリーリスト" ) ;
 	font_zoom_set( 1.0f, 1.0f ) ;
 }
@@ -5727,21 +5727,21 @@ void DispTourLobbyString( void )
 void lobby_act_18_00( void )
 {
 	Scrap_RecvData() ;
-	net_routine_2 = 2 ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_routine_5 = 0 ;
-	net_wk_kill() ;
-	net_send_6305( 1 ) ;
-	net_entry_req_no = 1 ;
+	COM_R_No_2 = 2 ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	COM_R_No_5 = 0 ;
+	Dcon_Work_Init() ;
+	Send_Req_LobbyEntry( 1 ) ;
+	FirstEntryNo = 1 ;
 	net_entry_got = 0 ;
 	net_entry_page = 0 ;
 	memset( net_entry_list, 0, sizeof( net_entry_list ) ) ;
 	net_cursor = 0 ;
-	net_sel_done = 0 ;
-	net_tour_entered = 0 ;
-	net_keep_no = 0 ;
-	net_help_no = 0 ;
+	Shot_ptr = 0 ;
+	Tr_matching_chat = 0 ;
+	RoomErrorFlag = 0 ;
+	CHAT_LOG_VIEW = 0 ;
 	chat_msg_clean() ;
 	tk_tournament_lobby() ;
 }
@@ -5749,15 +5749,15 @@ void lobby_act_18_00( void )
 /* the tournament: back to its second step */
 void lobby_act_18_01( void )
 {
-	net_routine_2 = 2 ;
+	COM_R_No_2 = 2 ;
 }
 
 /* the tournament: its list asked for */
-void net_match_59( void )
+void lobby_act_18_02( void )
 {
-	net_routine_2 ++ ;
+	COM_R_No_2 ++ ;
 	DispTourLobbyString() ;
-	Send_Req_TrEntryList( net_entry_req_no ) ;
+	Send_Req_TrEntryList( FirstEntryNo ) ;
 }
 
 /* the tournament: the list's pages taken from the server */
@@ -5766,31 +5766,31 @@ void lobby_act_18_03( void )
 	Uint16 cmd ;
 
 	DispTourLobbyString() ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_NO :
-			net_recv_7008( 0 ) ;
-			net_entry_req_no ++ ;
+			Acc_TrEntryList( 0 ) ;
+			FirstEntryNo ++ ;
 			net_entry_got ++ ;
-			if( net_entry_req_no > net_entry_cnt || net_entry_got > 7 ) net_routine_2 ++ ;
-			else net_routine_2 -- ;
+			if( FirstEntryNo > ENTRY_MAX || net_entry_got > 7 ) COM_R_No_2 ++ ;
+			else COM_R_No_2 -- ;
 			break ;
 		case NC_ENTRY_PAGE :
-			net_recv_7013( 0 ) ;
+			Acc_TrEntryListAuto( 0 ) ;
 			break ;
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
-			if( net_entry_state == 0 ) To_TournamentFailure() ;
+			Acc_TournamentStatus() ;
+			if( Tournament_status == 0 ) To_TournamentFailure() ;
 			return ;
 		case NC_GALLERY :
-			net_recv_7011() ;
+			Acc_TrStartSignal() ;
 			To_TournamentStart() ;
 			return ;
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
@@ -5802,30 +5802,30 @@ void lobby_act_18_04( void )
 	Uint16 cmd ;
 
 	DispTourLobbyString() ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_PAGE :
-			net_recv_7013( 0 ) ;
+			Acc_TrEntryListAuto( 0 ) ;
 			break ;
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
-			if( net_entry_state == 0 ) To_TournamentFailure() ;
+			Acc_TournamentStatus() ;
+			if( Tournament_status == 0 ) To_TournamentFailure() ;
 			return ;
 		case NC_GALLERY :
-			net_recv_7011() ;
+			Acc_TrStartSignal() ;
 			To_TournamentStart() ;
 			return ;
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 		}
 	}
-	if( !net_tour_entered ){
+	if( !Tr_matching_chat ){
 		Ck_key_tour_schedule() ;
 	} else {
-		net_chat_disp() ;
+		chat_msg_disp() ;
 		Ck_key_tour_chat() ;
 	}
 }
@@ -5833,20 +5833,20 @@ void lobby_act_18_04( void )
 /* the tournament started: its music and its message */
 void To_TournamentStart( void )
 {
-	net_routine_2 = 5 ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_routine_5 = 0 ;
+	COM_R_No_2 = 5 ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	COM_R_No_5 = 0 ;
 	kbd_exit() ;
-	net_help_no = 0 ;
-	net_sec_left = 0 ;
-	net_tour_entered = 0 ;
+	CHAT_LOG_VIEW = 0 ;
+	rest_entry_time = 0 ;
+	Tr_matching_chat = 0 ;
 	net_cursor = 0 ;
 	sdStrVolumeSetN( 0 ) ;
 	net_bgm_on = 1 ;
 	net_tour_bgm = 1 ;
 	bgm_load( BGM_SEL2 ) ;
-	net_w.timer[0] = 152 ;
+	dcon_tk_w.timer[0] = 152 ;
 	tk_disp_dialog( 98 ) ;
 }
 
@@ -5856,85 +5856,85 @@ void lobby_act_18_05( void )
 	Uint16 cmd ;
 
 	DispTourLobbyString() ;
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) break ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) break ;
 		else {
-			net_routine_3 ++ ;
-			net_send_7002() ;
+			COM_R_No_3 ++ ;
+			Send_Req_TrMyEntry() ;
 			break ;
 		}
 	case 1 :
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_MY_ENTRY :
-			net_recv_7002() ;
-			net_routine_3 ++ ;
-			net_w.timer[0] = 12 ;
-			net_mes_answer( 98 ) ;
+			Acc_TrMyEntry() ;
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 12 ;
+			tk_erase_dialog( 98 ) ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 		}
 		break ;
 	case 2 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) break ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) break ;
 		else {
-			net_routine_3 ++ ;
+			COM_R_No_3 ++ ;
 			net_draw_req_page = 1 ;
-			net_send_700f( 1 ) ;
-			net_w.timer[0] = 152 ;
+			Send_Req_TournamentBlock( 1 ) ;
+			dcon_tk_w.timer[0] = 152 ;
 			tk_disp_dialog( 99 ) ;
 			break ;
 		}
 	case 3 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ) net_w.timer[0] = 0 ;
-		if( net_cmd_ck( &cmd ) == 0 ) break ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ) dcon_tk_w.timer[0] = 0 ;
+		if( Check_RecvData( &cmd ) == 0 ) break ;
 		switch( cmd ){
 		case NC_DRAW_BLOCK :
-			net_recv_700f() ;
+			Acc_TournamentBlock() ;
 			net_draw_req_page ++ ;
-			if( net_draw_req_page > net_entry_cnt / 8 ){
-				net_routine_3 ++ ;
+			if( net_draw_req_page > ENTRY_MAX / 8 ){
+				COM_R_No_3 ++ ;
 				net_draw_on = 1 ;
-				net_draw_block = net_my_entry.block ;
-				net_draw_round = 1 ;
+				DispBlockNumber = net_my_entry.block ;
+				DispBlockLevel = 1 ;
 				Set_DispEntryPtr() ;
 				set_tournament() ;
 			} else {
-				net_send_700f( net_draw_req_page ) ;
+				Send_Req_TournamentBlock( net_draw_req_page ) ;
 			}
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 		}
 		break ;
 	case 4 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) break ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) break ;
 		else {
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
-			net_timer = 90 ;
-			net_mes_answer( 99 ) ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
+			Vs_Cnt_0 = 90 ;
+			tk_erase_dialog( 99 ) ;
 			break ;
 		}
 	}
 }
 
 /* the tournament started: after the message, its table */
-void net_match_63( void )
+void lobby_act_18_06( void )
 {
 	Scrap_RecvData() ;
-	net_timer -- ;
-	if( net_timer == 0 ){
-		net_routine_2 ++ ;
+	Vs_Cnt_0 -- ;
+	if( Vs_Cnt_0 == 0 ){
+		COM_R_No_2 ++ ;
 		Send_Req_FightTournament() ;
 	}
 }
@@ -5944,42 +5944,42 @@ void lobby_act_18_07( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) == 0 ) return ;
+	if( Check_RecvData( &cmd ) == 0 ) return ;
 	switch( cmd ){
 	case NC_MATCH :
-		net_routine_2 ++ ;
-		net_routine_3 = 0 ;
+		COM_R_No_2 ++ ;
+		COM_R_No_3 = 0 ;
 		kbd_exit() ;
-		net_help_no = 0 ;
-		net_timer = 0 ;
+		CHAT_LOG_VIEW = 0 ;
+		Vs_Cnt_0 = 0 ;
 		tk_disp_dialog( 101 ) ;
 		return ;
 	case NC_TOUR_STATE :
-		switch( net_recv_7003() ){
+		switch( Acc_FightAnswerTour() ){
 		case 1 :
 		case 2 :
 		case 4 :
 			break ;
 		case 0 :
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
 			kbd_exit() ;
-			net_help_no = 0 ;
-			net_timer = 0 ;
+			CHAT_LOG_VIEW = 0 ;
+			Vs_Cnt_0 = 0 ;
 			tk_disp_dialog( 101 ) ;
 			return ;
 		case 3 :
-			net_routine_2 += 2 ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 += 2 ;
+			COM_R_No_3 = 0 ;
 			kbd_exit() ;
-			net_help_no = 0 ;
-			net_timer = 0 ;
+			CHAT_LOG_VIEW = 0 ;
+			Vs_Cnt_0 = 0 ;
 			tk_disp_dialog( 100 ) ;
 			return ;
 		}
 		break ;
 	default :
-		net_cmd_other( &cmd ) ;
+		recv_data_lost( &cmd ) ;
 		break ;
 	}
 }
@@ -5989,32 +5989,32 @@ void lobby_act_18_08( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 152 ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 152 ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 || net_w.timer[0] < 60 && net_trg_ck( 0x1030 ) ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 12 ;
-			net_mes_answer( 101 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 || dcon_tk_w.timer[0] < 60 && tk_sw_on_ck( 0x1030 ) ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 12 ;
+			tk_erase_dialog( 101 ) ;
 		}
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] <= 0 ) net_mode_16_set() ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] <= 0 ) To_ReadyBattle() ;
 		break ;
 	}
 }
@@ -6024,20 +6024,20 @@ void lobby_act_18_09( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	if( net_timer ++ >= 180 || net_timer >= 60 && ( tk_sw_OK_ck() || net_cancel_ck() ) ){
+	if( Vs_Cnt_0 ++ >= 180 || Vs_Cnt_0 >= 60 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
 		Send_Req_FightTournament() ;
 		To_tournament_reentry( 1 ) ;
-		net_mes_answer( 100 ) ;
+		tk_erase_dialog( 100 ) ;
 	}
 }
 
@@ -6046,60 +6046,60 @@ void lobby_act_18_09( void )
 void To_tournament_reentry( Uint8 mode )
 {
 	Scrap_RecvData() ;
-	net_routine_1 = 19 ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_routine_5 = 0 ;
-	net_entry_req_no = 1 ;
+	COM_R_No_1 = 19 ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	COM_R_No_5 = 0 ;
+	FirstEntryNo = 1 ;
 	net_entry_got = 0 ;
 	net_entry_page = 0 ;
-	net_draw_round = 1 ;
-	net_draw_block = 1 ;
+	DispBlockLevel = 1 ;
+	DispBlockNumber = 1 ;
 	net_draw_place_cnt = 8 ;
 	net_timer2 = 60 ;
-	net_keep_no = 0 ;
+	RoomErrorFlag = 0 ;
 	net_cursor = 0 ;
-	net_sel_done = 0 ;
+	Shot_ptr = 0 ;
 	net_draw_on = 1 ;
-	net_tour_entered = 0 ;
-	net_draw_made = 0 ;
-	net_help_no = 0 ;
+	Tr_matching_chat = 0 ;
+	Tour_exit_flag = 0 ;
+	CHAT_LOG_VIEW = 0 ;
 	chat_msg_clean() ;
 	switch( mode ){
 	case 0 :
-		net_routine_2 = 0 ;
+		COM_R_No_2 = 0 ;
 		Send_Req_PlazaEntry( 2 ) ;
-		net_send_6305( 1 ) ;
-		net_send_6303( 1 ) ;
-		net_wk_kill() ;
-		net_draw_round = net_tour_entry[net_my_entry.block - 1][net_my_entry.place - 1].round ;
-		net_draw_block = net_draw_block_page( net_draw_round, net_my_entry.block ) ;
+		Send_Req_LobbyEntry( 1 ) ;
+		Send_Req_LobbyJoin( 1 ) ;
+		Dcon_Work_Init() ;
+		DispBlockLevel = net_tour_entry[net_my_entry.block - 1][net_my_entry.place - 1].round ;
+		DispBlockNumber = Block2LevelBlock( DispBlockLevel, net_my_entry.block ) ;
 		Set_DispEntryPtr() ;
 		set_tournament() ;
 		tk_tournament_lobby() ;
-		net_w.timer[0] = 20 ;
-		fade_set( 0xff000000, 20, 0 ) ;
+		dcon_tk_w.timer[0] = 20 ;
+		screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 		break ;
 	case 1 :
-		net_routine_2 = 1 ;
-		net_send_700a() ;
-		net_send_6303( 1 ) ;
-		net_draw_round = 1 ;
-		net_draw_block = net_my_entry.block ;
+		COM_R_No_2 = 1 ;
+		Send_Req_TrBattleInfomation() ;
+		Send_Req_LobbyJoin( 1 ) ;
+		DispBlockLevel = 1 ;
+		DispBlockNumber = net_my_entry.block ;
 		Set_DispEntryPtr() ;
 		break ;
 	case 2 :
-		net_routine_2 = 6 ;
+		COM_R_No_2 = 6 ;
 		break ;
 	case 3 :
-		net_routine_2 = 0 ;
+		COM_R_No_2 = 0 ;
 		net_timer2 = 10 ;
 		net_win_cnt = 1 ;
 		Send_BattleResultTournament() ;
-		net_send_6303( 1 ) ;
-		net_wk_kill() ;
-		net_draw_round = net_tour_entry[net_my_entry.block - 1][net_my_entry.place - 1].round ;
-		net_draw_block = net_draw_block_page( net_draw_round, net_my_entry.block ) ;
+		Send_Req_LobbyJoin( 1 ) ;
+		Dcon_Work_Init() ;
+		DispBlockLevel = net_tour_entry[net_my_entry.block - 1][net_my_entry.place - 1].round ;
+		DispBlockNumber = Block2LevelBlock( DispBlockLevel, net_my_entry.block ) ;
 		Set_DispEntryPtr() ;
 		set_tournament() ;
 		net_bgm_on = 1 ;
@@ -6111,13 +6111,13 @@ void To_tournament_reentry( Uint8 mode )
 }
 
 /* the people in the tournament's lobby */
-void net_lobby_people_disp( void )
+void DispTourLobbyString2( void )
 {
 	char buf[48] ;
 
 	font_zoom_set( 0.8f, 0.8f ) ;
 	font_col_set( FONT_GREY ) ;
-	sprintf( buf, "%s%3d%s", "トーナメントロビー ", net_lobby_people[0], "人" ) ;
+	sprintf( buf, "%s%3d%s", "トーナメントロビー ", LOBBY_JOIN[0], "人" ) ;
 	font_print( 372.0f, 38.0f, 858.0f, buf ) ;
 	font_zoom_set( 1.0f, 1.0f ) ;
 }
@@ -6127,24 +6127,24 @@ void lobby_act_19_00( void )
 {
 	Uint16 cmd ;
 
-	net_lobby_people_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourLobbyString2() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 		}
 	}
 	net_timer2 -- ;
 	if( !net_timer2 ){
-		net_routine_2 ++ ;
+		COM_R_No_2 ++ ;
 		Send_Req_FightTournament() ;
-		net_send_700a() ;
+		Send_Req_TrBattleInfomation() ;
 	}
 }
 
@@ -6154,56 +6154,56 @@ void lobby_act_19_01( void )
 	Uint16 cmd ;
 	Uint8 ret ;
 
-	net_lobby_people_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourLobbyString2() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			Send_Req_TrEndSignal() ;
 			break ;
 		case NC_MATCH :
-			net_routine_2 = 4 ;
-			net_routine_3 = 0 ;
+			COM_R_No_2 = 4 ;
+			COM_R_No_3 = 0 ;
 			kbd_exit() ;
-			net_help_no = 0 ;
-			net_draw_round = net_tour_entry[net_my_entry.block - 1][net_my_entry.place - 1].round ;
-			net_draw_block = net_draw_block_page( net_draw_round, net_my_entry.block ) ;
+			CHAT_LOG_VIEW = 0 ;
+			DispBlockLevel = net_tour_entry[net_my_entry.block - 1][net_my_entry.place - 1].round ;
+			DispBlockNumber = Block2LevelBlock( DispBlockLevel, net_my_entry.block ) ;
 			Set_DispEntryPtr() ;
-			net_timer = 0 ;
+			Vs_Cnt_0 = 0 ;
 			tk_disp_dialog( 102 ) ;
 			return ;
 		case NC_TOUR_STATE :
-			switch( net_recv_7003() ){
+			switch( Acc_FightAnswerTour() ){
 			case 0 :
-				net_routine_2 = 4 ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 = 4 ;
+				COM_R_No_3 = 0 ;
 				kbd_exit() ;
-				net_help_no = 0 ;
-				net_draw_round = net_tour_entry[net_my_entry.block - 1][net_my_entry.place - 1].round ;
-				net_draw_block = net_draw_block_page( net_draw_round, net_my_entry.block ) ;
+				CHAT_LOG_VIEW = 0 ;
+				DispBlockLevel = net_tour_entry[net_my_entry.block - 1][net_my_entry.place - 1].round ;
+				DispBlockNumber = Block2LevelBlock( DispBlockLevel, net_my_entry.block ) ;
 				Set_DispEntryPtr() ;
-				net_timer = 0 ;
+				Vs_Cnt_0 = 0 ;
 				tk_disp_dialog( 102 ) ;
 				return ;
 			case 1 :
-				net_draw_made = 1 ;
+				Tour_exit_flag = 1 ;
 				break ;
 			case 2 :
 				break ;
 			case 3 :
-				net_send_700a() ;
-				net_routine_2 = 5 ;
-				net_routine_3 = 0 ;
-				net_tour_entered = 0 ;
+				Send_Req_TrBattleInfomation() ;
+				COM_R_No_2 = 5 ;
+				COM_R_No_3 = 0 ;
+				Tr_matching_chat = 0 ;
 				kbd_exit() ;
-				net_help_no = 0 ;
-				net_draw_round = net_tour_entry[net_my_entry.block - 1][net_my_entry.place - 1].round ;
-				net_draw_block = net_draw_block_page( net_draw_round, net_my_entry.block ) ;
+				CHAT_LOG_VIEW = 0 ;
+				DispBlockLevel = net_tour_entry[net_my_entry.block - 1][net_my_entry.place - 1].round ;
+				DispBlockNumber = Block2LevelBlock( DispBlockLevel, net_my_entry.block ) ;
 				Set_DispEntryPtr() ;
-				net_timer = 0 ;
+				Vs_Cnt_0 = 0 ;
 				tk_disp_dialog( 100 ) ;
 				return ;
 			case 4 :
@@ -6211,25 +6211,25 @@ void lobby_act_19_01( void )
 			}
 			break ;
 		case NC_TOUR_TOP :
-			switch( ret = net_recv_7005() ){
+			switch( ret = Acc_TrEndSignal() ){
 			case 0 :
 				break ;
 			case 1 :
 			case 2 :
-				net_send_700a() ;
-				if( ret == 1 ) net_keep_no = 28 ;
-				else net_keep_no = 110 ;
-				net_entry_state = 3 ;
-				net_draw_made = 1 ;
-				net_tour_entered = 0 ;
+				Send_Req_TrBattleInfomation() ;
+				if( ret == 1 ) RoomErrorFlag = 28 ;
+				else RoomErrorFlag = 110 ;
+				Tournament_status = 3 ;
+				Tour_exit_flag = 1 ;
+				Tr_matching_chat = 0 ;
 				kbd_exit() ;
-				net_help_no = 0 ;
-				net_routine_2 ++ ;
-				net_routine_3 = 0 ;
-				net_routine_4 = 0 ;
-				net_routine_5 = 0 ;
+				CHAT_LOG_VIEW = 0 ;
+				COM_R_No_2 ++ ;
+				COM_R_No_3 = 0 ;
+				COM_R_No_4 = 0 ;
+				COM_R_No_5 = 0 ;
 				net_cursor = 0 ;
-				net_timer = 0 ;
+				Vs_Cnt_0 = 0 ;
 				tk_disp_dialog( 106 ) ;
 				return ;
 			}
@@ -6238,12 +6238,12 @@ void lobby_act_19_01( void )
 			Acc_ChatMessage() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 		}
 	}
-	if( !net_tour_entered ) Ck_key_tour_schedule() ;
+	if( !Tr_matching_chat ) Ck_key_tour_schedule() ;
 	else {
-		net_chat_disp() ;
+		chat_msg_disp() ;
 		Ck_key_tour_chat() ;
 	}
 }
@@ -6253,50 +6253,50 @@ void lobby_act_19_02( void )
 {
 	Uint16 cmd ;
 
-	net_lobby_people_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourLobbyString2() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 180 ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 180 ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] ) break ;
-		net_routine_3 ++ ;
-		net_w.timer[0] = 12 ;
-		net_mes_answer( 106 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] ) break ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 12 ;
+		tk_erase_dialog( 106 ) ;
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] ) break ;
-		net_routine_3 ++ ;
-		net_w.timer[0] = 332 ;
-		tk_disp_dialog( net_keep_no ) ;
-		net_draw_round = net_draw_kinds() ;
-		net_draw_block = 1 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] ) break ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 332 ;
+		tk_disp_dialog( RoomErrorFlag ) ;
+		DispBlockLevel = GetMaxLevel() ;
+		DispBlockNumber = 1 ;
 		Set_DispEntryPtr() ;
 		break ;
 	case 3 :
-		net_w.timer[0] -- ;
-		if( !net_w.timer[0] || net_w.timer[0] < 240 && ( tk_sw_OK_ck() || net_cancel_ck() ) ){
+		dcon_tk_w.timer[0] -- ;
+		if( !dcon_tk_w.timer[0] || dcon_tk_w.timer[0] < 240 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
 			Send_Req_TournamentStatus() ;
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
-			net_mes_answer( net_keep_no ) ;
-			net_keep_no = 0 ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
+			tk_erase_dialog( RoomErrorFlag ) ;
+			RoomErrorFlag = 0 ;
 		}
 		break ;
 	}
@@ -6307,18 +6307,18 @@ void lobby_act_19_03( void )
 {
 	Uint16 cmd ;
 
-	net_lobby_people_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourLobbyString2() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			break ;
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
-			if( net_entry_state == 0 ){
+			Acc_TournamentStatus() ;
+			if( Tournament_status == 0 ){
 				To_TournamentClose() ;
 				return ;
 			}
@@ -6330,12 +6330,12 @@ void lobby_act_19_03( void )
 			Acc_ChatMessage() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 		}
 	}
-	if( !net_tour_entered ) Ck_key_tour_schedule() ;
+	if( !Tr_matching_chat ) Ck_key_tour_schedule() ;
 	else {
-		net_chat_disp() ;
+		chat_msg_disp() ;
 		Ck_key_tour_chat() ;
 	}
 }
@@ -6345,40 +6345,40 @@ void lobby_act_19_04( void )
 {
 	Uint16 cmd ;
 
-	net_lobby_people_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourLobbyString2() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_w.timer[0] = 152 ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 152 ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 || net_w.timer[0] < 60 && net_trg_ck( 0x1030 ) ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 12 ;
-			net_mes_answer( 102 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 || dcon_tk_w.timer[0] < 60 && tk_sw_on_ck( 0x1030 ) ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 12 ;
+			tk_erase_dialog( 102 ) ;
 		}
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) return ;
-		net_routine_3 ++ ;
-		net_tour_entered = 0 ;
-		net_w.timer[0] = 30 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) return ;
+		COM_R_No_3 ++ ;
+		Tr_matching_chat = 0 ;
+		dcon_tk_w.timer[0] = 30 ;
 		break ;
 	case 3 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] <= 0 ) net_mode_16_set() ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] <= 0 ) To_ReadyBattle() ;
 		break ;
 	}
 }
@@ -6388,25 +6388,25 @@ void lobby_act_19_05( void )
 {
 	Uint16 cmd ;
 
-	net_lobby_people_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourLobbyString2() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	if( net_timer ++ >= 300 || net_timer >= 60 && ( tk_sw_OK_ck() || net_cancel_ck() ) ){
+	if( Vs_Cnt_0 ++ >= 300 || Vs_Cnt_0 >= 60 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
 		Send_Req_FightTournament() ;
-		net_routine_2 = 1 ;
-		net_routine_3 = 0 ;
-		net_mes_answer( 100 ) ;
+		COM_R_No_2 = 1 ;
+		COM_R_No_3 = 0 ;
+		tk_erase_dialog( 100 ) ;
 	}
 }
 
@@ -6415,53 +6415,53 @@ void lobby_act_19_06( void )
 {
 	Uint16 cmd ;
 
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
 		Scrap_RecvData() ;
-		net_routine_3 ++ ;
-		net_wk_kill() ;
+		COM_R_No_3 ++ ;
+		Dcon_Work_Init() ;
 		tk_bg_set() ;
 		tk_disp_dialog( 108 ) ;
 		sdStrVolumeSetN( 0 ) ;
 		net_bgm_on = 0 ;
-		net_w.timer[0] = 320 ;
-		fade_set( 0xff000000, 20, 0 ) ;
+		dcon_tk_w.timer[0] = 320 ;
+		screen_fade_set( 0xff000000, 20, SCREEN_FADE_IN ) ;
 		Send_Req_TournamentStatus() ;
 		Send_Req_TrEntryJoin() ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ) net_w.timer[0] = 0 ;
-		if( net_cmd_ck( &cmd ) ){
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ) dcon_tk_w.timer[0] = 0 ;
+		if( Check_RecvData( &cmd ) ){
 			switch( cmd ){
 			case NC_ENTRY_STATE :
-				net_recv_7006() ;
-				net_send_700c() ;
+				Acc_TournamentStatus() ;
+				Send_Req_TrInfomation() ;
 				break ;
 			case NC_LOBBY_MES :
-				net_recv_700c() ;
-				net_routine_3 ++ ;
+				Acc_TrInfomation() ;
+				COM_R_No_3 ++ ;
 				break ;
 			default :
-				net_cmd_other( &cmd ) ;
+				recv_data_lost( &cmd ) ;
 				break ;
 			}
 		}
 		break ;
 	case 2 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 || net_w.timer[0] < 240 && net_trg_ck( 0x1030 ) ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 32 ;
-			net_mes_answer( 108 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 || dcon_tk_w.timer[0] < 240 && tk_sw_on_ck( 0x1030 ) ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 32 ;
+			tk_erase_dialog( 108 ) ;
 		}
 		break ;
 	case 3 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] <= 0 ){
-			net_mode_9_2_set( 1 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] <= 0 ){
+			To_JunleTopPage( 1 ) ;
 			net_bgm_on = 1 ;
 			net_tour_bgm = 0 ;
 			bgm_load( BGM_MENU ) ;
@@ -6473,10 +6473,10 @@ void lobby_act_19_06( void )
 /* to mode 19's last step, the tournament over */
 void To_TournamentExit2( void )
 {
-	net_keep_no = net_routine_2 ;
-	net_routine_1 = 19 ;
-	net_routine_2 = 7 ;
-	net_routine_3 = 0 ;
+	RoomErrorFlag = COM_R_No_2 ;
+	COM_R_No_1 = 19 ;
+	COM_R_No_2 = 7 ;
+	COM_R_No_3 = 0 ;
 	Send_Req_TournamentStatus() ;
 }
 
@@ -6486,80 +6486,80 @@ void lobby_act_19_07( void )
 	Uint16 cmd ;
 	Uint8 ret ;
 
-	net_lobby_people_disp() ;
-	if( net_cmd_ck( &cmd ) ){
+	DispTourLobbyString2() ;
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_CALLED :
 			Acc_ChatMessage() ;
 			break ;
 		case NC_LOBBY_PEOPLE :
-			net_recv_6303() ;
+			Acc_LobbyJoin() ;
 			break ;
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			break ;
 		case NC_TOUR_TOP :
-			switch( ret = net_recv_7005() ){
+			switch( ret = Acc_TrEndSignal() ){
 			case 1 :
 			case 2 :
-				if( net_keep_no == 3 ) break ;
+				if( RoomErrorFlag == 3 ) break ;
 				else {
-					net_send_700a() ;
-					if( ret == 1 ) net_keep_no = 28 ;
-					else net_keep_no = 110 ;
-					net_routine_3 = 5 ;
-					net_w.timer[0] = 32 ;
-					net_mes_answer( 113 ) ;
+					Send_Req_TrBattleInfomation() ;
+					if( ret == 1 ) RoomErrorFlag = 28 ;
+					else RoomErrorFlag = 110 ;
+					COM_R_No_3 = 5 ;
+					dcon_tk_w.timer[0] = 32 ;
+					tk_erase_dialog( 113 ) ;
 					return ;
 				}
 			}
 			break ;
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
-			if( net_entry_state == 0 ){
-				net_routine_3 = 6 ;
-				net_w.timer[0] = 32 ;
-				net_mes_answer( 113 ) ;
+			Acc_TournamentStatus() ;
+			if( Tournament_status == 0 ){
+				COM_R_No_3 = 6 ;
+				dcon_tk_w.timer[0] = 32 ;
+				tk_erase_dialog( 113 ) ;
 				return ;
 			}
 			break ;
 		case NC_TOUR_CLOSE :
-			net_routine_3 = 6 ;
-			net_w.timer[0] = 32 ;
-			net_mes_answer( 113 ) ;
+			COM_R_No_3 = 6 ;
+			dcon_tk_w.timer[0] = 32 ;
+			tk_erase_dialog( 113 ) ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
+		COM_R_No_3 ++ ;
 		net_panel_sel = 1 ;
-		net_w.timer[0] = 32 ;
+		dcon_tk_w.timer[0] = 32 ;
 		tk_disp_dialog2( 113, &net_panel_sel ) ;
 		break ;
 	case 1 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) break ;
-		net_routine_3 ++ ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) break ;
+		COM_R_No_3 ++ ;
 		break ;
 	case 2 :
 		if( tk_sw_OK_ck() ){
-			net_mes_decided = 1 ;
-			if( !net_panel_sel ) net_routine_3 ++ ;
-			else net_routine_3 += 2 ;
-			net_w.timer[0] = 32 ;
-			net_mes_answer( 113 ) ;
+			dialog_signal = 1 ;
+			if( !net_panel_sel ) COM_R_No_3 ++ ;
+			else COM_R_No_3 += 2 ;
+			dcon_tk_w.timer[0] = 32 ;
+			tk_erase_dialog( 113 ) ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-		} else if( net_cancel_ck() ){
+		} else if( tk_sw_CANCEL_ck() ){
 			if( net_panel_sel == 0 ) Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 			net_panel_sel = 1 ;
-		} else if( net_trg_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP ){
+		} else if( tk_sw_on_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP ){
 			if( net_panel_sel ) Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 			net_panel_sel = 0 ;
-		} else if( net_trg_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN ){
+		} else if( tk_sw_on_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN ){
 			if( net_panel_sel == 0 ) Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 			net_panel_sel = 1 ;
 		} else if( net_kbd.key == PDD_KEYUS_TAB ){
@@ -6569,35 +6569,35 @@ void lobby_act_19_07( void )
 		}
 		break ;
 	case 3 :
-		net_keep_no = 0 ;
+		RoomErrorFlag = 0 ;
 		To_TournamentExit() ;
 		break ;
 	case 4 :
-		net_routine_1 = 19 ;
-		net_routine_2 = net_keep_no ;
-		net_routine_3 = 0 ;
-		net_sel_done = 0 ;
-		net_keep_no = 0 ;
+		COM_R_No_1 = 19 ;
+		COM_R_No_2 = RoomErrorFlag ;
+		COM_R_No_3 = 0 ;
+		Shot_ptr = 0 ;
+		RoomErrorFlag = 0 ;
 		break ;
 	case 5 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) break ;
-		net_entry_state = 3 ;
-		net_tour_entered = 0 ;
-		net_routine_2 = 2 ;
-		net_routine_3 = 0 ;
-		net_routine_4 = 0 ;
-		net_routine_5 = 0 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) break ;
+		Tournament_status = 3 ;
+		Tr_matching_chat = 0 ;
+		COM_R_No_2 = 2 ;
+		COM_R_No_3 = 0 ;
+		COM_R_No_4 = 0 ;
+		COM_R_No_5 = 0 ;
 		net_cursor = 0 ;
-		net_sel_done = 0 ;
-		net_timer = 0 ;
+		Shot_ptr = 0 ;
+		Vs_Cnt_0 = 0 ;
 		tk_disp_dialog( 106 ) ;
 		break ;
 	case 6 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] > 0 ) break ;
-		net_sel_done = 0 ;
-		net_keep_no = 0 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] > 0 ) break ;
+		Shot_ptr = 0 ;
+		RoomErrorFlag = 0 ;
 		To_TournamentClose() ;
 		break ;
 	}
@@ -6613,41 +6613,41 @@ void DispGalleryString( void )
 }
 
 /* mode 20, the gallery, set up */
-void net_mode_20_set( void )
+void To_TournamentGallery( void )
 {
-	net_routine_1 = 20 ;
-	net_routine_2 = 0 ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_routine_5 = 0 ;
+	COM_R_No_1 = 20 ;
+	COM_R_No_2 = 0 ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	COM_R_No_5 = 0 ;
 	net_cursor = 0 ;
-	net_tour_entered = 0 ;
+	Tr_matching_chat = 0 ;
 	kbd_exit() ;
-	net_help_no = 0 ;
-	net_sec_left = 0 ;
+	CHAT_LOG_VIEW = 0 ;
+	rest_entry_time = 0 ;
 }
 
 /* mode 20: the gallery's screen set up */
 void lobby_act_20_00( void )
 {
 	Scrap_RecvData() ;
-	net_routine_2 ++ ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 0 ;
-	net_routine_5 = 0 ;
-	net_wk_kill() ;
-	net_entry_req_no = 1 ;
+	COM_R_No_2 ++ ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 0 ;
+	COM_R_No_5 = 0 ;
+	Dcon_Work_Init() ;
+	FirstEntryNo = 1 ;
 	net_entry_got = 0 ;
 	net_entry_page = 0 ;
 	memset( net_entry_list, 0, sizeof( net_entry_list ) ) ;
 	net_cursor = 3 ;
-	net_sel_done = 0 ;
-	net_tour_entered = 0 ;
-	net_keep_no = 0 ;
-	net_help_no = 0 ;
+	Shot_ptr = 0 ;
+	Tr_matching_chat = 0 ;
+	RoomErrorFlag = 0 ;
+	CHAT_LOG_VIEW = 0 ;
 	chat_msg_clean() ;
-	net_draw_made = 1 ;
-	net_send_700d() ;
+	Tour_exit_flag = 1 ;
+	Send_Req_TrTitle() ;
 	tk_tournament_gallery() ;
 }
 
@@ -6657,17 +6657,17 @@ void lobby_act_20_01( void )
 	Uint16 cmd ;
 
 	DispGalleryString() ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_TOUR_TEXT :
-			net_recv_700d() ;
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
-			net_w.timer[0] = 332 ;
+			Acc_TourTitle() ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
+			dcon_tk_w.timer[0] = 332 ;
 			tk_disp_dialog( 112 ) ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
@@ -6679,65 +6679,65 @@ void lobby_act_20_02( void )
 	Uint16 cmd ;
 
 	DispGalleryString() ;
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( !net_w.timer[0] || net_w.timer[0] < 240 && ( tk_sw_OK_ck() || net_cancel_ck() ) ){
-			net_routine_3 ++ ;
-			net_w.timer[0] = 12 ;
-			net_mes_answer( 112 ) ;
+		dcon_tk_w.timer[0] -- ;
+		if( !dcon_tk_w.timer[0] || dcon_tk_w.timer[0] < 240 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
+			COM_R_No_3 ++ ;
+			dcon_tk_w.timer[0] = 12 ;
+			tk_erase_dialog( 112 ) ;
 		}
 		break ;
 	case 1 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] <= 0 ){
-			net_routine_3 ++ ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] <= 0 ){
+			COM_R_No_3 ++ ;
 			net_draw_req_page = 1 ;
-			net_send_700f( 1 ) ;
-			net_w.timer[0] = 152 ;
+			Send_Req_TournamentBlock( 1 ) ;
+			dcon_tk_w.timer[0] = 152 ;
 			tk_disp_dialog( 99 ) ;
 		}
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] < 0 ) net_w.timer[0] = 0 ;
-		if( net_cmd_ck( &cmd ) ){
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] < 0 ) dcon_tk_w.timer[0] = 0 ;
+		if( Check_RecvData( &cmd ) ){
 			switch( cmd ){
 			case NC_ENTRY_STATE :
-				net_recv_7006() ;
-				if( net_entry_state == 0 ) net_routine_3 ++ ;
+				Acc_TournamentStatus() ;
+				if( Tournament_status == 0 ) COM_R_No_3 ++ ;
 				break ;
 			case NC_DRAW_BLOCK :
-				net_recv_700f() ;
+				Acc_TournamentBlock() ;
 				net_draw_req_page ++ ;
-				if( net_draw_req_page > net_entry_cnt / 8 ){
-					net_routine_3 ++ ;
+				if( net_draw_req_page > ENTRY_MAX / 8 ){
+					COM_R_No_3 ++ ;
 					net_draw_on = 1 ;
 					net_my_entry.block = 0 ;
 					net_my_entry.place = 0 ;
-					net_draw_block = 1 ;
-					net_draw_round = 1 ;
+					DispBlockNumber = 1 ;
+					DispBlockLevel = 1 ;
 					Set_DispEntryPtr() ;
 					set_tournament() ;
-				} else net_send_700f( net_draw_req_page ) ;
+				} else Send_Req_TournamentBlock( net_draw_req_page ) ;
 				break ;
 			default :
-				net_cmd_other( &cmd ) ;
+				recv_data_lost( &cmd ) ;
 			}
 		}
 		break ;
 	case 3 :
 		Scrap_RecvData() ;
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] <= 0 ){
-			net_send_700a() ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] <= 0 ){
+			Send_Req_TrBattleInfomation() ;
 			Send_Req_TournamentStatus() ;
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
-			net_w.timer[0] = 120 ;
-			net_mes_answer( 99 ) ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
+			dcon_tk_w.timer[0] = 120 ;
+			tk_erase_dialog( 99 ) ;
 		}
 		break ;
 	}
@@ -6750,44 +6750,44 @@ void lobby_act_20_03( void )
 	Uint8 ret ;
 
 	DispGalleryString() ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
-			if( net_entry_state == 0 ){
+			Acc_TournamentStatus() ;
+			if( Tournament_status == 0 ){
 				To_TournamentClose() ;
 				return ;
 			}
 			break ;
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			Send_Req_TrEndSignal() ;
 			break ;
 		case NC_TOUR_TOP :
-			switch( ret = net_recv_7005() ){
+			switch( ret = Acc_TrEndSignal() ){
 			case 0 :
 				break ;
 			case 1 :
 			case 2 :
-				net_send_700a() ;
-				if( ret == 1 ) net_keep_no = 28 ;
-				else net_keep_no = 110 ;
-				net_entry_state = 3 ;
-				net_draw_made = 1 ;
-				net_tour_entered = 0 ;
+				Send_Req_TrBattleInfomation() ;
+				if( ret == 1 ) RoomErrorFlag = 28 ;
+				else RoomErrorFlag = 110 ;
+				Tournament_status = 3 ;
+				Tour_exit_flag = 1 ;
+				Tr_matching_chat = 0 ;
 				kbd_exit() ;
-				net_help_no = 0 ;
-				net_routine_2 ++ ;
-				net_routine_3 = 0 ;
-				net_routine_4 = 0 ;
-				net_routine_5 = 0 ;
-				net_timer = 0 ;
+				CHAT_LOG_VIEW = 0 ;
+				COM_R_No_2 ++ ;
+				COM_R_No_3 = 0 ;
+				COM_R_No_4 = 0 ;
+				COM_R_No_5 = 0 ;
+				Vs_Cnt_0 = 0 ;
 				tk_disp_dialog( 106 ) ;
 				return ;
 			}
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
@@ -6800,46 +6800,46 @@ void lobby_act_20_04( void )
 	Uint16 cmd ;
 
 	DispGalleryString() ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			break ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
-	switch( net_routine_3 ){
+	switch( COM_R_No_3 ){
 	case 0 :
-		net_routine_3 ++ ;
-		net_timer = 180 ;
+		COM_R_No_3 ++ ;
+		Vs_Cnt_0 = 180 ;
 		break ;
 	case 1 :
-		net_timer -- ;
-		if( net_timer != 0 ) break ;
-		net_routine_3 ++ ;
-		net_w.timer[0] = 12 ;
-		net_mes_answer( 106 ) ;
+		Vs_Cnt_0 -- ;
+		if( Vs_Cnt_0 != 0 ) break ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 12 ;
+		tk_erase_dialog( 106 ) ;
 		break ;
 	case 2 :
-		net_w.timer[0] -- ;
-		if( net_w.timer[0] ) break ;
-		net_routine_3 ++ ;
-		net_w.timer[0] = 332 ;
-		tk_disp_dialog( net_keep_no ) ;
-		net_draw_round = net_draw_kinds() ;
-		net_draw_block = 1 ;
+		dcon_tk_w.timer[0] -- ;
+		if( dcon_tk_w.timer[0] ) break ;
+		COM_R_No_3 ++ ;
+		dcon_tk_w.timer[0] = 332 ;
+		tk_disp_dialog( RoomErrorFlag ) ;
+		DispBlockLevel = GetMaxLevel() ;
+		DispBlockNumber = 1 ;
 		Set_DispEntryPtr() ;
 		break ;
 	case 3 :
-		net_w.timer[0] -- ;
-		if( !net_w.timer[0] || net_w.timer[0] < 240 && ( tk_sw_OK_ck() || net_cancel_ck() ) ){
+		dcon_tk_w.timer[0] -- ;
+		if( !dcon_tk_w.timer[0] || dcon_tk_w.timer[0] < 240 && ( tk_sw_OK_ck() || tk_sw_CANCEL_ck() ) ){
 			Send_Req_TournamentStatus() ;
-			net_routine_2 ++ ;
-			net_routine_3 = 0 ;
-			net_mes_answer( net_keep_no ) ;
-			net_keep_no = 0 ;
+			COM_R_No_2 ++ ;
+			COM_R_No_3 = 0 ;
+			tk_erase_dialog( RoomErrorFlag ) ;
+			RoomErrorFlag = 0 ;
 		}
 		break ;
 	}
@@ -6851,14 +6851,14 @@ void lobby_act_20_05( void )
 	Uint16 cmd ;
 
 	DispGalleryString() ;
-	if( net_cmd_ck( &cmd ) ){
+	if( Check_RecvData( &cmd ) ){
 		switch( cmd ){
 		case NC_DRAW :
-			net_recv_700a() ;
+			Acc_TrBattleInfomation() ;
 			break ;
 		case NC_ENTRY_STATE :
-			net_recv_7006() ;
-			if( net_entry_state == 0 ){
+			Acc_TournamentStatus() ;
+			if( Tournament_status == 0 ){
 				To_TournamentClose() ;
 				return ;
 			}
@@ -6867,7 +6867,7 @@ void lobby_act_20_05( void )
 			To_TournamentClose() ;
 			return ;
 		default :
-			net_cmd_other( &cmd ) ;
+			recv_data_lost( &cmd ) ;
 			break ;
 		}
 	}
@@ -6882,19 +6882,19 @@ void Ck_key_gallery( void )
 	case 1 :
 	case 2 :
 		if( tk_sw_OK_ck() ){
-			net_sel_done = 1 ;
+			Shot_ptr = 1 ;
 			To_TournamentExit() ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-		} else if( net_trg_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB ){
+		} else if( tk_sw_on_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB ){
 			net_cursor = 3 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
 		break ;
 	case 3 :
-		if( net_cancel_ck() ){
+		if( tk_sw_CANCEL_ck() ){
 			net_cursor = 2 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-		} else if( net_trg_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN || net_kbd.key == PDD_KEYUS_TAB ){
+		} else if( tk_sw_on_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN || net_kbd.key == PDD_KEYUS_TAB ){
 			net_cursor = 2 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		} else Tournament_page_sub() ;
@@ -6907,37 +6907,37 @@ void Ck_key_tour_schedule( void )
 {
 	switch( net_cursor ){
 	case 0 :
-		if( net_draw_made && net_cancel_ck() ){
+		if( Tour_exit_flag && tk_sw_CANCEL_ck() ){
 			net_cursor = 2 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-		} else if( net_trg_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT || net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
+		} else if( tk_sw_on_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT || net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
 			net_cursor = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-		} else if( net_trg_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
+		} else if( tk_sw_on_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
 			net_cursor = 3 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
 		break ;
 	case 1 :
 		if( tk_sw_OK_ck() ){
-			net_routine_3 = 0 ;
-			net_tour_entered = 1 ;
+			COM_R_No_3 = 0 ;
+			Tr_matching_chat = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-		} else if( net_draw_made && net_cancel_ck() ){
+		} else if( Tour_exit_flag && tk_sw_CANCEL_ck() ){
 			net_cursor = 2 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-		} else if( net_trg_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
+		} else if( tk_sw_on_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
 			net_cursor = 0 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-		} else if( net_draw_made && ( net_trg_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ) ){
+		} else if( Tour_exit_flag && ( tk_sw_on_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ) ){
 			net_cursor = 2 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-		} else if( net_trg_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP ){
+		} else if( tk_sw_on_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP ){
 			net_cursor = 3 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		} else if( net_kbd.key == PDD_KEYUS_TAB ){
 			if( !( net_kbd.shift & KB_SHIFT ) ){
-				if( !net_draw_made ){
+				if( !Tour_exit_flag ){
 					net_cursor = 3 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 				} else {
@@ -6952,51 +6952,51 @@ void Ck_key_tour_schedule( void )
 		break ;
 	case 2 :
 		if( tk_sw_OK_ck() ){
-			net_sel_done = 1 ;
+			Shot_ptr = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-			if( net_routine_1 == 18 ) To_TournamentExit() ;
+			if( COM_R_No_1 == 18 ) To_TournamentExit() ;
 			else To_TournamentExit2() ;
-		} else if( net_trg_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
+		} else if( tk_sw_on_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
 			net_cursor = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-		} else if( net_trg_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
+		} else if( tk_sw_on_ck( KEY_UP ) || net_kbd.key == PDD_KEYUS_UP || net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
 			net_cursor = 3 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 		}
 		break ;
 	case 3 :
-		if( net_routine_1 == 18 ){
-			if( net_draw_made && net_cancel_ck() ){
+		if( COM_R_No_1 == 18 ){
+			if( Tour_exit_flag && tk_sw_CANCEL_ck() ){
 				net_cursor = 2 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-			} else if( net_trg_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
+			} else if( tk_sw_on_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
 				if( ++ net_entry_page > net_entry_last_page ){
 					net_entry_page = net_entry_last_page ;
 					return ;
 				}
-				net_entry_req_no = net_entry_page * 8 + 1 ;
+				FirstEntryNo = net_entry_page * 8 + 1 ;
 				net_entry_got = 0 ;
-				net_routine_2 = 2 ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 = 2 ;
+				COM_R_No_3 = 0 ;
 				memset( net_entry_list, 0, sizeof( net_entry_list ) ) ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-			} else if( net_trg_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
+			} else if( tk_sw_on_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
 				if( -- net_entry_page < 0 ){
 					net_entry_page = 0 ;
 					break ;
 				}
-				net_entry_req_no = net_entry_page * 8 + 1 ;
+				FirstEntryNo = net_entry_page * 8 + 1 ;
 				net_entry_got = 0 ;
-				net_routine_2 = 2 ;
-				net_routine_3 = 0 ;
+				COM_R_No_2 = 2 ;
+				COM_R_No_3 = 0 ;
 				memset( net_entry_list, 0, sizeof( net_entry_list ) ) ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-			} else if( net_trg_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN ){
+			} else if( tk_sw_on_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN ){
 				net_cursor = 0 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 			} else if( net_kbd.key == PDD_KEYUS_TAB ){
 				if( net_kbd.shift & KB_SHIFT ){
-					if( !net_draw_made ) net_cursor = 1 ;
+					if( !Tour_exit_flag ) net_cursor = 1 ;
 					else net_cursor = 2 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 				} else {
@@ -7005,15 +7005,15 @@ void Ck_key_tour_schedule( void )
 				}
 			}
 		} else {
-			if( net_draw_made && net_cancel_ck() ){
+			if( Tour_exit_flag && tk_sw_CANCEL_ck() ){
 				net_cursor = 2 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-			} else if( net_trg_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN ){
+			} else if( tk_sw_on_ck( KEY_DOWN ) || net_kbd.key == PDD_KEYUS_DOWN ){
 				net_cursor = 0 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 			} else if( net_kbd.key == PDD_KEYUS_TAB ){
 				if( net_kbd.shift & KB_SHIFT ){
-					if( !net_draw_made ) net_cursor = 1 ;
+					if( !Tour_exit_flag ) net_cursor = 1 ;
 					else net_cursor = 2 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 				} else {
@@ -7029,36 +7029,36 @@ void Ck_key_tour_schedule( void )
 /* the lobby's draw while the chat is open: its keyboard, the menu, the cursor */
 void Ck_key_tour_chat( void )
 {
-	if( !net_routine_4 ){
-		if( net_trg_ck( 0xc00 ) || net_kbd.shift_new & PDD_KEY_CTRL_LGUI ) net_help_no ^= 1 ;
-		else if( net_help_no && net_trg_ck( KEY_MK ) ){
-			net_help_no = 0 ;
+	if( !COM_R_No_4 ){
+		if( tk_sw_on_ck( 0xc00 ) || net_kbd.shift_new & PDD_KEY_CTRL_LGUI ) CHAT_LOG_VIEW ^= 1 ;
+		else if( CHAT_LOG_VIEW && tk_sw_on_ck( KEY_MK ) ){
+			CHAT_LOG_VIEW = 0 ;
 			return ;
 		}
-		if( net_help_no ){
-			if( net_trg_ck( KEY_MK ) ) net_help_no = 0 ;
+		if( CHAT_LOG_VIEW ){
+			if( tk_sw_on_ck( KEY_MK ) ) CHAT_LOG_VIEW = 0 ;
 			else return ;
 		}
-		if( ( net_tour_entered && net_cursor == 1 || net_trg_ck( 0x200 ) ) && kb_other_key() ){
-			net_routine_4 ++ ;
-			net_routine_5 = 0 ;
+		if( ( Tr_matching_chat && net_cursor == 1 || tk_sw_on_ck( 0x200 ) ) && kb_input_ck() ){
+			COM_R_No_4 ++ ;
+			COM_R_No_5 = 0 ;
 		}
 		else {
 			switch( net_cursor ){
 			case 0 :
 				if( tk_sw_OK_ck() ){
-					net_routine_3 = 0 ;
-					net_tour_entered = 0 ;
+					COM_R_No_3 = 0 ;
+					Tr_matching_chat = 0 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-				} else if( net_draw_made && net_cancel_ck() ){
+				} else if( Tour_exit_flag && tk_sw_CANCEL_ck() ){
 					net_cursor = 2 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-				} else if( net_trg_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
+				} else if( tk_sw_on_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
 					net_cursor = 1 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 				} else if( net_kbd.key == PDD_KEYUS_TAB ){
 					if( net_kbd.shift & KB_SHIFT ){
-						if( !net_draw_made ) net_cursor = 1 ;
+						if( !Tour_exit_flag ) net_cursor = 1 ;
 						else net_cursor = 2 ;
 						Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 					} else {
@@ -7068,18 +7068,18 @@ void Ck_key_tour_chat( void )
 				}
 				break ;
 			case 1 :
-				if( net_draw_made && net_cancel_ck() ){
+				if( Tour_exit_flag && tk_sw_CANCEL_ck() ){
 					net_cursor = 2 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
-				} else if( net_draw_made && ( net_trg_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ) ){
+				} else if( Tour_exit_flag && ( tk_sw_on_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ) ){
 					net_cursor = 2 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-				} else if( net_trg_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
+				} else if( tk_sw_on_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
 					net_cursor = 0 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 				} else if( net_kbd.key == PDD_KEYUS_TAB ){
 					if( !( net_kbd.shift & KB_SHIFT ) ){
-						if( !net_draw_made ) net_cursor = 0 ;
+						if( !Tour_exit_flag ) net_cursor = 0 ;
 						else net_cursor = 2 ;
 					} else net_cursor = 0 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
@@ -7087,11 +7087,11 @@ void Ck_key_tour_chat( void )
 				break ;
 			case 2 :
 				if( tk_sw_OK_ck() ){
-					net_sel_done = 1 ;
+					Shot_ptr = 1 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-					if( net_routine_1 == 18 ) To_TournamentExit() ;
+					if( COM_R_No_1 == 18 ) To_TournamentExit() ;
 					else To_TournamentExit2() ;
-				} else if( net_trg_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
+				} else if( tk_sw_on_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT || net_kbd.key == PDD_KEYUS_TAB && net_kbd.shift & KB_SHIFT ){
 					net_cursor = 1 ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 				} else if( net_kbd.key == PDD_KEYUS_TAB && !( net_kbd.shift & KB_SHIFT ) ){
@@ -7109,13 +7109,13 @@ void Ck_key_tour_chat( void )
 /* the draw's page shown, from its kind and number */
 void Set_DispEntryPtr( void )
 {
-	if( net_draw_round == 0 ) net_draw_round = 1 ;
-	if( net_draw_block == 0 ) net_draw_block = 1 ;
-	net_draw_round &= 3 ;
-	if( net_draw_round == 1 ) net_draw_page_p = net_tour_entry[net_draw_block - 1] ;
-	else if( net_draw_round == 2 ) net_draw_page_p = net_draw_round_2[net_draw_block - 1] ;
-	else net_draw_page_p = net_draw_round_3[net_draw_block - 1] ;
-	net_draw_place_cnt = net_draw_places( net_draw_round ) ;
+	if( DispBlockLevel == 0 ) DispBlockLevel = 1 ;
+	if( DispBlockNumber == 0 ) DispBlockNumber = 1 ;
+	DispBlockLevel &= 3 ;
+	if( DispBlockLevel == 1 ) net_draw_page_p = net_tour_entry[DispBlockNumber - 1] ;
+	else if( DispBlockLevel == 2 ) net_draw_page_p = net_draw_round_2[DispBlockNumber - 1] ;
+	else net_draw_page_p = net_draw_round_3[DispBlockNumber - 1] ;
+	net_draw_place_cnt = GetMaxLine( DispBlockLevel ) ;
 }
 
 /* the draw's pages turned */
@@ -7123,27 +7123,27 @@ void Tournament_page_sub( void )
 {
 	Uint8 max ;
 
-	max = net_draw_pages( net_draw_round ) ;
-	if( net_trg_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
-		if( ++ net_draw_block > max ){
-			net_draw_round ++ ;
-			if( net_draw_round > net_draw_kinds() ){
-				net_draw_round = net_draw_kinds() ;
-				net_draw_block = max ;
+	max = GetMaxBlockNumber( DispBlockLevel ) ;
+	if( tk_sw_on_ck( KEY_RIGHT ) || net_kbd.key == PDD_KEYUS_RIGHT ){
+		if( ++ DispBlockNumber > max ){
+			DispBlockLevel ++ ;
+			if( DispBlockLevel > GetMaxLevel() ){
+				DispBlockLevel = GetMaxLevel() ;
+				DispBlockNumber = max ;
 				Set_DispEntryPtr() ;
 				return ;
 			}
-			net_draw_block = 1 ;
+			DispBlockNumber = 1 ;
 		}
 		Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
-	} else if( net_trg_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
-		if( -- net_draw_block < 1 ){
-			if( net_draw_round >= 2 ){
-				net_draw_round -- ;
-				net_draw_block = net_draw_pages( net_draw_round ) ;
+	} else if( tk_sw_on_ck( KEY_LEFT ) || net_kbd.key == PDD_KEYUS_LEFT ){
+		if( -- DispBlockNumber < 1 ){
+			if( DispBlockLevel >= 2 ){
+				DispBlockLevel -- ;
+				DispBlockNumber = GetMaxBlockNumber( DispBlockLevel ) ;
 				Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 			}
-			else net_draw_block = 1 ;
+			else DispBlockNumber = 1 ;
 		}
 		else Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 	}
@@ -7151,7 +7151,7 @@ void Tournament_page_sub( void )
 }
 
 /* the page of a block's draw: kinds 0 and 1 its own number, 2 one page for eight, 3 the first */
-Uint16 net_draw_block_page( Uint8 kind, Uint8 no )
+Uint16 Block2LevelBlock( Uint8 kind, Uint8 no )
 {
 	if( !kind || kind == 1 ) kind = no ;
 	else if( kind == 2 ) kind = ( no - 1 ) / 8 + 1 ;
@@ -7160,11 +7160,11 @@ Uint16 net_draw_block_page( Uint8 kind, Uint8 no )
 }
 
 /* the kinds of the draw's pages, by the entries */
-Uint8 net_draw_kinds( void )
+Uint8 GetMaxLevel( void )
 {
 	Uint8 n ;
 
-	switch( net_entry_cnt ){
+	switch( ENTRY_MAX ){
 	case 8 :
 		n = 1 ;
 		break ;
@@ -7188,7 +7188,7 @@ Uint8 net_draw_kinds( void )
 }
 
 /* the pages of a kind, by the entries */
-Sint8 net_draw_pages( Uint8 kind )
+Sint8 GetMaxBlockNumber( Uint8 kind )
 {
 	static Sint8 page_tbl[4][5] = {
 		{ 1, 1, 1, 1, 1, },
@@ -7198,7 +7198,7 @@ Sint8 net_draw_pages( Uint8 kind )
 	} ;
 	Uint8 i ;
 
-	switch( net_entry_cnt ){
+	switch( ENTRY_MAX ){
 	case 8 :
 		i = 0 ;
 		break ;
@@ -7222,7 +7222,7 @@ Sint8 net_draw_pages( Uint8 kind )
 }
 
 /* the places on a page of a kind, by the entries */
-Sint8 net_draw_places( Uint8 kind )
+Sint8 GetMaxLine( Uint8 kind )
 {
 	static Sint8 place_tbl[4][5] = {
 		{ 8, 8, 8, 8, 8, },
@@ -7232,7 +7232,7 @@ Sint8 net_draw_places( Uint8 kind )
 	} ;
 	Uint8 i ;
 
-	switch( net_entry_cnt ){
+	switch( ENTRY_MAX ){
 	case 8 :
 		i = 0 ;
 		break ;
@@ -7263,7 +7263,7 @@ void lobby_act_00( void )
 		lobby_act_00_06, lobby_act_00_07, lobby_act_00_08, lobby_act_00_09, lobby_act_00_10,
 	} ;
 
-	net_0_jmp[net_routine_2]() ;
+	net_0_jmp[COM_R_No_2]() ;
 }
 
 /* mode 1, the rooms: its steps */
@@ -7273,17 +7273,17 @@ void lobby_act_01( void )
 		lobby_act_01_00, lobby_act_01_01, lobby_act_01_02, lobby_act_01_03, lobby_act_01_04, lobby_act_01_05, lobby_act_01_06,
 	} ;
 
-	net_1_jmp[net_routine_2]() ;
+	net_1_jmp[COM_R_No_2]() ;
 }
 
 /* mode 2, a room's list: its steps */
 void lobby_act_02( void )
 {
 	static void ( *net_2_jmp[] )( void ) = {
-		net_room_7, lobby_act_02_01, lobby_act_02_02, lobby_act_02_03, lobby_act_02_04, lobby_act_02_05, lobby_act_02_06,
+		lobby_act_02_00, lobby_act_02_01, lobby_act_02_02, lobby_act_02_03, lobby_act_02_04, lobby_act_02_05, lobby_act_02_06,
 	} ;
 
-	net_2_jmp[net_routine_2]() ;
+	net_2_jmp[COM_R_No_2]() ;
 }
 
 /* mode 3: its steps */
@@ -7293,7 +7293,7 @@ void lobby_act_03( void )
 		lobby_act_03_00, lobby_act_03_01, lobby_act_03_02,
 	} ;
 
-	net_3_jmp[net_routine_2]() ;
+	net_3_jmp[COM_R_No_2]() ;
 }
 
 /* mode 4: its steps */
@@ -7303,7 +7303,7 @@ void lobby_act_04( void )
 		lobby_act_04_00, lobby_act_04_01, lobby_act_04_02, lobby_act_04_03, lobby_act_04_04, lobby_act_04_05,
 	} ;
 
-	net_4_jmp[net_routine_2]() ;
+	net_4_jmp[COM_R_No_2]() ;
 }
 
 /* mode 5: its steps */
@@ -7313,7 +7313,7 @@ void lobby_act_05( void )
 		lobby_act_05_00, lobby_act_05_01, lobby_act_05_02, lobby_act_05_03,
 	} ;
 
-	net_5_jmp[net_routine_2]() ;
+	net_5_jmp[COM_R_No_2]() ;
 }
 
 /* mode 6: its steps */
@@ -7323,7 +7323,7 @@ void lobby_act_06( void )
 		lobby_act_05_00, lobby_act_05_01, lobby_act_05_02, lobby_act_05_03,
 	} ;
 
-	net_6_jmp[net_routine_2]() ;
+	net_6_jmp[COM_R_No_2]() ;
 }
 
 /* mode 7: its steps */
@@ -7333,7 +7333,7 @@ void lobby_act_07( void )
 		lobby_act_04_00, lobby_act_04_01, lobby_act_04_02, lobby_act_04_03, lobby_act_04_04, lobby_act_04_05,
 	} ;
 
-	net_7_jmp[net_routine_2]() ;
+	net_7_jmp[COM_R_No_2]() ;
 }
 
 /* mode 8: its steps */
@@ -7343,37 +7343,37 @@ void lobby_act_08( void )
 		lobby_act_08_00, lobby_act_08_01, lobby_act_08_02,
 	} ;
 
-	net_8_jmp[net_routine_2]() ;
+	net_8_jmp[COM_R_No_2]() ;
 }
 
 /* mode 11: its steps */
 void lobby_act_11( void )
 {
 	static void ( *net_11_jmp[] )( void ) = {
-		lobby_act_11_00, net_list_7, lobby_act_11_02, lobby_act_11_03, lobby_act_11_04, lobby_act_11_05, lobby_act_11_06,
+		lobby_act_11_00, lobby_act_11_01, lobby_act_11_02, lobby_act_11_03, lobby_act_11_04, lobby_act_11_05, lobby_act_11_06,
 	} ;
 
-	net_11_jmp[net_routine_2]() ;
+	net_11_jmp[COM_R_No_2]() ;
 }
 
 /* mode 13, the network game's menu: its steps */
-void net_mode_13( void )
+void lobby_act_13( void )
 {
 	static void ( *net_13_jmp[] )( void ) = {
-		lobby_act_13_00, lobby_act_13_01, net_menu_2, lobby_act_13_03, lobby_act_13_04, net_menu_5,
+		lobby_act_13_00, lobby_act_13_01, lobby_act_13_02, lobby_act_13_03, lobby_act_13_04, lobby_act_13_05,
 	} ;
 
-	net_13_jmp[net_routine_2]() ;
+	net_13_jmp[COM_R_No_2]() ;
 }
 
 /* mode 14: its steps, and the server's commands */
 void lobby_act_14( void )
 {
 	static void ( *net_14_jmp[] )( void ) = {
-		lobby_act_14_00, lobby_act_14_01, net_match_43, lobby_act_14_03,
+		lobby_act_14_00, lobby_act_14_01, lobby_act_14_02, lobby_act_14_03,
 	} ;
 
-	net_14_jmp[net_routine_2]() ;
+	net_14_jmp[COM_R_No_2]() ;
 	Scrap_RecvData() ;
 }
 
@@ -7381,22 +7381,22 @@ void lobby_act_14( void )
 void lobby_act_17( void )
 {
 	static void ( *net_17_jmp[] )( void ) = {
-		lobby_act_17_00, net_match_47, lobby_act_17_02, lobby_act_17_03, lobby_act_17_04, lobby_act_17_05,
+		lobby_act_17_00, lobby_act_17_01, lobby_act_17_02, lobby_act_17_03, lobby_act_17_04, lobby_act_17_05,
 		lobby_act_17_06, lobby_act_17_07, lobby_act_17_08, lobby_act_17_09, lobby_act_17_10,
 	} ;
 
-	net_17_jmp[net_routine_2]() ;
+	net_17_jmp[COM_R_No_2]() ;
 }
 
 /* mode 18: its steps */
 void lobby_act_18( void )
 {
 	static void ( *net_18_jmp[] )( void ) = {
-		lobby_act_18_00, lobby_act_18_01, net_match_59, lobby_act_18_03, lobby_act_18_04, lobby_act_18_05,
-		net_match_63, lobby_act_18_07, lobby_act_18_08, lobby_act_18_09,
+		lobby_act_18_00, lobby_act_18_01, lobby_act_18_02, lobby_act_18_03, lobby_act_18_04, lobby_act_18_05,
+		lobby_act_18_06, lobby_act_18_07, lobby_act_18_08, lobby_act_18_09,
 	} ;
 
-	net_18_jmp[net_routine_2]() ;
+	net_18_jmp[COM_R_No_2]() ;
 }
 
 /* mode 19: its steps */
@@ -7407,7 +7407,7 @@ void lobby_act_19( void )
 		lobby_act_19_06, lobby_act_19_07,
 	} ;
 
-	net_19_jmp[net_routine_2]() ;
+	net_19_jmp[COM_R_No_2]() ;
 }
 
 /* mode 20: its steps */
@@ -7417,17 +7417,17 @@ void lobby_act_20( void )
 		lobby_act_20_00, lobby_act_20_01, lobby_act_20_02, lobby_act_20_03, lobby_act_20_04, lobby_act_20_05,
 	} ;
 
-	net_20_jmp[net_routine_2]() ;
+	net_20_jmp[COM_R_No_2]() ;
 }
 
 /* mode 21: its steps */
 void lobby_act_21( void )
 {
 	static void ( *net_21_jmp[] )( void ) = {
-		net_set_0, lobby_act_21_01, lobby_act_21_02, lobby_act_21_03,
+		lobby_act_21_00, lobby_act_21_01, lobby_act_21_02, lobby_act_21_03,
 	} ;
 
-	net_21_jmp[net_routine_2]() ;
+	net_21_jmp[COM_R_No_2]() ;
 }
 
 /* mode 22: its steps */
@@ -7437,7 +7437,7 @@ void lobby_act_22( void )
 		lobby_act_22_00, lobby_act_22_01,
 	} ;
 
-	net_22_jmp[net_routine_2]() ;
+	net_22_jmp[COM_R_No_2]() ;
 }
 
 /* mode 23: its steps */
@@ -7447,17 +7447,17 @@ void lobby_act_23( void )
 		lobby_act_23_00, lobby_act_23_01, lobby_act_23_02,
 	} ;
 
-	net_23_jmp[net_routine_2]() ;
+	net_23_jmp[COM_R_No_2]() ;
 }
 
 /* mode 24: its steps */
 void lobby_act_24( void )
 {
 	static void ( *net_24_jmp[] )( void ) = {
-		net_set_9, lobby_act_24_01, lobby_act_24_02,
+		lobby_act_24_00, lobby_act_24_01, lobby_act_24_02,
 	} ;
 
-	net_24_jmp[net_routine_2]() ;
+	net_24_jmp[COM_R_No_2]() ;
 }
 
 /* mode 25: its steps */
@@ -7467,7 +7467,7 @@ void lobby_act_25( void )
 		lobby_act_25_00, lobby_act_25_01, lobby_act_25_02, lobby_act_25_03,
 	} ;
 
-	net_25_jmp[net_routine_2]() ;
+	net_25_jmp[COM_R_No_2]() ;
 }
 
 /* mode 26: its steps */
@@ -7477,7 +7477,7 @@ void lobby_act_26( void )
 		lobby_act_26_00, lobby_act_26_01, lobby_act_26_02, lobby_act_26_03,
 	} ;
 
-	net_26_jmp[net_routine_2]() ;
+	net_26_jmp[COM_R_No_2]() ;
 }
 
 /* mode 27: its steps */
@@ -7487,7 +7487,7 @@ void lobby_act_27( void )
 		lobby_act_27_00, lobby_act_27_01, lobby_act_27_02,
 	} ;
 
-	net_27_jmp[net_routine_2]() ;
+	net_27_jmp[COM_R_No_2]() ;
 }
 
 /* mode 28: its steps */
@@ -7497,21 +7497,21 @@ void lobby_act_28( void )
 		lobby_act_28_00, lobby_act_28_01, lobby_act_28_02, lobby_act_28_03,
 	} ;
 
-	net_28_jmp[net_routine_2]() ;
+	net_28_jmp[COM_R_No_2]() ;
 }
 
 /* a fight's call: its steps, made, answered, or the tournament's */
-void net_call_main( void )
+void lobby_act_search( void )
 {
 	static void ( *call_0_jmp[] )( void ) = {
-		net_match_24, lobby_act_10_01, net_match_26, lobby_act_10_03, lobby_act_10x_06,
+		lobby_act_10_00, lobby_act_10_01, lobby_act_10_02, lobby_act_10_03, lobby_act_10x_06,
 	} ;
 	static void ( *call_1_jmp[] )( void ) = {
-		net_match_27, lobby_act_10x_01, lobby_act_10x_02, lobby_act_10x_03, lobby_act_10x_04, lobby_act_10x_05,
+		lobby_act_10x_00, lobby_act_10x_01, lobby_act_10x_02, lobby_act_10x_03, lobby_act_10x_04, lobby_act_10x_05,
 		lobby_act_10x_06, lobby_act_10_03,
 	} ;
 	static void ( *call_2_jmp[] )( void ) = {
-		lobby_act_10xx_00, net_match_35, lobby_act_10_03,
+		lobby_act_10xx_00, lobby_act_10xx_01, lobby_act_10_03,
 	} ;
 
 	switch( net_call ){
@@ -7533,45 +7533,45 @@ void internet_lobby_act( void )
 {
 	static void ( *net_mode_jmp[] )( void ) = {
 		lobby_act_00, lobby_act_01, lobby_act_02, lobby_act_03, lobby_act_04, lobby_act_05,
-		lobby_act_06, lobby_act_07, lobby_act_08, net_match_40, net_match_40, lobby_act_11,
-		net_match_40, net_mode_13, lobby_act_14, lobby_act_15, lobby_act_16, lobby_act_17,
+		lobby_act_06, lobby_act_07, lobby_act_08, lobby_act_09, lobby_act_09, lobby_act_11,
+		lobby_act_09, lobby_act_13, lobby_act_14, lobby_act_15, lobby_act_16, lobby_act_17,
 		lobby_act_18, lobby_act_19, lobby_act_20, lobby_act_21, lobby_act_22, lobby_act_23,
 		lobby_act_24, lobby_act_25, lobby_act_26, lobby_act_27, lobby_act_28,
 	} ;
 
-	if( net_frames_flag ) net_frames_on ++ ;
+	if( net_frames_flag ) isp_connect_timer ++ ;
 	net_sec_frames -- ;
 	if( net_sec_frames <= 0 ){
 		net_sec_frames = 60 ;
-		net_sec_left -- ;
-		if( net_sec_left < 0 ) net_sec_left = 0 ;
+		rest_entry_time -- ;
+		if( rest_entry_time < 0 ) rest_entry_time = 0 ;
 	}
-	net_page_turn() ;
-	if( !net_srv_end && Sys->vms_busy == 0 ){
-		if( net_routine_1 != 9 && !net_lost_why ){
+	change_cm_disp() ;
+	if( !net_srv_end && Sys->vm_busy_flag == 0 ){
+		if( COM_R_No_1 != 9 && !net_lost_why ){
 			if( net_pad[0].on || net_kbd.now ) net_idle_timer = 54000 ;
-			if( -- net_idle_timer < 0 ) net_line_lost_set( 1 ) ;
+			if( -- net_idle_timer < 0 ) To_ErrorLogOut( 1 ) ;
 		}
 		if( net_lost_why == 0 ){
 			if( -- net_alive_timer < 0 ){
 				if( net_cmd_seen == 0 ){
 					net_alive_timer = 0 ;
-					net_line_lost_set( 2 ) ;
+					To_ErrorLogOut( 2 ) ;
 				} else {
 					net_alive_timer = 7200 ;
 					net_cmd_seen = 0 ;
 				}
 			} else {
 				AvepppGetStatus( &net_ppp_stat ) ;
-				if( net_ppp_stat.phase == AvepppConnectDisconnected ) net_line_lost_set( 2 ) ;
+				if( net_ppp_stat.phase == AvepppConnectDisconnected ) To_ErrorLogOut( 2 ) ;
 			}
 		}
-	} else if( net_srv_end >= 0 && !Sys->vms_busy ){
+	} else if( net_srv_end >= 0 && !Sys->vm_busy_flag ){
 		net_srv_end = -1 ;
-		net_line_lost_set( 3 ) ;
+		To_ErrorLogOut( 3 ) ;
 	}
 	if( net_list_step == 10 ){
-		if( net_routine_1 == 11 || net_routine_1 == 3 || net_routine_1 == 4 ){
+		if( COM_R_No_1 == 11 || COM_R_No_1 == 3 || COM_R_No_1 == 4 ){
 			net_list_frames -- ;
 			if( !net_list_frames ){
 				net_list_frames = 60 ;
@@ -7590,17 +7590,17 @@ void internet_lobby_act( void )
 			send_publicity_data() ;
 		}
 	}
-	net_mode_jmp[net_routine_1]() ;
+	net_mode_jmp[COM_R_No_1]() ;
 }
 
 /* the line lost: why, and the network game's way out */
-void net_line_lost_set( Uint8 mes )
+void To_ErrorLogOut( Uint8 mes )
 {
-	if( net_card_busy ) net_scr_reset( 0 ) ;
-	net_routine_1 = 9 ;
-	net_routine_2 = 0 ;
-	net_routine_3 = 0 ;
-	net_routine_4 = 3 ;
+	if( net_card_busy ) nwReload_LobbyChar( 0 ) ;
+	COM_R_No_1 = 9 ;
+	COM_R_No_2 = 0 ;
+	COM_R_No_3 = 0 ;
+	COM_R_No_4 = 3 ;
 	net_lost_why = mes ;
 	net_srv_end = -1 ;
 }
@@ -7618,7 +7618,7 @@ void Set_ErrorDialog( Sint8 mes )
 		tk_disp_dialog( 17 ) ;
 		break ;
 	case 3 :
-		nwSetEff_FreeDialog( 0, net_news_text ) ;
+		nwSetEff_FreeDialog( 0, warning_message ) ;
 		break ;
 	}
 }
@@ -7637,26 +7637,26 @@ void task_bar_sub_return_game( void )
 		if( net_exit_menu_timer < 0 ) net_exit_menu_step ++ ;
 		break ;
 	case 2 :
-		if( net_trg_ck( 0x1010 ) ){
-			net_mes_decided = 1 ;
+		if( tk_sw_on_ck( 0x1010 ) ){
+			dialog_signal = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			if( !net_exit_menu_sel ){
-				net_routine_1 = 9 ;
-				net_routine_2 = 0 ;
-				net_routine_3 = 0 ;
-				net_routine_4 = 3 ;
+				COM_R_No_1 = 9 ;
+				COM_R_No_2 = 0 ;
+				COM_R_No_3 = 0 ;
+				COM_R_No_4 = 3 ;
 				net_menu3_state = 0 ;
 				net_menu3_ans = 0 ;
 			} else {
 				net_exit_menu_step ++ ;
 				net_exit_menu_timer = 16 ;
 			}
-		} else if( net_trg_ck( KEY_MK ) ){
+		} else if( tk_sw_on_ck( KEY_MK ) ){
 			Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 			net_exit_menu_step ++ ;
 			net_exit_menu_timer = 0 ;
 		} else {
-			net_sel_move( &net_exit_menu_sel, 1, SEL_UD_STOP ) ;
+			tk_lever_ck( &net_exit_menu_sel, 1, SEL_UD_STOP ) ;
 		}
 		break ;
 	case 3 :
@@ -7665,7 +7665,7 @@ void task_bar_sub_return_game( void )
 		else {
 			net_menu3_state = 0 ;
 			net_menu3_ans = 0 ;
-			net_mes_answer( 33 ) ;
+			tk_erase_dialog( 33 ) ;
 			break ;
 		}
 	}
@@ -7676,37 +7676,37 @@ Sint32 Task_bar_ck( void )
 {
 	register Sint32 ret ;	/* the answer kept in a register of its own */
 
-	if( net_routine_0 != 3 ) return 0 ;
-	if( net_call == 0 && net_menu3_ok && !net_kbd_open && net_call_ok ){
-		if( !net_menu3_state && net_menu3_ans == 0 && net_trg_ck( 0x100 ) ) tk_taskbar_disp() ;
+	if( COM_R_No_0 != 3 ) return 0 ;
+	if( net_call == 0 && net_menu3_ok && !net_kbd_open && Hear_Come_Enable ){
+		if( !net_menu3_state && net_menu3_ans == 0 && tk_sw_on_ck( 0x100 ) ) tk_taskbar_disp() ;
 	}
 	ret = net_menu3_state ;
 	switch( net_menu3_state ){
 	case 0 :
 	case 1 :
 		net_exit_menu_step = 0 ;
-		net_menu_return = 0 ;
+		form_tournament = 0 ;
 		break ;
 	case 2 :
-		net_back_routine_0 = net_routine_0 ;
-		net_back_routine_1 = net_routine_1 ;
-		net_back_routine_2 = net_routine_2 ;
-		net_back_routine_3 = net_routine_3 ;
+		net_back_routine_0 = COM_R_No_0 ;
+		net_back_routine_1 = COM_R_No_1 ;
+		net_back_routine_2 = COM_R_No_2 ;
+		net_back_routine_3 = COM_R_No_3 ;
 		switch( net_menu3_ans ){
 		case 1 :
 			net_menu3_state = 0 ;
-			net_routine_1 = 9 ;
-			net_routine_2 = 1 ;
-			net_routine_3 = 0 ;
-			net_routine_4 = 0 ;
+			COM_R_No_1 = 9 ;
+			COM_R_No_2 = 1 ;
+			COM_R_No_3 = 0 ;
+			COM_R_No_4 = 0 ;
 			ret = 1 ;
 			break ;
 		case 2 :
 			net_menu3_state = 0 ;
-			net_routine_1 = 9 ;
-			net_routine_2 = 2 ;
-			net_routine_3 = 0 ;
-			net_routine_4 = 0 ;
+			COM_R_No_1 = 9 ;
+			COM_R_No_2 = 2 ;
+			COM_R_No_3 = 0 ;
+			COM_R_No_4 = 0 ;
 			ret = 1 ;
 			break ;
 		case 3 :
@@ -7725,20 +7725,20 @@ void edit_chat_msg( void )
 	static float kb_y_tbl[] = { 0.0f } ;	/* the keyboard's y, a table of one */
 	Sint32 ret ;
 
-	if( !net_routine_5 ){
-		net_routine_5 ++ ;
-		kb_open( 0, kb_y_tbl[0], net_kbd_text, 34, 3 ) ;
-	} else if( net_routine_5 == 1 ){
-		ret = kb_main() ;
+	if( !COM_R_No_5 ){
+		COM_R_No_5 ++ ;
+		kb_input_init( 0, kb_y_tbl[0], net_kbd_text, 34, 3 ) ;
+	} else if( COM_R_No_5 == 1 ){
+		ret = kb_input_sub() ;
 		if( ret == 0 ) return ;
-		if( net_str_ck( net_kbd_text ) ){
-			if( ret >= 0 && (Sint32)strlen( net_kbd_text ) >= 1 ) net_send_6701() ;
+		if( check_chat_kinsoku( net_kbd_text ) ){
+			if( ret >= 0 && (Sint32)strlen( net_kbd_text ) >= 1 ) Send_ChatMessage() ;
 		}
-		net_routine_5 ++ ;
+		COM_R_No_5 ++ ;
 		memset( net_kbd_text, 0, sizeof( net_kbd_text ) ) ;
 	} else {
-		net_routine_4 = 0 ;
-		net_routine_5 = 0 ;
+		COM_R_No_4 = 0 ;
+		COM_R_No_5 = 0 ;
 	}
 }
 
@@ -7751,7 +7751,7 @@ void read_publicity_data( Uint16 *cmd )
 	case 1 :
 		if( *cmd == NC_LIST_KIND ){
 			net_list_step ++ ;
-			net_recv_6830() ;
+			Acc_PubInfomation() ;
 		}
 		break ;
 	case 2 :
@@ -7759,59 +7759,56 @@ void read_publicity_data( Uint16 *cmd )
 	case 3 :
 		if( *cmd == NC_LIST_SEC ){
 			net_list_step ++ ;
-			net_recv_6832() ;
+			Acc_PubTime() ;
 		}
 		break ;
 	case 4 :
 		break ;
 	case 5 :
 		if( *cmd == NC_LIST1_SIZE ){
-			net_recv_6833() ;
-			if( net_lists.pages1 ){
+			Acc_PubGraphHeader() ;
+			if( NetPub.pages1 ){
 				net_list_got = 0 ;
-				net_list_cnt = net_lists.pages1 ;
-				net_lists.size1 = 0 ;
+				net_list_cnt = NetPub.pages1 ;
+				NetPub.size1 = 0 ;
 			} else {
 				net_list_step = 6 ;
 				net_list_frames = 30 ;
 			}
 		} else if( *cmd == NC_LIST1_PAGE ){
-			net_recv_6834() ;
+			Acc_PubGraphData() ;
 			net_list_got ++ ;
-			if( net_list_cnt - 1 < net_list_got ){
-				if( 0 ) ;	/* left out of the build */
-				net_list_step ++ ;
-			}
+			if( net_list_cnt - 1 >= net_list_got ) break ;
+			net_list_step ++ ;
 		}
+		break ;
 	case 6 :
 		break ;
 	case 7 :
 		if( *cmd == NC_LIST2_SIZE ){
-			net_recv_6835() ;
-			if( net_lists.pages2 ){
+			Acc_PubWallHeader() ;
+			if( NetPub.pages2 ){
 				net_list_got = 0 ;
-				net_list_cnt = net_lists.pages2 ;
-				net_lists.size2 = 0 ;
+				net_list_cnt = NetPub.pages2 ;
+				NetPub.size2 = 0 ;
 			} else {
 				net_list_step = 8 ;
 				net_list_frames = 30 ;
 			}
 		} else if( *cmd == NC_LIST2_PAGE ){
-			net_recv_6836() ;
+			Acc_PubWallData() ;
 			net_list_got ++ ;
-			if( net_list_cnt - 1 < net_list_got ){
-				if( 0 ) ;	/* left out of the build */
-				net_list_step ++ ;
-			}
+			if( net_list_cnt - 1 >= net_list_got ) break ;
+			net_list_step ++ ;
 		}
+		break ;
 	case 8 :
 		break ;
 	case 9 :
-		if( 0 ) ;	/* left out of the build */
 		if( *cmd == NC_LIST_TEXT ){
 			net_list_step ++ ;
-			net_recv_6831() ;
-			net_page_make() ;
+			Acc_PubTextData() ;
+			data_set_1line() ;
 		}
 		break ;
 	case 10 :
@@ -7822,10 +7819,10 @@ void read_publicity_data( Uint16 *cmd )
 /* the server's lists asked for, one at a time */
 void send_publicity_data( void )
 {
-	if( net_routine_1 == 0 || net_routine_1 == 9 ) return ;
+	if( COM_R_No_1 == 0 || COM_R_No_1 == 9 ) return ;
 	switch( net_list_step ){
 	case 0 :
-		net_send_6830() ;
+		Send_Req_PubInfomation() ;
 		net_list_step ++ ;
 		net_list_cnt = 0 ;
 		net_list_got = 0 ;
@@ -7833,32 +7830,32 @@ void send_publicity_data( void )
 		memset( net_buf->list2, 0, sizeof( net_buf->list2 ) ) ;
 		memset( net_buf->text, 0, sizeof( net_buf->text ) ) ;
 		memset( net_buf->text_head, 0, sizeof( net_buf->text_head ) ) ;
-		net_lists.list1 = net_buf->list1 ;
-		net_lists.list2 = net_buf->list2 ;
+		NetPub.list1 = net_buf->list1 ;
+		NetPub.list2 = net_buf->list2 ;
 		break ;
 	case 1 :
 		break ;
 	case 2 :
 		net_list_step ++ ;
-		net_send_6832( net_list_kind ) ;
+		Send_Req_PubTime( net_list_kind ) ;
 		break ;
 	case 3 :
 		break ;
 	case 4 :
 		net_list_step ++ ;
-		net_send_6833( net_list_kind ) ;
+		Send_Req_PubGraphData( net_list_kind ) ;
 		break ;
 	case 5 :
 		break ;
 	case 6 :
 		net_list_step ++ ;
-		net_send_6835( net_list_kind ) ;
+		Send_Req_PubWallData( net_list_kind ) ;
 		break ;
 	case 7 :
 		break ;
 	case 8 :
 		net_list_step ++ ;
-		net_send_6831( net_list_kind ) ;
+		Send_Req_PubTextData( net_list_kind ) ;
 		break ;
 	case 9 :
 		break ;
@@ -7868,7 +7865,7 @@ void send_publicity_data( void )
 }
 
 /* a byte read from a command: the place after it */
-Uint8 *net_get_b( void *dst, void *src )
+Uint8 *GetRecvData8( void *dst, void *src )
 {
 	Uint8 *d = dst ;
 	Uint8 *s = src ;
@@ -7889,7 +7886,7 @@ Uint8 *GetRecvData16( void *dst, void *src )
 }
 
 /* a long word read, high byte first */
-Uint8 *net_get_l( void *dst, void *src )
+Uint8 *GetRecvData32( void *dst, void *src )
 {
 	Uint8 *d = dst ;
 	Uint8 *s = src ;
@@ -7921,7 +7918,7 @@ Uint8 *GetRecvDataOption( void *dst, Uint8 *src, Uint16 n )
 }
 
 /* bytes read, after their length */
-Uint8 *net_get_bin( void *dst, Uint8 *src )
+Uint8 *GetRecvDataOption2( void *dst, Uint8 *src )
 {
 	Uint16 n ;
 
@@ -7932,24 +7929,24 @@ Uint8 *net_get_bin( void *dst, Uint8 *src )
 }
 
 /* the answer of the command read: its result */
-Sint32 net_ans_get( void )
+Sint32 Check_RequestResult( void )
 {
 	return net_hdr.result ;
 }
 
-void net_ans_str_get( void )
+void GetAnserString( void )
 {
-	GetRecvDataString( net_ans_str, net_cmd_buf ) ;
+	GetRecvDataString( anser_string, recv_work ) ;
 }
 
 /* a command from the server, when one has come: 1 one came */
-Sint32 net_cmd_ck( Uint16 *cmd )
+Sint32 Check_RecvData( Uint16 *cmd )
 {
 	bzero( &net_fds, sizeof( net_fds ) ) ;
 	net_fds.fds_bits[net_sock / 32U] |= 1 << net_sock % 32U ;
 	net_tv.tv_sec = 0 ;
 	net_tv.tv_usec = 0 ;
-	if( select( net_sock + 1, &net_fds, 0, 0, &net_tv ) > 0 ){
+	if( select( net_sock + 1, &net_fds, NULL, NULL, &net_tv ) > 0 ){
 		if( net_fds.fds_bits[net_sock / 32U] & 1 << net_sock % 32U ){
 			recv_three_data( cmd ) ;
 			return 1 ;
@@ -7965,7 +7962,7 @@ void recv_three_data( Uint16 *cmd )
 	char name[8] ;
 	Sint32 i ;
 
-	memset( net_cmd_buf, 0, sizeof( net_cmd_buf ) ) ;
+	memset( recv_work, 0, sizeof( recv_work ) ) ;
 	sock_read( net_sock, &net_hdr, 12 ) ;
 	*cmd = net_hdr.cmd[0] << 8 ;
 	*cmd |= net_hdr.cmd[1] ;
@@ -7973,26 +7970,26 @@ void recv_three_data( Uint16 *cmd )
 	net_cmd_left += net_hdr.len[1] ;
 	net_cmd_left &= 0xffff ;
 	for( i = 0 ; net_cmd_left > 0 ; net_cmd_left --, i ++ ){
-		sock_read( net_sock, &net_cmd_buf[i], 1 ) ;
+		sock_read( net_sock, &recv_work[i], 1 ) ;
 	}
 	*cmd = net_hdr.cmd[0] << 8 ;
 	*cmd |= net_hdr.cmd[1] ;
 	switch( *cmd ){
 	case NC_ALIVE :
 		net_cmd_seen = 1 ;
-		net_send_6001() ;
+		Send_LineCheck() ;
 		break ;
 	case NC_SRV_EXIT :
-		net_recv_6004() ;
+		Acc_VsUserLost() ;
 		break ;
 	case NC_SRV_END :
 		if( net_srv_end >= 0 ){
 			net_srv_end = 1 ;
-			net_recv_6003() ;
+			Acc_ShotDown() ;
 		}
 		break ;
 	case NC_SRV_MES :
-		net_recv_6706() ;
+		Acc_ManagerMessage() ;
 		break ;
 	case NC_LIST_KIND :
 	case NC_LIST_SEC :
@@ -8005,17 +8002,17 @@ void recv_three_data( Uint16 *cmd )
 		break ;
 	case NC_CALL_ANS :
 		memset( &name, 0, sizeof( name ) ) ;
-		net_get_b( &side, net_cmd_buf ) ;
-		GetRecvDataOption( name, net_cmd_buf + 3, 6 ) ;
+		GetRecvData8( &side, recv_work ) ;
+		GetRecvDataOption( name, recv_work + 3, 6 ) ;
 		if( !side ){
-			if( net_name_list_ck( net_refuse_list_1, name ) ){
+			if( tk_blacklist_check( net_refuse_list_1, name ) ){
 				*cmd = 0 ;
-				net_send_6708( 3 ) ;
+				Send_Ans_CallSigh( 3 ) ;
 			}
 		} else {
-			if( net_name_list_ck( net_refuse_list_2, name ) ){
+			if( tk_blacklist_check( net_refuse_list_2, name ) ){
 				*cmd = 0 ;
-				net_send_6708( 3 ) ;
+				Send_Ans_CallSigh( 3 ) ;
 			}
 		}
 		break ;
@@ -8023,34 +8020,34 @@ void recv_three_data( Uint16 *cmd )
 }
 
 /* the rival's names */
-void net_riv_names_get( void )
+void search_data_get( void )
 {
 	Uint8 *p ;
 
-	p = net_get_b( &net_call_kind, net_cmd_buf ) ;
+	p = GetRecvData8( &net_call_kind, recv_work ) ;
 	p = GetRecvDataString( net_riv_id, p ) ;
 	p = GetRecvDataString( net_riv_handle, p ) ;
 	p = GetRecvDataString( net_riv_mes, p ) ;
 }
 
 /* a command not looked for */
-void net_cmd_other( Uint16 *cmd )
+void recv_data_lost( Uint16 *cmd )
 {
 	switch( *cmd ){
 	case NC_CALL_ANS :
-		net_send_6708( 2 ) ;
+		Send_Ans_CallSigh( 2 ) ;
 		break ;
 	case NC_ENTRY_STATE :
-		if( net_routine_1 != 17 && net_routine_1 != 18 && net_routine_1 != 19 && net_routine_1 != 20 ) net_recv_7006() ;
+		if( COM_R_No_1 != 17 && COM_R_No_1 != 18 && COM_R_No_1 != 19 && COM_R_No_1 != 20 ) Acc_TournamentStatus() ;
 		break ;
 	case NC_ENTRY_CNT :
-		net_recv_7007() ;
+		Acc_TourEntryJoin() ;
 		break ;
 	case NC_SEC_LEFT :
-		net_recv_7010() ;
+		Acc_TrEntryTime() ;
 		break ;
 	case NC_LOBBY_PEOPLE :
-		net_recv_6303() ;
+		Acc_LobbyJoin() ;
 		break ;
 	}
 }
@@ -8060,11 +8057,11 @@ void Scrap_RecvData( void )
 {
 	Uint16 cmd ;
 
-	if( net_cmd_ck( &cmd ) ) net_cmd_other( &cmd ) ;
+	if( Check_RecvData( &cmd ) ) recv_data_lost( &cmd ) ;
 }
 
 /* a command to send begun */
-void net_pkt_init( NET_PKT *p, Uint16 cmd )
+void SetSendCommand( NET_PKT *p, Uint16 cmd )
 {
 	memset( p->body, 0, sizeof( p->body ) ) ;
 	p->hdr.cmd[0] = cmd >> 8 ;
@@ -8080,20 +8077,20 @@ void net_pkt_init( NET_PKT *p, Uint16 cmd )
 	p->hdr.result = 0 ;
 }
 
-void net_pkt_kind( NET_PKT *p, Uint8 kind )
+void SetSendCategory( NET_PKT *p, Uint8 kind )
 {
 	p->hdr.kind = kind ;
 }
 
 /* its length put in its header */
-void net_pkt_len( NET_PKT *p )
+void SetSendCommandLen( NET_PKT *p )
 {
 	p->hdr.len[0] = p->len >> 8 ;
 	p->hdr.len[1] = p->len ;
 }
 
 /* a byte added */
-void net_put_b( NET_PKT *p, Uint8 c )
+void SetSendData8( NET_PKT *p, Uint8 c )
 {
 	Uint8 *d = &p->body[p->len] ;
 
@@ -8103,7 +8100,7 @@ void net_put_b( NET_PKT *p, Uint8 c )
 }
 
 /* a word added, high byte first */
-void net_put_w( NET_PKT *p, Uint16 w )
+void SetSendData16( NET_PKT *p, Uint16 w )
 {
 	Uint8 *d = &p->body[p->len] ;
 
@@ -8114,7 +8111,7 @@ void net_put_w( NET_PKT *p, Uint16 w )
 }
 
 /* a long word added, high byte first */
-void net_put_l( NET_PKT *p, Uint32 l )
+void SetSendData32( NET_PKT *p, Uint32 l )
 {
 	Uint8 *d = &p->body[p->len] ;
 
@@ -8127,7 +8124,7 @@ void net_put_l( NET_PKT *p, Uint32 l )
 }
 
 /* bytes added */
-void net_put_mem( NET_PKT *p, void *src, Uint16 n )
+void SetSendStringData( NET_PKT *p, void *src, Uint16 n )
 {
 	Uint8 *d = &p->body[p->len] ;
 
@@ -8137,26 +8134,26 @@ void net_put_mem( NET_PKT *p, void *src, Uint16 n )
 }
 
 /* bytes added after their length */
-void net_put_bin( register NET_PKT *p, void *src, Uint16 n )
+void SetSendStringData2( register NET_PKT *p, void *src, Uint16 n )
 {
-	net_put_w( p, n ) ;
-	net_put_mem( p, src, n ) ;
+	SetSendData16( p, n ) ;
+	SetSendStringData( p, src, n ) ;
 }
 
 /* the command sent: its header, then what follows */
-void net_pkt_send( NET_PKT *p )
+void Write_Socket( NET_PKT *p )
 {
 	sock_write( net_sock, &p->hdr, 12 ) ;
 	sock_write( net_sock, p->body, p->size ) ;
 }
 
-/* a string coded with the key, into net_code_buf */
-void net_code( char *dst, char *src, Sint8 n )
+/* a string coded with the key, into encode_buff */
+void Encode( char *dst, char *src, Sint8 n )
 {
 	static const char key[] = "\x46\xcf\x2d\x55" ;
 	Sint32 i, k ;
 
-	memset( net_code_buf, 0, sizeof( net_code_buf ) ) ;
+	memset( encode_buff, 0, sizeof( encode_buff ) ) ;
 	k = 0 ;
 	i = 0 ;
 	while( i < n ){
@@ -8168,40 +8165,40 @@ void net_code( char *dst, char *src, Sint8 n )
 }
 
 /* the line kept: answered */
-void net_send_6001( void )
+void Send_LineCheck( void )
 {
-	net_pkt_init( &net_pkt, NC_ALIVE ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ALIVE ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6002( void )
+void Send_LogOut( void )
 {
-	net_pkt_init( &net_pkt, NC_LINE_CLOSE ) ;
-	net_pkt_kind( &net_pkt, 16 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LINE_CLOSE ) ;
+	SetSendCategory( &send_work, 16 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* the server's message that the game ends */
-void net_recv_6003( void )
+void Acc_ShotDown( void )
 {
-	GetRecvDataString( net_news_text, net_cmd_buf ) ;
+	GetRecvDataString( warning_message, recv_work ) ;
 }
 
 /* the server's way out */
-void net_recv_6004( void )
+void Acc_VsUserLost( void )
 {
-	net_srv_exit = 1 ;
+	VS_USER_FAIL = 1 ;
 }
 
-void net_send_6101( void )
+void Send_Ans_ConnectionId( void )
 {
-	net_pkt_init( &net_pkt, NC_LOGIN ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LOGIN ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* the server's news */
@@ -8209,111 +8206,111 @@ void Acc_WarningMessage( void )
 {
 	Uint8 *p ;
 
-	p = net_get_b( &net_news_err, net_cmd_buf ) ;
+	p = GetRecvData8( &net_news_err, recv_work ) ;
 	p = GetRecvDataString( net_news_title, p ) ;
-	p = GetRecvDataString( net_news_text, p ) ;
+	p = GetRecvDataString( warning_message, p ) ;
 	p = GetRecvData16( &net_news_sec, p ) ;
 }
 
-void net_send_6103( void )
+void Send_Ans_WarningMessage( void )
 {
-	net_pkt_init( &net_pkt, NC_LOGIN_NEWS ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LOGIN_NEWS ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6110( void )
+void Send_LoginType( void )
 {
-	net_pkt_init( &net_pkt, NC_LOGIN_KIND ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_b( &net_pkt, net_login_kind ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LOGIN_KIND ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendData8( &send_work, net_login_kind ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* the entries' names */
-void net_recv_6111( void )
+void Acc_UserHandle( void )
 {
 	Uint8 *p ;
 	Sint32 i ;
 
-	p = net_get_b( &net_entry_id_cnt, net_cmd_buf ) ;
+	p = GetRecvData8( &net_entry_id_cnt, recv_work ) ;
 	for( i = 0 ; i < net_entry_id_cnt ; i ++ ){
-		p = net_get_bin( net_entry_id[i], p ) ;
-		p = net_get_bin( net_entry_handle[i], p ) ;
+		p = GetRecvDataOption2( net_entry_id[i], p ) ;
+		p = GetRecvDataOption2( tmp_user_handle[i], p ) ;
 	}
 }
 
-void net_recv_6112( void )
+void Acc_UserRegistResult( void )
 {
 	Uint8 *p ;
 
-	p = net_get_bin( net_my_id, net_cmd_buf ) ;
+	p = GetRecvDataOption2( net_my_id, recv_work ) ;
 }
 
-void net_send_6112( void )
+void Send_UserHandle( void )
 {
-	net_pkt_init( &net_pkt, NC_MY_ID ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_bin( &net_pkt, net_my_id, 6 ) ;
-	net_put_bin( &net_pkt, net_my_handle, strlen( net_my_handle ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_MY_ID ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendStringData2( &send_work, net_my_id, 6 ) ;
+	SetSendStringData2( &send_work, net_my_handle, strlen( net_my_handle ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6113( void )
+void Send_StartLogin( void )
 {
-	net_pkt_init( &net_pkt, NC_LOBBY_ID ) ;
-	net_pkt_kind( &net_pkt, 16 ) ;
-	net_put_bin( &net_pkt, net_my_id, strlen( net_my_id ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LOBBY_ID ) ;
+	SetSendCategory( &send_work, 16 ) ;
+	SetSendStringData2( &send_work, net_my_id, strlen( net_my_id ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6114( void )
+void Send_PlatformCode( void )
 {
-	net_pkt_init( &net_pkt, 0x6114 ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_b( &net_pkt, unk_8C1C0ABC ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, 0x6114 ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendData8( &send_work, unk_8C1C0ABC ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6115( void )
+void Send_CountryCode( void )
 {
-	net_pkt_init( &net_pkt, 0x6115 ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_b( &net_pkt, 0 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, 0x6115 ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendData8( &send_work, 0 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6116( Uint8 no )
+void Send_GameCode( Uint8 no )
 {
-	net_pkt_init( &net_pkt, 0x6116 ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, 0x6116 ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* the game's version */
-void net_send_6117( void )
+void Send_GameVersion( void )
 {
-	net_pkt_init( &net_pkt, NC_VERSION ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_bin( &net_pkt, net_version, 4 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_VERSION ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendStringData2( &send_work, net_version, 4 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* a fight's result */
-void net_send_6120( void )
+void Send_BattleResult( void )
 {
 	Uint8 a, b ;
 
-	switch( net_rule_adrs->net_no_record ){
+	switch( CS_net_rule->net_no_record ){
 	case 0 :
 		a = 0 ;
 		b = 0 ;
@@ -8323,198 +8320,198 @@ void net_send_6120( void )
 		b = 0 ;
 		break ;
 	}
-	net_pkt_init( &net_pkt, NC_RESULT ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_bin( &net_pkt, net_fight_time, 14 ) ;
-	net_put_b( &net_pkt, net_cont_sent ) ;
-	net_put_b( &net_pkt, net_game_cnt ) ;
-	net_put_b( &net_pkt, net_win_cnt ) ;
-	net_put_b( &net_pkt, net_lose_cnt ) ;
-	net_put_b( &net_pkt, net_draw_cnt ) ;
-	net_put_b( &net_pkt, net_end_code ) ;
-	net_put_l( &net_pkt, unk_8C26CA3C ) ;
-	net_put_b( &net_pkt, a ) ;
-	net_put_b( &net_pkt, b ) ;
-	net_put_b( &net_pkt, 0 ) ;
-	net_put_b( &net_pkt, 0 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
-	net_end_code = 0 ;
+	SetSendCommand( &send_work, NC_RESULT ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendStringData2( &send_work, net_fight_time, 14 ) ;
+	SetSendData8( &send_work, Play_Junle ) ;
+	SetSendData8( &send_work, BATTLE_CNT ) ;
+	SetSendData8( &send_work, net_win_cnt ) ;
+	SetSendData8( &send_work, net_lose_cnt ) ;
+	SetSendData8( &send_work, net_draw_cnt ) ;
+	SetSendData8( &send_work, NET_FLAG ) ;
+	SetSendData32( &send_work, unk_8C26CA3C ) ;
+	SetSendData8( &send_work, a ) ;
+	SetSendData8( &send_work, b ) ;
+	SetSendData8( &send_work, 0 ) ;
+	SetSendData8( &send_work, 0 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
+	NET_FLAG = 0 ;
 }
 
 /* a file sent: its size and sum */
-void net_send_6121( void )
+void Send_ReplayHeader( void )
 {
-	net_pkt_init( &net_pkt, NC_UPLOAD_HEAD ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_w( &net_pkt, net_file_blocks ) ;
-	net_put_l( &net_pkt, net_file_size ) ;
-	net_put_l( &net_pkt, net_file_sum ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_UPLOAD_HEAD ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendData16( &send_work, net_file_blocks ) ;
+	SetSendData32( &send_work, net_file_size ) ;
+	SetSendData32( &send_work, net_file_sum ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* a block of the file sent */
-void net_send_6122( Uint16 size )
+void Send_ReplayData( Uint16 size )
 {
-	net_pkt_init( &net_pkt, NC_UPLOAD_BLOCK ) ;
-	net_pkt_kind( &net_pkt, 16 ) ;
-	net_put_w( &net_pkt, net_file_sent ) ;
-	net_put_bin( &net_pkt, net_file_p, size ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
-	net_file_p += size ;
+	SetSendCommand( &send_work, NC_UPLOAD_BLOCK ) ;
+	SetSendCategory( &send_work, 16 ) ;
+	SetSendData16( &send_work, net_file_sent ) ;
+	SetSendStringData2( &send_work, download_ptr, size ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
+	download_ptr += size ;
 }
 
-void net_send_6123( void )
+void Send_ReplayFooter( void )
 {
-	net_pkt_init( &net_pkt, NC_UPLOAD_END ) ;
-	net_pkt_kind( &net_pkt, 16 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_UPLOAD_END ) ;
+	SetSendCategory( &send_work, 16 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6124( void )
+void Send_ReplayPing( void )
 {
-	net_pkt_init( &net_pkt, NC_UPLOAD_ACK ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, net_file_sent ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_UPLOAD_ACK ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, net_file_sent ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_613a( void )
+void Send_EncodeStart( void )
 {
-	net_pkt_init( &net_pkt, NC_USER_BEGIN ) ;
-	net_pkt_kind( &net_pkt, 16 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_USER_BEGIN ) ;
+	SetSendCategory( &send_work, 16 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* the player's details, each coded */
-void net_send_6131( void )
+void Send_UserTelephone( void )
 {
-	net_code( net_code_buf, net_user_wk.tel, strlen( net_user_wk.tel ) ) ;
-	net_pkt_init( &net_pkt, NC_USER_TEL ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_bin( &net_pkt, net_code_buf, strlen( net_code_buf ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	Encode( encode_buff, user_prof.tel, strlen( user_prof.tel ) ) ;
+	SetSendCommand( &send_work, NC_USER_TEL ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendStringData2( &send_work, encode_buff, strlen( encode_buff ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6132( void )
+void Send_UserName( void )
 {
-	net_code( net_code_buf, net_user_wk.name, strlen( net_user_wk.name ) ) ;
-	net_pkt_init( &net_pkt, NC_USER_NAME ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_bin( &net_pkt, net_code_buf, strlen( net_code_buf ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	Encode( encode_buff, user_prof.name, strlen( user_prof.name ) ) ;
+	SetSendCommand( &send_work, NC_USER_NAME ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendStringData2( &send_work, encode_buff, strlen( encode_buff ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6133( void )
+void Send_UserAddress( void )
 {
 	char buf[128] ;
 
 	memset( buf, 0, sizeof( buf ) ) ;
 	memset( buf, ' ', 7 ) ;
-	strncpy( buf, net_user_wk.zip_code, strlen( net_user_wk.zip_code ) ) ;
-	strncpy( &buf[7], net_user_wk.address, strlen( net_user_wk.address ) ) ;
-	net_code( net_code_buf, buf, strlen( buf ) ) ;
-	net_pkt_init( &net_pkt, NC_USER_ADDRESS ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_bin( &net_pkt, net_code_buf, strlen( net_code_buf ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	strncpy( buf, user_prof.zip_code, strlen( user_prof.zip_code ) ) ;
+	strncpy( &buf[7], user_prof.address, strlen( user_prof.address ) ) ;
+	Encode( encode_buff, buf, strlen( buf ) ) ;
+	SetSendCommand( &send_work, NC_USER_ADDRESS ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendStringData2( &send_work, encode_buff, strlen( encode_buff ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6134( void )
+void Send_UserCallNumber( void )
 {
-	net_code( net_code_buf, net_user_wk.tel2, strlen( net_user_wk.tel2 ) ) ;
-	net_pkt_init( &net_pkt, NC_USER_TEL2 ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_bin( &net_pkt, net_code_buf, strlen( net_code_buf ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	Encode( encode_buff, user_prof.tel2, strlen( user_prof.tel2 ) ) ;
+	SetSendCommand( &send_work, NC_USER_TEL2 ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendStringData2( &send_work, encode_buff, strlen( encode_buff ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6135( void )
+void Send_UserAge( void )
 {
-	net_pkt_init( &net_pkt, NC_USER_AGE ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_b( &net_pkt, net_user_wk.age ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_USER_AGE ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendData8( &send_work, user_prof.age ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6136( void )
+void Send_UserMailAddress( void )
 {
-	net_code( net_code_buf, net_user_wk.mail, strlen( net_user_wk.mail ) ) ;
-	net_pkt_init( &net_pkt, NC_USER_MAIL ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_bin( &net_pkt, net_code_buf, strlen( net_code_buf ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	Encode( encode_buff, user_prof.mail, strlen( user_prof.mail ) ) ;
+	SetSendCommand( &send_work, NC_USER_MAIL ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendStringData2( &send_work, encode_buff, strlen( encode_buff ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6137( void )
+void Send_UserDirectMail( void )
 {
-	net_pkt_init( &net_pkt, NC_USER_WANT ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_b( &net_pkt, net_user_wk.no_want ? 0 : 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_USER_WANT ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendData8( &send_work, user_prof.no_want ? 0 : 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6138( void )
+void Send_UserWork( void )
 {
-	net_code( net_code_buf, net_user_wk.note, strlen( net_user_wk.note ) ) ;
-	net_pkt_init( &net_pkt, 0x6138 ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_bin( &net_pkt, net_code_buf, strlen( net_code_buf ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	Encode( encode_buff, user_prof.note, strlen( user_prof.note ) ) ;
+	SetSendCommand( &send_work, 0x6138 ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendStringData2( &send_work, encode_buff, strlen( encode_buff ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6139( void )
+void Send_EndUserRegist( void )
 {
-	net_pkt_init( &net_pkt, NC_USER_END ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_USER_END ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_recv_6142( void )
+void Acc_KDDICharges( void )
 {
-	net_get_l( &net_my_money, net_cmd_buf ) ;
+	GetRecvData32( &USER_MONEY, recv_work ) ;
 }
 
 /* the player's record */
-void net_recv_6144( void )
+void Acc_RankRanking( void )
 {
 	Uint8 *p ;
 
-	p = net_get_b( &net_rec_rank, net_cmd_buf ) ;
-	p = net_get_l( &net_rank_my_place, p ) ;
-	net_get_l( &net_rank_ranked, p ) ;
+	p = GetRecvData8( &net_rec_rank, recv_work ) ;
+	p = GetRecvData32( &net_rank_my_place, p ) ;
+	GetRecvData32( &net_rank_ranked, p ) ;
 	if( !net_rank_no ){
-		net_my_rank = net_rec_rank ;
+		USER_RANK = net_rec_rank ;
 		net_my_place = net_rank_my_place ;
 		net_ranked_cnt = net_rank_ranked ;
 	}
 }
 
-void net_recv_6145( void )
+void Acc_WinLose( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvData16( &net_rec_games, net_cmd_buf ) ;
+	p = GetRecvData16( &net_rec_games, recv_work ) ;
 	p = GetRecvData16( &net_rec_win, p ) ;
 	p = GetRecvData16( &net_rec_lose, p ) ;
 	p = GetRecvData16( &net_rec_draw, p ) ;
 	p = GetRecvData16( &net_rec_void, p ) ;
-	p = net_get_l( &net_rec_pts, p ) ;
-	net_get_l( &unk_8C2700D8, p ) ;
+	p = GetRecvData32( &net_rec_pts, p ) ;
+	GetRecvData32( &unk_8C2700D8, p ) ;
 	if( !net_rank_no ){
 		net_my_games = net_rec_games ;
 		net_my_win = net_rec_win ;
@@ -8526,72 +8523,72 @@ void net_recv_6145( void )
 	}
 }
 
-void net_send_6141( void )
+void Send_StartLobby( void )
 {
-	net_pkt_init( &net_pkt, NC_RIVAL_SHOWN ) ;
-	net_pkt_kind( &net_pkt, 16 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_RIVAL_SHOWN ) ;
+	SetSendCategory( &send_work, 16 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6142( void )
+void Send_Req_KDDICharges( void )
 {
-	net_pkt_init( &net_pkt, NC_MONEY ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_MONEY ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6143( void )
+void Send_GameParamater( void )
 {
-	net_pkt_init( &net_pkt, NC_MY_DATA ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_bin( &net_pkt, net_my_data, 640 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_MY_DATA ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendStringData2( &send_work, net_my_data, 640 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6144( Sint8 no )
+void Send_Req_RankRanking( Sint8 no )
 {
-	net_pkt_init( &net_pkt, NC_RANK ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_RANK ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6145( Sint8 no )
+void Send_Req_WinLose( Sint8 no )
 {
-	net_pkt_init( &net_pkt, NC_RECORD ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_RECORD ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* the controls: a keyboard in the fourth port */
-void net_send_6148( void )
+void Send_DeviceData( void )
 {
 	unk_8C273BFE = 0 ;
 	unk_8C273C00 = 0 ;
 	if( port_peri[3]->info->type & PDD_DEVTYPE_KEYBOARD ) net_kbd_on = 1 ;
 	else net_kbd_on = 0 ;
-	net_pkt_init( &net_pkt, NC_CONTROLS ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, unk_8C273BFE ) ;
-	net_put_w( &net_pkt, unk_8C273C00 ) ;
-	net_put_w( &net_pkt, net_kbd_on ) ;
-	net_put_w( &net_pkt, 0 ) ;
-	net_put_w( &net_pkt, 0 ) ;
-	net_put_w( &net_pkt, 0 ) ;
-	net_put_w( &net_pkt, 0 ) ;
-	net_put_w( &net_pkt, 0 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_CONTROLS ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, unk_8C273BFE ) ;
+	SetSendData16( &send_work, unk_8C273C00 ) ;
+	SetSendData16( &send_work, net_kbd_on ) ;
+	SetSendData16( &send_work, 0 ) ;
+	SetSendData16( &send_work, 0 ) ;
+	SetSendData16( &send_work, 0 ) ;
+	SetSendData16( &send_work, 0 ) ;
+	SetSendData16( &send_work, 0 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* a number's place among n on a page */
-Sint32 net_page_place( Uint8 n, Uint16 no )
+Sint32 Unit2ClientUnit( Uint8 n, Uint16 no )
 {
 	Uint16 i ;
 
@@ -8601,105 +8598,105 @@ Sint32 net_page_place( Uint8 n, Uint16 no )
 }
 
 /* a room's people */
-void net_recv_6205( void )
+void Acc_PlazaJoin( void )
 {
 	Uint16 no ;
 	Uint8 *p ;
 
-	p = GetRecvData16( &no, net_cmd_buf ) ;
+	p = GetRecvData16( &no, recv_work ) ;
 	p = GetRecvData16( &net_room_people[no - 1], p ) ;
 }
 
-void net_recv_6307( void )
+void Acc_PlazaRemove( void )
 {
-	GetRecvDataString( net_ans_str, net_cmd_buf ) ;
+	GetRecvDataString( anser_string, recv_work ) ;
 }
 
-Sint32 net_recv_6209( void )
+Sint32 Acc_SiteMovement( void )
 {
-	GetRecvDataString( net_ans_str, net_cmd_buf ) ;
+	GetRecvDataString( anser_string, recv_work ) ;
 	return net_hdr.result ;
 }
 
-void net_send_6205( Sint16 no )
+void Send_Req_PlazaJoin( Sint16 no )
 {
-	net_pkt_init( &net_pkt, NC_GAME_PEOPLE ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_GAME_PEOPLE ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_PlazaEntry( Sint16 no )
 {
-	net_pkt_init( &net_pkt, NC_MENU_SEL ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_MENU_SEL ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6208( void )
+void Send_Req_GoToTop( void )
 {
-	net_pkt_init( &net_pkt, 0x6208 ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, 0x6208 ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* the fight asked for */
-void net_send_6209( void )
+void Send_Req_SiteMovement( void )
 {
-	NET_REQ *req = &net_req ;
+	NET_REQ *req = &Site_info ;
 
-	net_pkt_init( &net_pkt, NC_FIGHT_REQ ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, req->game ) ;
-	net_put_w( &net_pkt, req->req_kind ) ;
-	net_put_w( &net_pkt, req->room ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_FIGHT_REQ ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, req->game ) ;
+	SetSendData16( &send_work, req->req_kind ) ;
+	SetSendData16( &send_work, req->room ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* the people of the tournament's lobby */
-void net_recv_6303( void )
+void Acc_LobbyJoin( void )
 {
 	Uint16 no ;
 	Uint8 *p ;
 
-	p = GetRecvData16( &no, net_cmd_buf ) ;
-	p = GetRecvData16( &net_lobby_people[no - 1], p ) ;
+	p = GetRecvData16( &no, recv_work ) ;
+	p = GetRecvData16( &LOBBY_JOIN[no - 1], p ) ;
 }
 
-void net_send_6303( Sint16 no )
+void Send_Req_LobbyJoin( Sint16 no )
 {
-	net_pkt_init( &net_pkt, NC_LOBBY_PEOPLE ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LOBBY_PEOPLE ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6305( Sint16 no )
+void Send_Req_LobbyEntry( Sint16 no )
 {
-	net_pkt_init( &net_pkt, NC_GAME_SEL ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_GAME_SEL ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6306( void )
+void Send_Req_PlazaExit( void )
 {
-	net_pkt_init( &net_pkt, NC_GAMES_EXIT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_GAMES_EXIT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_recv_6401( void )
+void Acc_RoomMax( void )
 {
-	GetRecvData16( &net_room_cnt, net_cmd_buf ) ;
+	GetRecvData16( &net_room_cnt, recv_work ) ;
 }
 
 /* a room's name */
@@ -8708,26 +8705,26 @@ void Acc_RoomTitle( void )
 	Uint16 no, i ;
 	NET_ROOM *room ;
 
-	GetRecvData16( &no, net_cmd_buf ) ;
-	i = net_page_place( 10, no ) ;
-	room = &net_room_list[i] ;
+	GetRecvData16( &no, recv_work ) ;
+	i = Unit2ClientUnit( 10, no ) ;
+	room = &RoomInfo[i] ;
 	if( room->no == no ){
 		room->known |= 4 ;
-		GetRecvDataString( room->name, &net_cmd_buf[2] ) ;
+		GetRecvDataString( room->name, &recv_work[2] ) ;
 	}
 }
 
-void net_recv_6403( void )
+void Acc_RoomJoin( void )
 {
 	Uint16 no, i ;
 	NET_ROOM *room ;
 
-	GetRecvData16( &no, net_cmd_buf ) ;
-	i = net_page_place( 10, no ) ;
-	room = &net_room_list[i] ;
+	GetRecvData16( &no, recv_work ) ;
+	i = Unit2ClientUnit( 10, no ) ;
+	room = &RoomInfo[i] ;
 	if( room->no == no ){
 		room->known |= 1 ;
-		GetRecvData16( &room->people, &net_cmd_buf[2] ) ;
+		GetRecvData16( &room->people, &recv_work[2] ) ;
 	}
 }
 
@@ -8736,115 +8733,115 @@ void Acc_RoomStatus( void )
 	Uint16 no, i ;
 	NET_ROOM *room ;
 
-	GetRecvData16( &no, net_cmd_buf ) ;
-	i = net_page_place( 10, no ) ;
-	room = &net_room_list[i] ;
+	GetRecvData16( &no, recv_work ) ;
+	i = Unit2ClientUnit( 10, no ) ;
+	room = &RoomInfo[i] ;
 	if( room->no == no ){
 		room->known |= 2 ;
-		net_get_b( &room->state, &net_cmd_buf[2] ) ;
+		GetRecvData8( &room->state, &recv_work[2] ) ;
 	}
 }
 
-void net_recv_640c( void )
+void Acc_LobbyRemove( void )
 {
-	GetRecvDataString( net_ans_str, net_cmd_buf ) ;
+	GetRecvDataString( anser_string, recv_work ) ;
 }
 
-void net_send_6401( void )
+void Send_Req_RoomMax( void )
 {
-	net_pkt_init( &net_pkt, NC_ROOM_CNT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ROOM_CNT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6402( Sint16 no )
+void Send_Req_RoomTitle( Sint16 no )
 {
-	net_pkt_init( &net_pkt, NC_ROOM_NAME ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ROOM_NAME ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6403( Sint16 no )
+void Send_Req_RoomJoin( Sint16 no )
 {
-	net_pkt_init( &net_pkt, NC_ROOM_PEOPLE ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ROOM_PEOPLE ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6404( Sint16 no )
+void Send_Req_RoomStatus( Sint16 no )
 {
-	net_pkt_init( &net_pkt, NC_ROOM_STATE ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ROOM_STATE ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6406( Sint16 no )
+void Send_Req_RoomEntry( Sint16 no )
 {
-	net_pkt_init( &net_pkt, NC_ROOM_SEL ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_w( &net_pkt, no ) ;
-	net_put_w( &net_pkt, 0 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ROOM_SEL ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData16( &send_work, no ) ;
+	SetSendData16( &send_work, 0 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6408( void )
+void Send_Req_LobbyExit( void )
 {
-	net_pkt_init( &net_pkt, NC_ROOMS_EXIT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ROOMS_EXIT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_recv_6505( void )
+void Acc_RoomRemove( void )
 {
-	GetRecvDataString( net_ans_str, net_cmd_buf ) ;
+	GetRecvDataString( anser_string, recv_work ) ;
 }
 
-void net_recv_6506( void )
+void Acc_WaitJoin( void )
 {
-	GetRecvData16( &net_req_cnt, net_cmd_buf ) ;
+	GetRecvData16( &net_req_cnt, recv_work ) ;
 }
 
-void net_send_6501( void )
+void Send_Req_RoomExit( void )
 {
-	net_pkt_init( &net_pkt, NC_ROOM_EXIT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ROOM_EXIT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6504_on( void )
+void Send_Req_MatchingEntry( void )
 {
-	net_pkt_init( &net_pkt, NC_WAIT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_WAIT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6504_off( void )
+void Send_Req_MatchingEntryCancel( void )
 {
-	net_pkt_init( &net_pkt, NC_WAIT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, 0 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_WAIT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, 0 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6506( void )
+void Send_Req_WaitJoin( void )
 {
-	net_pkt_init( &net_pkt, NC_REQ_CNT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_REQ_CNT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* a fight's call: who calls */
@@ -8852,116 +8849,116 @@ void Acc_ChatMessage( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvDataString( net_caller_id, net_cmd_buf ) ;
+	p = GetRecvDataString( net_caller_id, recv_work ) ;
 	p = GetRecvDataString( net_caller_handle, p ) ;
 	p = GetRecvDataString( net_caller_mes, p ) ;
-	p = net_get_b( &net_caller_col0, p ) ;
-	p = net_get_b( &net_caller_col1, p ) ;
-	p = net_get_b( &net_caller_col2, p ) ;
-	net_get_b( &net_caller_col3, p ) ;
-	net_chat_say( net_caller_id, net_caller_handle, net_caller_mes, net_caller_col0, net_caller_col1, net_caller_col2, net_caller_col3 ) ;
+	p = GetRecvData8( &net_caller_col0, p ) ;
+	p = GetRecvData8( &net_caller_col1, p ) ;
+	p = GetRecvData8( &net_caller_col2, p ) ;
+	GetRecvData8( &net_caller_col3, p ) ;
+	chat_msg_add( net_caller_id, net_caller_handle, net_caller_mes, net_caller_col0, net_caller_col1, net_caller_col2, net_caller_col3 ) ;
 }
 
 /* the fight asked for, as the server answers: its room's place */
 Sint32 Acc_UserSite( void )
 {
-	NET_REQ *req = &net_req ;
+	NET_REQ *req = &Site_info ;
 	Uint8 *p ;
 	Uint8 c ;
 
 	if( net_hdr.result ){
-		GetRecvDataString( net_ans_str, net_cmd_buf ) ;
+		GetRecvDataString( anser_string, recv_work ) ;
 	} else {
-		p = GetRecvData16( &net_req.game, net_cmd_buf ) ;
-		p = GetRecvData16( &net_req.req_kind, p ) ;
-		p = GetRecvData16( &net_req.room, p ) ;
-		p = net_get_b( &net_req.find_ans, p ) ;
-		p = net_get_b( &c, p ) ;
-		p = GetRecvDataString( net_req.place, p ) ;
+		p = GetRecvData16( &Site_info.game, recv_work ) ;
+		p = GetRecvData16( &Site_info.req_kind, p ) ;
+		p = GetRecvData16( &Site_info.room, p ) ;
+		p = GetRecvData8( &Site_info.find_ans, p ) ;
+		p = GetRecvData8( &c, p ) ;
+		p = GetRecvDataString( Site_info.place, p ) ;
 		return req->find_ans ;
 	}
 	return net_hdr.result ;
 }
 
 /* a message to all, from the server */
-void net_recv_6706( void )
+void Acc_ManagerMessage( void )
 {
 	Uint8 *p ;
 
 	net_srv_mes_flag = 1 ;
-	p = GetRecvDataString( net_srv_title, net_cmd_buf ) ;
+	p = GetRecvDataString( net_srv_title, recv_work ) ;
 	p = GetRecvDataString( net_srv_mes, p ) ;
 }
 
 /* a fight's call made */
-void net_recv_6708( void )
+void Acc_CallSign( void )
 {
-	net_riv_names_get() ;
+	search_data_get() ;
 	net_call = net_call_kind + 1 ;
 	fight_appear() ;
 }
 
-Sint32 net_recv_6707( void )
+Sint32 Acc_Ans_CallRequest( void )
 {
-	GetRecvDataString( net_ans_str, net_cmd_buf ) ;
+	GetRecvDataString( anser_string, recv_work ) ;
 	return net_hdr.result ;
 }
 
 /* the text keyed in, sent */
-void net_send_6701( void )
+void Send_ChatMessage( void )
 {
-	net_pkt_init( &net_pkt, NC_TEXT ) ;
-	net_pkt_kind( &net_pkt, 16 ) ;
-	net_put_bin( &net_pkt, net_kbd_text, strlen( net_kbd_text ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_TEXT ) ;
+	SetSendCategory( &send_work, 16 ) ;
+	SetSendStringData2( &send_work, net_kbd_text, strlen( net_kbd_text ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6703( void )
+void Send_Req_UserSite( void )
 {
-	net_pkt_init( &net_pkt, NC_FIND ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_bin( &net_pkt, net_target_id, strlen( net_target_id ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_FIND ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendStringData2( &send_work, net_target_id, strlen( net_target_id ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6706( Sint8 no )
+void Send_Ans_ManagerMessage( Sint8 no )
 {
-	net_pkt_init( &net_pkt, NC_SRV_MES ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_put_bin( &net_pkt, net_my_id, strlen( net_my_id ) ) ;
-	net_put_bin( &net_pkt, net_srv_mes, strlen( net_srv_mes ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_SRV_MES ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendStringData2( &send_work, net_my_id, strlen( net_my_id ) ) ;
+	SetSendStringData2( &send_work, net_srv_mes, strlen( net_srv_mes ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_CallRequest( Sint8 no )
 {
 	memcpy( net_riv_id, net_target_id, 6 ) ;
-	net_pkt_init( &net_pkt, NC_CALL ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_put_bin( &net_pkt, net_riv_id, strlen( net_riv_id ) ) ;
-	net_put_bin( &net_pkt, net_my_mes, strlen( net_my_mes ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_CALL ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendStringData2( &send_work, net_riv_id, strlen( net_riv_id ) ) ;
+	SetSendStringData2( &send_work, net_my_mes, strlen( net_my_mes ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* a fight's call answered */
-void net_send_6708( Sint8 no )
+void Send_Ans_CallSigh( Sint8 no )
 {
-	net_pkt_init( &net_pkt, NC_CALL_ANS ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_CALL_ANS ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_recv_6902( void )
+void Acc_PlayerSide( void )
 {
-	net_get_b( &net_my_side, net_cmd_buf ) ;
+	GetRecvData8( &USER_PL_ID, recv_work ) ;
 }
 
 /* the rival and the fight's rules */
@@ -8969,9 +8966,9 @@ void Acc_VsPlayerInfomation( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvDataString( net_riv_id, net_cmd_buf ) ;
+	p = GetRecvDataString( net_riv_id, recv_work ) ;
 	p = GetRecvDataString( net_riv_handle, p ) ;
-	p = net_get_bin( net_riv_data, p ) ;
+	p = GetRecvDataOption2( net_riv_data, p ) ;
 	p = GetRecvData16( &net_riv_rank, p ) ;
 	p = GetRecvData16( &net_riv_win, p ) ;
 	p = GetRecvData16( &net_riv_lose, p ) ;
@@ -8979,101 +8976,101 @@ void Acc_VsPlayerInfomation( void )
 	p = GetRecvData16( &net_riv_void, p ) ;
 }
 
-void net_recv_6904( void )
+void Acc_RuleData( void )
 {
-	net_get_bin( net_rules, net_cmd_buf ) ;
+	GetRecvDataOption2( net_rules, recv_work ) ;
 }
 
-void net_recv_6905( void )
+void Acc_BattleCode( void )
 {
-	GetRecvDataString( net_fight_time, net_cmd_buf ) ;
+	GetRecvDataString( net_fight_time, recv_work ) ;
 }
 
-void net_recv_6906( void )
+void Acc_MatchingTelNumber( void )
 {
-	GetRecvDataString( net_dial_no, net_cmd_buf ) ;
+	GetRecvDataString( net_dial_no, recv_work ) ;
 }
 
-void net_send_6902( Sint8 no )
+void Send_Req_PlayerSide( Sint8 no )
 {
-	net_pkt_init( &net_pkt, NC_SIDE ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_SIDE ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6903( void )
+void Send_Req_VsPlayerInfomation( void )
 {
-	net_pkt_init( &net_pkt, NC_RIVAL ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_RIVAL ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6904( void )
+void Send_Req_RuleData( void )
 {
-	net_pkt_init( &net_pkt, NC_RULES ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_RULES ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6905( void )
+void Send_Req_BattleCode( void )
 {
-	net_pkt_init( &net_pkt, NC_FIGHT_TIME ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_FIGHT_TIME ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6906( void )
+void Send_Req_MatchingTelNumber( void )
 {
-	net_pkt_init( &net_pkt, NC_DIAL_NO ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_DIAL_NO ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* a list of names */
-void net_recv_6801( void )
+void Acc_NewsTag( void )
 {
 	Uint8 *p ;
 	Sint32 i ;
 
-	p = net_get_b( &net_news_kinds, net_cmd_buf ) ;
+	p = GetRecvData8( &net_news_kinds, recv_work ) ;
 	for( i = 0 ; i < net_news_kinds ; i ++ ) p = GetRecvDataString( net_news_kind_name[i], p ) ;
 }
 
-void net_recv_6802( void )
+void Acc_NewsText( void )
 {
-	GetRecvDataString( net_news_kind_mes[net_news_kind_no], net_cmd_buf ) ;
+	GetRecvDataString( net_news_kind_mes[net_news_kind_no], recv_work ) ;
 }
 
-void net_send_6801( void )
+void Send_Req_NewsTag( void )
 {
-	net_pkt_init( &net_pkt, NC_NEWS_KINDS ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_NEWS_KINDS ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6802( Uint8 no )
+void Send_Req_NewsText( Uint8 no )
 {
-	net_pkt_init( &net_pkt, NC_NEWS_KIND_MES ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_NEWS_KIND_MES ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 /* the files' names and notes */
-void net_recv_6841( void )
+void Acc_DownLoadTag( void )
 {
 	Uint8 *p ;
 	Sint32 i ;
 
-	p = net_get_b( &net_file_cnt, net_cmd_buf ) ;
+	p = GetRecvData8( &net_file_cnt, recv_work ) ;
 	for( i = 0 ; i < net_file_cnt ; i ++ ){
 		p = GetRecvDataString( net_file_name[i], p ) ;
 		p = GetRecvDataString( net_file_line[i], p ) ;
@@ -9081,77 +9078,77 @@ void net_recv_6841( void )
 }
 
 /* a file to come: its size and sum */
-void net_recv_6842( void )
+void Acc_DownLoadHeader( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvData16( &net_file_blocks, net_cmd_buf ) ;
-	p = net_get_l( &net_file_size, p ) ;
-	p = net_get_l( &net_file_sum, p ) ;
+	p = GetRecvData16( &net_file_blocks, recv_work ) ;
+	p = GetRecvData32( &net_file_size, p ) ;
+	p = GetRecvData32( &net_file_sum, p ) ;
 }
 
 /* a block of the file */
-void net_recv_6843( void )
+void Acc_DownLoadData( void )
 {
 	Uint16 size ;
 	Uint16 no ;
 	Uint8 *p ;
 
-	p = GetRecvData16( &no, net_cmd_buf ) ;
+	p = GetRecvData16( &no, recv_work ) ;
 	p = GetRecvData16( &size, p ) ;
-	GetRecvDataOption( net_file_p, p, size ) ;
-	net_file_p += size ;
+	GetRecvDataOption( download_ptr, p, size ) ;
+	download_ptr += size ;
 }
 
-void net_recv_6845( void )
+void Acc_DownLoadPing( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvDataString( net_echo_str, net_cmd_buf ) ;
+	p = GetRecvDataString( net_echo_str, recv_work ) ;
 	p = GetRecvData16( &net_echo_w, p ) ;
 }
 
-void net_send_6841( void )
+void Send_Req_DownLoadTag( void )
 {
-	net_pkt_init( &net_pkt, NC_FILE_LIST ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_FILE_LIST ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_DownLoadData( Uint8 no )
 {
-	net_pkt_init( &net_pkt, NC_FILE_HEAD ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_bin( &net_pkt, net_file_name[no], strlen( net_file_name[no] ) ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_FILE_HEAD ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendStringData2( &send_work, net_file_name[no], strlen( net_file_name[no] ) ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_DownLoadPing( void )
 {
-	net_pkt_init( &net_pkt, NC_FILE_ECHO ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_bin( &net_pkt, net_echo_str, strlen( net_echo_str ) ) ;
-	net_put_w( &net_pkt, net_echo_w ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_FILE_ECHO ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendStringData2( &send_work, net_echo_str, strlen( net_echo_str ) ) ;
+	SetSendData16( &send_work, net_echo_w ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Acc_PatchInfomation( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvDataString( net_ver_buf, net_cmd_buf ) ;
+	p = GetRecvDataString( net_ver_buf, recv_work ) ;
 }
 
 void Acc_PatchHeader( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvData16( &net_file_blocks, net_cmd_buf ) ;
-	p = net_get_l( &net_file_size, p ) ;
-	p = net_get_l( &net_file_sum, p ) ;
+	p = GetRecvData16( &net_file_blocks, recv_work ) ;
+	p = GetRecvData32( &net_file_size, p ) ;
+	p = GetRecvData32( &net_file_sum, p ) ;
 }
 
 void Acc_PatchData( void )
@@ -9160,41 +9157,41 @@ void Acc_PatchData( void )
 	Uint16 no ;
 	Uint8 *p ;
 
-	p = GetRecvData16( &no, net_cmd_buf ) ;
+	p = GetRecvData16( &no, recv_work ) ;
 	p = GetRecvData16( &size, p ) ;
-	GetRecvDataOption( net_file_p, p, size ) ;
-	net_file_p += size ;
+	GetRecvDataOption( download_ptr, p, size ) ;
+	download_ptr += size ;
 }
 
 void Acc_PatchPing( void )
 {
 	Uint8 *p ;
 
-	p = net_get_b( &net_echo_b1, net_cmd_buf ) ;
-	p = net_get_b( &net_echo_b2, p ) ;
+	p = GetRecvData8( &net_echo_b1, recv_work ) ;
+	p = GetRecvData8( &net_echo_b2, p ) ;
 	p = GetRecvData16( &net_echo_w, p ) ;
 }
 
-void net_send_6861( void )
+void Send_Req_PatchData( void )
 {
-	net_pkt_init( &net_pkt, NC_PATCH_VER ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, unk_8C1C0ABC ) ;
-	net_put_b( &net_pkt, unk_8C1C0AC0 ) ;
-	net_put_bin( &net_pkt, net_ver_buf, 4 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_PATCH_VER ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, unk_8C1C0ABC ) ;
+	SetSendData8( &send_work, unk_8C1C0AC0 ) ;
+	SetSendStringData2( &send_work, net_ver_buf, 4 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_PatchPing( void )
 {
-	net_pkt_init( &net_pkt, NC_PATCH_ECHO ) ;
-	net_pkt_kind( &net_pkt, 2 ) ;
-	net_put_b( &net_pkt, net_echo_b1 ) ;
-	net_put_b( &net_pkt, net_echo_b2 ) ;
-	net_put_w( &net_pkt, net_echo_w ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_PATCH_ECHO ) ;
+	SetSendCategory( &send_work, 2 ) ;
+	SetSendData8( &send_work, net_echo_b1 ) ;
+	SetSendData8( &send_work, net_echo_b2 ) ;
+	SetSendData16( &send_work, net_echo_w ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Acc_TopRankingTag( void )
@@ -9202,13 +9199,13 @@ void Acc_TopRankingTag( void )
 	Uint8 *p ;
 	Sint32 i ;
 
-	p = net_get_b( &net_rank_cnt, net_cmd_buf ) ;
+	p = GetRecvData8( &net_rank_cnt, recv_work ) ;
 	for( i = 0 ; i < net_rank_cnt ; i ++ ) p = GetRecvDataString( net_rank_name[i], p ) ;
 }
 
 void Acc_TopRankingSuu( void )
 {
-	GetRecvData16( &net_rank_players, net_cmd_buf ) ;
+	GetRecvData16( &net_rank_players, recv_work ) ;
 }
 
 void Acc_TopRanking( void )
@@ -9217,46 +9214,46 @@ void Acc_TopRanking( void )
 	Sint32 n ;
 	Uint8 *p ;
 
-	p = GetRecvData16( &no, net_cmd_buf ) ;
-	n = net_page_place( 5, net_rank_req_page ) ;
+	p = GetRecvData16( &no, recv_work ) ;
+	n = Unit2ClientUnit( 5, net_rank_req_page ) ;
 	p = GetRecvDataString( net_rank_page[n], p ) ;
 }
 
 void Send_Req_TopRankingTag( void )
 {
-	net_pkt_init( &net_pkt, NC_RANK_NAMES ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_RANK_NAMES ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_TopRankingSuu( Uint8 no )
 {
-	net_pkt_init( &net_pkt, NC_RANK_PLAYERS ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_RANK_PLAYERS ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_TopRanking( Uint8 no, Uint16 page, Uint16 n )
 {
-	net_pkt_init( &net_pkt, NC_RANK_PAGE ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_put_w( &net_pkt, page ) ;
-	net_put_w( &net_pkt, n ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_RANK_PAGE ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendData16( &send_work, page ) ;
+	SetSendData16( &send_work, n ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Acc_InvitationTag( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvDataString( net_srv_lines[0], net_cmd_buf ) ;
+	p = GetRecvDataString( net_srv_lines[0], recv_work ) ;
 	p = GetRecvDataString( net_srv_lines[1], p ) ;
-	p = net_get_b( &net_list_pages, p ) ;
+	p = GetRecvData8( &net_list_pages, p ) ;
 }
 
 void Acc_InvitationText( void )
@@ -9264,244 +9261,244 @@ void Acc_InvitationText( void )
 	Uint8 *p ;
 	Sint32 i ;
 
-	p = GetRecvDataString( net_list_title, net_cmd_buf ) ;
-	p = net_get_b( &net_news_cnt, p ) ;
+	p = GetRecvDataString( net_list_title, recv_work ) ;
+	p = GetRecvData8( &net_news_cnt, p ) ;
 	if( net_news_cnt ){
 		if( net_news_cnt >= 5 ) net_news_cnt = 5 ;
-		for( i = 0 ; i < net_news_cnt ; i ++ ) p = net_get_b( &net_news_no[i], p ) ;
+		for( i = 0 ; i < net_news_cnt ; i ++ ) p = GetRecvData8( &net_news_no[i], p ) ;
 	}
 }
 
 void Acc_Ans_InvitationAgree( void )
 {
-	GetRecvDataString( net_ans_str, net_cmd_buf ) ;
+	GetRecvDataString( anser_string, recv_work ) ;
 }
 
-void net_recv_6813( void )
+void Acc_InvitationButton( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvDataString( net_news_titles[net_news_got - 1], net_cmd_buf ) ;
+	p = GetRecvDataString( net_news_titles[net_news_got - 1], recv_work ) ;
 	p = GetRecvDataString( net_news_texts[net_news_got - 1], p ) ;
 }
 
 void Send_Req_InvitationTag( void )
 {
-	net_pkt_init( &net_pkt, NC_SRV_LINES ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_SRV_LINES ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_InvitationText( Uint8 no )
 {
-	net_pkt_init( &net_pkt, NC_NEWS_LIST ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_NEWS_LIST ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_InvitationAgree( Uint8 no )
 {
-	net_pkt_init( &net_pkt, NC_NEWS_ANS ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_NEWS_ANS ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6813( Uint8 no )
+void Send_Req_InvitationButton( Uint8 no )
 {
-	net_pkt_init( &net_pkt, NC_NEWS ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_NEWS ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_recv_6820( void )
+void Acc_RegurationHeader( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvDataString( net_topic_ver, net_cmd_buf ) ;
+	p = GetRecvDataString( net_topic_ver, recv_work ) ;
 	p = GetRecvDataString( net_topic_seen, p ) ;
 }
 
-void net_recv_6821( Uint8 no )
+void Acc_RegurationText( Uint8 no )
 {
 	Uint8 *p ;
 
-	p = GetRecvDataString( net_topic_title[no], net_cmd_buf ) ;
+	p = GetRecvDataString( net_topic_title[no], recv_work ) ;
 	p = GetRecvDataString( net_topic_text[no], p ) ;
 }
 
-void net_recv_6822( void )
+void Acc_RegurationFooter( void )
 {
 }
 
-void net_recv_6823( void )
+void Acc_Ans_RegurationAgree( void )
 {
-	GetRecvDataString( net_ans_str, net_cmd_buf ) ;
+	GetRecvDataString( anser_string, recv_work ) ;
 }
 
-void net_send_6820( void )
+void Send_Req_RegurationHeader( void )
 {
-	net_pkt_init( &net_pkt, NC_TOPIC_VER ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_bin( &net_pkt, net_version_p, 4 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_TOPIC_VER ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendStringData2( &send_work, net_version_p, 4 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6823( void )
+void Send_RegurationAgree( void )
 {
-	net_pkt_init( &net_pkt, NC_TOPIC_SEEN ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_bin( &net_pkt, net_topic_ver, 4 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_TOPIC_SEEN ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendStringData2( &send_work, net_topic_ver, 4 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_recv_6830( void )
+void Acc_PubInfomation( void )
 {
-	net_get_b( &net_list_kind, net_cmd_buf ) ;
+	GetRecvData8( &net_list_kind, recv_work ) ;
 }
 
-void net_recv_6831( void )
+void Acc_PubTextData( void )
 {
-	GetRecvDataString( net_buf->text, net_cmd_buf ) ;
+	GetRecvDataString( net_buf->text, recv_work ) ;
 }
 
-void net_recv_6832( void )
+void Acc_PubTime( void )
 {
-	GetRecvData16( &net_list_sec, net_cmd_buf ) ;
+	GetRecvData16( &net_list_sec, recv_work ) ;
 }
 
 /* the first list's pages and size */
-void net_recv_6833( void )
+void Acc_PubGraphHeader( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvData16( &net_lists.pages1, net_cmd_buf ) ;
-	p = net_get_l( &net_lists.total1, p ) ;
+	p = GetRecvData16( &NetPub.pages1, recv_work ) ;
+	p = GetRecvData32( &NetPub.total1, p ) ;
 }
 
 /* a page of the first list, added to what has come */
-void net_recv_6834( void )
+void Acc_PubGraphData( void )
 {
 	Uint8 *p ;
 	Uint16 n ;
 	Uint16 page ;
 
-	p = GetRecvData16( &page, net_cmd_buf ) ;
+	p = GetRecvData16( &page, recv_work ) ;
 	p = GetRecvData16( &n, p ) ;
-	net_lists.size1 += n ;
-	if( net_lists.size1 <= 0x900 ){
-		GetRecvDataOption( net_lists.list1, p, n ) ;
-		net_lists.list1 += n ;
+	NetPub.size1 += n ;
+	if( NetPub.size1 <= 0x900 ){
+		GetRecvDataOption( NetPub.list1, p, n ) ;
+		NetPub.list1 += n ;
 	}
 }
 
 /* the second list's pages and size */
-void net_recv_6835( void )
+void Acc_PubWallHeader( void )
 {
 	Uint8 *p ;
 
-	p = GetRecvData16( &net_lists.pages2, net_cmd_buf ) ;
-	p = net_get_l( &net_lists.total2, p ) ;
+	p = GetRecvData16( &NetPub.pages2, recv_work ) ;
+	p = GetRecvData32( &NetPub.total2, p ) ;
 }
 
 /* a page of the second list */
-void net_recv_6836( void )
+void Acc_PubWallData( void )
 {
 	Uint8 *p ;
 	Uint16 n ;
 	Uint16 page ;
 
-	p = GetRecvData16( &page, net_cmd_buf ) ;
+	p = GetRecvData16( &page, recv_work ) ;
 	p = GetRecvData16( &n, p ) ;
-	net_lists.size2 += n ;
-	if( net_lists.size2 <= 0x300 ){
-		GetRecvDataOption( net_lists.list2, p, n ) ;
-		net_lists.list2 += n ;
+	NetPub.size2 += n ;
+	if( NetPub.size2 <= 0x300 ){
+		GetRecvDataOption( NetPub.list2, p, n ) ;
+		NetPub.list2 += n ;
 	}
 }
 
-void net_send_6830( void )
+void Send_Req_PubInfomation( void )
 {
-	net_pkt_init( &net_pkt, NC_LIST_KIND ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LIST_KIND ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6831( Sint8 no )
+void Send_Req_PubTextData( Sint8 no )
 {
-	net_pkt_init( &net_pkt, NC_LIST_TEXT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LIST_TEXT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6832( Sint8 no )
+void Send_Req_PubTime( Sint8 no )
 {
-	net_pkt_init( &net_pkt, NC_LIST_SEC ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LIST_SEC ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6833( Sint8 no )
+void Send_Req_PubGraphData( Sint8 no )
 {
-	net_pkt_init( &net_pkt, NC_LIST1_SIZE ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LIST1_SIZE ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_6835( Sint8 no )
+void Send_Req_PubWallData( Sint8 no )
 {
-	net_pkt_init( &net_pkt, NC_LIST2_SIZE ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LIST2_SIZE ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_7001( void )
+void Send_Req_TourEntry( void )
 {
-	net_pkt_init( &net_pkt, NC_ENTRY ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ENTRY ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_7002( void )
+void Send_Req_TrMyEntry( void )
 {
-	net_pkt_init( &net_pkt, NC_MY_ENTRY ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_MY_ENTRY ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_FightTournament( void )
 {
-	net_pkt_init( &net_pkt, NC_TOUR_STATE ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_TOUR_STATE ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_TrEndSignal( void )
 {
-	net_pkt_init( &net_pkt, NC_TOUR_TOP ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_TOUR_TOP ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_BattleResultTournament( void )
@@ -9510,158 +9507,158 @@ void Send_BattleResultTournament( void )
 
 	if( net_win_cnt == 0 ) c = 0 ;
 	else c = 1 ;
-	net_pkt_init( &net_pkt, NC_TOUR_BACK ) ;
-	net_pkt_kind( &net_pkt, 16 ) ;
-	net_put_b( &net_pkt, c ) ;
-	net_put_w( &net_pkt, net_gallery_no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_TOUR_BACK ) ;
+	SetSendCategory( &send_work, 16 ) ;
+	SetSendData8( &send_work, c ) ;
+	SetSendData16( &send_work, TOURNAMENT_NUMBER ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_TournamentStatus( void )
 {
-	net_pkt_init( &net_pkt, NC_ENTRY_STATE ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ENTRY_STATE ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_TrEntryJoin( void )
 {
-	net_pkt_init( &net_pkt, NC_ENTRY_CNT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ENTRY_CNT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
 void Send_Req_TrEntryList( Uint8 no )
 {
-	net_pkt_init( &net_pkt, NC_ENTRY_NO ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ENTRY_NO ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_700a( void )
+void Send_Req_TrBattleInfomation( void )
 {
-	net_pkt_init( &net_pkt, NC_DRAW ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_DRAW ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_700c( void )
+void Send_Req_TrInfomation( void )
 {
-	net_pkt_init( &net_pkt, NC_LOBBY_MES ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_LOBBY_MES ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_700d( void )
+void Send_Req_TrTitle( void )
 {
-	net_pkt_init( &net_pkt, NC_TOUR_TEXT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_TOUR_TEXT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_700e( void )
+void Send_Req_TrGameRule( void )
 {
-	net_pkt_init( &net_pkt, NC_ENTRY_TEXT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_ENTRY_TEXT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_700f( Uint8 no )
+void Send_Req_TournamentBlock( Uint8 no )
 {
-	net_pkt_init( &net_pkt, NC_DRAW_BLOCK ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_put_b( &net_pkt, no ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_DRAW_BLOCK ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendData8( &send_work, no ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-void net_send_7010( void )
+void Send_Req_TrEntryTime( void )
 {
-	net_pkt_init( &net_pkt, NC_SEC_LEFT ) ;
-	net_pkt_kind( &net_pkt, 1 ) ;
-	net_pkt_len( &net_pkt ) ;
-	net_pkt_send( &net_pkt ) ;
+	SetSendCommand( &send_work, NC_SEC_LEFT ) ;
+	SetSendCategory( &send_work, 1 ) ;
+	SetSendCommandLen( &send_work ) ;
+	Write_Socket( &send_work ) ;
 }
 
-Sint32 net_recv_7001_ans( void )
+Sint32 Acc_TourEntry( void )
 {
 	Uint8 c ;
 
-	net_get_b( &c, net_cmd_buf ) ;
+	GetRecvData8( &c, recv_work ) ;
 	return c ;
 }
 
-Sint32 net_recv_7001( void )
+Sint32 Acc_TrEntryAgain( void )
 {
-	memcpy( &net_entry_ans, net_cmd_buf, 1 ) ;
+	memcpy( &net_entry_ans, recv_work, 1 ) ;
 	return net_entry_ans ;
 }
 
 /* our own entry's place and marks */
-void net_recv_7002( void )
+void Acc_TrMyEntry( void )
 {
 	Uint8 *p ;
 
-	p = net_get_b( &net_my_entry.block, net_cmd_buf ) ;
-	p = net_get_b( &net_my_entry.place, p ) ;
-	p = net_get_b( &net_my_entry.round, p ) ;
-	p = net_get_b( &net_my_entry.win, p ) ;
-	p = net_get_b( &net_my_entry.out, p ) ;
+	p = GetRecvData8( &net_my_entry.block, recv_work ) ;
+	p = GetRecvData8( &net_my_entry.place, p ) ;
+	p = GetRecvData8( &net_my_entry.round, p ) ;
+	p = GetRecvData8( &net_my_entry.win, p ) ;
+	p = GetRecvData8( &net_my_entry.out, p ) ;
 }
 
-Sint32 net_recv_7003( void )
+Sint32 Acc_FightAnswerTour( void )
 {
 	Uint8 c ;
 
-	memcpy( &c, net_cmd_buf, 1 ) ;
+	memcpy( &c, recv_work, 1 ) ;
 	return c ;
 }
 
-Sint32 net_recv_7005( void )
+Sint32 Acc_TrEndSignal( void )
 {
 	Uint8 *p ;
 	Uint8 c ;
 
-	p = net_get_b( &c, net_cmd_buf ) ;
-	p = net_get_b( &net_tour_top[0].block, p ) ;
-	p = net_get_b( &net_tour_top[0].place, p ) ;
-	p = net_get_b( &net_tour_top[1].block, p ) ;
-	p = net_get_b( &net_tour_top[1].place, p ) ;
+	p = GetRecvData8( &c, recv_work ) ;
+	p = GetRecvData8( &net_tour_top[0].block, p ) ;
+	p = GetRecvData8( &net_tour_top[0].place, p ) ;
+	p = GetRecvData8( &net_tour_top[1].block, p ) ;
+	p = GetRecvData8( &net_tour_top[1].place, p ) ;
 	return c ;
 }
 
-void net_recv_7006( void )
+void Acc_TournamentStatus( void )
 {
-	net_entry_state = net_cmd_buf[0] ;
+	Tournament_status = recv_work[0] ;
 }
 
-void net_recv_7007( void )
+void Acc_TourEntryJoin( void )
 {
 	Uint8 n ;
 
-	net_entry_cnt = net_cmd_buf[0] ;
-	n = net_cmd_buf[1] ;
+	ENTRY_MAX = recv_work[0] ;
+	n = recv_work[1] ;
 	if( !n || net_entry_now < n ) net_entry_now = n ;
-	net_entry_last_page = ( net_entry_cnt - 1 ) / 8 ;
+	net_entry_last_page = ( ENTRY_MAX - 1 ) / 8 ;
 }
 
-void net_recv_7008( Sint32 no )
+void Acc_TrEntryList( Sint32 no )
 {
 	Uint8 *p ;
 	Uint8 c ;
 
-	p = net_get_b( &c, net_cmd_buf ) ;
-	if( net_entry_req_no == c ){
+	p = GetRecvData8( &c, recv_work ) ;
+	if( FirstEntryNo == c ){
 		net_entry_list[net_entry_got].place = c ;
 		p = GetRecvDataString( net_entry_list[net_entry_got].id, p ) ;
 		p = GetRecvDataString( net_entry_list[net_entry_got].handle, p ) ;
@@ -9669,16 +9666,16 @@ void net_recv_7008( Sint32 no )
 }
 
 /* the draw: each block's players, and those who went on to the second and third rounds */
-void net_recv_700a( void )
+void Acc_TrBattleInfomation( void )
 {
 	int i, j, k ;
 	Uint8 cnt, lo, hi, round, no ;
 
 	memset( net_draw_round_2, 0, sizeof( net_draw_round_2 ) ) ;
 	memset( net_draw_round_3, 0, sizeof( net_draw_round_3 ) ) ;
-	GetRecvDataOption( &net_draw_buf, &net_cmd_buf[2], sizeof( net_draw_buf ) ) ;
-	cnt = net_entry_cnt ;
-	if( net_entry_cnt <= 8 ) cnt = 8 ;
+	GetRecvDataOption( &net_draw_buf, &recv_work[2], sizeof( net_draw_buf ) ) ;
+	cnt = ENTRY_MAX ;
+	if( ENTRY_MAX <= 8 ) cnt = 8 ;
 	k = 0 ;
 	for( i = 0 ; i < cnt / 8 ; i ++ ){
 		for( j = 0 ; j < 8 ; j ++ ){
@@ -9708,34 +9705,34 @@ void net_recv_700a( void )
 	}
 }
 
-void net_recv_700c( void )
+void Acc_TrInfomation( void )
 {
 	Uint8 *p ;
 	Uint8 c ;
 
-	p = net_get_b( &c, net_cmd_buf ) ;
+	p = GetRecvData8( &c, recv_work ) ;
 	p = GetRecvDataString( net_lobby_mes, p ) ;
 }
 
-void net_recv_700d( void )
+void Acc_TourTitle( void )
 {
-	GetRecvDataString( net_tour_text, net_cmd_buf ) ;
+	GetRecvDataString( net_tour_text, recv_work ) ;
 }
 
-void net_recv_700e( void )
+void Acc_TrGameRule( void )
 {
-	GetRecvDataString( net_entry_text, net_cmd_buf ) ;
+	GetRecvDataString( net_entry_text, recv_work ) ;
 }
 
 /* a block of the draw: its eight players' names */
-void net_recv_700f( void )
+void Acc_TournamentBlock( void )
 {
 	Uint8 *p ;
 	Uint8 c ;
 	int j ;
 	NET_ENTRY *e ;
 
-	p = net_get_b( &c, net_cmd_buf ) ;
+	p = GetRecvData8( &c, recv_work ) ;
 	for( j = 0 ; j < 8 ; j ++ ){
 		e = &net_tour_entry[c - 1][j] ;
 		e->block = c ;
@@ -9745,28 +9742,28 @@ void net_recv_700f( void )
 	}
 }
 
-void net_recv_7010( void )
+void Acc_TrEntryTime( void )
 {
 	Uint16 w ;
 
-	GetRecvData16( &w, net_cmd_buf ) ;
+	GetRecvData16( &w, recv_work ) ;
 	if( w ){
-		net_sec_left = w ;
+		rest_entry_time = w ;
 		net_sec_frames = 60 ;
 	}
 }
 
-void net_recv_7011( void )
+void Acc_TrStartSignal( void )
 {
-	GetRecvData16( &net_gallery_no, net_cmd_buf ) ;
+	GetRecvData16( &TOURNAMENT_NUMBER, recv_work ) ;
 }
 
-void net_recv_7013( Sint32 no )
+void Acc_TrEntryListAuto( Sint32 no )
 {
 	Uint8 *p ;
 	Uint8 c ;
 
-	p = net_get_b( &c, net_cmd_buf ) ;
+	p = GetRecvData8( &c, recv_work ) ;
 	if( net_entry_page * 8 < c && c < net_entry_page * 8 + 9 ){
 		net_entry_list[( c - 1 ) & 7].place = c ;
 		p = GetRecvDataString( net_entry_list[( c - 1 ) & 7].id, p ) ;
@@ -9778,7 +9775,7 @@ void net_recv_7013( Sint32 no )
    and <END>, cut into lines and drawn */
 
 /* a tag's name, after its '<': up to its '>', or END if there is none */
-void net_tag_name( void )
+void Split_TagCode( void )
 {
 	char *p ;
 	Uint16 n ;
@@ -9820,7 +9817,7 @@ char *net_tag_test[10] = {	/* texts to try the tags with */
 char net_game_dummy[] = "<C" ;	/* not read */
 
 /* the tag read: its bit in the line, and its number */
-void net_tag_read( void )
+void Analysis_TagCode( void )
 {
 	static char *tag_tbl[10] = {
 		"DUMMY", "BODY", "SIZE", "COLOR", "BR", "CENTER", "LEFT", "RIGHT", "END", "LF",
@@ -9875,7 +9872,7 @@ void net_tag_read( void )
 }
 
 /* the tags at the cursor, up to a <BR>, <END> or <LF> */
-void net_tag_scan( void )
+void check_halfcode( void )
 {
 	int c ;
 
@@ -9886,8 +9883,8 @@ void net_tag_scan( void )
 		if( SJIS_1ST( c ) ) return ;
 		if( c != '<' ) return ;
 		net_text_p ++ ;
-		net_tag_name() ;
-		net_tag_read() ;
+		Split_TagCode() ;
+		Analysis_TagCode() ;
 	} while( !( net_line_p->tags & 0x188 ) ) ;
 }
 
@@ -9915,7 +9912,7 @@ void Analysis_StringData( void )
 					return ;
 				}
 				net_tag_no = 0 ;
-				net_tag_scan() ;
+				check_halfcode() ;
 				if( net_tag_no == 0 ){
 					net_line_len ++ ;
 					if( *net_text_p == '\\' ){
@@ -10120,20 +10117,20 @@ void nwChange_Html2CmString( int no )
 char net_gundam_ad[] = "<BODY><COLOR=2>起動戦士<COLOR=6>ガンダム　<COLOR=1>連邦<COLOR=2>ｖｓ<COLOR=4>ジオン　　<COLOR=7>今秋発売予定！　　最大４人同時プレイ！連邦軍とジオン軍にわかれて２対２のチームバトル！　１ｓｔガンダムに登場したモビルスーツがすべて使用可能！<END>" ;
 
 /* the font's colour for each of the banner's text colours */
-Uint8 net_banner_col[8] = { 0x1f, 0x02, 0x18, 0x04, 0x15, 0x19, 0x03, 0x00 } ;
+Uint8 cm_col_tbl[8] = { 0x1f, 0x02, 0x18, 0x04, 0x15, 0x19, 0x03, 0x00 } ;
 
 /* the save data's buffers set, and the settings from them */
 void CS_Network_init( void )
 {
-	net_other_set( net_riv_data ) ;
+	get_net_vsconf( net_riv_data ) ;
 	net_rule_set( net_rules ) ;
 }
 
 /* the home game's work cleared */
 void nwInit_WorkReset( void )
 {
-	net_user_clear() ;
-	net_topic_cnt = 0 ;
+	nwInit_UserProfile() ;
+	reguration_read_num = 0 ;
 	memset( net_topic_title, 0, sizeof( net_topic_title ) ) ;
 	memset( net_topic_text, 0, sizeof( net_topic_text ) ) ;
 	memset( net_outside_no, 0, 5 ) ;
@@ -10144,18 +10141,18 @@ void nwInit_WorkReset( void )
 	strcpy( net_ver_buf, sys_version ) ;
 }
 
-void net_reset( void )
+void nwInit_WorkSoftReset( void )
 {
 	net_exit_step = 0 ;
 	net_kbd.key = 0 ;
 }
 
-void net_scr_reset( Uint8 flag )
+void nwReload_LobbyChar( Uint8 flag )
 {
 	net_card_busy = 0 ;
-	net_wk_kill() ;
+	Dcon_Work_Init() ;
 	net_char_load( 1 ) ;
-	net_tex_init() ;
+	data_init_1line() ;
 	if( flag ){
 		net_list_step = 10 ;
 		net_list_sec = 60 ;
