@@ -9,8 +9,8 @@ static void pshl27_00_move( PLAYER_WORK *ew ) ;
 static void pshl27_00_int( PLAYER_WORK *ew ) ;
 static void pshl27_00_mov( PLAYER_WORK *ew ) ;
 static void pshl27_00_00( PLAYER_WORK *ew ) ;
+static void pshl27_00_000( PLAYER_WORK *ew ) ;
 static void pshl27_00_001( PLAYER_WORK *ew ) ;
-static void ball_00_1( PLAYER_WORK *ew ) ;
 static void pshl27_00_01( PLAYER_WORK *ew ) ;
 static void pshl27_00_02( PLAYER_WORK *ew ) ;
 static void pshl27_00_03( PLAYER_WORK *ew ) ;
@@ -241,23 +241,23 @@ static void pshl27_00_mov( PLAYER_WORK *ew )
 static void pshl27_00_00( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		pshl27_00_001,
-		ball_00_1
+		pshl27_00_000,
+		pshl27_00_001
 	} ;
 
 	tbl[ew->routine_3]( ew ) ;
 }
 
-static void pshl27_00_001( PLAYER_WORK *ew )
+static void pshl27_00_000( PLAYER_WORK *ew )
 {
 	ew->routine_3 ++ ;
 	ew->in_screen = 1 ;
 	ew->be_flag = 2 ;
 	pshl27_char_set( ew, 0 ) ;
-	ball_00_1( ew ) ;
+	pshl27_00_001( ew ) ;
 }
 
-static void ball_00_1( PLAYER_WORK *ew )
+static void pshl27_00_001( PLAYER_WORK *ew )
 {
 	if( pet_sp_sinku_ck( ew ) ) return ;
 	if( pet_sp_hisyo_ck( ew ) ) return ;

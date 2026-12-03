@@ -53,7 +53,7 @@ typedef struct FRAME_BOX {
 	Uint8	foot ;	/* 002 */
 	Uint8	oshi ;	/* 003 */
 	Uint8	catch ;	/* 004 */
-	Uint8	unk_05[3] ;	/* 005 */
+	Uint8	dummy1, dummy2, dummy3 ;	/* 005: spare */
 } FRAME_BOX ;
 
 /* a frame's first word: its timer and flags, or after a frame with FRAME_LOOP, where the
@@ -124,7 +124,7 @@ typedef struct RANK_DATA {
 	Sint8	name[4] ;	/* 008: the name entered, as letter numbers */
 	Sint32	score ;		/* 00c */
 	Sint32	play_time ;	/* 010: Sys->game_play_time, survival's time, which orders its ranking after the wins */
-	Sint32	default_flag ;	/* 014: 1 the entry was made with settings changed from their defaults (rank_ng_ck) */
+	Sint32	default_flag ;	/* 014: 1 the entry was made with settings changed from their defaults (ex_option_ck) */
 #ifdef TARGET_DC
 	Sint16	sv_wins ;	/* 018: the fighter's surv_win_cnt, its wins in survival */
 	Uint8	unk_1a[0x20 - 0x1a] ;
@@ -209,7 +209,7 @@ typedef struct PLAYER_WORK {
 	Sint16	damage_old ;	/* 14a: the vitality the bar's red part shows, falling 50 a frame to vitality; a shot's strength at its start */
 	Sint16	damage_max ;	/* 14c: its vitality at its most */
 	Sint8	shell_no_death ;	/* 14e: a shot's: 1 one that goes on through what it hits, only its no_hit_flag set; 0 one that ends there (pshl_pl_hit, pshl_damage) */
-	Sint8	poison_dm_flag ;	/* 14f: set by a hit that holds it, burning (reaction 37, dm_kind_hd4: the Saika's flame pillar), cleared as it is let go or recovers */
+	Sint8	poison_dm_flag ;	/* 14f: set by a hit that holds it, burning (reaction 37, dm_set_poison: the Saika's flame pillar), cleared as it is let go or recovers */
 	Uint8	no_hit_flag ;	/* 150: set once its attack may hit no more (its hits or its time used up, a shot gone through), till it is cleared; the computer then ignores the shot */
 	Sint8	hs_timer ;	/* 151: the frames it stops for at a hit */
 	Sint8	hs_timer2 ;	/* 152: the frames its attacker stops for */
@@ -625,8 +625,8 @@ typedef struct PL_ADRS {
 	Uint8	*bin_bin ;	/* 000: the file's first four parts: the animations' parts (CHAR_DATA's part) */
 	Uint8	*bin_trs ;	/* 004: the sprites (CHAR_DATA's spr); both hold offsets from their own start, moved to addresses */
 	Uint8	*bin_plt ;	/* 008: the palettes, six lines for each colour */
-	Uint8	*unk_0c ;
-	Uint8	*unk_10 ;	/* 010: cleared */
+	Uint8	*bin_snd ;	/* 00c: the file's fourth part; never read */
+	Uint8	*bin_eff ;	/* 010: cleared */
 	Uint8	*bin_tbl ;	/* 014: the unpacked data's first three parts: the animations' head (PL_CHAR_HEAD) */
 	Uint8	*bin_hit ;	/* 018: the unpacked data's head (PL_DATA_HEAD): the boxes, attacks and holds */
 	Uint8	*bin_tem ;	/* 01c: the computer's data: the offsets of its eight parts */
@@ -637,7 +637,7 @@ typedef struct PL_ADRS {
 	Uint8	*bin_emr ;	/* 030: its chances (kakuritu_sub) */
 	Uint8	*bin_eml ;	/* 034: its sub-scripts (em_readc) */
 	Uint8	*bin_em0 ;	/* 038: Geese's offsets of the second, in place of bin_ema's own */
-	Uint8	*unk_3c ;
+	Uint8	*bin_em1 ;	/* 03c: its eighth; never read */
 } PL_ADRS ;
 extern void to_game_init( PLAYER_WORK *pl ) ;	/* a side's entry, as it starts the game */
 extern void BossModeCk( PLAYER_WORK *pl ) ;

@@ -7,9 +7,9 @@
 
 extern void *memset( void *s, int c, unsigned long n ) ;
 extern void *memcpy( void *s1, const void *s2, unsigned long n ) ;
-extern NET_BUF *net_buf ;	/* the lists' buffer */
-extern Uint8 net_banner_page ;	/* the page shown */
-extern Uint8 net_banner_pages ;	/* the pages made, a bit each */
+extern NET_BUF *NET_PUB_PTR ;	/* the lists' buffer */
+extern Uint8 PUB_CURRENT_NO ;	/* the page shown */
+extern Uint8 PUB_DATA_OK ;	/* the pages made, a bit each */
 extern Uint8 FONT_MOVE_END ;	/* its text has ended: 1, 0xff to shut it */
 static Uint8 net_tex_buf[0x8ca] ;	/* a texture as it is made */
 static Uint8 tex_break ;	/* set to 0 at the picture's row 31 and at its pixel 31: a place for a debugger to stop */
@@ -26,21 +26,21 @@ void data_init_1line( void )
 	Sint32 pal ;
 	int i ;
 
-	net_buf = ( NET_BUF * )NET_BUF_ADRS ;
-	memset( net_buf, 0, sizeof( NET_BUF ) ) ;
-	net_banner_page = 0 ;
-	net_banner_pages = 0 ;
+	NET_PUB_PTR = ( NET_BUF * )NET_BUF_ADRS ;
+	memset( NET_PUB_PTR, 0, sizeof( NET_BUF ) ) ;
+	PUB_CURRENT_NO = 0 ;
+	PUB_DATA_OK = 0 ;
 	FONT_MOVE_END = 0 ;
 	thd.width = thd.height = 32 ;
 	thd.type = 0x500 ;
-	thd.address = &net_buf->list2[0x20] ;
+	thd.address = &NET_PUB_PTR->list2[0x20] ;
 	thd.globl_index = 0 ;
 	nlSetCommonTextureOffset( 0 ) ;
 	for( i = 0 ; i < 10 ; i ++ ){
 		pal = i ;
 		nlSetCommonTextureOffset( i + TEX_NO ) ;
 		nlSpriteLoadTextureOnce( &thd, &pal, 0 ) ;
-		netcpsprpltset( net_buf->list2, i, 1 ) ;
+		netcpsprpltset( NET_PUB_PTR->list2, i, 1 ) ;
 	}
 }
 
@@ -51,43 +51,43 @@ void data_set_1line( void )
 	Uint32 *data ;
 
 	nlSetCommonTextureOffset( 0 ) ;
-	if( !net_banner_pages ){
-		no = net_banner_page ;
-		net_banner_pages |= 1 << net_banner_page ;
+	if( !PUB_DATA_OK ){
+		no = PUB_CURRENT_NO ;
+		PUB_DATA_OK |= 1 << PUB_CURRENT_NO ;
 	}
 	else {
-		no = net_banner_page ^ 1 ;
-		net_banner_pages |= 1 << no ;
+		no = PUB_CURRENT_NO ^ 1 ;
+		PUB_DATA_OK |= 1 << no ;
 	}
 	tex = no * 5 + TEX_NO ;
 	for( i = 0x80 ; i < 0x880 ; i += 0x200 ){
 		memset( net_tex_buf, 0, sizeof( net_tex_buf ) ) ;
-		tex_twiddle( &net_buf->list1[i], net_tex_buf, 32 ) ;
+		tex_twiddle( &NET_PUB_PTR->list1[i], net_tex_buf, 32 ) ;
 		data = ( Uint32 * )net_tex_buf ;
 		cache_purge( data, 0x200 ) ;
 		n = tex ;	/* the number set apart from the call */
 		nlCommonTextureReloadA( n, data ) ;
 		tex = tex + 1 ;
 	}
-	netcpsprpltset( net_buf->list1, no * 5, 4 ) ;
+	netcpsprpltset( NET_PUB_PTR->list1, no * 5, 4 ) ;
 	memset( net_tex_buf, 0, sizeof( net_tex_buf ) ) ;
-	tex_twiddle( &net_buf->list2[0x20], net_tex_buf, 32 ) ;
+	tex_twiddle( &NET_PUB_PTR->list2[0x20], net_tex_buf, 32 ) ;
 	data = ( Uint32 * )net_tex_buf ;
 	cache_purge( net_tex_buf, 0x200 ) ;
 	tex = no * 5 + TEX_NO + 4 ;
 	nlCommonTextureReloadA( tex, data ) ;
-	if( 0 ) net_buf->list1[i] = no ;	/* left out of the build */
-	netcpsprpltset( net_buf->list2, no * 5 + 4, 1 ) ;
+	if( 0 ) NET_PUB_PTR->list1[i] = no ;	/* left out of the build */
+	netcpsprpltset( NET_PUB_PTR->list2, no * 5 + 4, 1 ) ;
 	nwChange_Html2CmString( no ) ;
-	memset( net_buf->page_head[no], 0, sizeof( net_buf->page_head[no] ) ) ;
-	memcpy( net_buf->page_head[no], net_buf->text_head, sizeof( net_buf->page_head[no] ) ) ;
-	net_buf->page_frames[no][0] = 1 ;
-	net_buf->page_frames[no][1] = 1 ;
-	net_buf->page_frames[no][2] = 1 ;
-	if( net_buf->page_head[no][2] == 0 ) net_buf->page_head[no][2] = 180 ;
-	if( !net_buf->page_head[no][3] ){
-		if( net_buf->page_head[no][1] == 0 ) net_buf->page_head[no][3] = 1 ;
-		else net_buf->page_head[no][3] = 120 ;
+	memset( NET_PUB_PTR->page_head[no], 0, sizeof( NET_PUB_PTR->page_head[no] ) ) ;
+	memcpy( NET_PUB_PTR->page_head[no], NET_PUB_PTR->text_head, sizeof( NET_PUB_PTR->page_head[no] ) ) ;
+	NET_PUB_PTR->page_frames[no][0] = 1 ;
+	NET_PUB_PTR->page_frames[no][1] = 1 ;
+	NET_PUB_PTR->page_frames[no][2] = 1 ;
+	if( NET_PUB_PTR->page_head[no][2] == 0 ) NET_PUB_PTR->page_head[no][2] = 180 ;
+	if( !NET_PUB_PTR->page_head[no][3] ){
+		if( NET_PUB_PTR->page_head[no][1] == 0 ) NET_PUB_PTR->page_head[no][3] = 1 ;
+		else NET_PUB_PTR->page_head[no][3] = 120 ;
 	}
 }
 
@@ -98,11 +98,11 @@ void change_cm_disp( void )
 
 	if( !FONT_MOVE_END ) return ;
 	if( FONT_MOVE_END != 0xff ){
-		next = net_banner_page ^ 1 ;
-		page = net_banner_page ;
-		if( net_banner_pages & ( 1 << next ) ){
-			net_banner_pages ^= 1 << page ;
-			net_banner_page ^= 1 ;
+		next = PUB_CURRENT_NO ^ 1 ;
+		page = PUB_CURRENT_NO ;
+		if( PUB_DATA_OK & ( 1 << next ) ){
+			PUB_DATA_OK ^= 1 << page ;
+			PUB_CURRENT_NO ^= 1 ;
 			FONT_MOVE_END = 0xff ;
 			disp_1line_set( 1 ) ;
 		}

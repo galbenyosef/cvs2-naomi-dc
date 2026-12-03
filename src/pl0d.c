@@ -16,8 +16,8 @@ static void pl0d_nml_p02( PLAYER_WORK *w ) ;
 static void pl0d_nml_k00( PLAYER_WORK *w ) ;
 static void pl0d_sit_p00( PLAYER_WORK *w ) ;
 static void pl0d_sit_k00( PLAYER_WORK *w ) ;
+static void pl0d_jatck00( PLAYER_WORK *w ) ;
 static void pl0d_jatck01( PLAYER_WORK *w ) ;
-static void pl0d_kuujin1( PLAYER_WORK *w ) ;
 int cmd_gc0d_ck( PLAYER_WORK *w ) ;
 static int cmd_syungoku_ck( PLAYER_WORK *w ) ;
 static int cmd_sp_zanku_ck( PLAYER_WORK *w ) ;
@@ -275,8 +275,8 @@ void pl0d_atck( PLAYER_WORK *w )
 		pl_atck_move,
 	} ;
 	static void ( *j_tbl[] )( PLAYER_WORK *w ) = {
+		pl0d_jatck00,
 		pl0d_jatck01,
-		pl0d_kuujin1,
 	} ;
 
 	if( w->atck_status == 0 ){
@@ -387,7 +387,7 @@ static void pl0d_sit_k00( PLAYER_WORK *w )
 }
 
 /* Tenma Kuujinkyaku: the kick down from a jump forward, set by pl0d_jatck_set */
-static void pl0d_jatck01( PLAYER_WORK *w )
+static void pl0d_jatck00( PLAYER_WORK *w )
 {
 	w->routine_3 ++ ;
 	w->rate_y = -0x4c000 ;
@@ -395,10 +395,10 @@ static void pl0d_jatck01( PLAYER_WORK *w )
 	else w->rate_x = -0x40000 ;
 	w->rate_gx = 0 ;
 	w->rate_gy = 0 ;
-	pl0d_kuujin1( w ) ;
+	pl0d_jatck01( w ) ;
 }
 
-static void pl0d_kuujin1( PLAYER_WORK *w )
+static void pl0d_jatck01( PLAYER_WORK *w )
 {
 	pl_char_move( w ) ;
 	if( !w->cg_type ) pl_rate_add( w ) ;

@@ -6,16 +6,16 @@
 
 static void pls1e_move( PLAYER_WORK *ew ) ;
 static void type00_move( PLAYER_WORK *ew ) ;
-static void shl30_00_init( PLAYER_WORK *ew ) ;
-static void shl30_00_move( PLAYER_WORK *ew ) ;
-static void shl30_00_move0( PLAYER_WORK *ew ) ;
-static void shl30_00_move1( PLAYER_WORK *ew ) ;
-static void shl30_00_move2( PLAYER_WORK *ew ) ;
+static void type00_int( PLAYER_WORK *ew ) ;
+static void type00_mov( PLAYER_WORK *ew ) ;
+static void ty00_m00( PLAYER_WORK *ew ) ;
+static void ty00_m01( PLAYER_WORK *ew ) ;
+static void ty00_m02( PLAYER_WORK *ew ) ;
 static void type01_move( PLAYER_WORK *ew ) ;
-static void shl30_01_init( PLAYER_WORK *ew ) ;
-static void shl30_01_move( PLAYER_WORK *ew ) ;
-static void shl30_01_move0( PLAYER_WORK *ew ) ;
-static void shl30_01_move1( PLAYER_WORK *ew ) ;
+static void type01_int( PLAYER_WORK *ew ) ;
+static void type01_mov( PLAYER_WORK *ew ) ;
+static void ty01_m00( PLAYER_WORK *ew ) ;
+static void ty01_m01( PLAYER_WORK *ew ) ;
 static void type02_move( PLAYER_WORK *ew ) ;
 static void type02_int( PLAYER_WORK *ew ) ;
 static void type02_mov( PLAYER_WORK *ew ) ;
@@ -80,8 +80,8 @@ static void pls1e_move( PLAYER_WORK *ew )
 static void type00_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		shl30_00_init,
-		shl30_00_move,
+		type00_int,
+		type00_mov,
 		pls1e_die,
 		pls1e_ers
 	} ;
@@ -98,7 +98,7 @@ static void type00_move( PLAYER_WORK *ew )
 }
 
 /* her data and colours, its picture 0 at her place, unseen at first */
-static void shl30_00_init( PLAYER_WORK *ew )
+static void type00_int( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
@@ -125,16 +125,16 @@ static void shl30_00_init( PLAYER_WORK *ew )
 	ew->dst_mode = 1 ;
 	ew->col.a = 0.0f ;
 	ew->timer0 = 16 ;
-	shl30_00_move( ew ) ;
+	type00_mov( ew ) ;
 }
 
 /* over her while she prays; its steps are picked by routine_0, so only the second runs */
-static void shl30_00_move( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		shl30_00_move0,
-		shl30_00_move1,
-		shl30_00_move2
+		ty00_m00,
+		ty00_m01,
+		ty00_m02
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *em = w->vs_player ;
@@ -151,7 +151,7 @@ static void shl30_00_move( PLAYER_WORK *ew )
 }
 
 /* faded in over 16 frames, to her colours */
-static void shl30_00_move0( PLAYER_WORK *ew )
+static void ty00_m00( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -168,7 +168,7 @@ static void shl30_00_move0( PLAYER_WORK *ew )
 }
 
 /* till the prayer ends */
-static void shl30_00_move1( PLAYER_WORK *ew )
+static void ty00_m01( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -179,7 +179,7 @@ static void shl30_00_move1( PLAYER_WORK *ew )
 }
 
 /* shrunk away in 40 frames */
-static void shl30_00_move2( PLAYER_WORK *ew )
+static void ty00_m02( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -197,8 +197,8 @@ static void shl30_00_move2( PLAYER_WORK *ew )
 static void type01_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		shl30_01_init,
-		shl30_01_move,
+		type01_int,
+		type01_mov,
 		pls1e_die,
 		pls1e_ers
 	} ;
@@ -208,7 +208,7 @@ static void type01_move( PLAYER_WORK *ew )
 	if( em->pl_special_req == 0 ) tbl[ew->routine_0]( ew ) ;
 }
 
-static void shl30_01_init( PLAYER_WORK *ew )
+static void type01_int( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
@@ -234,14 +234,14 @@ static void shl30_01_init( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	shl30_01_move( ew ) ;
+	type01_mov( ew ) ;
 }
 
-static void shl30_01_move( PLAYER_WORK *ew )
+static void type01_mov( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		shl30_01_move0,
-		shl30_01_move1
+		ty01_m00,
+		ty01_m01
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -256,7 +256,7 @@ static void shl30_01_move( PLAYER_WORK *ew )
 }
 
 /* till the prayer ends */
-static void shl30_01_move0( PLAYER_WORK *ew )
+static void ty01_m00( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -267,7 +267,7 @@ static void shl30_01_move0( PLAYER_WORK *ew )
 }
 
 /* widened and faded out in 40 frames */
-static void shl30_01_move1( PLAYER_WORK *ew )
+static void ty01_m01( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 

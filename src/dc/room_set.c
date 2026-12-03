@@ -6,14 +6,14 @@ extern void tk_eff_dummy( PLAYER_WORK *w ) ;
 extern void tk_bg_set( void ) ;
 extern void nwSetEff_AutoSelectMark( Sint8 no ) ;
 extern void net_time_disp( void ) ;
-extern void net_room_name_disp( PLAYER_WORK *w ) ;
+extern void tk_eff_mv( PLAYER_WORK *w ) ;
 extern void net_vs_room01_mv( PLAYER_WORK *w ) ;
 extern void net_vs_room02_mv( PLAYER_WORK *w ) ;
 extern void net_vs_room03_mv( PLAYER_WORK *w ) ;
 extern void net_vs_room04_mv( PLAYER_WORK *w ) ;
-extern void net_entry_mark( PLAYER_WORK *w ) ;
+extern void net_vs_room05_mv( PLAYER_WORK *w ) ;
 
-extern Uint8 net_panel_in ;
+extern Uint8 boad_set_ok ;
 extern Sint16 CHAT_LOG_VIEW ;	/* the help shown */
 
 void nwSetEff_ChatExplain( Uint8 flag ) ;
@@ -24,19 +24,19 @@ void net_vs_room_set( void )
 	PLAYER_WORK *w ;
 
 	tk_bg_set() ;
-	tk_eff_set( 1, 17, net_room_name_disp ) ;
+	tk_eff_set( 1, 17, tk_eff_mv ) ;
 	tk_eff_set( 1, 161, tk_eff_dummy ) ;
 	tk_eff_set( 1, 26, net_vs_room01_mv ) ;
 	tk_eff_set( 1, 54, net_vs_room02_mv ) ;
 	tk_eff_set( 1, 169, net_vs_room02_mv ) ;
 	tk_eff_set( 1, 184, net_vs_room03_mv ) ;
-	w = tk_eff_set( 1, 142, net_entry_mark ) ;
+	w = tk_eff_set( 1, 142, net_vs_room05_mv ) ;
 	w->in_screen = 0 ;
 	nwSetEff_ChatExplain( 0 ) ;
 	nwSetEff_AutoSelectMark( 0 ) ;
 	net_time_disp() ;
 	disp_1line_set( 0 ) ;
-	net_panel_in = 0 ;
+	boad_set_ok = 0 ;
 }
 
 /* the two arrows, hidden and lower down when flag is set */

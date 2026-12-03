@@ -112,25 +112,25 @@ static void shl_slow_ck( PLAYER_WORK *at_w, PLAYER_WORK *dm_w ) ;
 static void hit_flag_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w ) ;
 static void no_guard_sub( PLAYER_WORK *at_w, PLAYER_WORK *dm_w ) ;
 static void hs_timer_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w ) ;
-static void dm_hit_sel( PLAYER_WORK *w ) ;
-static void dm_kind_3( PLAYER_WORK *w ) ;
-static void dm_kind_4( PLAYER_WORK *w ) ;
-static void dm_kind_5( PLAYER_WORK *w ) ;
-static void dm_kind_6( PLAYER_WORK *w ) ;
-static void dm_kind_7( PLAYER_WORK *w ) ;
-static void dm_kind_8( PLAYER_WORK *w ) ;
-static void dm_kind_9( PLAYER_WORK *w ) ;
-static void dm_kind_10( PLAYER_WORK *w ) ;
-static void dm_kind_11( PLAYER_WORK *w ) ;
-static void dm_kind_12( PLAYER_WORK *w ) ;
-static void dm_kind_13( PLAYER_WORK *w ) ;
-static void dm_kind_hd( PLAYER_WORK *w ) ;
-static void dm_kind_hd2( PLAYER_WORK *w ) ;
-static void dm_kind_5b( PLAYER_WORK *w ) ;
-static void dm_kind_49( PLAYER_WORK *w ) ;
-static void dm_kind_8b( PLAYER_WORK *w ) ;
-static void dm_kind_hd3( PLAYER_WORK *w ) ;
-static void dm_kind_hd4( PLAYER_WORK *w ) ;
+static void dm_set_nml( PLAYER_WORK *w ) ;
+static void dm_set_head0( PLAYER_WORK *w ) ;
+static void dm_set_head1( PLAYER_WORK *w ) ;
+static void dm_set_head2( PLAYER_WORK *w ) ;
+static void dm_set_body0( PLAYER_WORK *w ) ;
+static void dm_set_body1( PLAYER_WORK *w ) ;
+static void dm_set_body2( PLAYER_WORK *w ) ;
+static void dm_set_sit0( PLAYER_WORK *w ) ;
+static void dm_set_sit1( PLAYER_WORK *w ) ;
+static void dm_set_sit2( PLAYER_WORK *w ) ;
+static void dm_set_tobi( PLAYER_WORK *w ) ;
+static void dm_set_down( PLAYER_WORK *w ) ;
+static void dm_set_vec( PLAYER_WORK *w ) ;
+static void dm_set_ashi( PLAYER_WORK *w ) ;
+static void dm_set_hbokki( PLAYER_WORK *w ) ;
+static void dm_set_seiou( PLAYER_WORK *w ) ;
+static void dm_set_bbokki( PLAYER_WORK *w ) ;
+static void dm_set_kihon( PLAYER_WORK *w ) ;
+static void dm_set_poison( PLAYER_WORK *w ) ;
 static void dm_set_guru( PLAYER_WORK *w ) ;
 static void dm_set_dkihon( PLAYER_WORK *w ) ;
 static void dm_set_fdown( PLAYER_WORK *w ) ;
@@ -772,28 +772,28 @@ static void hs_timer_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 void no_guard_set( PLAYER_WORK *at_w, PLAYER_WORK *dm_w )
 {
 	static void ( *dm_set_nml_jmp[] )( PLAYER_WORK *w, HIT_DATA *at_tbl ) = {
-		dm_hit_sel, dm_hit_sel, dm_hit_sel, dm_kind_3, dm_kind_4,
-		dm_kind_5, dm_kind_6, dm_kind_7, dm_kind_8, dm_kind_9,
-		dm_kind_10, dm_kind_11, dm_kind_12, dm_kind_13, dm_kind_hd2,
-		dm_set_dkihon, dm_kind_5b, dm_kind_8b, dm_set_dkihon, dm_kind_hd3,
-		dm_kind_hd3, dm_set_fdown, dm_kind_hd3, dm_kind_hd3, dm_set_pdown,
+		dm_set_nml, dm_set_nml, dm_set_nml, dm_set_head0, dm_set_head1,
+		dm_set_head2, dm_set_body0, dm_set_body1, dm_set_body2, dm_set_sit0,
+		dm_set_sit1, dm_set_sit2, dm_set_tobi, dm_set_down, dm_set_ashi,
+		dm_set_dkihon, dm_set_hbokki, dm_set_bbokki, dm_set_dkihon, dm_set_kihon,
+		dm_set_kihon, dm_set_fdown, dm_set_kihon, dm_set_kihon, dm_set_pdown,
 		dm_set_dkihon, dm_set_guru, dm_set_dkihon, dm_set_dkihon, dm_set_dkihon,
 		dm_set_sleep, dm_set_dkihon, dm_set_ne, dm_set_kuzure, dm_set_kuzure,
-		dm_kind_hd3, dm_kind_hd3, dm_kind_hd4, dm_hit_sel, dm_set_ranbu,
-		dm_kind_hd3, dm_kind_hd3, dm_set_poidown, dm_kind_hd, dm_kind_hd,
-		dm_kind_hd, dm_kind_hd, dm_kind_hd, dm_set_land, dm_kind_49
+		dm_set_kihon, dm_set_kihon, dm_set_poison, dm_set_nml, dm_set_ranbu,
+		dm_set_kihon, dm_set_kihon, dm_set_poidown, dm_set_vec, dm_set_vec,
+		dm_set_vec, dm_set_vec, dm_set_vec, dm_set_land, dm_set_seiou
 	} ;
 	static void ( *dm_set_jmp_jmp[] )( PLAYER_WORK *w, HIT_DATA *at_tbl ) = {
-		dm_kind_12, dm_kind_12, dm_kind_12, dm_kind_12, dm_kind_12,
-		dm_kind_12, dm_kind_12, dm_kind_12, dm_kind_12, dm_kind_12,
-		dm_kind_12, dm_kind_12, dm_kind_12, dm_kind_13, dm_kind_hd2,
-		dm_kind_13, dm_kind_13, dm_kind_13, dm_set_dkihon, dm_set_fdown,
+		dm_set_tobi, dm_set_tobi, dm_set_tobi, dm_set_tobi, dm_set_tobi,
+		dm_set_tobi, dm_set_tobi, dm_set_tobi, dm_set_tobi, dm_set_tobi,
+		dm_set_tobi, dm_set_tobi, dm_set_tobi, dm_set_down, dm_set_ashi,
+		dm_set_down, dm_set_down, dm_set_down, dm_set_dkihon, dm_set_fdown,
 		dm_set_fdown, dm_set_fdown, dm_set_pdown, dm_set_pdown, dm_set_pdown,
-		dm_set_dkihon, dm_set_guru, dm_set_edown, dm_set_dkihon, dm_kind_13,
-		dm_set_sleep, dm_set_dkihon, dm_set_ne, dm_kind_13, dm_kind_13,
-		dm_set_edown, dm_set_edown, dm_kind_hd4, dm_kind_13, dm_set_ranbu,
-		dm_set_poidown, dm_set_poidown, dm_set_poidown, dm_kind_hd, dm_kind_hd,
-		dm_kind_hd, dm_kind_hd, dm_kind_hd, dm_set_land, dm_set_guru
+		dm_set_dkihon, dm_set_guru, dm_set_edown, dm_set_dkihon, dm_set_down,
+		dm_set_sleep, dm_set_dkihon, dm_set_ne, dm_set_down, dm_set_down,
+		dm_set_edown, dm_set_edown, dm_set_poison, dm_set_down, dm_set_ranbu,
+		dm_set_poidown, dm_set_poidown, dm_set_poidown, dm_set_vec, dm_set_vec,
+		dm_set_vec, dm_set_vec, dm_set_vec, dm_set_land, dm_set_guru
 	} ;
 	PLAYER_WORK *w = at_w ;
 	HIT_DATA *at_tbl = dm_w->hit_adrs_buff ;
@@ -886,9 +886,9 @@ void dm_calc_die( PLAYER_WORK *dm_w )
 		dm_set_fdown, dm_set_fdown, dm_set_pdown, dm_set_pdown, dm_set_pdown,
 		dm_set_dkihon, dm_set_guru, dm_set_edown, dm_set_dkihon, dm_set_dkihon,
 		dm_set_sleep, dm_set_dkihon, dm_set_ne, dm_set_die, dm_set_die,
-		dm_set_edown, dm_set_edown, dm_set_pdown, dm_kind_13, dm_kind_13,
-		dm_set_poidown, dm_set_poidown, dm_set_poidown, dm_kind_hd, dm_kind_hd,
-		dm_kind_hd, dm_kind_hd, dm_kind_hd, dm_set_die, dm_kind_49
+		dm_set_edown, dm_set_edown, dm_set_pdown, dm_set_down, dm_set_down,
+		dm_set_poidown, dm_set_poidown, dm_set_poidown, dm_set_vec, dm_set_vec,
+		dm_set_vec, dm_set_vec, dm_set_vec, dm_set_die, dm_set_seiou
 	} ;
 	HIT_DATA *hd = dm_w->hit_adrs_buff ;
 
@@ -915,128 +915,128 @@ void dm_calc_die( PLAYER_WORK *dm_w )
 /*==============================================================*/
 /*	The reactions, by the hit's unk_0d							*/
 /*==============================================================*/
-static void dm_hit_sel( PLAYER_WORK *w )
+static void dm_set_nml( PLAYER_WORK *w )
 {
 	HIT_DATA *hd = w->hit_adrs_buff ;
 
 	if( w->head_dist < w->body_dist ){
-		if( hd->dmg_kind == 0 ) dm_kind_3( w ) ;
-		else if( hd->dmg_kind == 1 ) dm_kind_4( w ) ;
-		else dm_kind_5( w ) ;
+		if( hd->dmg_kind == 0 ) dm_set_head0( w ) ;
+		else if( hd->dmg_kind == 1 ) dm_set_head1( w ) ;
+		else dm_set_head2( w ) ;
 	} else {
-		if( hd->dmg_kind == 0 ) dm_kind_6( w ) ;
-		else if( hd->dmg_kind == 1 ) dm_kind_7( w ) ;
-		else dm_kind_8( w ) ;
+		if( hd->dmg_kind == 0 ) dm_set_body0( w ) ;
+		else if( hd->dmg_kind == 1 ) dm_set_body1( w ) ;
+		else dm_set_body2( w ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_kind_3( PLAYER_WORK *w )
+static void dm_set_head0( PLAYER_WORK *w )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 3 ;
 		dm_set_h_back( w ) ;
 	} else {
-		dm_kind_9( w ) ;
+		dm_set_sit0( w ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_kind_4( PLAYER_WORK *w )
+static void dm_set_head1( PLAYER_WORK *w )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 4 ;
 		dm_set_h_back( w ) ;
 	} else {
-		dm_kind_10( w ) ;
+		dm_set_sit1( w ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_kind_5( PLAYER_WORK *w )
+static void dm_set_head2( PLAYER_WORK *w )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 5 ;
 		dm_set_h_back( w ) ;
 	} else {
-		dm_kind_11( w ) ;
+		dm_set_sit2( w ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_kind_6( PLAYER_WORK *w )
+static void dm_set_body0( PLAYER_WORK *w )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 6 ;
 		dm_set_h_back( w ) ;
 	} else {
-		dm_kind_9( w ) ;
+		dm_set_sit0( w ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_kind_7( PLAYER_WORK *w )
+static void dm_set_body1( PLAYER_WORK *w )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 7 ;
 		dm_set_h_back( w ) ;
 	} else {
-		dm_kind_10( w ) ;
+		dm_set_sit1( w ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_kind_8( PLAYER_WORK *w )
+static void dm_set_body2( PLAYER_WORK *w )
 {
 	if( w->pl_stand_flag == 0 ){
 		w->dam_type = 8 ;
 		dm_set_h_back( w ) ;
 	} else {
-		dm_kind_11( w ) ;
+		dm_set_sit2( w ) ;
 	}
 }
 
 /*==============================================================*/
-static void dm_kind_9( PLAYER_WORK *w )
+static void dm_set_sit0( PLAYER_WORK *w )
 {
 	w->dam_type = 9 ;
 	dm_set_h_back( w ) ;
 }
 
 /*==============================================================*/
-static void dm_kind_10( PLAYER_WORK *w )
+static void dm_set_sit1( PLAYER_WORK *w )
 {
 	w->dam_type = 10 ;
 	dm_set_h_back( w ) ;
 }
 
 /*==============================================================*/
-static void dm_kind_11( PLAYER_WORK *w )
+static void dm_set_sit2( PLAYER_WORK *w )
 {
 	w->dam_type = 11 ;
 	dm_set_h_back( w ) ;
 }
 
 /*==============================================================*/
-static void dm_kind_12( PLAYER_WORK *w )
+static void dm_set_tobi( PLAYER_WORK *w )
 {
 	PLAYER_WORK *em = w->vs_player ;
 	HIT_DATA *hd = w->hit_adrs_buff ;
 
 	if( em->oricom_flag == 0 ) w->down_flag = 0 ;
-	if( w->pl_piyo_flag != 0 || hd->waz_kind != WAZA_NORMAL || w->damage_new < 0 || w->down_flag != 0 ) dm_kind_13( w ) ;
+	if( w->pl_piyo_flag != 0 || hd->waz_kind != WAZA_NORMAL || w->damage_new < 0 || w->down_flag != 0 ) dm_set_down( w ) ;
 	else w->dam_type = 12 ;
 }
 
 /*==============================================================*/
-static void dm_kind_13( PLAYER_WORK *w )
+static void dm_set_down( PLAYER_WORK *w )
 {
 	w->down_flag = 1 ;
 	w->dam_type = 13 ;
 }
 
 /*==============================================================*/
-static void dm_kind_hd( PLAYER_WORK *w )
+static void dm_set_vec( PLAYER_WORK *w )
 {
 	HIT_DATA *hd = w->hit_adrs_buff ;
 
@@ -1045,7 +1045,7 @@ static void dm_kind_hd( PLAYER_WORK *w )
 }
 
 /*==============================================================*/
-static void dm_kind_hd2( PLAYER_WORK *w )
+static void dm_set_ashi( PLAYER_WORK *w )
 {
 	HIT_DATA *hd = w->hit_adrs_buff ;
 
@@ -1054,28 +1054,28 @@ static void dm_kind_hd2( PLAYER_WORK *w )
 }
 
 /*==============================================================*/
-static void dm_kind_5b( PLAYER_WORK *w )
+static void dm_set_hbokki( PLAYER_WORK *w )
 {
 	w->pl_stand_flag = 0 ;
 	w->dam_type = 5 ;
 }
 
 /*==============================================================*/
-static void dm_kind_49( PLAYER_WORK *w )
+static void dm_set_seiou( PLAYER_WORK *w )
 {
 	w->pl_stand_flag = 0 ;
 	w->dam_type = 49 ;
 }
 
 /*==============================================================*/
-static void dm_kind_8b( PLAYER_WORK *w )
+static void dm_set_bbokki( PLAYER_WORK *w )
 {
 	w->pl_stand_flag = 0 ;
 	w->dam_type = 8 ;
 }
 
 /*==============================================================*/
-static void dm_kind_hd3( PLAYER_WORK *w )
+static void dm_set_kihon( PLAYER_WORK *w )
 {
 	HIT_DATA *hd = w->hit_adrs_buff ;
 
@@ -1083,7 +1083,7 @@ static void dm_kind_hd3( PLAYER_WORK *w )
 }
 
 /*==============================================================*/
-static void dm_kind_hd4( PLAYER_WORK *w )
+static void dm_set_poison( PLAYER_WORK *w )
 {
 	HIT_DATA *hd = w->hit_adrs_buff ;
 

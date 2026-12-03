@@ -25,7 +25,7 @@ static void history_op_set00( void ) ;
 static void history_op_set01( void ) ;
 static void history_op_set02( void ) ;
 
-Sint16 opt_rank_w ;	/* the SNK groove chosen (the Capcom one is Sys->cnt_1, the EX one Sys->cnt_4) */
+Sint16 op_free ;	/* the SNK groove chosen (the Capcom one is Sys->cnt_1, the EX one Sys->cnt_4) */
 static Sint8 opt_rank_lr ;	/* the arrow pressed this frame: 1 left, 2 right */
 
 void history_option_move( void )
@@ -39,7 +39,7 @@ void history_option_move( void )
 		nfInit( 0 ) ;
 		scene_file_set( SCENE_OPT_RANK ) ;
 		scene_file_set( SCENE_COMMON ) ;
-		opt_rank_w = 0 ;
+		op_free = 0 ;
 		Sys->cnt_1 = 0 ;
 		Sys->cnt_4 = 0 ;
 		break ;
@@ -54,7 +54,7 @@ void history_option_move( void )
 		Sys->cnt_3 = 0 ;
 		Sys->cnt_1 = Sys->cnt_1 % 3 ;
 		Sys->cnt_4 &= 1 ;
-		opt_rank_w = opt_rank_w % 3 ;
+		op_free = op_free % 3 ;
 		history_op_set00() ;
 		screen_fade_set( -1, Sys->cnt_0, SCREEN_FADE_IN ) ;
 		break ;
@@ -128,14 +128,14 @@ void history_option_move( void )
 					case 1:
 						cs_snd_cur2( 0 ) ;
 						if( sw & KEY_LEFT ){
-							opt_rank_w ++ ;
+							op_free ++ ;
 							opt_rank_lr = 1 ;
 						}
 						if( sw & KEY_RIGHT ){
-							opt_rank_w -- ;
+							op_free -- ;
 							opt_rank_lr = 2 ;
 						}
-						opt_rank_w = ( opt_rank_w + 3 ) % 3 ;
+						op_free = ( op_free + 3 ) % 3 ;
 						break ;
 					}
 				} else opt_rank_lr = 0 ;
@@ -178,7 +178,7 @@ void history_option_move( void )
 			else if( shot_ok_ck() ){
 				if( !Sys->cnt_5 ){
 					Rank_work_init() ;
-					opt_chg_flag = 1 ;
+					op_his_clear = 1 ;
 				}
 				Sys->r_no_6 = 4 ;
 			} else {
@@ -368,8 +368,8 @@ static void his_model_004_sub( PLAYER_WORK *w )
 		w->obj = scene_head->obj[Sys->cnt_1 + w->rate_x] ;
 		break ;
 	case 1:
-		w->obj_no = w->rate_x + opt_rank_w ;
-		w->obj = scene_head->obj[w->rate_x + opt_rank_w] ;
+		w->obj_no = w->rate_x + op_free ;
+		w->obj = scene_head->obj[w->rate_x + op_free] ;
 		break ;
 	case 2:
 		w->obj_no = w->rate_x + Sys->cnt_4 ;
@@ -487,7 +487,7 @@ static void his_model_006( PLAYER_WORK *w )
 			font_col_set( FONT_WHITE ) ;
 			msg = clr_str ;
 			strcpy( str, msg[0] ) ;
-			font_col_print( 320 - ( int )strlen( str ) / 2 * 10, 320.0f, FONT_WHITE, str ) ;
+			gfDisp_yu( 320 - ( int )strlen( str ) / 2 * 10, 320.0f, FONT_WHITE, str ) ;
 			yes_no_disp_yu( Sys->cnt_5, 350 ) ;
 		}
 		break ;
@@ -746,7 +746,7 @@ static void history_op_set02( void )
 		w->draw_type = OBJ_POS ;
 		w->in_screen = 0 ;
 		if( Sys->cnt_2 == 0 ) w->rate_x = Sys->cnt_1 + 19 ;
-		else w->rate_x = opt_rank_w + 19 ;
+		else w->rate_x = op_free + 19 ;
 		w->obj_no = w->rate_x ;
 		w->obj = scene_head->obj[( Sint16 )w->rate_x] ;
 		MENU_WK( w )->type = 0 ;

@@ -253,9 +253,9 @@ toolchain (Debian bullseye's armhf gcc, for the MiSTer's glibc 2.31), MiSTer_CVS
   for the Pinedra driver's thread too: the busiest frames' game time 1.3-2.7 ms less.
 - The controls: the wrapper's pads from its shared page (`CVS2_JOY_SHM`), else `/dev/input/event*`: a keyboard as
   the PC's keys, and pads by place, as on the PC. SIGTERM ends the run.
-- The log, `games/cvs2/logs/last-run.log`, has the start's lines and any error, written on a thread of its own
-  since the card is mounted sync. `CVS2_STATS=n` adds each part's time a frame every n frames, the memory and
-  rd_gl1's work, and a line for each frame over 50 ms.
+- The log, `games/cvs2/logs/last-run.log` (the run before in `prev-run.log`: a netplay session's, after it), has
+  the start's lines and any error, written on a thread of its own since the card is mounted sync. `CVS2_STATS=n`
+  adds each part's time a frame every n frames, the memory and rd_gl1's work, and a line for each frame over 50 ms.
 
 `CVS2_ARC_CHD=1` reads the CHD in place, decrypting as the game asks, and makes no image, even with one beside it.
 Its loads are slower: at 1000 MHz the start took 7.5 s against 1.1 s from the image, and a fight's stage load 1.8 s

@@ -26,12 +26,12 @@ static int com_sp_sonic_ck( PLAYER_WORK *w ) ;
 static int com_ssk_ck( PLAYER_WORK *w ) ;
 static int com_snc_ck( PLAYER_WORK *w ) ;
 static int com_prv_ck( PLAYER_WORK *w ) ;
+static void pl03_sp0( PLAYER_WORK *w ) ;
 static void pl03_sp00( PLAYER_WORK *w ) ;
-static void pl03_smr0( PLAYER_WORK *w ) ;
-static void pl03_smr1( PLAYER_WORK *w ) ;
-static void pl03_smr2( PLAYER_WORK *w ) ;
-static void pl03_smr3( PLAYER_WORK *w ) ;
-static void pl03_sonic( PLAYER_WORK *w ) ;
+static void pl03_sp01( PLAYER_WORK *w ) ;
+static void pl03_sp02( PLAYER_WORK *w ) ;
+static void pl03_sp03( PLAYER_WORK *w ) ;
+static void pl03_sp1( PLAYER_WORK *w ) ;
 static void pl03_sp10( PLAYER_WORK *w ) ;
 static void pl03_sp11( PLAYER_WORK *w ) ;
 static void pl03_sp2( PLAYER_WORK *w ) ;
@@ -46,7 +46,7 @@ static void pl03_sp27( PLAYER_WORK *w ) ;
 static void pl03_sp28( PLAYER_WORK *w ) ;
 static void pl03_sp29( PLAYER_WORK *w ) ;
 static void pl03_sp2_rate( PLAYER_WORK *w ) ;
-static void pl03_sp03( PLAYER_WORK *w ) ;
+static void pl03_sp3( PLAYER_WORK *w ) ;
 static void pl03_sp30( PLAYER_WORK *w ) ;
 static void pl03_sp31( PLAYER_WORK *w ) ;
 static void pl03_sp32( PLAYER_WORK *w ) ;
@@ -620,10 +620,10 @@ static int com_prv_ck( PLAYER_WORK *w )
 void pl03_special( PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *w ) = {
-		pl03_sp00,
-		pl03_sonic,
+		pl03_sp0,
+		pl03_sp1,
 		pl03_sp2,
-		pl03_sp03,
+		pl03_sp3,
 		pl03_sp4,
 		pl03_sp5,
 		pl03_sp6,
@@ -633,26 +633,26 @@ void pl03_special( PLAYER_WORK *w )
 }
 
 /* the Somersault Kick */
-static void pl03_sp00( PLAYER_WORK *w )
+static void pl03_sp0( PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *w ) = {
-		pl03_smr0,
-		pl03_smr1,
-		pl03_smr2,
-		pl03_smr3,
+		pl03_sp00,
+		pl03_sp01,
+		pl03_sp02,
+		pl03_sp03,
 	} ;
 
 	tbl[w->routine_3]( w ) ;
 }
 
-static void pl03_smr0( PLAYER_WORK *w )
+static void pl03_sp00( PLAYER_WORK *w )
 {
 	w->routine_3 ++ ;
 	super_add( w, 4 ) ;
 	pl_char_set( w, 2, w->atck_level * 2 + 11 ) ;
 }
 
-static void pl03_smr1( PLAYER_WORK *w )
+static void pl03_sp01( PLAYER_WORK *w )
 {
 	if( !w->cg_type ){
 		w->routine_3 ++ ;
@@ -677,7 +677,7 @@ static void pl03_smr1( PLAYER_WORK *w )
 	pl_char_move( w ) ;
 }
 
-static void pl03_smr2( PLAYER_WORK *w )
+static void pl03_sp02( PLAYER_WORK *w )
 {
 	pl_rate_add( w ) ;
 	if( land_pos_ck( w ) == 1 ){
@@ -691,14 +691,14 @@ static void pl03_smr2( PLAYER_WORK *w )
 	else pl_char_move( w ) ;
 }
 
-static void pl03_smr3( PLAYER_WORK *w )
+static void pl03_sp03( PLAYER_WORK *w )
 {
 	if( w->cg_end_flag < 0 ) pl_to_sit( w ) ;
 	pl_char_move( w ) ;
 }
 
 /* the Sonic Boom */
-static void pl03_sonic( PLAYER_WORK *w )
+static void pl03_sp1( PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *w ) = {
 		pl03_sp10,
@@ -882,7 +882,7 @@ static void pl03_sp2_rate( PLAYER_WORK *w )
 }
 
 /* the kicks' super combo: a rush forward */
-static void pl03_sp03( PLAYER_WORK *w )
+static void pl03_sp3( PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *w ) = {
 		pl03_sp30,

@@ -32,8 +32,8 @@ if(CVS2_OSC)
     endif()
 endif()
 # two players over UDP with rollback or delay-based (port/net, GekkoNet in port/ext/gekkonet: C++20), on the PC, Linux
-# and the MiSTer
-option(CVS2_NETPLAY "netplay (PC, Linux and MiSTer)" ON)
+# and the MiSTer; delay-based alone on the 3DS
+option(CVS2_NETPLAY "netplay (PC, Linux, MiSTer and 3DS)" ON)
 # Linux: netplay's code (port/net, GekkoNet, the relay) with ASan and UBSan, the game's own C without, for
 # tools/maint/net_attack.sh
 option(CVS2_NET_SAN "netplay's code with ASan and UBSan (Linux, tests)" OFF)
@@ -778,7 +778,7 @@ add_library(cvs2_chdr STATIC ${CHDR_SOURCES} ${CHDR}/deps/lzma-26.02/src/LzmaDec
 target_compile_definitions(cvs2_chdr PRIVATE MINIZ_NO_ARCHIVE_APIS MINIZ_NO_DEFLATE_APIS MINIZ_NO_STDIO MINIZ_NO_TIME
                            WANT_RAW_DATA_SECTOR=0 WANT_SUBCODE=0 VERIFY_BLOCK_CRC=0 LOWRAM_TARGET=0)
 target_compile_options(cvs2_chdr PRIVATE -O2 -w ${HOST_ABI} ${HOST_FLOAT})
-if(CVS2_NETPLAY AND NOT NINTENDO_3DS AND NOT PSP)
+if(CVS2_NETPLAY AND NOT PSP)
     enable_language(CXX)
     set(GEKKO ${PORT}/ext/gekkonet)
     file(GLOB GEKKO_SOURCES ${GEKKO}/src/*.cpp)
@@ -795,7 +795,7 @@ if(CVS2_NETPLAY AND NOT NINTENDO_3DS AND NOT PSP)
     if(WIN32)
         target_link_libraries(cvs2_gekkonet PUBLIC ws2_32 iphlpapi)
     endif()
-    if(NOT CVS2_MISTER)
+    if(NOT CVS2_MISTER AND NOT NINTENDO_3DS)
         # the relay a host may go through (port/relay), for a server of anyone's
         add_executable(cvs2-relay ${PORT}/relay/cvs2_relay.c)
         target_include_directories(cvs2-relay PRIVATE ${PORT}/net ${GEKKO}/include)
@@ -882,6 +882,8 @@ function(cvs2_executable TARGET)
             ${PORT}/ext/monocypher/monocypher.c)
         if(CVS2_MISTER)
             target_sources(${TARGET} PRIVATE ${PORT}/mister/mister_net.c ${NET_SOURCES})
+        elseif(NINTENDO_3DS)
+            target_sources(${TARGET} PRIVATE ${PORT}/ctr/ctr_net.c ${PORT}/ctr/ctr_netmenu.c ${NET_SOURCES})
         else()
             target_sources(${TARGET} PRIVATE ${PORT}/sdl/netplay.c ${PORT}/sdl/netmenu_sdl.c ${NET_SOURCES})
         endif()

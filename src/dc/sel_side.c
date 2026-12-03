@@ -21,31 +21,31 @@ extern int esel_crs_seek( Sint8 side, Sint8 no ) ;
 
 extern Uint16 BATTLE_CNT ;
 
-void sel_side_0( PLAYER_WORK *w ) ;
-void sel_side_1( PLAYER_WORK *w ) ;
-void sel_side_2( PLAYER_WORK *w ) ;
-void sel_side_3( PLAYER_WORK *w ) ;
-void sel_side_4( PLAYER_WORK *w ) ;
-void sel_side_5( PLAYER_WORK *w ) ;
-void sel_side_6( PLAYER_WORK *w ) ;
-void sel_side_7( PLAYER_WORK *w ) ;
-void sel_side_8( PLAYER_WORK *w ) ;
-static int sel_team_end( PLAYER_WORK *w ) ;
-static void sel_char_move( PLAYER_WORK *w ) ;
-static void sel_mask_set( PLAYER_WORK *w, Uint32 *mask ) ;
-static void sel_random_roll( PLAYER_WORK *w ) ;
-static Sint8 sel_random_char( PLAYER_WORK *w, Sint8 no, Sint8 old, Sint8 same ) ;
-static void sel_color_set( PLAYER_WORK *w, Uint16 key ) ;
-static Sint8 sel_color_free( PLAYER_WORK *w, Sint8 col ) ;
-static void sel_cursor_next( PLAYER_WORK *w ) ;
-static void sel_groove_move( PLAYER_WORK *w ) ;
-static void sel_groove_list( Sint8 *list, Sint8 *n, Sint8 side ) ;
-static int sel_groove_one( PLAYER_WORK *w ) ;
+void esel_gr( PLAYER_WORK *w ) ;
+void esel_char( PLAYER_WORK *w ) ;
+void esel_ratio( PLAYER_WORK *w ) ;
+void esel_tr_ratio( PLAYER_WORK *w ) ;
+void esel_stg( PLAYER_WORK *w ) ;
+void esel_netstg( PLAYER_WORK *w ) ;
+void esel_handi( PLAYER_WORK *w ) ;
+void esel_cng( PLAYER_WORK *w ) ;
+void esel_end( PLAYER_WORK *w ) ;
+static int esel_char_exit_ck( PLAYER_WORK *w ) ;
+static void esel_sel_crs( PLAYER_WORK *w ) ;
+static void setbit_sel_ok_player( PLAYER_WORK *w, Uint32 *mask ) ;
+static void esel_char_rnd( PLAYER_WORK *w ) ;
+static Sint8 esel_rnd_same_char_ck( PLAYER_WORK *w, Sint8 no, Sint8 old, Sint8 same ) ;
+static void esel_sel_col( PLAYER_WORK *w, Uint16 key ) ;
+static Sint8 esel_color_set( PLAYER_WORK *w, Sint8 col ) ;
+static void esel_same_char_ck( PLAYER_WORK *w ) ;
+static void esel_sel_gv( PLAYER_WORK *w ) ;
+static void esel_sel_gv_sub0( Sint8 *list, Sint8 *n, Sint8 side ) ;
+static int esel_sel_gv_inick( PLAYER_WORK *w ) ;
 
 /*==============================================================*/
 /*	The groove															*/
 /*==============================================================*/
-void sel_side_0( PLAYER_WORK *w )
+void esel_gr( PLAYER_WORK *w )
 {
 	Uint16 key ;
 
@@ -56,7 +56,7 @@ void sel_side_0( PLAYER_WORK *w )
 		SelectWork.groove_cur[w->pl_id] = 0 ;
 		SelectWork.sel_wait_flag[w->pl_id] = 0 ;
 		SelectWork.free_timer1[w->pl_id] = 4 ;
-		if( sel_groove_one( w ) ) goto decide ;
+		if( esel_sel_gv_inick( w ) ) goto decide ;
 		SelectWork.rnd_pl_type[w->pl_id] = 0 ;
 	case 1 :
 		key = w->sys_sw_buff->on ;
@@ -69,7 +69,7 @@ void sel_side_0( PLAYER_WORK *w )
 			SelectWork.sel_wait_flag[w->pl_id] = 1 ;
 			return ;
 		}
-		sel_groove_move( w ) ;
+		esel_sel_gv( w ) ;
 		break ;
 	case 2 :
 		if( -- w->timer0 <= 0 ) w->routine_0 ++ ;
@@ -87,7 +87,7 @@ void sel_side_0( PLAYER_WORK *w )
 /*==============================================================*/
 /*	The characters														*/
 /*==============================================================*/
-void sel_side_1( PLAYER_WORK *w )
+void esel_char( PLAYER_WORK *w )
 {
 	SEL_WORK *sw = &SelectWork ;
 	Uint16 key ;
@@ -99,7 +99,7 @@ void sel_side_1( PLAYER_WORK *w )
 		sw->sel_wait_flag[w->pl_id] = 0 ;
 		sw->rnd_pl_type[w->pl_id] = 0 ;
 		sw->free_timer1[w->pl_id] = 1 ;
-		sel_random_roll( w ) ;
+		esel_char_rnd( w ) ;
 	case 1 :
 		key = w->sys_sw_buff->on & ( KEY_BUTTON | KEY_START ) ;
 		if( SelectWork.sel_timer == 0 ){
@@ -111,8 +111,8 @@ void sel_side_1( PLAYER_WORK *w )
 			}
 			key = KEY_LP ;
 		} else {
-			sel_char_move( w ) ;
-			sel_random_roll( w ) ;
+			esel_sel_crs( w ) ;
+			esel_char_rnd( w ) ;
 		}
 		if( !key ) break ;
 		cs_snd_ok2( w->pl_id ) ;
@@ -122,9 +122,9 @@ void sel_side_1( PLAYER_WORK *w )
 			w->team_pl_type[w->team_cnt + 1] = -1 ;
 			w->team_order[w->team_cnt] = w->team_cnt ;
 			w->team_order[w->team_cnt + 1] = -1 ;
-			sel_color_set( w, key ) ;
+			esel_sel_col( w, key ) ;
 			sw->free_timer1[w->pl_id] = 1 ;
-			sel_random_roll( w ) ;
+			esel_char_rnd( w ) ;
 			if( w->pl_type != SEL_DC_END || Sys->fix_mode || !w->team_cnt ) w->team_cnt ++ ;
 		} else {
 			w->team_pl_type[w->team_cnt] = -1 ;
@@ -132,7 +132,7 @@ void sel_side_1( PLAYER_WORK *w )
 			w->team_order[w->team_cnt] = w->team_cnt ;
 			w->team_order[w->team_cnt + 1] = -1 ;
 		}
-		if( sel_team_end( w ) ){
+		if( esel_char_exit_ck( w ) ){
 			w->routine_0 += 2 ;
 			w->timer0 = 32 ;
 			sw->sel_wait_flag[w->pl_id] = 1 ;
@@ -141,7 +141,7 @@ void sel_side_1( PLAYER_WORK *w )
 			net_col_copy( w->pl_id ) ;
 			return ;
 		}
-		sel_cursor_next( w ) ;
+		esel_same_char_ck( w ) ;
 		if( sw->sel_timer ){
 			w->routine_0 ++ ;
 			sw->sel_wait_flag[w->pl_id] = 1 ;
@@ -170,7 +170,7 @@ void sel_side_1( PLAYER_WORK *w )
 /*==============================================================*/
 /*	The ratios, in the order chosen										*/
 /*==============================================================*/
-void sel_side_2( PLAYER_WORK *w )
+void esel_ratio( PLAYER_WORK *w )
 {
 	Sint16 i ;
 	Uint16 key ;
@@ -217,7 +217,7 @@ void sel_side_2( PLAYER_WORK *w )
 /*==============================================================*/
 /*	The order of the members												*/
 /*==============================================================*/
-void sel_side_3( PLAYER_WORK *w )
+void esel_tr_ratio( PLAYER_WORK *w )
 {
 	Uint16 key ;
 
@@ -262,7 +262,7 @@ void sel_side_3( PLAYER_WORK *w )
 /*==============================================================*/
 /*	The stage																*/
 /*==============================================================*/
-void sel_side_4( PLAYER_WORK *w )
+void esel_stg( PLAYER_WORK *w )
 {
 	PLAYER_WORK *em = w->vs_player ;
 	Uint16 key ;
@@ -321,7 +321,7 @@ void sel_side_4( PLAYER_WORK *w )
 /*==============================================================*/
 /*	The stage, in a network game: one side chooses it					*/
 /*==============================================================*/
-void sel_side_5( PLAYER_WORK *w )
+void esel_netstg( PLAYER_WORK *w )
 {
 	PLAYER_WORK *em = w->vs_player ;
 	Uint16 key ;
@@ -385,7 +385,7 @@ void sel_side_5( PLAYER_WORK *w )
 /*==============================================================*/
 /*	The handicap															*/
 /*==============================================================*/
-void sel_side_6( PLAYER_WORK *w )
+void esel_handi( PLAYER_WORK *w )
 {
 	Uint16 key ;
 
@@ -424,7 +424,7 @@ void sel_side_6( PLAYER_WORK *w )
 /*==============================================================*/
 /*	The opponent's side chooses next										*/
 /*==============================================================*/
-void sel_side_7( PLAYER_WORK *w )
+void esel_cng( PLAYER_WORK *w )
 {
 	PLAYER_WORK *em = w->vs_player ;
 
@@ -437,7 +437,7 @@ void sel_side_7( PLAYER_WORK *w )
 /*==============================================================*/
 /*	The end: the select goes on once both sides are done				*/
 /*==============================================================*/
-void sel_side_8( PLAYER_WORK *w )
+void esel_end( PLAYER_WORK *w )
 {
 	switch( w->routine_3 ){
 	case 0 :
@@ -457,7 +457,7 @@ void sel_side_8( PLAYER_WORK *w )
 }
 
 /* the team is full: 1 */
-static int sel_team_end( PLAYER_WORK *w )
+static int esel_char_exit_ck( PLAYER_WORK *w )
 {
 	SEL_WORK *sw = &SelectWork ;
 	int ret = 0 ;
@@ -476,7 +476,7 @@ static int sel_team_end( PLAYER_WORK *w )
 #define SEL_CAN( dy, dx )	SEL_BIT( mask, sel_grid[SelectWork.cursor_pos[side][1] + ( dy )][SelectWork.cursor_pos[side][0] + ( dx )] )
 
 /* the cursor moved by the stick, through the cells of the characters that may be chosen */
-static void sel_char_move( PLAYER_WORK *w )
+static void esel_sel_crs( PLAYER_WORK *w )
 {
 	Uint32 mask[2] ;
 	Uint16 key ;
@@ -678,7 +678,7 @@ static void sel_char_move( PLAYER_WORK *w )
 	old = SelectWork.now_sel_no[side] ;
 	pl = w->pl_type ;
 	SelectWork.now_sel_no[side] = no ;
-	sel_mask_set( w, mask ) ;
+	setbit_sel_ok_player( w, mask ) ;
 	if( !SEL_BIT( mask, no ) && ( old == SEL_DC_RANDOM_C || old == SEL_DC_RANDOM_S ) ){
 		w->rate_gx = old ;
 		return ;
@@ -691,7 +691,7 @@ static void sel_char_move( PLAYER_WORK *w )
 }
 
 /* the characters a side may choose now, a bit each */
-static void sel_mask_set( PLAYER_WORK *w, Uint32 *mask )
+static void setbit_sel_ok_player( PLAYER_WORK *w, Uint32 *mask )
 {
 	int i ;
 
@@ -709,7 +709,7 @@ static void sel_mask_set( PLAYER_WORK *w, Uint32 *mask )
 }
 
 /* on a random cell, a character at random shown in turn */
-static void sel_random_roll( PLAYER_WORK *w )
+static void esel_char_rnd( PLAYER_WORK *w )
 {
 	Sint16 old, no ;
 	Sint8 same ;
@@ -721,14 +721,14 @@ static void sel_random_roll( PLAYER_WORK *w )
 		same = Sys->same_char ;
 		if( Sys->game_timer % 3 ) same = 0 ;
 		no = Rnd() % PL_MAX ;
-		SelectWork.rnd_pl_type[w->pl_id] = sel_random_char( w, no, old, same ) ;
+		SelectWork.rnd_pl_type[w->pl_id] = esel_rnd_same_char_ck( w, no, old, same ) ;
 		w->pl_type = SelectWork.rnd_pl_type[w->pl_id] ;
 		cs_snd_chrcur( w->pl_id, w->pl_id ) ;
 	}
 }
 
 /* the first character from no on that may be chosen and is not old */
-static Sint8 sel_random_char( PLAYER_WORK *w, Sint8 no, Sint8 old, Sint8 same )
+static Sint8 esel_rnd_same_char_ck( PLAYER_WORK *w, Sint8 no, Sint8 old, Sint8 same )
 {
 	Uint32 mask[2] ;
 	Sint8 i, q, r ;
@@ -752,7 +752,7 @@ static Sint8 sel_random_char( PLAYER_WORK *w, Sint8 no, Sint8 old, Sint8 same )
 }
 
 /* the colour, by the button the character was chosen with */
-static void sel_color_set( PLAYER_WORK *w, Uint16 key )
+static void esel_sel_col( PLAYER_WORK *w, Uint16 key )
 {
 	Sint8 q, r ;
 	Uint32 bit ;
@@ -765,28 +765,28 @@ static void sel_color_set( PLAYER_WORK *w, Uint16 key )
 	}
 	switch( key ){
 	case 0x0100 :
-		w->team_color[w->team_cnt] = sel_color_free( w, 0 ) ;
+		w->team_color[w->team_cnt] = esel_color_set( w, 0 ) ;
 		break ;
 	case 0x0200 :
-		w->team_color[w->team_cnt] = sel_color_free( w, 1 ) ;
+		w->team_color[w->team_cnt] = esel_color_set( w, 1 ) ;
 		break ;
 	case 0x0400 :
-		w->team_color[w->team_cnt] = sel_color_free( w, 2 ) ;
+		w->team_color[w->team_cnt] = esel_color_set( w, 2 ) ;
 		break ;
 	case 0x0010 :
-		w->team_color[w->team_cnt] = sel_color_free( w, 3 ) ;
+		w->team_color[w->team_cnt] = esel_color_set( w, 3 ) ;
 		break ;
 	case 0x0020 :
-		w->team_color[w->team_cnt] = sel_color_free( w, 4 ) ;
+		w->team_color[w->team_cnt] = esel_color_set( w, 4 ) ;
 		break ;
 	case 0x0040 :
-		w->team_color[w->team_cnt] = sel_color_free( w, 5 ) ;
+		w->team_color[w->team_cnt] = esel_color_set( w, 5 ) ;
 		break ;
 	case 0x0700 :
-		w->team_color[w->team_cnt] = sel_color_free( w, 6 ) ;
+		w->team_color[w->team_cnt] = esel_color_set( w, 6 ) ;
 		break ;
 	case 0x0070 :
-		w->team_color[w->team_cnt] = sel_color_free( w, 7 ) ;
+		w->team_color[w->team_cnt] = esel_color_set( w, 7 ) ;
 		break ;
 	case 0x8000 :
 		if( Sys->ex_col_flag ){
@@ -795,21 +795,21 @@ static void sel_color_set( PLAYER_WORK *w, Uint16 key )
 			if( Sys->cs_mode_flag != HOME_NETWORK ) bit = Sys->col_player[q] ;
 			else if( USER_PL_ID == w->pl_id ) bit = col_open_bit[q] ;
 			else bit = CS_net_vsconf->col_open[q] ;
-			if( bit & ( 1 << r ) ) w->team_color[w->team_cnt] = sel_color_free( w, 8 ) ;
-			else w->team_color[w->team_cnt] = sel_color_free( w, 0 ) ;
+			if( bit & ( 1 << r ) ) w->team_color[w->team_cnt] = esel_color_set( w, 8 ) ;
+			else w->team_color[w->team_cnt] = esel_color_set( w, 0 ) ;
 		} else {
-			w->team_color[w->team_cnt] = sel_color_free( w, 0 ) ;
+			w->team_color[w->team_cnt] = esel_color_set( w, 0 ) ;
 		}
 		break ;
 	default :
-		w->team_color[w->team_cnt] = sel_color_free( w, 0 ) ;
+		w->team_color[w->team_cnt] = esel_color_set( w, 0 ) ;
 		break ;
 	}
 	net_col_set( w->pl_id, w->team_cnt, w->team_color[w->team_cnt] ) ;
 }
 
 /* col, or the first colour no other member of the character has */
-static Sint8 sel_color_free( PLAYER_WORK *w, Sint8 col )
+static Sint8 esel_color_set( PLAYER_WORK *w, Sint8 col )
 {
 	PLAYER_WORK *em = w->vs_player ;
 	Sint8 no = w->team_pl_type[w->team_cnt] ;
@@ -837,7 +837,7 @@ static Sint8 sel_color_free( PLAYER_WORK *w, Sint8 col )
 }
 
 /* once a character is chosen, the cursor moved off it to the nearest that may still be chosen */
-static void sel_cursor_next( PLAYER_WORK *w )
+static void esel_same_char_ck( PLAYER_WORK *w )
 {
 	Uint32 mask[2], half[2] ;
 	Sint8 y, x, i, flag, no ;
@@ -852,7 +852,7 @@ static void sel_cursor_next( PLAYER_WORK *w )
 	if( SelectWork.now_sel_no[w->pl_id] == SEL_DC_RANDOM_C || SelectWork.now_sel_no[w->pl_id] == SEL_DC_RANDOM_S ) return ;
 	if( w->rate_gx ) return ;
 	if( Sys->same_char ) return ;
-	sel_mask_set( w, mask ) ;
+	setbit_sel_ok_player( w, mask ) ;
 	y = SelectWork.cursor_pos[w->pl_id][1] ;
 	x = SelectWork.cursor_pos[w->pl_id][0] ;
 	flag = 0 ;
@@ -975,7 +975,7 @@ end :
 }
 
 /* the groove's cursor moved by the stick, or turned round by itself */
-static void sel_groove_move( register PLAYER_WORK *w )
+static void esel_sel_gv( register PLAYER_WORK *w )
 {
 	Sint8 n ;
 	Uint16 on, ex, key ;
@@ -987,7 +987,7 @@ static void sel_groove_move( register PLAYER_WORK *w )
 	ex = on & KEY_START ;
 	old = w->groove ;
 	n = 0 ;
-	sel_groove_list( list, &n, w->pl_id ) ;
+	esel_sel_gv_sub0( list, &n, w->pl_id ) ;
 	if( ex ) SelectWork.rnd_pl_type[w->pl_id] ^= 1 ;
 	if( SelectWork.rnd_pl_type[w->pl_id] ){
 		if( -- SelectWork.free_timer1[w->pl_id] <= 0 ){
@@ -1004,7 +1004,7 @@ static void sel_groove_move( register PLAYER_WORK *w )
 }
 
 /* the grooves a side may choose, in order */
-static void sel_groove_list( Sint8 *list, Sint8 *n, Sint8 side )
+static void esel_sel_gv_sub0( Sint8 *list, Sint8 *n, Sint8 side )
 {
 	Sint8 i, cnt ;
 
@@ -1052,7 +1052,7 @@ static void sel_groove_list( Sint8 *list, Sint8 *n, Sint8 side )
 }
 
 /* the groove set when only one may be chosen: 1 then */
-static int sel_groove_one( PLAYER_WORK *w )
+static int esel_sel_gv_inick( PLAYER_WORK *w )
 {
 	int i, n ;
 	Sint8 no ;

@@ -5,17 +5,17 @@
 static void pls0a_move( PLAYER_WORK *ew ) ;
 static void type00_move( PLAYER_WORK *ew ) ;
 static void type00_int( PLAYER_WORK *ew ) ;
-static void aura_move( PLAYER_WORK *ew ) ;
+static void type00_mov( PLAYER_WORK *ew ) ;
 static void ty00_m00( PLAYER_WORK *ew ) ;
 static void type01_move( PLAYER_WORK *ew ) ;
 static void type01_int( PLAYER_WORK *ew ) ;
-static void cape_move( PLAYER_WORK *ew ) ;
+static void type01_mov( PLAYER_WORK *ew ) ;
 static void ty01_m00( PLAYER_WORK *ew ) ;
 static void type02_move( PLAYER_WORK *ew ) ;
-static void warp_init( PLAYER_WORK *ew ) ;
-static void warp_move( PLAYER_WORK *ew ) ;
-static void ef10_die( PLAYER_WORK *ew ) ;
-static void ef10_free( PLAYER_WORK *ew ) ;
+static void type02_int( PLAYER_WORK *ew ) ;
+static void type02_mov( PLAYER_WORK *ew ) ;
+static void pls0a_die( PLAYER_WORK *ew ) ;
+static void pls0a_ers( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
 /*			An effect of his, by its type; its work returned	*/
@@ -67,9 +67,9 @@ static void type00_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		type00_int,
-		aura_move,
-		ef10_die,
-		ef10_free
+		type00_mov,
+		pls0a_die,
+		pls0a_ers
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -100,11 +100,11 @@ static void type00_int( PLAYER_WORK *ew )
 	ew->in_screen = 1 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	aura_move( ew ) ;
+	type00_mov( ew ) ;
 }
 
 /* its moves, by its second step */
-static void aura_move( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		ty00_m00
@@ -134,9 +134,9 @@ static void type01_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		type01_int,
-		cape_move,
-		ef10_die,
-		ef10_free
+		type01_mov,
+		pls0a_die,
+		pls0a_ers
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -181,11 +181,11 @@ static void type01_int( PLAYER_WORK *ew )
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
 	ew->timer0 = 30 ;
-	cape_move( ew ) ;
+	type01_mov( ew ) ;
 }
 
 /* its moves, by its second step */
-static void cape_move( PLAYER_WORK *ew )
+static void type01_mov( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		ty01_m00
@@ -212,10 +212,10 @@ static void ty01_m00( PLAYER_WORK *ew )
 static void type02_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		warp_init,
-		warp_move,
-		ef10_die,
-		ef10_free
+		type02_int,
+		type02_mov,
+		pls0a_die,
+		pls0a_ers
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -227,7 +227,7 @@ static void type02_move( PLAYER_WORK *ew )
 
 /* the first step: picture 0, see-through, at his place, sent off for 16 frames, the other
    way for its type0; run at once */
-static void warp_init( PLAYER_WORK *ew )
+static void type02_int( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
@@ -255,11 +255,11 @@ static void warp_init( PLAYER_WORK *ew )
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
 	ew->timer0 = 16 ;
-	warp_move( ew ) ;
+	type02_mov( ew ) ;
 }
 
 /* drifting off and fading out; hidden at the end */
-static void warp_move( PLAYER_WORK *ew )
+static void type02_mov( PLAYER_WORK *ew )
 {
 	pl_rate_add( ew ) ;
 	ew->col.a -= 1.0f / 16.0f ;
@@ -272,13 +272,13 @@ static void warp_move( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			The end												*/
 /*==============================================================*/
-static void ef10_die( PLAYER_WORK *ew )
+static void pls0a_die( PLAYER_WORK *ew )
 {
 	ew->in_screen = 0 ;
 	ew->routine_0 ++ ;
 }
 
-static void ef10_free( PLAYER_WORK *ew )
+static void pls0a_ers( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }

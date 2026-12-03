@@ -32,8 +32,8 @@ static int cmd_sp_rage_ck( PLAYER_WORK *w ) ;
 static int cmd_sp_shine_ck( PLAYER_WORK *w ) ;
 static int cmd_sp_rave_ck( PLAYER_WORK *w ) ;
 static int cmd_sp_rave_ck2( PLAYER_WORK *w ) ;
-static int lk_ck( PLAYER_WORK *w ) ;
-static int hp_ck( PLAYER_WORK *w ) ;
+static int lk_sp_ck( PLAYER_WORK *w ) ;
+static int hp_sp_ck( PLAYER_WORK *w ) ;
 static int cmd_rage_ck( PLAYER_WORK *w ) ;
 static int cmd_reppu_ck( PLAYER_WORK *w ) ;
 static int cmd_tackle_ck( PLAYER_WORK *w ) ;
@@ -690,7 +690,7 @@ static int cmd_sp_shine_ck( PLAYER_WORK *w )
 /* 632146 with the light kick, level 3 */
 static int cmd_sp_rave_ck( PLAYER_WORK *w )
 {
-	if( cmd_632146k_check( w, &w->com_w[8] ) == 1 && super3_ck( w ) == 1 && lk_ck( w ) && super_ok_ck( w ) == 1 ){
+	if( cmd_632146k_check( w, &w->com_w[8] ) == 1 && super3_ck( w ) == 1 && lk_sp_ck( w ) && super_ok_ck( w ) == 1 ){
 		pl_super_set( w ) ;
 		w->pl_sp_kind = 8 ;
 		w->chr_dir = w->pl_chr_dir ;
@@ -724,7 +724,7 @@ static int cmd_sp_rave_ck2( PLAYER_WORK *w )
 					}
 				}
 				else if( cmd_214p_check( w, cw ) == 1 ){
-					if( hp_ck( w ) ){
+					if( hp_sp_ck( w ) ){
 						pl_super_set( w ) ;
 						w->pl_sp_kind = 9 ;
 						w->chr_dir = w->pl_chr_dir ;
@@ -741,14 +741,14 @@ static int cmd_sp_rave_ck2( PLAYER_WORK *w )
 }
 
 /* the light kick just pressed */
-static int lk_ck( PLAYER_WORK *w )
+static int lk_sp_ck( PLAYER_WORK *w )
 {
 	if( w->pl_sw_buff.trg & KEY_LK ) return 1 ;
 	return 0 ;
 }
 
 /* the heavy punch just pressed */
-static int hp_ck( PLAYER_WORK *w )
+static int hp_sp_ck( PLAYER_WORK *w )
 {
 	return ( w->pl_sw_buff.trg & KEY_HP ) ? 1 : 0 ;
 }

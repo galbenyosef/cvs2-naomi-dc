@@ -19,15 +19,15 @@ extern void bgm_load( Uint8 no ) ;
 extern void scene_file_req( int no ) ;
 
 
-void sel_side_0( PLAYER_WORK *w ) ;
-void sel_side_1( PLAYER_WORK *w ) ;
-void sel_side_2( PLAYER_WORK *w ) ;
-void sel_side_3( PLAYER_WORK *w ) ;
-void sel_side_4( PLAYER_WORK *w ) ;
-void sel_side_5( PLAYER_WORK *w ) ;
-void sel_side_6( PLAYER_WORK *w ) ;
-void sel_side_7( PLAYER_WORK *w ) ;
-void sel_side_8( PLAYER_WORK *w ) ;
+void esel_gr( PLAYER_WORK *w ) ;
+void esel_char( PLAYER_WORK *w ) ;
+void esel_ratio( PLAYER_WORK *w ) ;
+void esel_tr_ratio( PLAYER_WORK *w ) ;
+void esel_stg( PLAYER_WORK *w ) ;
+void esel_netstg( PLAYER_WORK *w ) ;
+void esel_handi( PLAYER_WORK *w ) ;
+void esel_cng( PLAYER_WORK *w ) ;
+void esel_end( PLAYER_WORK *w ) ;
 
 int EasySelectMainMove( void ) ;
 static void esel_sub_main( void ) ;
@@ -47,20 +47,20 @@ static void esel_pl_main( PLAYER_WORK *w ) ;
 static Sint8 sel_type_tbl[12] = { 0, 2, 1, 3, 0, 5, 4, 0 } ;
 
 /* each side's steps, by the select's type */
-static void ( *sel_side_0_tbl[] )( PLAYER_WORK *w ) = {
-	sel_side_0, sel_side_1, sel_side_2, sel_side_8 } ;
-static void ( *sel_side_1_tbl[] )( PLAYER_WORK *w ) = {
-	sel_side_4, sel_side_0, sel_side_1, sel_side_2, sel_side_6, sel_side_8 } ;
-static void ( *sel_side_2_tbl[] )( PLAYER_WORK *w ) = {
-	sel_side_0, sel_side_1, sel_side_8 } ;
-static void ( *sel_side_3_tbl[] )( PLAYER_WORK *w ) = {
-	sel_side_4, sel_side_0, sel_side_1, sel_side_3, sel_side_7, sel_side_8 } ;
-static void ( *sel_side_4_tbl[] )( PLAYER_WORK *w ) = {
-	sel_side_1, sel_side_8 } ;
-static void ( *sel_side_5_tbl[] )( PLAYER_WORK *w ) = {
-	sel_side_5, sel_side_0, sel_side_1, sel_side_2, sel_side_8 } ;
-static void ( **sel_side_tbl[] )( PLAYER_WORK *w ) = {
-	sel_side_0_tbl, sel_side_1_tbl, sel_side_2_tbl, sel_side_3_tbl, sel_side_4_tbl, sel_side_5_tbl } ;
+static void ( *esel_type00_jmp[] )( PLAYER_WORK *w ) = {
+	esel_gr, esel_char, esel_ratio, esel_end } ;
+static void ( *esel_type01_jmp[] )( PLAYER_WORK *w ) = {
+	esel_stg, esel_gr, esel_char, esel_ratio, esel_handi, esel_end } ;
+static void ( *esel_type02_jmp[] )( PLAYER_WORK *w ) = {
+	esel_gr, esel_char, esel_end } ;
+static void ( *esel_type03_jmp[] )( PLAYER_WORK *w ) = {
+	esel_stg, esel_gr, esel_char, esel_tr_ratio, esel_cng, esel_end } ;
+static void ( *esel_type04_jmp[] )( PLAYER_WORK *w ) = {
+	esel_char, esel_end } ;
+static void ( *esel_type05_jmp[] )( PLAYER_WORK *w ) = {
+	esel_netstg, esel_gr, esel_char, esel_ratio, esel_end } ;
+static void ( **esel_type_jmp[] )( PLAYER_WORK *w ) = {
+	esel_type00_jmp, esel_type01_jmp, esel_type02_jmp, esel_type03_jmp, esel_type04_jmp, esel_type05_jmp } ;
 
 static void ( *select_tbl[] )( void ) = { esel_init, esel_wait, esel_main, esel_exit, esel_ewait } ;
 
@@ -439,5 +439,5 @@ static int esel_crsini_sub( int side, Sint8 dy, Sint8 dx )
 /* a side's step, by the select's type */
 static void esel_pl_main( PLAYER_WORK *w )
 {
-	sel_side_tbl[SelectWork.freeDT][SelectWork.pl_r_no[w->pl_id]]( w ) ;
+	esel_type_jmp[SelectWork.freeDT][SelectWork.pl_r_no[w->pl_id]]( w ) ;
 }

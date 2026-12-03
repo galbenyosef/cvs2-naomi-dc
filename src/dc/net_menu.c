@@ -37,17 +37,17 @@ extern Sint16 nwSetMenu_ModemSetting( NET_FILE *file ) ;	/* the modem's settings
 
 extern Sint8 net_outside_flag ;	/* an outside line is dialled first */
 extern char net_outside_no[] ;	/* its number */
-extern Sint8 net_dial_type ;	/* the dial type: 0 tone, 1 pulse */
-extern Uint8 net_line_lost ;
+extern Sint8 DialType ;	/* the dial type: 0 tone, 1 pulse */
+extern Uint8 shutdown_flag ;
 extern Sint8 COM_RET ;	/* how the connection went: below 0 why it failed */
-extern Sint8 net_start_step ;
-extern Uint8 net_login_kind ;
+extern Sint8 SYN_RET ;
+extern Uint8 Net_mode_state ;
 extern Sint16 Vs_Cnt_0 ;
 extern Uint8 net_mdm_kind ;
 extern Uint8 net_mdm_loaded ;	/* the modem's settings were read from the memory card */
 extern Uint8 net_sys_port, net_sys_slot ;
 extern Uint8 net_disp_set ;	/* set when a step chose this frame's drawing */
-extern Uint8 net_wk_moved ;	/* set when a step moved the works itself */
+extern Uint8 net_move_skip ;	/* set when a step moved the works itself */
 extern Uint8 dialog_signal ;
 
 void NetworkModeMain( void ) ;
@@ -58,7 +58,7 @@ static void network_mode03( void ) ;
 static void network_mode04( void ) ;
 static int modem_setting( void ) ;
 static int net_hp_file( void ) ;
-static Uint16 net_menu_sw( void ) ;
+static Uint16 menu_sw_get( void ) ;
 static void net_menu_mv( PLAYER_WORK *w ) ;
 static void net_menu_mv00( PLAYER_WORK *w ) ;
 static void mdl_blink_init( PLAYER_WORK *w ) ;
@@ -85,9 +85,9 @@ void NetworkModeMain( void )
 	} ;
 
 	net_disp_set = 0 ;
-	net_wk_moved = 0 ;
+	net_move_skip = 0 ;
 	net_menu_jmp[Sys->r_no_3]() ;
-	if( !net_wk_moved ){
+	if( !net_move_skip ){
 		Work_move( 5 ) ;
 		Work_move( 3 ) ;
 	}
@@ -142,7 +142,7 @@ static void network_mode01( void )
 		}
 		info = net_info_ck() ;
 		if( !Sys->cnt_1 ){
-			sw = net_menu_sw() ;
+			sw = menu_sw_get() ;
 			if( sw & ( KEY_UP | KEY_DOWN ) ){
 				Sys->cnt_1 = 10 ;
 				CpSnd_cm_sd_Req( 0x90, 8 ) ;
@@ -264,8 +264,8 @@ static void network_mode04( void )
 		net_mdm_kind = 1 ;
 		Sys->r_no_4 ++ ;
 		modem_connect_init() ;
-		net_line_lost = 0 ;
-		net_login_kind = 0 ;
+		shutdown_flag = 0 ;
+		Net_mode_state = 0 ;
 		break ;
 	case 1:
 		modem_connect() ;
@@ -276,7 +276,7 @@ static void network_mode04( void )
 		break ;
 	case 2:
 		match_IO_sync() ;
-		if( net_start_step == 5 ){
+		if( SYN_RET == 5 ){
 			Sys->r_no_3 = 1 ;
 			Sys->r_no_4 = 0 ;
 			Sys->game_timer = 0 ;
@@ -381,7 +381,7 @@ static int net_hp_file( void )
 }
 
 /* the keys pressed or repeated by the sides that may choose */
-static Uint16 net_menu_sw( void )
+static Uint16 menu_sw_get( void )
 {
 	Uint16 sw = 0 ;
 
@@ -706,7 +706,7 @@ static int netfile_load_move( void )
 				net_sys_slot = mc_w.port ;
 				memcpy( net_rival_rec, CS_net_Tomodachi, sizeof( net_rival_rec ) ) ;
 				memcpy( net_outside_no, CS_outside_number, 5 ) ;
-				net_dial_type = CS_tone_pulse ;
+				DialType = CS_tone_pulse ;
 				net_outside_flag = CS_outside_flag ;
 			} else {
 				net_mdm_loaded = 0 ;

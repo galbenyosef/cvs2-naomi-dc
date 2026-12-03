@@ -1540,7 +1540,7 @@ void play_time_ck( void )
 }
 
 /****************************************************************/
-Sint8 conf_unk_get( Sint8 no )
+Sint8 conf_pass_lv_get( Sint8 no )
 {
 	Sint8 ret ;
 

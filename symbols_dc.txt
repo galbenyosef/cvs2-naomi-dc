@@ -142,26 +142,26 @@
 8C015010 esel_crs_seek
 8C015096 esel_crsini_sub sel_main
 8C015154 esel_pl_main sel_main
-8C015198 sel_side_0
-8C0152BC sel_side_1
-8C0155D8 sel_side_2
-8C015758 sel_side_3
-8C0158AA sel_side_4
-8C015AB4 sel_side_5
-8C015D2A sel_side_6
-8C015E36 sel_side_7
-8C015E84 sel_side_8
-8C015F36 sel_team_end sel_side
-8C015F9C sel_char_move sel_side
-8C016D84 sel_mask_set sel_side
-8C016E78 sel_random_roll sel_side
-8C016F50 sel_random_char sel_side
-8C017072 sel_color_set sel_side
-8C0172C8 sel_color_free sel_side
-8C0173CC sel_cursor_next sel_side
-8C017C0C sel_groove_move sel_side
-8C017D3C sel_groove_list sel_side
-8C017E7E sel_groove_one sel_side
+8C015198 esel_gr
+8C0152BC esel_char
+8C0155D8 esel_ratio
+8C015758 esel_tr_ratio
+8C0158AA esel_stg
+8C015AB4 esel_netstg
+8C015D2A esel_handi
+8C015E36 esel_cng
+8C015E84 esel_end
+8C015F36 esel_char_exit_ck sel_side
+8C015F9C esel_sel_crs sel_side
+8C016D84 setbit_sel_ok_player sel_side
+8C016E78 esel_char_rnd sel_side
+8C016F50 esel_rnd_same_char_ck sel_side
+8C017072 esel_sel_col sel_side
+8C0172C8 esel_color_set sel_side
+8C0173CC esel_same_char_ck sel_side
+8C017C0C esel_sel_gv sel_side
+8C017D3C esel_sel_gv_sub0 sel_side
+8C017E7E esel_sel_gv_inick sel_side
 8C017EF4 esel_sel_ratio
 8C017F6E esel_sel_handi
 8C01806C esel_sel_stg
@@ -360,7 +360,7 @@
 8C024012 network_mode04 net_menu
 8C02412C modem_setting net_menu
 8C024220 net_hp_file net_menu
-8C0242C0 net_menu_sw net_menu
+8C0242C0 menu_sw_get net_menu
 8C024350 net_menu_mv net_menu
 8C024362 net_menu_mv00 net_menu
 8C0243C0 mdl_blink_init net_menu
@@ -478,7 +478,7 @@
 8C0282D8 omake_sub_mess02 col_edit
 8C028344 omake_sub_mess04 col_edit
 8C0283C8 omake_sub_mess05 col_edit
-8C0284EC ce_tool_disp_7 col_edit
+8C0284EC omake_sub_messxx col_edit
 8C028584 OptionModeMain
 8C0285AA cs_option_init_sub
 8C0285E4 cs_option_00 option
@@ -504,7 +504,7 @@
 8C028E38 menu_se_ng
 8C028E4C cs_snd_can
 8C028E60 menu_se_9a
-8C028E68 opt_obj_main
+8C028E68 op_mode_move
 8C028E7A op_dead_check
 8C028EB8 op_model_000 option
 8C028EE2 op_model_001 option
@@ -525,9 +525,9 @@
 8C029C9A op_menu_set00
 8C029E8C op_change_ck
 8C02A25A yes_no_disp_yu
-8C02A2E4 yes_no_disp_xy
+8C02A2E4 yes_no_disp_yu2
 8C02A34A op_buff_set
-8C02A362 font_col_print
+8C02A362 gfDisp_yu
 8C02A386 op_item_flash_sub
 8C02A496 arrow_flash_move
 8C02A578 arrow_flash_move2
@@ -668,12 +668,12 @@
 8C03371E memory_card00_sub opt_card
 8C03376E op_bgm_check opt_card
 8C033792 memory_card_move
-8C033D84 card_none opt_card
-8C033DC4 card_rd_ck opt_card
+8C033D84 no_vm_err_sub opt_card
+8C033DC4 data_load_sub2 opt_card
 8C033DF8 card_auto_ck opt_card
-8C033E4E card_load opt_card
+8C033E4E mc_loading_sub opt_card
 8C033FDC card_net_load opt_card
-8C034248 card_save opt_card
+8C034248 mc_saving_sub opt_card
 8C034298 card_sys_save opt_card
 8C0342A8 card_free_ck opt_card
 8C03435A card_over_ask opt_card
@@ -684,22 +684,22 @@
 8C034588 card_edit2_save opt_card
 8C034598 card_edit2_load opt_card
 8C034608 card_edit2_save_go opt_card
-8C034654 card_rd_save opt_card
+8C034654 data_save_sub2 opt_card
 8C0346D6 card_net_save opt_card
 8C0346E6 card_net_free_ck opt_card
 8C0347DA card_net_save_go opt_card
-8C034872 card_unit_get opt_card
+8C034872 vm_port_ck opt_card
 8C034882 vm_disp_ck opt_card
 8C0348A4 card_port_move opt_card
-8C0348FC card_slot_ck opt_card
+8C0348FC vm_ok_ck opt_card
 8C034924 card_unit_ck opt_card
 8C03495C card_slot_find opt_card
-8C0349D4 card_msg_disp opt_card
+8C0349D4 mc_mes_disp opt_card
 8C034D3A memory_card_move_init
 8C034D60 netfile_save_sub_init
 8C034D7A netfile_save_sub
 8C034D90 card_sys_auto
-8C034DA6 card_auto_save opt_card
+8C034DA6 netfile_save_common opt_card
 8C034FC0 card_net_new opt_card
 8C035000 mc_card_move opt_card
 8C035012 mc_card_move_0000 opt_card
@@ -718,21 +718,21 @@
 8C035B3C AutoSave
 8C035B54 auto_save10 opt_card
 8C035C20 auto_save00 opt_card
-8C035D2C card_sv_1 opt_card
-8C035D88 card_sv_2 opt_card
-8C035E8C card_sv_3 opt_card
-8C035EE4 card_sv_4 opt_card
-8C035F70 card_sv_5 opt_card
-8C035FB6 card_sv_6 opt_card
-8C036008 card_sv_7 opt_card
-8C036058 card_sv_8 opt_card
-8C036092 card_sv_9 opt_card
-8C0360E0 card_sv_10 opt_card
-8C03611A card_sv_11 opt_card
+8C035D2C auto_save01 opt_card
+8C035D88 auto_save02 opt_card
+8C035E8C auto_save03 opt_card
+8C035EE4 auto_save04 opt_card
+8C035F70 auto_save05 opt_card
+8C035FB6 auto_save06 opt_card
+8C036008 auto_save07 opt_card
+8C036058 auto_save08 opt_card
+8C036092 auto_save09 opt_card
+8C0360E0 auto_save0a opt_card
+8C03611A auto_save0b opt_card
 8C03618C card_str_w opt_card
 8C0361EA auto_mes_disp opt_card
 8C0367CE AutoSaveInit
-8C0367E0 card_sv_box opt_card
+8C0367E0 auto_save_window opt_card
 8C0368A0 ngp_prm_set ngp_link
 8C0368E4 ngp_link_start
 8C03690C ngp_link_ck
@@ -822,7 +822,7 @@
 8C0387BC network_rules_and_regulation
 8C03881E network_connect
 8C038D66 Set_DirectModemError
-8C038DAA net_end
+8C038DAA Set_PPPModemError
 8C038DE4 tk_sw_set
 8C038E9E net_char_load
 8C038F70 net_info_init
@@ -855,7 +855,7 @@
 8C039A90 modem_finish
 8C039AF6 net_mdm_cut
 8C039B50 modem_connect_init
-8C039C2C net_ppp_start
+8C039C2C dummy_00
 8C039CA8 modem_connect_00
 8C039D46 modem_connect_00R
 8C039E68 modem_connect_10
@@ -1011,7 +1011,7 @@
 8C041DD4 lobby_act_08_02
 8C041E06 lobby_act_09_00
 8C042142 net_exit_ck
-8C0421BA net_line_close_set
+8C0421BA tk_logout_init
 8C0421C6 tk_logout
 8C04225A To_TopPage
 8C042284 lobby_act_09_01
@@ -1323,16 +1323,16 @@
 8C049FA6 nwSetEff_CapcomInfomation
 8C049FDA tk_eff_moji
 8C04A1D4 nwSetMenu_SelectHandleName
-8C04A3B0 net_card_cursor
-8C04A446 net_card_yn_cursor
-8C04A52A net_card_win
-8C04A5C4 net_name_sel
+8C04A3B0 tk_eff_mv3
+8C04A446 tk_eff_mv5
+8C04A52A tk_eff_mv4
+8C04A5C4 nwSetMenu_InputHandleName
 8C04AA50 tk_eff_mv6
 8C04AB10 tk_rank_mark
 8C04AC0C tk_rank_mark2
-8C04ACBC net_logo_spin
+8C04ACBC scale_z_move00 net_obj
 8C04AD02 tk_rankup_eff
-8C04AF0C net_logo_piece
+8C04AF0C dm09_00_move net_obj
 8C04B0EC nwSetEff_RankUpDown
 8C04B280 nwSetMenu_LobbyTop
 8C04B38C tk_eff_invitaion net_page
@@ -1357,16 +1357,16 @@
 8C04BEB0 net_vs_room_obj05_mv net_rooms
 8C04BF98 net_vs_room_set
 8C04C004 nwSetEff_ChatExplain
-8C04C0E0 net_room_name_disp
+8C04C0E0 tk_eff_mv
 8C04C18E net_vs_room01_mv
 8C04C23E net_vs_room02_mv
 8C04C2F0 net_vs_room03_mv
 8C04C46C net_vs_room04_mv
-8C04C4F4 net_entry_mark
+8C04C4F4 net_vs_room05_mv
 8C04C51C search_init
 8C04C56C tk_eff_mv8
 8C04C88A tk_eff_mv9
-8C04C970 net_reg_name_disp
+8C04C970 tk_eff_mv7 net_rival
 8C04CA96 Input_UserId
 8C04CBCA Input_UserComment
 8C04CCC8 Move_SaveDataEdit
@@ -1389,12 +1389,12 @@
 8C04DF8C message_move_40
 8C04E3AA message_move
 8C04E480 Check_InputLever
-8C04E588 net_search_word
-8C04E646 net_search_cursor
+8C04E588 tk_dialog_mv02 net_search
+8C04E646 tk_dialog_mv03 net_search
 8C04E76A tk_machiai_set
 8C04E7C0 nwSetEff_AutoFight
 8C04E850 tk_disp_dialog5
-8C04E884 net_result_cursor
+8C04E884 tk_dialog_mv04 net_result
 8C04E9D0 tk_disp_user03
 8C04E9EC tk_side_vs
 8C04EAD4 vs_rank_set
@@ -1406,20 +1406,20 @@
 8C04F2E8 result_char_set
 8C04F438 Set_DispPrivateStatus
 8C04F4A0 tk_status_mv
-8C04F8AA net_prof_cursor
+8C04F8AA tk_st_cur_mv
 8C04F9B4 tk_tournament_entrance
 8C04FA3C tk_tournament_lobby
 8C04FB34 tk_tournament_gallery
-8C04FBD6 net_lobby_pict
+8C04FBD6 tk_eff_mv net_entry
 8C04FBE8 tk_eff_mv_00
 8C04FBEC tk_eff_mv_01
 8C04FC64 tk_eff_mv_02
 8C04FCB8 tk_eff_mv_03
 8C04FE32 tk_eff_mv_04
-8C04FE86 net_tour_cursor
+8C04FE86 tk_cursor_mv net_entry
 8C04FF18 tk_cursor_mv_00
 8C04FFF2 tk_cursor_mv_01
-8C0500EE net_tour_words
+8C0500EE tk_string_mv net_entry
 8C050128 tk_string_mv_00
 8C0501E2 tk_string_mv_01
 8C050290 tk_string_mv_02
@@ -1440,23 +1440,23 @@
 8C050D28 rest_time_move
 8C050E48 set_rest_time
 8C050EC8 nwSetMenu_Infomation
-8C051076 net_news_kinds_disp
-8C05116C net_news_tab
-8C0511F6 net_news_kind_cursor
+8C051076 tk_eff_mv net_news
+8C05116C tk_eff_mv1 net_news
+8C0511F6 tk_eff_mv3 net_news
 8C0512A0 nwSetChar_Invitation
 8C0512D6 nwSetMenu_Invitation
 8C05163C net_news_list_disp
 8C051736 net_news_list_cursor
 8C051860 nwSetMenu_DataBase
-8C0519D2 net_choice_cursor
+8C0519D2 tk_eff_mv3 net_choice
 8C051A68 nwSetMenu_DbRanking
-8C051D24 net_rank_disp
-8C0521A8 net_rank_cursor
+8C051D24 tk_eff_mv net_rank
+8C0521A8 tk_eff_mv3 net_rank
 8C05230C nwSetMenu_DbDownLoad
 8C0527E8 Set_DownLoadChar
-8C0528B4 net_file_sum_ck
-8C0528DE net_file_lines
-8C052978 net_file_cursor
+8C0528B4 Calc_DownloadChecksum
+8C0528DE tk_eff_mv net_save
+8C052978 tk_eff_mv3 net_save
 8C052A80 dummy_fade_in
 8C052A84 dummy_fade_out
 8C052A88 dummy_0
@@ -1494,7 +1494,7 @@
 8C053814 net_on_only_ck
 8C053822 net_side_trg_ck
 8C05383C net_side_on_ck
-8C053870 net_kbd_read
+8C053870 kbdExecServer
 8C0538C0 net_sub_dummy_1
 8C0538C4 net_sub_dummy_2
 8C0538C8 net_sub_dummy_3
@@ -1539,7 +1539,7 @@
 8C055E48 tk_dialog_mv02
 8C0560BE tk_dialog_mv01
 8C0561F0 tk_dialog_mv03
-8C0564DE net_mes_anim
+8C0564DE tk_dialog_mv04
 8C0565A0 kbd_exit
 8C0565B6 kbd_reset_ck
 8C05660C kb_input_ck
@@ -1564,7 +1564,7 @@
 8C05705C kanainp_clr
 8C05706C letlenB
 8C0570BE letlenU
-8C057154 kb_str_ins
+8C057154 insert
 8C0571CE dakuten_ck
 8C05727C delete_all
 8C0572A8 backspace_all
@@ -1619,10 +1619,10 @@
 8C058F2C kmj_kill
 8C058F52 kbd_exec
 8C059044 kbd_kill
-8C059076 kb_mark
+8C059076 tk_eff_mv net_kbd
 8C05908A tk_eff_mv_window
 8C0590C0 tk_eff_mv_cursor
-8C059156 kkc_init
+8C059156 comkan_init
 8C059166 kkc_henkan
 8C059176 kkc_prev
 8C0591B4 kkc_next
@@ -1635,12 +1635,12 @@
 8C059230 kkc_first
 8C059240 kkc_cancel
 8C059274 go_kiyaku
-8C059550 net_go_cursor
+8C059550 tk_eff_mv net_go
 8C059610 netSetMenu_NetworkMode
-8C0598FC net_mode_cursor
-8C0599BC net_user_obj_set
-8C059AEC net_user_menu
-8C05A128 net_user_fade
+8C0598FC tk_eff_mv net_mode
+8C0599BC entry_init net_user
+8C059AEC entry_move net_user
+8C05A128 entry_exit net_user
 8C05A188 netEnter_UserInfomarion
 8C05A1CA CpPow
 8C05A1F6 str2money
@@ -1648,20 +1648,20 @@
 8C05A2DE check_kinsoku
 8C05A2FA check_chat_kinsoku
 8C05A358 check_kinsi
-8C05A476 net_user_sel_disp
+8C05A476 tk_eff0_mv net_user
 8C05A4A6 tk_eff_cursor1_mv net_user
 8C05A586 tk_effd_mv
 8C05A5AE tk_eff_cursor5_mv
 8C05A68C entry_disp_dataN
-8C05A85C net_user_cursor_move
-8C05A92E net_user_filled
-8C05A960 net_mail_bad
-8C05AA16 net_mail_ck
+8C05A85C Check_InputLever net_user
+8C05A92E Check_NecessaryInput
+8C05A960 mail_check
+8C05AA16 Check_AttoMark
 8C05AA3C nwInit_UserProfile
 8C05AAEC nwSetChar_RulesAndRegulation
-8C05ABEE help_0
-8C05AC76 help_1
-8C05B1D6 help_2
+8C05ABEE entry_init net_help
+8C05AC76 entry_move net_help
+8C05B1D6 entry_exit net_help
 8C05B23A To_Regulation_Exit
 8C05B268 nwSetMenu_RulesAndRegulation
 8C05B2B2 tk_eff_mv net_help
@@ -1672,11 +1672,11 @@
 8C05B58C tk_eff_cursor1_mv net_help
 8C05B6CE tk_eff3_mv net_help
 8C05B758 nwSetMenu_BalloonMessage
-8C05BB20 net_six_texts_disp
+8C05BB20 tk_eff_mv net_six
 8C05BB6E tk_eff0_mv net_six
 8C05BC4C nwSetMenu_ModemSetting
-8C05C1AC net_wk_stand
-8C05C1B0 net_tel_value
+8C05C1AC tk_eff_mv net_tel
+8C05C1B0 tk_eff_mv1 net_tel
 8C05C254 tk_eff_cursor
 8C05C38C nfExit
 8C05C390 line_up
@@ -2004,12 +2004,12 @@
 8C07097C demo_play01 attract  # near
 8C070A14 demo_rank attract  # near
 8C070A24 demo_auto attract
-8C070A2A attract_link attract
+8C070A2A ngp_check attract
 8C070A84 attract_link_init attract
 8C070AD0 attract_link_wait attract
 8C070B02 attract_link_disp attract
 8C070B8E attract_link_end attract
-8C070BD0 attract_logo attract
+8C070BD0 demo_flush attract
 8C070C10 attract_logo_init attract
 8C070C8E attract_logo_move attract
 8C070D24 demo_acc attract
@@ -2155,7 +2155,7 @@
 8C0759C2 replay_net_end
 8C075A14 replay_play_init
 8C075AC0 Replay_play_set
-8C075F90 play_key_get o_sub1
+8C075F90 Replay_play_sub o_sub1
 8C076252 Replay_play_main
 8C07626E Replay_play_pause
 8C076294 Replay_play_continue
@@ -2887,11 +2887,11 @@
 8C092DEC rank_demo03 ranking
 8C092E82 Rank_work_init  # near
 8C092EE4 rank_data_set
-8C092F64 rank_entry
-8C093046 vs_rank_entry
-8C09312E rank_ng_ck rank_entry
-8C0931D4 surv_rank_entry
-8C0932B0 surv_rank_ck rank_entry
+8C092F64 sort_score
+8C093046 sort_win
+8C09312E ex_option_ck rank_entry
+8C0931D4 sort_survival
+8C0932B0 sv_rank_ck rank_entry
 8C093310 gauge_frame_set
 8C093364 gauge_frame_main gauge_frame
 8C0933DC Pit01_set
@@ -3196,25 +3196,25 @@
 8C0A3F12 hs_timer_set hit
 8C0A3FAC no_guard_set
 8C0A4254 dm_calc_die
-8C0A4334 dm_hit_sel hit
-8C0A4364 dm_kind_3 hit
-8C0A4378 dm_kind_4 hit
-8C0A438C dm_kind_5 hit
-8C0A43A0 dm_kind_6 hit
-8C0A43B4 dm_kind_7 hit
-8C0A43C8 dm_kind_8 hit
-8C0A43DC dm_kind_9 hit
-8C0A43E6 dm_kind_10 hit
-8C0A43F8 dm_kind_11 hit
-8C0A4402 dm_kind_12 hit
-8C0A4444 dm_kind_13 hit
-8C0A4452 dm_kind_hd hit
-8C0A4466 dm_kind_hd2 hit
-8C0A447A dm_kind_5b hit
-8C0A4488 dm_kind_49 hit
-8C0A4496 dm_kind_8b hit
-8C0A44A4 dm_kind_hd3 hit
-8C0A44B2 dm_kind_hd4 hit
+8C0A4334 dm_set_nml hit
+8C0A4364 dm_set_head0 hit
+8C0A4378 dm_set_head1 hit
+8C0A438C dm_set_head2 hit
+8C0A43A0 dm_set_body0 hit
+8C0A43B4 dm_set_body1 hit
+8C0A43C8 dm_set_body2 hit
+8C0A43DC dm_set_sit0 hit
+8C0A43E6 dm_set_sit1 hit
+8C0A43F8 dm_set_sit2 hit
+8C0A4402 dm_set_tobi hit
+8C0A4444 dm_set_down hit
+8C0A4452 dm_set_vec hit
+8C0A4466 dm_set_ashi hit
+8C0A447A dm_set_hbokki hit
+8C0A4488 dm_set_seiou hit
+8C0A4496 dm_set_bbokki hit
+8C0A44A4 dm_set_kihon hit
+8C0A44B2 dm_set_poison hit
 8C0A44D6 dm_set_guru hit
 8C0A44F0 dm_set_dkihon hit
 8C0A4504 dm_set_fdown hit
@@ -3300,12 +3300,12 @@
 8C0AA5DA pl_mv012 pl_nml
 8C0AA5FE pl_mv013 pl_nml
 8C0AA77A pl_mv02 pl_nml
-8C0AA792 nml_02_0 pl_nml
-8C0AA79E pl_mv021 pl_nml
-8C0AA820 nml_02_1 pl_nml
-8C0AA9EC nml_02_2 pl_nml
-8C0AA9F8 pl_mv023 pl_nml
-8C0AAA12 nml_02_3 pl_nml
+8C0AA792 pl_mv020 pl_nml
+8C0AA79E em_mv20 pl_nml
+8C0AA820 pl_mv021 pl_nml
+8C0AA9EC pl_mv022 pl_nml
+8C0AA9F8 em_mv22 pl_nml
+8C0AAA12 pl_mv023 pl_nml
 8C0AAC30 pl_mv03 pl_nml
 8C0AAC80 pl_mv030 pl_nml
 8C0AAD2C pl_mv031 pl_nml
@@ -3330,7 +3330,7 @@
 8C0ABE8C pl_mv062 pl_nml
 8C0AC014 pl_mv063 pl_nml
 8C0AC122 pl_mv064 pl_nml
-8C0AC172 nml_07 pl_nml
+8C0AC172 pl_mv08 pl_nml
 8C0AC1F8 pl_mv09 pl_nml
 8C0AC204 pl_mv0A pl_nml
 8C0AC236 pl_mv0B pl_nml
@@ -4429,12 +4429,12 @@
 8C0C22CC com_snc_ck pl03
 8C0C2324 com_prv_ck pl03
 8C0C2366 pl03_special
-8C0C237A pl03_sp00 pl03
-8C0C23B8 pl03_smr0 pl03
-8C0C23E2 pl03_smr1 pl03
-8C0C2450 pl03_smr2 pl03
-8C0C24A6 pl03_smr3 pl03
-8C0C2510 pl03_sonic pl03
+8C0C237A pl03_sp0 pl03
+8C0C23B8 pl03_sp00 pl03
+8C0C23E2 pl03_sp01 pl03
+8C0C2450 pl03_sp02 pl03
+8C0C24A6 pl03_sp03 pl03
+8C0C2510 pl03_sp1 pl03
 8C0C2520 pl03_sp10 pl03
 8C0C254E pl03_sp11 pl03
 8C0C2578 pl03_sp2 pl03
@@ -4449,7 +4449,7 @@
 8C0C2802 pl03_sp28 pl03
 8C0C2862 pl03_sp29 pl03
 8C0C28C4 pl03_sp2_rate pl03
-8C0C28D8 pl03_sp03 pl03
+8C0C28D8 pl03_sp3 pl03
 8C0C28E8 pl03_sp30 pl03
 8C0C290E pl03_sp31 pl03
 8C0C293C pl03_sp32 pl03
@@ -4689,12 +4689,12 @@
 8C0C7654 pl05_spd0 pl05
 8C0C7684 pl05_spd1 pl05
 8C0C76C4 pl05_nage
-8C0C76F8 pl05_catch0_0 pl05
-8C0C7720 pl05_catch0_1 pl05
-8C0C77E0 pl05_catch0_2 pl05
-8C0C7820 pl05_P_nage0 pl05
-8C0C784E pl05_catch1_1 pl05
-8C0C7868 pl05_P_nage2 pl05
+8C0C76F8 pl05_P_nage0 pl05
+8C0C7720 pl05_P_nage1 pl05
+8C0C77E0 pl05_P_nage2 pl05
+8C0C7820 pl05_K_nage0 pl05
+8C0C784E pl05_K_nage1 pl05
+8C0C7868 pl05_K_nage2 pl05
 8C0C78B0 pl06_init
 8C0C78B6 pl06_win
 8C0C78C6 pl06_win0 pl06
@@ -5568,8 +5568,8 @@
 8C0D93B4 pl0d_nml_k00 pl0d
 8C0D9434 pl0d_sit_p00 pl0d
 8C0D946A pl0d_sit_k00 pl0d
-8C0D94A0 pl0d_jatck01 pl0d
-8C0D94E2 pl0d_kuujin1 pl0d
+8C0D94A0 pl0d_jatck00 pl0d
+8C0D94E2 pl0d_jatck01 pl0d
 8C0D9524 pl0d_jatck_set
 8C0D967A pl0d_special_ck
 8C0D9702 cmd_gc0d_ck
@@ -5844,8 +5844,8 @@
 8C0DF20C pl0f_nml_k02 pl0f
 8C0DF25E pl0f_sit_p00 pl0f
 8C0DF294 pl0f_sit_k00 pl0f
-8C0DF2E8 pl0f_jatck01 pl0f
-8C0DF316 pl0f_atck_j1 pl0f
+8C0DF2E8 pl0f_jatck00 pl0f
+8C0DF316 pl0f_jatck01 pl0f
 8C0DF358 pl0f_jatck_set
 8C0DF4B4 pl0f_special_ck
 8C0DF534 cmd_gc0f_ck
@@ -8614,8 +8614,8 @@
 8C1170E0 cmd_sp_shine_ck pl29
 8C117164 cmd_sp_rave_ck pl29
 8C1171CA cmd_sp_rave_ck2 pl29
-8C117294 lk_ck pl29
-8C1172A8 hp_ck pl29
+8C117294 lk_sp_ck pl29
+8C1172A8 hp_sp_ck pl29
 8C1172BE cmd_rage_ck pl29
 8C117310 cmd_reppu_ck pl29
 8C117390 cmd_tackle_ck pl29
@@ -9578,11 +9578,11 @@
 8C12B886 efct0b_mov2 efct0b
 8C12B9C8 pl0c_eff_set
 8C12BA0E pl0c_eff_main shl12_appear
-8C12BA66 appear_init shl12_appear
-8C12BAA6 appear_move shl12_appear
+8C12BA66 pl0c_eff_init shl12_appear
+8C12BAA6 pl0c_eff_move shl12_appear
 8C12BAB8 type_0000 shl12_appear
-8C12BBE0 appear_die shl12_appear
-8C12BBEC appear_free shl12_appear
+8C12BBE0 pl0c_eff_die shl12_appear
+8C12BBEC pl0c_eff_erase shl12_appear
 8C12BC20 efct0d_set
 8C12BC5C efct0d_move shl13_init
 8C12BCB2 efct0d_int shl13_init
@@ -9845,34 +9845,34 @@
 8C131540 pls08_set
 8C131596 pls08_move shl08_ef
 8C1315F6 type00_move shl08_ef
-8C131606 toss_init shl08_ef
-8C13167E toss_move shl08_ef
-8C1316C0 toss_wait shl08_ef
-8C131776 toss_fall shl08_ef
-8C1317CC toss_lie shl08_ef
-8C13181C toss_fade shl08_ef
+8C131606 type00_int shl08_ef
+8C13167E type00_mov shl08_ef
+8C1316C0 ty00_m00 shl08_ef
+8C131776 ty00_m01 shl08_ef
+8C1317CC ty00_m02 shl08_ef
+8C13181C ty00_m03 shl08_ef
 8C13184C type01_move shl08_ef
-8C13185C drop_init shl08_ef
-8C1318FA drop_move shl08_ef
-8C13190A drop_fall shl08_ef
-8C131958 drop_run shl08_ef
-8C131976 ef08_die shl08_ef
-8C131982 ef08_free shl08_ef
+8C13185C type01_int shl08_ef
+8C1318FA type01_mov shl08_ef
+8C13190A ty01_m00 shl08_ef
+8C131958 ty01_m01 shl08_ef
+8C131976 pls08_die shl08_ef
+8C131982 pls08_ers shl08_ef
 8C1319B8 pls0a_set
 8C131A0E pls0a_move shl10_ef
 8C131A46 type00_move shl10_ef
 8C131A8C type00_int shl10_ef
-8C131AEE aura_move shl10_ef
+8C131AEE type00_mov shl10_ef
 8C131B30 ty00_m00 shl10_ef
 8C131B78 type01_move shl10_ef
 8C131BAC type01_int shl10_ef
-8C131CC8 cape_move shl10_ef
+8C131CC8 type01_mov shl10_ef
 8C131CD8 ty01_m00 shl10_ef
 8C131D0E type02_move shl10_ef
-8C131D64 warp_init shl10_ef
-8C131E08 warp_move shl10_ef
-8C131E3E ef10_die shl10_ef
-8C131E4A ef10_free shl10_ef
+8C131D64 type02_int shl10_ef
+8C131E08 type02_mov shl10_ef
+8C131E3E pls0a_die shl10_ef
+8C131E4A pls0a_ers shl10_ef
 8C131E70 pls0d_set
 8C131EAC free_set shl13_ef
 8C131EF8 free_set2 shl13_ef
@@ -9899,9 +9899,9 @@
 8C1327A0 pls0d_ers shl13_ef
 8C1327B8 pl0e_eff_set
 8C132814 pl0e_eff_main shl14_ef3
-8C132872 ef3_init shl14_ef3
-8C1328A2 ef3_move shl14_ef3
-8C1328B4 trail_0 shl14_ef3
+8C132872 pl0e_eff_init shl14_ef3
+8C1328A2 pl0e_eff_move shl14_ef3
+8C1328B4 type_0000 shl14_ef3
 8C132904 pos_set_00 shl14_ef3
 8C132986 move_0000 shl14_ef3
 8C1329CE move_0001 shl14_ef3
@@ -10050,8 +10050,8 @@
 8C1361CC ty03_m01 pls16
 8C1361EE type04_move pls16
 8C136212 type04_int pls16
-8C136288 ef22_4_move pls16
-8C136298 ef22_4_fade pls16
+8C136288 type04_mov pls16
+8C136298 ty04_m00 pls16
 8C1362D6 pls16_die pls16
 8C1362E2 pls16_ers pls16
 8C13630C pls17_set
@@ -10205,16 +10205,16 @@
 8C1398C4 pls1e_set
 8C139918 pls1e_move pls1e
 8C139940 type00_move pls1e
-8C1399A0 shl30_00_init pls1e
-8C139A46 shl30_00_move pls1e
-8C139ACC shl30_00_move0 pls1e
-8C139B46 shl30_00_move1 pls1e
-8C139B5E shl30_00_move2 pls1e
+8C1399A0 type00_int pls1e
+8C139A46 type00_mov pls1e
+8C139ACC ty00_m00 pls1e
+8C139B46 ty00_m01 pls1e
+8C139B5E ty00_m02 pls1e
 8C139BA0 type01_move pls1e
-8C139BD4 shl30_01_init pls1e
-8C139C84 shl30_01_move pls1e
-8C139CDA shl30_01_move0 pls1e
-8C139CF2 shl30_01_move1 pls1e
+8C139BD4 type01_int pls1e
+8C139C84 type01_mov pls1e
+8C139CDA ty01_m00 pls1e
+8C139CF2 ty01_m01 pls1e
 8C139D60 type02_move pls1e
 8C139DA2 type02_int pls1e
 8C139E48 type02_mov pls1e
@@ -10263,9 +10263,9 @@
 8C13B044 pls1f_fr_3_pos_set shl31_ef
 8C13B0D4 pl20_eff_set
 8C13B14A pl20_eff_main shl32_ef
-8C13B1AC shl32_init shl32_ef
-8C13B1D6 shl32_move shl32_ef
-8C13B1E8 shl32_00 shl32_ef
+8C13B1AC pl20_eff_init shl32_ef
+8C13B1D6 pl20_eff_move shl32_ef
+8C13B1E8 type_0000 shl32_ef
 8C13B220 move_0000 shl32_ef
 8C13B2BC move_0001 shl32_ef
 8C13B320 type_1000 shl32_ef
@@ -10690,21 +10690,21 @@
 8C14477E ef2f_fire_die shl47_ef
 8C144784 ef2f_fire_sub_ini shl47_ef
 8C144820 pet1e_set
-8C144888 shl30_hawk_main shl30_hawk
-8C1448F0 hawk_init shl30_hawk
-8C144992 hawk_move shl30_hawk
-8C144A0E hawk_00 shl30_hawk
-8C144A48 mv00_01 shl30_hawk
-8C144A86 hawk_00_1 shl30_hawk
+8C144888 pet1e_move shl30_hawk
+8C1448F0 pet1e_int shl30_hawk
+8C144992 pet1e_mov shl30_hawk
+8C144A0E pet1e_mv00 shl30_hawk
+8C144A48 mv00_00 shl30_hawk
+8C144A86 mv00_01 shl30_hawk
 8C144C0C pet1e_mv01 shl30_hawk
 8C144C1C mv01_00 shl30_hawk
 8C144C90 mv01_01 shl30_hawk
-8C144D20 hawk_02 shl30_hawk
-8C144D50 mv02_01 shl30_hawk
-8C144D7A hawk_02_1 shl30_hawk
-8C144E34 hawk_03 shl30_hawk
-8C144E78 hawk_03_0 shl30_hawk
-8C144F20 hawk_03_1 shl30_hawk
+8C144D20 pet1e_mv02 shl30_hawk
+8C144D50 mv02_00 shl30_hawk
+8C144D7A mv02_01 shl30_hawk
+8C144E34 pet1e_mv03 shl30_hawk
+8C144E78 mv03_00 shl30_hawk
+8C144F20 mv03_01 shl30_hawk
 8C144FEC mv03_02 shl30_hawk
 8C145138 pet1e_mv04 shl30_hawk
 8C145160 mv04_00 shl30_hawk
@@ -10813,11 +10813,11 @@
 8C147738 pshl03_00_ers pshl03
 8C147760 pshl04_set
 8C1477D8 pshl04_move shl04_banish
-8C147800 banish0_main shl04_banish
+8C147800 type00_move shl04_banish
 8C147834 type00_int shl04_banish
-8C1478EC banish_move shl04_banish
-8C147976 banish_end shl04_banish
-8C147982 banish_free shl04_banish
+8C1478EC type00_mov shl04_banish
+8C147976 pshl04_die shl04_banish
+8C147982 pshl04_ers shl04_banish
 8C1479B0 pshl05_set
 8C147A32 pshl05_move shl05_fire
 8C147A5A type00_move shl05_fire
@@ -10853,11 +10853,11 @@
 8C1487EE pshl06_move shl06_musou
 8C148816 type00_move shl06_musou
 8C148826 type00_int shl06_musou
-8C1488E4 musou_move shl06_musou
-8C148930 musou_move_0 shl06_musou
-8C148986 musou_move_1 shl06_musou
-8C14899A musou_end shl06_musou
-8C1489A6 musou_free shl06_musou
+8C1488E4 type00_mov shl06_musou
+8C148930 move_free shl06_musou
+8C148986 move_damg shl06_musou
+8C14899A pshl06_die shl06_musou
+8C1489A6 pshl06_ers shl06_musou
 8C1489B8 pshl09_set
 8C148A22 pshl09_00_move pshl09
 8C148A48 pshl09_00_int pshl09
@@ -11189,28 +11189,28 @@
 8C152604 pshl1e_set
 8C152698 pshl1e_set2
 8C152720 pshl1e_move shl30_shot
-8C152748 fly_main shl30_shot
-8C15277C fly_init shl30_shot
-8C152854 fly_move shl30_shot
-8C1528D6 fly_hit shl30_shot
-8C1528DA shoot_main shl30_shot
-8C152914 shoot_init shl30_shot
-8C1529EA shoot_move shl30_shot
-8C152A2E shoot_hit shl30_shot
-8C152A32 dive_main shl30_shot
-8C152A64 dive_init shl30_shot
-8C152B4E dive_move shl30_shot
+8C152748 type00_move shl30_shot
+8C15277C type00_int shl30_shot
+8C152854 type00_mov shl30_shot
+8C1528D6 type00_die shl30_shot
+8C1528DA type01_move shl30_shot
+8C152914 type01_int shl30_shot
+8C1529EA type01_mov shl30_shot
+8C152A2E type01_die shl30_shot
+8C152A32 type02_move shl30_shot
+8C152A64 type02_int shl30_shot
+8C152B4E type02_mov shl30_shot
 8C152C6E type02_die shl30_shot
-8C152CE0 slash_main shl30_shot
-8C152D14 slash_init shl30_shot
-8C152DF6 slash_move shl30_shot
-8C152E40 slash_hit shl30_shot
-8C152E8C slash_pos shl30_shot
+8C152CE0 type03_move shl30_shot
+8C152D14 type03_int shl30_shot
+8C152DF6 type03_mov shl30_shot
+8C152E40 type03_die shl30_shot
+8C152E8C type03_pos_set shl30_shot
 8C152ED6 type04_move shl30_shot
-8C152EE6 sc9_init shl30_shot
-8C152FE2 sc9_move shl30_shot
-8C1530FC nako_hit shl30_shot
-8C153112 nako_free shl30_shot
+8C152EE6 type04_int shl30_shot
+8C152FE2 type04_mov shl30_shot
+8C1530FC pshl1e_die shl30_shot
+8C153112 pshl1e_ers shl30_shot
 8C153134 pshl20_00_set
 8C15319C pshl20_000_move pshl20
 8C1531C2 pshl20_000_int pshl20
@@ -11354,8 +11354,8 @@
 8C157726 pshl27_00_int pshl27
 8C1578A8 pshl27_00_mov pshl27
 8C1578F2 pshl27_00_00 pshl27
-8C15791C pshl27_00_001 pshl27
-8C15793E ball_00_1 pshl27
+8C15791C pshl27_00_000 pshl27
+8C15793E pshl27_00_001 pshl27
 8C1579EC pshl27_00_01 pshl27
 8C157A76 pshl27_00_02 pshl27
 8C157A9A pshl27_00_03 pshl27
@@ -11676,19 +11676,19 @@
 8C16035C ef_get_pl_data grv_ef
 8C160400 init_pl_bak_data grv_ef
 8C1604FC ef_ikari_set
-8C160578 rage_ef_set rage_ef
-8C16065E rage_ef_main rage_ef
-8C160688 rage0_move rage_ef
-8C1607D4 rage1_move rage_ef
+8C160578 ef_mark_comn rage_ef
+8C16065E ef_ikari_move rage_ef
+8C160688 type00_move rage_ef
+8C1607D4 type01_move rage_ef
 8C160908 ef_nagenuke_set
 8C160938 ef_nagenuke_public com_ef
 8C160A68 ef_nagenuke_move com_ef
 8C160B34 ef_blocking_set
 8C160CF8 ef_blocking_move com_ef
 8C160E04 ef_power_max_set
-8C160F44 gauge_ef_main com_ef
+8C160F44 ef_power_max_move com_ef
 8C161040 ef_ring_set
-8C161156 ef_power_max_move com_ef
+8C161156 ring_ef_main com_ef
 8C161226 ef_tame_set
 8C161340 ef_tame_move com_ef
 8C16146E ef_tame_pos_set com_ef
@@ -11703,7 +11703,7 @@
 8C161B4E ef_smoke_dash_set
 8C161C18 ef_smoke_dash_move com_ef
 8C161C86 ef_smoke_attack_set
-8C161D1E follow_main com_ef
+8C161D1E ef_smoke_at_move com_ef
 8C161E2C ef_follow_dir_set
 8C161ED4 follow_dir_main com_ef
 8C161FD6 ef_back_dust_set
@@ -13077,7 +13077,7 @@
 8C19B12C net_version
 8C19B3C4 net_obj_dummy_0
 8C19B4B0 net_reg_cursor_tbl
-8C19BA2C net_menu3_kind
+8C19BA2C mask_type_tbl net_win
 8C19BA49 net_menu3_shut
 8C19BA55 net_menu3_first
 8C19EE94 net_user_move_tbl
@@ -13540,7 +13540,7 @@
 8C1BEFC4 ce_tool_name col_edit
 8C1BEFE8 ce_tool_set_jmp col_edit
 8C1BF008 omake_jmp_tbl col_edit
-8C1BF028 ce_tool_disp_jmp col_edit
+8C1BF028 omake_sub_mess_jmp_tbl col_edit
 8C1BF04C opt_game_max option
 8C1BF05C op_p3_tbl
 8C1BF068 unk_8C1BF068
@@ -13628,13 +13628,13 @@
 8C1C0678 card_slot_tbl opt_card
 8C1C06CC card_title_tbl opt_card
 8C1C06D4 card_pos_tbl opt_card
-8C1C0740 card_sv_jmp opt_card
+8C1C0740 auto_save_jmp opt_card
 8C1C0774 ngp_req
 8C1C090C net_jmp net_main
 8C1C0930 net_2_jmp net_main
 8C1C0944 ng_word_tbl
-8C1C0ABC unk_8C1C0ABC
-8C1C0AC0 unk_8C1C0AC0
+8C1C0ABC platform net_game
+8C1C0AC0 crule
 8C1C0AC4 net_version_p
 8C1C0AC8 net_menu_shut
 8C1C0AE4 net_sec_pos
@@ -13649,236 +13649,236 @@
 8C1C0FCC net_obj_dummy_1
 8C1C0FD0 net_mark_z
 8C1C10C8 net_obj_dummy_2
-8C1C10E4 net_logo_pieces
+8C1C10E4 rank_cube_tbl
 8C1C11C4 net_logo_waits
 8C1C11E0 net_mdm_mark_on
-8C1C11E4 net_srv_lines_pos
-8C1C11F4 net_rank_x
-8C1C11F8 net_rooms_page_mark_x
-8C1C120C net_rooms_page_no_x
+8C1C11E4 invitation_title
+8C1C11F4 rank_pos
+8C1C11F8 room_page_pos_tbl net_rooms
+8C1C120C room_page_pos_tbl2 net_rooms
 8C1C1220 net_room_open_pos
 8C1C122C net_rooms_dummy
-8C1C125C net_rooms_cursor_pos
-8C1C12D4 net_people_mes
-8C1C12D8 net_room_state_mes
-8C1C12E0 net_room_cursor_pos
-8C1C1304 net_panel_cursor_pos
-8C1C1328 net_reg_name_whole
+8C1C125C room_cursor_tbl net_rooms
+8C1C12D4 sonota_tbl net_rooms
+8C1C12D8 marubatsu_tbl net_rooms
+8C1C12E0 floor_cursor_tbl room_obj
+8C1C1304 seaech_cursor_tbl room_obj
+8C1C1328 id_ok net_rival
 8C1C132C net_reg_name_x
 8C1C1330 net_reg_mes_x
 8C1C1334 net_riv_cursor_pos
-8C1C137C net_search_cursor_x
-8C1C1384 net_result_cursor_x
+8C1C137C dialog_pos_tbl2
+8C1C1384 dialog_pos_tbl3
 8C1C1394 net_result_pos
-8C1C1434 net_side_lines_pos
-8C1C1484 net_side_cursor_x
+8C1C1434 re_xy_tbl
+8C1C1484 re_cursor_pos_x_tbl
 8C1C1494 unk_8C1C1494
 8C1C14A4 net_entry_mes
-8C1C14DC net_draw_models
+8C1C14DC tournament_char_tbl net_entry
 8C1C14E4 net_draw_scroll_0
 8C1C14F4 net_draw_scroll_1
 8C1C1500 net_draw_scroll_2
-8C1C1508 net_draw_scroll
+8C1C1508 win_tex_u_tbl net_entry
 8C1C1514 net_draw_line_y_0
 8C1C1534 net_draw_line_y_1
 8C1C1544 net_draw_line_y_2
-8C1C154C net_draw_line_y
-8C1C1558 net_draw_name_y
-8C1C1578 net_draw_part_tbl
-8C1C1584 net_draw_mark_y
+8C1C154C tk_tor_num_tbl net_entry
+8C1C1558 tk_tor_ent_tbl net_entry
+8C1C1578 change_current_tbl net_entry
+8C1C1584 my_name_cursor_tbl net_entry
 8C1C15A4 unk_8C1C15A4
-8C1C15A8 net_draw_mark_pos
-8C1C15B0 net_news_kind_x
+8C1C15A8 tr_pos
+8C1C15B0 info_pos
 8C1C15C0 net_news_mes_pos
 8C1C15C8 net_news_title_pos
 8C1C15E8 net_news_list_pos
-8C1C1600 net_choice_shut
+8C1C1600 menu_sel_tbl net_choice
 8C1C1608 net_rank_my_lines
 8C1C163C net_rank_text_pos
-8C1C1664 net_rank_cursor_pos
+8C1C1664 dcursor_pos
 8C1C1678 net_save_dummy
-8C1C1688 net_file_lines_pos
+8C1C1688 download_pos
 8C1C16A0 rank_set_tbl
-8C1C16C8 net_pos0
-8C1C1950 net_pos1
-8C1C243C net_pos2
-8C1C2868 net_pos3
-8C1C2AF0 net_pos5
-8C1C2C40 net_pos6
-8C1C2E50 net_mes_1
-8C1C2EC8 net_mes_2
-8C1C2F04 net_mes_3
-8C1C2F40 net_mes_4
-8C1C2F7C net_mes_5
-8C1C2FB8 net_mes_6
-8C1C2FCC net_mes_7
-8C1C2FE0 net_mes_8
-8C1C3080 net_mes_9
-8C1C3094 net_mes_10
-8C1C30E4 net_mes_11
-8C1C3134 net_mes_12
-8C1C315C net_mes_13
-8C1C3170 net_mes_14
-8C1C3184 net_mes_15
-8C1C31C0 net_mes_16
-8C1C31FC net_mes_17
-8C1C3224 net_mes_18
-8C1C3238 net_mes_19
-8C1C3274 net_mes_21
-8C1C32B0 net_mes_22
-8C1C3314 net_mes_23
-8C1C3364 net_mes_24
-8C1C33B4 net_mes_25
-8C1C3404 net_mes_26
-8C1C342C net_mes_27
-8C1C34E0 net_mes_28
-8C1C34F4 net_mes_29
-8C1C3530 net_mes_30
-8C1C3544 net_mes_31
-8C1C3580 net_mes_32
-8C1C35E4 net_mes_33
-8C1C3634 net_mes_34
-8C1C3670 net_mes_35
-8C1C36C0 net_mes_36
-8C1C36D4 net_mes_37
-8C1C3710 net_mes_38
-8C1C3774 net_mes_39
-8C1C383C net_mes_40
-8C1C3850 net_mes_41
-8C1C388C net_mes_42
-8C1C38C8 net_mes_43
-8C1C38F0 net_mes_44
-8C1C3940 net_mes_45
-8C1C3990 net_mes_46
-8C1C39F4 net_mes_47
-8C1C3A44 net_mes_48
-8C1C3AA8 net_mes_49
-8C1C3AF8 net_mes_50
-8C1C3B0C net_mes_51
-8C1C3B20 net_mes_52
-8C1C3B34 net_mes_53
-8C1C3B48 net_mes_54
-8C1C3B5C net_mes_55
-8C1C3BE8 net_mes_56
-8C1C3C38 net_mes_57
-8C1C3C88 net_mes_58
-8C1C3D00 net_mes_59
-8C1C3D64 net_mes_60
-8C1C3DC8 net_mes_61
-8C1C3E2C net_mes_62
-8C1C3E54 net_mes_63
-8C1C3EB8 net_mes_64
-8C1C3F1C net_mes_65
-8C1C3F6C net_mes_66
-8C1C3F80 net_mes_67
-8C1C3FBC net_mes_68
-8C1C3FD0 net_mes_69
-8C1C4084 net_mes_70
-8C1C40D4 net_mes_71
-8C1C40E8 net_mes_72
-8C1C40FC net_mes_73
-8C1C4124 net_mes_74
-8C1C4138 net_mes_75
-8C1C4174 net_mes_76
-8C1C41B0 net_mes_77
-8C1C4214 net_mes_78
-8C1C428C net_mes_79
-8C1C42B4 net_mes_80
-8C1C42F0 net_mes_81
-8C1C4304 net_mes_82
-8C1C4354 net_mes_83
-8C1C4368 net_mes_84
-8C1C43B8 net_mes_85
-8C1C43F4 net_mes_86
-8C1C4430 net_mes_87
-8C1C446C net_mes_88
-8C1C44D0 net_mes_89
-8C1C44E4 net_mes_90
-8C1C4520 net_mes_91
-8C1C4534 net_mes_92
-8C1C4548 net_mes_93
-8C1C45AC net_mes_94
-8C1C45E8 net_mes_95
-8C1C45FC net_mes_96
-8C1C4660 net_mes_97
-8C1C469C net_mes_98
-8C1C46B0 net_mes_99
-8C1C46D8 net_mes_100
-8C1C46EC net_mes_101
-8C1C4700 net_mes_102
-8C1C4714 net_mes_103
-8C1C473C net_mes_104
-8C1C4750 net_mes_105
-8C1C4778 net_mes_106
-8C1C478C net_mes_107
-8C1C47C8 net_mes_108
-8C1C47F0 net_mes_109
-8C1C4818 net_mes_110
-8C1C482C net_mes_111
-8C1C4854 net_mes_112
-8C1C48A4 net_mes_113
-8C1C4908 net_mes_114
-8C1C491C net_mes_115
-8C1C496C net_mes_116
-8C1C49F8 net_mes_117
-8C1C4A84 net_mes_118
-8C1C4A98 net_mes_119
-8C1C4AFC net_mes_120
-8C1C4B4C net_mes_121
-8C1C4B9C net_mes_122
-8C1C4C28 net_mes_123
-8C1C4CC8 net_mes_124
-8C1C4D40 net_mes_125
-8C1C4D90 net_mes_126
-8C1C4DB8 net_mes_127
-8C1C4E08 net_mes_128
-8C1C4ED0 net_mes_0
-8C1C4EE4 net_mes_tbl
+8C1C16C8 dc20_model_pos_tbl net_sub
+8C1C1950 dc21_model_pos_tbl net_sub
+8C1C243C dc22_model_pos_tbl net_sub
+8C1C2868 dc23_model_pos_tbl net_sub
+8C1C2AF0 dc25_model_pos_tbl net_sub
+8C1C2C40 dc26_model_pos_tbl net_sub
+8C1C2E50 dialog_str00 net_win
+8C1C2EC8 dialog_str01 net_win
+8C1C2F04 dialog_str02 net_win
+8C1C2F40 dialog_str03 net_win
+8C1C2F7C dialog_str04 net_win
+8C1C2FB8 dialog_str05 net_win
+8C1C2FCC dialog_str06 net_win
+8C1C2FE0 dialog_str07 net_win
+8C1C3080 dialog_str08 net_win
+8C1C3094 dialog_str09 net_win
+8C1C30E4 dialog_str10 net_win
+8C1C3134 dialog_str11 net_win
+8C1C315C dialog_str12 net_win
+8C1C3170 dialog_str13 net_win
+8C1C3184 dialog_str14 net_win
+8C1C31C0 dialog_str15 net_win
+8C1C31FC dialog_str16 net_win
+8C1C3224 dialog_str17 net_win
+8C1C3238 dialog_str18 net_win
+8C1C3274 dialog_str20 net_win
+8C1C32B0 dialog_str21 net_win
+8C1C3314 dialog_str22 net_win
+8C1C3364 dialog_str23 net_win
+8C1C33B4 dialog_str24 net_win
+8C1C3404 dialog_str25 net_win
+8C1C342C dialog_str26 net_win
+8C1C34E0 dialog_str27 net_win
+8C1C34F4 dialog_str28 net_win
+8C1C3530 dialog_str29 net_win
+8C1C3544 dialog_str30 net_win
+8C1C3580 dialog_str31 net_win
+8C1C35E4 dialog_str32 net_win
+8C1C3634 dialog_str33 net_win
+8C1C3670 dialog_str34 net_win
+8C1C36C0 dialog_str35 net_win
+8C1C36D4 dialog_str36 net_win
+8C1C3710 dialog_str37 net_win
+8C1C3774 dialog_str38 net_win
+8C1C383C dialog_str39 net_win
+8C1C3850 dialog_str40 net_win
+8C1C388C dialog_str41 net_win
+8C1C38C8 dialog_str42 net_win
+8C1C38F0 dialog_str43 net_win
+8C1C3940 dialog_str44 net_win
+8C1C3990 dialog_str45 net_win
+8C1C39F4 dialog_str46 net_win
+8C1C3A44 dialog_str47 net_win
+8C1C3AA8 dialog_str48 net_win
+8C1C3AF8 dialog_str49 net_win
+8C1C3B0C dialog_str50 net_win
+8C1C3B20 dialog_str51 net_win
+8C1C3B34 dialog_str52 net_win
+8C1C3B48 dialog_str53 net_win
+8C1C3B5C dialog_str54 net_win
+8C1C3BE8 dialog_str55 net_win
+8C1C3C38 dialog_str56 net_win
+8C1C3C88 dialog_str57 net_win
+8C1C3D00 dialog_str58 net_win
+8C1C3D64 dialog_str59 net_win
+8C1C3DC8 dialog_str60 net_win
+8C1C3E2C dialog_str61 net_win
+8C1C3E54 dialog_str62 net_win
+8C1C3EB8 dialog_str63 net_win
+8C1C3F1C dialog_str64 net_win
+8C1C3F6C dialog_str65 net_win
+8C1C3F80 dialog_str66 net_win
+8C1C3FBC dialog_str67 net_win
+8C1C3FD0 dialog_str68 net_win
+8C1C4084 dialog_str69 net_win
+8C1C40D4 dialog_str70 net_win
+8C1C40E8 dialog_str71 net_win
+8C1C40FC dialog_str72 net_win
+8C1C4124 dialog_str73 net_win
+8C1C4138 dialog_str74 net_win
+8C1C4174 dialog_str75 net_win
+8C1C41B0 dialog_str76 net_win
+8C1C4214 dialog_str77 net_win
+8C1C428C dialog_str78 net_win
+8C1C42B4 dialog_str79 net_win
+8C1C42F0 dialog_str80 net_win
+8C1C4304 dialog_str81 net_win
+8C1C4354 dialog_str82 net_win
+8C1C4368 dialog_str83 net_win
+8C1C43B8 dialog_str84 net_win
+8C1C43F4 dialog_str85 net_win
+8C1C4430 dialog_str86 net_win
+8C1C446C dialog_str87 net_win
+8C1C44D0 dialog_str88 net_win
+8C1C44E4 dialog_str89 net_win
+8C1C4520 dialog_str90 net_win
+8C1C4534 dialog_str91 net_win
+8C1C4548 dialog_str92 net_win
+8C1C45AC dialog_str93 net_win
+8C1C45E8 dialog_str94 net_win
+8C1C45FC dialog_str95 net_win
+8C1C4660 dialog_str96 net_win
+8C1C469C dialog_str97 net_win
+8C1C46B0 dialog_str98 net_win
+8C1C46D8 dialog_str99 net_win
+8C1C46EC dialog_str100 net_win
+8C1C4700 dialog_str101 net_win
+8C1C4714 dialog_str102 net_win
+8C1C473C dialog_str103 net_win
+8C1C4750 dialog_str104 net_win
+8C1C4778 dialog_str105 net_win
+8C1C478C dialog_str106 net_win
+8C1C47C8 dialog_str107 net_win
+8C1C47F0 dialog_str108 net_win
+8C1C4818 dialog_str109 net_win
+8C1C482C dialog_str110 net_win
+8C1C4854 dialog_str111 net_win
+8C1C48A4 dialog_str112 net_win
+8C1C4908 dialog_str113 net_win
+8C1C491C dialog_str114 net_win
+8C1C496C dialog_str115 net_win
+8C1C49F8 dialog_str116 net_win
+8C1C4A84 dialog_str117 net_win
+8C1C4A98 dialog_str118 net_win
+8C1C4AFC dialog_str119 net_win
+8C1C4B4C dialog_str120 net_win
+8C1C4B9C dialog_str121 net_win
+8C1C4C28 dialog_str122 net_win
+8C1C4CC8 dialog_str123 net_win
+8C1C4D40 dialog_str124 net_win
+8C1C4D90 dialog_str125 net_win
+8C1C4DB8 dialog_str126 net_win
+8C1C4E08 dialog_str127 net_win
+8C1C4ED0 dialog_dummy net_win
+8C1C4EE4 dialog_table net_win
 8C1C50E8 net_mes_pict_y
 8C1C50F0 net_mes2_pict_y
 8C1C50F8 net_win_dummy_0
-8C1C50FC net_win_cur_pos
+8C1C50FC hc_pos_tbl
 8C1C5144 net_win_mes_pos
 8C1C5150 net_win_dummy_1
-8C1C5154 net_menu3_x
+8C1C5154 mmenu_cur_pos
 8C1C5164 net_port_name
 8C1C5184 net_win_dummy_2
-8C1C519C net_mes16_h
-8C1C51A8 kb_key_pos
-8C1C52D0 kb_key_move
-8C1C53F8 kb_hard_kana_tbl
-8C1C5420 kb_hard_alnum_tbl
-8C1C5430 kb_soft_kana_tbl
-8C1C5440 kb_soft_alnum_tbl
-8C1C5448 kb_small_tbl
-8C1C544C kb_dakuten_tbl
-8C1C5450 kb_handakuten_tbl
-8C1C5454 kb_roma_tbl
+8C1C519C test_size
+8C1C51A8 csr_pos_tbl net_kbd
+8C1C52D0 csr_next net_kbd
+8C1C53F8 kbd_zen_dat net_kbd
+8C1C5420 kbd_han_moji net_kbd
+8C1C5430 skb_zen_moji net_kbd
+8C1C5440 skb_han_moji net_kbd
+8C1C5448 ko_moji net_kbd
+8C1C544C ten_moji net_kbd
+8C1C5450 maru_moji net_kbd
+8C1C5454 roma_tbl net_kbd
 8C1C5F34 kb_ng_words
-8C1C5F9C kb_num_chars
-8C1C5FA0 kb_n_kana
-8C1C5FA8 net_mode_cursor_y
-8C1C5FC0 net_want_mes
-8C1C5FC9 net_no_want_mes
-8C1C5FD4 net_word_sep
-8C1C603C net_cover_words
-8C1C61B4 net_user_cur_x
-8C1C61E4 net_user_cur_y
-8C1C6214 net_user_cur_w
-8C1C6244 net_user_text_x
-8C1C6274 net_user_text_y
-8C1C62A4 net_mail_chars
-8C1C6304 help_cur_y
-8C1C6348 help_srv_cur_y
-8C1C6370 help_list_no
-8C1C6394 help_page_tbl
+8C1C5F9C num_tbl net_kbd
+8C1C5FA0 nn_tbl net_kbd
+8C1C5FA8 netmenu_pos_tbl
+8C1C5FC0 dummy_d_mail_yes net_user
+8C1C5FC9 dummy_d_mail_no
+8C1C5FD4 kigou_zen_dat net_user
+8C1C603C kinsoku_tbl net_user
+8C1C61B4 cursor_x_tbl
+8C1C61E4 cursor_y_tbl net_user
+8C1C6214 cursor_sx_tbl
+8C1C6244 string_x_tbl
+8C1C6274 string_y_tbl net_user
+8C1C62A4 mail_check_tbl net_user
+8C1C6304 kiyaku_cursor_pos
+8C1C6348 kiyaku_cursor_pos2
+8C1C6370 kiyaku_tbl
+8C1C6394 sub_kiyaku_tbl
 8C1C63D8 help_exit_str
-8C1C63F0 help_srv_pos
-8C1C6410 help_mark_pos
-8C1C6438 help_ask_cur
-8C1C6448 net_six_cursor_pos
-8C1C6488 net_six_texts_pos
-8C1C64B8 net_six_shut
+8C1C63F0 kiyaku_pos
+8C1C6410 yajirusi_pos
+8C1C6438 agree_cursor_pos
+8C1C6448 mess_in_pos_tbl
+8C1C6488 net_mess_pos_tbl
+8C1C64B8 mess_in_ok_tbl net_six
 8C1C64C0 help_str net_tel
 8C1C64D8 help net_tel
 8C1C64E4 num_pos net_tel
@@ -13918,8 +13918,8 @@
 8C1CA890 snd_dummy_3
 8C1CAA28 attract_jmp attract
 8C1CAA58 attract_demo_jmp attract
-8C1CAA60 attract_link_jmp attract
-8C1CAA70 attract_logo_jmp attract
+8C1CAA60 ngp_check_jmp attract
+8C1CAA70 demo_flush_jmp attract
 8C1CAA78 attract_adx_jmp attract
 8C1CAA80 attract_coin_jmp attract
 8C1CAACC game_jmp game
@@ -16615,14 +16615,14 @@
 8C265854 nt_f
 8C265858 opt_old_w
 8C2658D8 game_option_buff
-8C2658E3 opt_chg_flag
+8C2658E3 op_his_clear
 8C2658E4 rp_from_end
 8C2658E8 opt_side_w opt_side
 8C2658F4 opt_snd_w opt_snd
 8C2658F7 opt_snd_play opt_snd
 8C2658F8 display_adjust_buff opt_adj
 8C2658FA opt_adj_old opt_adj
-8C2658FC opt_rank_w
+8C2658FC op_free
 8C2658FE opt_rank_lr opt_rank
 8C265900 rp_msg replay_menu
 8C265901 gr_mes_on replay_menu
@@ -16641,7 +16641,7 @@
 8C265910 button_config_buff opt_key
 8C265934 card_auto
 8C265935 card_msg_no
-8C265936 card_disp_flag
+8C265936 mc_mes_on
 8C265937 mc_yn_f
 8C265938 card_sel_end
 8C265939 bgm_work
@@ -16678,78 +16678,78 @@
 8C2674CA net_back_routine_2
 8C2674CB net_back_routine_3
 8C2674CC net_ppp_stat
-8C2674E0 net_tour_bgm
-8C2674E4 net_refuse_list_2
-8C2678A4 net_refuse_list_1
-8C267C65 net_draw_req_page
-8C267C66 net_lost_why
-8C267C68 net_blk_rest
-8C267C6A net_blk_size
+8C2674E0 lobby_sound
+8C2674E4 message_black_list
+8C2678A4 search_black_list
+8C267C65 get_entry_block net_game
+8C267C66 net_warning net_game
+8C267C68 upload_surplus
+8C267C6A upload_one_length
 8C267C6C form_tournament net_game
-8C267C6D net_list_kind
-8C267C6E net_list_cnt
-8C267C6F net_list_got
-8C267C70 net_list_sec
-8C267C73 net_list_frames
-8C267C74 net_exit_menu_step
-8C267C75 net_exit_menu_sel
-8C267C76 net_exit_menu_timer
+8C267C6D Read_pub_number
+8C267C6E Read_pub_loop
+8C267C6F Read_pub_ctr
+8C267C70 Disp_pub_timer
+8C267C73 publicity_req_timer net_game
+8C267C74 tbar_r_no net_game
+8C267C75 tbar_yes_no net_game
+8C267C76 tbar_timer net_game
 8C267C78 net_cmd_left
 8C267C7C encode_buff net_game
-8C267CFC net_text_line
-8C267F54 net_line_p
-8C267F58 net_line_prev
-8C267F5C net_text_x
-8C267F60 net_text_y
-8C267F64 net_text_z
-8C267F68 net_text_x0
-8C267F6C net_text_y0
-8C267F70 net_text_col
-8C267F74 net_text_size
-8C267F78 net_text_p
-8C267F7C net_text_end
-8C267F7D net_tag_no
-8C267F7E net_line_len
-8C267F80 net_line_align
-8C267F81 net_line_buf
-8C268281 net_tag_buf
-8C2682A0 net_line_tags
-8C2682A4 net_line_indent
+8C267CFC display_buffer
+8C267F54 dp
+8C267F58 dp_before
+8C267F5C html_x
+8C267F60 html_y
+8C267F64 html_z
+8C267F68 html_default_x
+8C267F6C html_default_y
+8C267F70 html_color net_game
+8C267F74 html_size net_game
+8C267F78 html_string_ptr net_game
+8C267F7C html_end_flag net_game
+8C267F7D html_tag_flag net_game
+8C267F7E html_line_len
+8C267F80 html_layout net_game
+8C267F81 disp_buffer net_game
+8C268281 tag_buffer net_game
+8C2682A0 tag_flag
+8C2682A4 x_pos
 8C2682A8 net_line_no
 8C2685AC progress_rate net_card
 8C2685B0 progress_bar_ptr net_card
-8C2685B4 net_panel_in
-8C2685B8 net_panel_x
+8C2685B4 boad_set_ok
+8C2685B8 boad_x_pos room_obj
 8C2685BC net_reg_step
 8C2685BD net_reg_sel
 8C2685BE net_reg_send_step
 8C2685BF net_riv_sel
 8C2685C0 net_riv_first
-8C2685C4 net_reg_kbd_wait
-8C2685C8 net_reg_mes_no
-8C2685C9 net_reg_sel_done
-8C2685CA net_riv_sel_done
-8C2685CC net_riv_save
-8C268C0C net_reg_send_mes
-8C268C10 net_sel_rep
-8C268C12 net_sel_rep2
-8C268C14 net_sel_rep_side
-8C268C16 net_sel_rep_kbd
-8C268C1A net_sel_rep_tab
-8C268C1C net_grid_rep
-8C268C22 net_sel_rep_shut
+8C2685C4 timer_0 net_rival
+8C2685C8 dialog_no net_rival
+8C2685C9 signal net_rival
+8C2685CA signal2 net_rival
+8C2685CC tmp_friend_data net_rival
+8C268C0C dialog_no_buff net_rival
+8C268C10 wait net_sub
+8C268C12 wait net_sub
+8C268C14 wait net_sub
+8C268C16 wait net_sub
+8C268C1A wait net_sub
+8C268C1C wait net_sub
+8C268C22 wait net_sub
 8C268C24 net_mes_ans
-8C268C26 net_mes_blink
-8C268C28 kb_wk
+8C268C26 nfc_blink net_win
+8C268C28 kb_work net_kbd
 8C268C88 kb net_kbd
-8C268C8C kb_text
+8C268C8C basebuf net_kbd
 8C268D0C inbuf net_kbd
-8C268D8C kb_yomi
-8C268E0C kb_conv_done
-8C268E8C kb_conv
-8C268F0C kb_rest
-8C268F8C kb_kouho_buf
-8C26908C net_user_num_text
+8C268D8C nihongo net_kbd
+8C268E0C zenpo net_kbd
+8C268E8C kouho net_kbd
+8C268F0C kouzoku net_kbd
+8C268F8C line net_kbd
+8C26908C tmp_age net_user
 8C269090 net_six_col
 8C269091 net_six_row
 8C269094 net_outside_buf
@@ -16761,8 +16761,8 @@
 8C2699A8 net_kbd
 8C2699AA net_key_code
 8C2699AD unk_8C2699AD
-8C2699AE net_mes_state
-8C2699AF net_kbd_open
+8C2699AE dialog_act
+8C2699AF kbd_act_flag
 8C2699B0 bg_set_flag
 8C2699B1 net_bgm_on
 8C2699BC unk_8C2699BC
@@ -16772,55 +16772,55 @@
 8C269A18 net_game_sw
 8C269A40 net_game_sw2
 8C269A68 net_key_buf
-8C269E68 net_frame
-8C269E6A net_frame_recv
+8C269E68 sw_queue_rp
+8C269E6A sw_queue_wp
 8C269E6E net_key_wait_cnt
 8C269E6F net_key_waiting
-8C269E70 net_wait_timer
+8C269E70 COM_ShutDown_Timer
 8C269E72 net_outside_flag
 8C269E73 net_outside_no
-8C269E78 net_dial_type
-8C269E79 net_redial_cnt
+8C269E78 DialType
+8C269E79 at_retry_ctr
 8C269E7A net_line_up
-8C269E7C net_line_lost
+8C269E7C shutdown_flag
 8C269E7D COM_R_No_0
 8C269E7E COM_R_No_1
 8C269E7F COM_R_No_2
 8C269E80 COM_R_No_3
 8C269E81 COM_R_No_4
 8C269E82 COM_R_No_5
-8C269E83 net_redial_step
-8C269E84 net_close_step
-8C269E85 net_close_ck_step
+8C269E83 COM_R_No_6
+8C269E84 COM_R_No_7
+8C269E85 COM_R_No_Logout
 8C269E86 net_line_close_step
 8C269E87 COM_RET
-8C269E88 net_start_step
-8C269E89 net_login_kind
+8C269E88 SYN_RET
+8C269E89 Net_mode_state
 8C269E8A Vs_Cnt_0
-8C269E8C net_dial_left
-8C269E8E net_ppp_retry
-8C269E90 net_timer2
-8C269E92 net_step_timer
-8C269E94 unk_8C269E94
+8C269E8C Vs_Cnt_1
+8C269E8E Vs_Cnt_2
+8C269E90 Vs_Cnt_3
+8C269E92 timeout_ctr
+8C269E94 COM_Disable_Timer
 8C269E96 USER_PL_ID
-8C269E97 net_dial_mode
+8C269E97 SEL_PLAYER
 8C269E9A net_exit_step
 8C269E9B net_exit_flag
 8C269E9C net_hn
 8C269EA0 tsgModemFound
 8C269EA1 net_connected
 8C269EA2 net_mes_recv_len
-8C269EA3 net_first_side
-8C269EA4 net_pad_kind
-8C269EA6 net_my_pad_kind
-8C269EA7 net_side_flag
+8C269EA3 VS_PL_ID
+8C269EA4 com_pad_type
+8C269EA6 my_pad_type
+8C269EA7 com_load_flag
 8C269EA9 net_dial_no
 8C269F2C net_script_p
 8C269F30 net_cmd_echo
 8C269F70 net_rx_part
-8C269FB0 net_rx_part_len
+8C269FB0 inputsubbuffer_ctr
 8C269FB1 net_rx_line
-8C269FF1 net_rx_line_len
+8C269FF1 inputbuffer_ctr
 8C269FF4 net_mdm_scripts
 8C26A000 net_mdm_kind
 8C26A004 net_word_send_p
@@ -16828,59 +16828,59 @@
 8C26A00C net_word_left
 8C26A00D net_no_outside
 8C26A00E net_rx_buf
-8C26A110 net_rx_p
-8C26A114 net_answered
+8C26A110 buffer_ptr
+8C26A114 receive_bytes
 8C26A116 net_ping_time
 8C26A118 net_start_wait
 8C26A11A net_key_ahead
-8C26A126 net_ping_cnt
+8C26A126 com_ping_ctr
 8C26A127 net_cont_cur
 8C26A129 net_cont_ans
-8C26A12C net_cont_timer
-8C26A12E unk_8C26A12E
+8C26A12C rebattle_timer
+8C26A12E VSYNC_CALLBACK_EN
 8C26A130 net_info_ret
 8C26A134 net_info
 8C26A404 net_info_p
 8C26A408 MAX_REBATTLE
 8C26A409 net_cursor
-8C26A40A net_panel_sel
+8C26A40A Cursor_ptr1
 8C26A40B Shot_ptr
 8C26A40C Play_Junle
-8C26A40D unk_8C26A40D
-8C26A40E net_total_games
-8C26A410 net_total_win
-8C26A412 net_total_lose
-8C26A414 net_total_draw
-8C26A416 net_my_rank_old
+8C26A40D My_Partner_Type
+8C26A40E Today_Battle
+8C26A410 Today_Win
+8C26A412 Today_Lose
+8C26A414 Today_Draw
+8C26A416 Rank_Old
 8C26A417 Hear_Come_Enable
-8C26A418 net_entry_ans
+8C26A418 Tour_reentry_flag
 8C26A419 Tournament_status
 8C26A41A Tr_matching_chat
 8C26A41C Tour_exit_flag
-8C26A41D net_draw_on
+8C26A41D Tour_start_flag
 8C26A41E TOURNAMENT_NUMBER
 8C26A420 rest_entry_time
-8C26A422 net_sec_frames
+8C26A422 rest_entry_ctr
 8C26A423 net_lobby_mes
 8C26A4A3 net_tour_text
 8C26A523 net_entry_text
 8C26A5A3 net_draw_buf
-8C26A623 net_entry_now
+8C26A623 ENTRY_SUU
 8C26A624 ENTRY_MAX
 8C26A625 DispBlockNumber
 8C26A626 DispBlockLevel
-8C26A627 net_draw_place_cnt
-8C26A62A net_entry_last_page
-8C26A62B net_entry_page
+8C26A627 CurrentBlockType
+8C26A62A EntryPageMax
+8C26A62B EntryPageNo
 8C26A62C FirstEntryNo
-8C26A62D net_entry_got
+8C26A62D EntryDispCount
 8C26A62E net_my_entry
 8C26A64E net_entry_list
 8C26A78E net_tour_entry
 8C26B78E net_draw_round_2
 8C26B98E net_draw_round_3
 8C26BA8E net_tour_top
-8C26BAD0 net_draw_page_p
+8C26BAD0 DispEntryPtr
 8C26BAD4 net_sock
 8C26BB58 user_prof
 8C26BDE4 net_my_id
@@ -16888,30 +16888,30 @@
 8C26BDFE net_fight_time
 8C26BE0C net_my_data
 8C26C08C BATTLE_CNT
-8C26C08E net_win_cnt
-8C26C090 net_lose_cnt
-8C26C092 net_draw_cnt
+8C26C08E WIN_CNT
+8C26C090 LOSE_CNT
+8C26C092 DRAW_CNT
 8C26C094 USER_MONEY
 8C26C098 USER_RANK
-8C26C09C net_my_place
-8C26C0A0 net_ranked_cnt
-8C26C0A4 net_my_win
-8C26C0A6 net_my_lose
-8C26C0A8 net_my_draw
-8C26C0AA net_my_void
-8C26C0AC net_my_games
-8C26C0B0 net_my_pts
-8C26C0B4 unk_8C26C0B4
+8C26C09C USER_RANKING
+8C26C0A0 USER_RANKING_TOTAL
+8C26C0A4 USER_WIN
+8C26C0A6 USER_LOSE
+8C26C0A8 USER_DRAW
+8C26C0AA USER_INVALID
+8C26C0AC USER_BATTLE
+8C26C0B0 USER_BATTLE_POINT1
+8C26C0B4 USER_BATTLE_POINT2
 8C26C0B8 net_riv_id
 8C26C0C0 net_riv_handle
 8C26C0D2 net_riv_mes
 8C26C152 net_riv_rank
-8C26C154 net_riv_win
-8C26C156 net_riv_lose
-8C26C158 net_riv_draw
-8C26C15A net_riv_void
+8C26C154 VS_USER_WIN
+8C26C156 VS_USER_LOSE
+8C26C158 VS_USER_DRAW
+8C26C15A VS_USER_INVALID
 8C26C15C net_riv_data
-8C26C3DC net_caller_id
+8C26C3DC CHAT_USER_ID
 8C26C3E4 net_caller_handle
 8C26C3F6 net_caller_mes
 8C26C476 net_caller_col1
@@ -16920,139 +16920,139 @@
 8C26C479 net_caller_col0
 8C26C47A net_kbd_text
 8C26C4FA CHAT_LOG_VIEW
-8C26C4FC net_srv_mes_flag
+8C26C4FC manager_message_flag
 8C26C4FD net_srv_title
 8C26C50F net_srv_mes
 8C26C594 net_room_people
 8C26C5A8 LOBBY_JOIN
 8C26C5BC SearchErrorNo
-8C26C5BD net_target_id
+8C26C5BD SEARCH_ID
 8C26C5C5 net_my_mes
 8C26C645 VS_USER_FAIL
 8C26C646 NET_FLAG
 8C26C648 RoomInfo
-8C26C918 net_room_last_page
-8C26C919 net_room_page
-8C26C91A net_room_first
-8C26C91B net_room_known
+8C26C918 RoomPageMax
+8C26C919 RoomPageNo
+8C26C91A FirstRoomNo
+8C26C91B RoomDispCount
 8C26C91C RoomErrorFlag
-8C26C91D net_room_sel
-8C26C91E net_room_cnt
-8C26C920 net_cancel_hold
-8C26C925 unk_8C26C925
+8C26C91D RoomInNo
+8C26C91E ROOM_SUU
+8C26C920 Connect_cansel_ctr
+8C26C925 vms_check_flag
 8C26C940 net_rules
-8C26CA3C unk_8C26CA3C
-8C26CA40 net_menu3_state
-8C26CA41 net_menu3_ok
-8C26CA42 net_menu3_ans
+8C26CA3C BATTLE_SCORE
+8C26CA40 TASK_ACT_FLAG
+8C26CA41 TASK_ENABLE
+8C26CA42 ROOM_EXIT_FLAG
 8C26CA44 net_rival_rec
-8C26D084 unk_8C26D084
-8C26D0F0 unk_8C26D0F0
+8C26D084 NtsDISP_USER_MESS
+8C26D0F0 NtsDISP_USER_MESS_G
 8C26D15C net_six_texts
-8C26D234 net_frames_flag
+8C26D234 isp_connect_flag
 8C26D238 isp_connect_timer
-8C26D23C net_alive_timer
-8C26D23E net_cmd_seen
-8C26D240 net_idle_timer
-8C26D244 net_srv_end
-8C26D248 net_call
-8C26D24C net_call_step
-8C26D24D net_call_step2
-8C26D24E unk_8C26D24E
-8C26D24F unk_8C26D24F
-8C26D250 net_win_ans
-8C26D251 net_call_ans
-8C26D252 net_call_wait
-8C26D254 net_call_timer
-8C26D256 net_win_shut
-8C26D257 net_win_keys_on
-8C26D258 net_win_decided
+8C26D23C isp_ping_timer
+8C26D23E isp_ping_flag
+8C26D240 isp_rest_timer
+8C26D244 DISCONNECT_FLAG
+8C26D248 VS_SEARCH_FLAG
+8C26D24C HC_R_No_0
+8C26D24D HC_R_No_1
+8C26D24E HC_R_No_2
+8C26D24F HC_R_No_3
+8C26D250 HC_cursor
+8C26D251 HC_cursor1
+8C26D252 HC_timer
+8C26D254 HC_ng_timer
+8C26D256 HC_ng_flag
+8C26D257 HC_input_ok
+8C26D258 HC_input_signal
 8C26D25A Site_info
 8C26D261 unk_8C26D261
-8C26D2E2 net_list_step
-8C26D2E3 unk_8C26D2E3
-8C26D2E4 unk_8C26D2E4
-8C26D2E6 net_banner_page
-8C26D2E7 net_banner_pages
+8C26D2E2 PUB_R_No_0
+8C26D2E3 PUB_R_No_1
+8C26D2E4 PUB_R_No_2
+8C26D2E6 PUB_CURRENT_NO
+8C26D2E7 PUB_DATA_OK
 8C26D2E8 FONT_MOVE_END
 8C26D2EC NetPub
-8C26D30C net_buf
-8C26D310 net_stop_sel
-8C26D311 net_choice_done
+8C26D30C NET_PUB_PTR
+8C26D310 Wait_cancel_flag
+8C26D311 PS_shot_flag
 8C26D313 lobby_cursor
-8C26D316 net_req_cnt
-8C26D318 net_news_err
+8C26D316 wait_join
+8C26D318 warning_status
 8C26D319 net_news_title
 8C26D359 warning_message
-8C26D65A net_news_sec
-8C26D65C net_news_frames
+8C26D65A warning_message_timer
+8C26D65C warning_message_ctr
 8C26D660 network_work
 8C26D666 unk_8C26D666
 8C26D6A0 net_handle_buf
 8C26D6B2 net_entry_id
 8C26D6CA tmp_user_handle
-8C26D700 net_entry_id_cnt
-8C26D701 net_entry_used
-8C26D702 net_news_kinds
-8C26D703 net_news_kind_no
-8C26D704 unk_8C26D704
+8C26D700 user_handle_suu
+8C26D701 select_handle
+8C26D702 news_suu
+8C26D703 read_news_num
+8C26D704 write_news_num
 8C26D705 net_news_kind_name
 8C26D805 net_news_kind_mes
 8C26E420 download_ptr
-8C26E424 net_file_cnt
+8C26E424 download_suu
 8C26E425 net_file_line
 8C26ED25 net_file_name
-8C26EEA6 net_file_blocks
-8C26EEA8 net_file_size
-8C26EEAC net_file_sum
-8C26EEB0 net_file_sent
+8C26EEA6 download_split
+8C26EEA8 download_data_length
+8C26EEAC download_checksum
+8C26EEB0 read_download_num
 8C26EEB2 net_echo_b1
 8C26EEB3 net_echo_b2
-8C26EEB4 net_echo_w
+8C26EEB4 data_ping_number
 8C26EEB6 net_echo_str
-8C26EF36 net_rank_cnt
-8C26EF37 net_rank_no
+8C26EF36 top_rank_suu
+8C26EF37 top_rank_now
 8C26EF38 net_rank_name
-8C26F1B8 net_rank_players
+8C26F1B8 top_ranker_suu
 8C26F1BA net_rank_page
-8C2700BA net_rank_req_page
-8C2700BC net_rank_last_page
-8C2700C0 net_rank_my_place
-8C2700C4 net_rank_ranked
-8C2700C8 net_rec_rank
-8C2700CA net_rec_win
-8C2700CC net_rec_lose
-8C2700CE net_rec_draw
-8C2700D0 net_rec_void
-8C2700D2 net_rec_games
-8C2700D4 net_rec_pts
-8C2700D8 unk_8C2700D8
-8C2700DC net_news_got
+8C2700BA read_top_ranker_num
+8C2700BC read_top_ranker_suu
+8C2700C0 user_ranking2
+8C2700C4 user_ranking_total2
+8C2700C8 user_rank2
+8C2700CA user_win2
+8C2700CC user_lose2
+8C2700CE user_draw2
+8C2700D0 user_invalid2
+8C2700D2 user_battle2
+8C2700D4 user_battle_point21
+8C2700D8 user_battle_point22
+8C2700DC free_request_num
 8C2700DD net_srv_lines
 8C27015D net_list_title
 8C27045D net_list_pages
 8C27045E net_news_cnt
-8C27045F net_news_no
+8C27045F invitation_button
 8C270464 net_news_titles
 8C2706E4 net_news_texts
 8C2715E5 reguration_read_num
-8C2715E6 net_topic_ver
-8C2715EE net_topic_seen
+8C2715E6 reguration_version_now
+8C2715EE reguration_version_agree
 8C2715F6 net_topic_title
 8C271AF6 net_topic_text
-8C2738F6 net_topic_new
+8C2738F6 reguration_renew_flag
 8C2738F7 anser_string
-8C273BF7 net_call_kind
+8C273BF7 call_sign_type
 8C273BF8 net_mdm_loaded
 8C273BF9 net_sys_port
 8C273BFA net_sys_slot
 8C273BFB net_disp_set
-8C273BFC net_wk_moved
-8C273BFD net_card_busy
-8C273BFE unk_8C273BFE
-8C273C00 unk_8C273C00
-8C273C02 net_kbd_on
-8C273C04 net_ver_buf
+8C273BFC net_move_skip
+8C273BFD net_char_change
+8C273BFE device1
+8C273C00 device2
+8C273C02 device3
+8C273C04 game_version_now
 8C273C0C dialog_signal
 8C273C10 keep_sec opening
 8C273C14 keep_usec opening

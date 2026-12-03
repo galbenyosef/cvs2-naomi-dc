@@ -27,23 +27,23 @@ extern char *strstr( const char *s1, const char *s2 ) ;
 
 extern Sint8 Hear_Come_Enable ;
 extern Uint8 *download_ptr ;	/* the file's bytes, as they are checked or sent */
-extern Uint8 net_file_cnt ;	/* the files to take */
+extern Uint8 download_suu ;	/* the files to take */
 extern char net_file_line[3][768] ;	/* their lines */
 extern char net_file_name[3][128] ;	/* and their names */
-extern Uint32 net_file_size ;	/* the file's size */
-extern Uint32 net_file_sum ;	/* its sum */
+extern Uint32 download_data_length ;	/* the file's size */
+extern Uint32 download_checksum ;	/* its sum */
 extern Uint8 net_disp_set ;	/* set when a step chose this frame's drawing */
-extern Uint8 net_wk_moved ;	/* set when a step moved the works itself */
-extern Uint8 net_card_busy ;
+extern Uint8 net_move_skip ;	/* set when a step moved the works itself */
+extern Uint8 net_char_change ;
 extern Uint8 dialog_signal ;
 
 Float net_save_dummy[4] = { 0.0f, 0.0f, 0.0f, 0.0f } ;	/* not read */
-Float net_file_lines_pos[6] = { 104.0f, 115.0f, 104.0f, 229.0f, 104.0f, 343.0f } ;	/* the files' lines */
+Float download_pos[6] = { 104.0f, 115.0f, 104.0f, 229.0f, 104.0f, 343.0f } ;	/* the files' lines */
 
 void Set_DownLoadChar( NET_FILE *file ) ;
-Sint32 net_file_sum_ck( Uint8 *p ) ;
-void net_file_lines( PLAYER_WORK *w ) ;
-void net_file_cursor( PLAYER_WORK *w ) ;
+Sint32 Calc_DownloadChecksum( Uint8 *p ) ;
+static void tk_eff_mv( PLAYER_WORK *w ) ;
+static void tk_eff_mv3( PLAYER_WORK *w ) ;
 
 /* a file saved: 1 when the player goes back, -1 until then */
 Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
@@ -56,7 +56,7 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 	case 1 :
 		Hear_Come_Enable = 1 ;
 		if( !Task_bar_ck() ){
-			tk_lever_ck( &file->sel_no, net_file_cnt, SEL_UD_STOP ) ;
+			tk_lever_ck( &file->sel_no, download_suu, SEL_UD_STOP ) ;
 			if( tk_sw_on_ck( 0x1010 ) ){
 				file->routine_0 ++ ;
 				file->mes_no = 1 ;
@@ -64,8 +64,8 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			}
 			else if( tk_sw_on_ck( KEY_MK ) ){
-				if( file->sel_no != net_file_cnt ){
-					file->sel_no = net_file_cnt ;
+				if( file->sel_no != download_suu ){
+					file->sel_no = download_suu ;
 					Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 				}
 			}
@@ -74,7 +74,7 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 	case 2 :
 		file->timer -- ;
 		if( file->timer >= 0 ) break ;
-		if( file->sel_no != net_file_cnt ){
+		if( file->sel_no != download_suu ){
 			file->routine_0 ++ ;
 			file->routine_1 = 0 ;
 			file->mes_no = 0 ;
@@ -160,7 +160,7 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 		case 4 :
 			file->timer -- ;
 			if( file->timer < 0 ){
-				if( !net_file_sum_ck( NET_FILE_BUFF ) || file->file_err ){
+				if( !Calc_DownloadChecksum( NET_FILE_BUFF ) || file->file_err ){
 					file->routine_0 ++ ;
 					file->routine_1 = 0 ;
 					Hear_Come_Enable = 1 ;
@@ -238,7 +238,7 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 			break ;
 		case 2 :
 			if( !file->mode ){
-				net_card_busy = 1 ;
+				net_char_change = 1 ;
 				if( !memory_card_move( CARD_SYS | CARD_SAVE ) ){
 					net_disp_set = 1 ;
 					GameTransSet( scene_disp_c ) ;
@@ -246,9 +246,9 @@ Sint32 nwSetMenu_DbDownLoad( NET_FILE *file )
 				}
 			}
 			else {
-				net_wk_moved = 1 ;
+				net_move_skip = 1 ;
 				net_disp_set = 1 ;
-				net_card_busy = 1 ;
+				net_char_change = 1 ;
 				if( !replay_save_move() ) return -1 ;
 			}
 			file->routine_1 ++ ;
@@ -278,16 +278,16 @@ void Set_DownLoadChar( NET_FILE *file )
 	int i ;
 
 	tk_bg_set() ;
-	tk_eff_set( 1, 0x99, net_file_lines ) ;
+	tk_eff_set( 1, 0x99, tk_eff_mv ) ;
 	tk_eff_set( 1, 0xb7, tk_eff_dummy ) ;
-	w = tk_eff_set( 1, 0x98, net_file_cursor ) ;
+	w = tk_eff_set( 1, 0x98, tk_eff_mv3 ) ;
 	w->type = 0 ;
 	w->ef_w = ( PLAYER_WORK * )file ;
-	w = tk_eff_set( 1, 26, net_file_cursor ) ;
+	w = tk_eff_set( 1, 26, tk_eff_mv3 ) ;
 	w->type = 1 ;
 	w->ef_w = ( PLAYER_WORK * )file ;
 	for( i = 0 ; i < 3 ; i ++ ){
-		if( net_file_cnt <= i ){
+		if( download_suu <= i ){
 			w = tk_eff_set( 1, 28, tk_eff_dummy ) ;
 			w->in_screen = 1 ;
 			w->draw_type |= OBJ_SCALE ;
@@ -302,43 +302,43 @@ void Set_DownLoadChar( NET_FILE *file )
 }
 
 /* the file's sum checked: 1 when it is right */
-Sint32 net_file_sum_ck( Uint8 *p )
+Sint32 Calc_DownloadChecksum( Uint8 *p )
 {
 	Uint32 sum ;
 	Uint32 i ;
 
 	download_ptr = p ;
 	sum = 0 ;
-	for( i = 0 ; i < net_file_size ; i ++ ){
+	for( i = 0 ; i < download_data_length ; i ++ ){
 		sum += *download_ptr ;
 		download_ptr ++ ;
 	}
-	if( net_file_sum == sum ) return 1 ;
+	if( download_checksum == sum ) return 1 ;
 	return 0 ;
 }
 
 /* the files' lines */
-void net_file_lines( PLAYER_WORK *w )
+static void tk_eff_mv( PLAYER_WORK *w )
 {
-	nwDispStr_Html( net_file_lines_pos[0], net_file_lines_pos[1], 858.0f, net_file_line[0] ) ;
-	nwDispStr_Html( net_file_lines_pos[2], net_file_lines_pos[3], 858.0f, net_file_line[1] ) ;
-	nwDispStr_Html( net_file_lines_pos[4], net_file_lines_pos[5], 858.0f, net_file_line[2] ) ;
+	nwDispStr_Html( download_pos[0], download_pos[1], 858.0f, net_file_line[0] ) ;
+	nwDispStr_Html( download_pos[2], download_pos[3], 858.0f, net_file_line[1] ) ;
+	nwDispStr_Html( download_pos[4], download_pos[5], 858.0f, net_file_line[2] ) ;
 }
 
 /* the cursor on the files (type 0) and on going back (1) */
-void net_file_cursor( PLAYER_WORK *w )
+static void tk_eff_mv3( PLAYER_WORK *w )
 {
 	static const Float pos_tbl[5] = { 0.0f, -115.0f, -230.0f, -196.0f, 1.0f } ;	/* its y on each file, then on going back and its scale */
 	NET_FILE *file = ( NET_FILE * )w->ef_w ;
 
-	if( w->type && file->sel_no == net_file_cnt ){
+	if( w->type && file->sel_no == download_suu ){
 		w->in_screen = 1 ;
 		w->pos.x = 140.0f ;
 		w->pos.y = pos_tbl[3] ;
 		w->scale.x = 1.0f ;
 		w->scale.y = pos_tbl[4] ;
 	}
-	else if( !w->type && file->sel_no < net_file_cnt ){
+	else if( !w->type && file->sel_no < download_suu ){
 		w->in_screen = 1 ;
 		w->pos.x = 0.0f ;
 		w->pos.y = pos_tbl[file->sel_no] ;

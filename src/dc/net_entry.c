@@ -22,35 +22,35 @@ extern unsigned long strlen( const char *s ) ;
 
 extern Uint8 COM_R_No_1 ;
 extern Uint8 COM_R_No_2 ;
-extern Uint8 net_kbd_open ;
+extern Uint8 kbd_act_flag ;
 extern Sint8 net_cursor ;	/* the choice under the cursor */
 extern Uint8 Shot_ptr ;
 extern Uint8 Tournament_status ;	/* the entry's state */
 extern Uint8 Tr_matching_chat ;
 extern Uint8 Tour_exit_flag ;
-extern Uint8 net_draw_on ;
+extern Uint8 Tour_start_flag ;
 extern Uint16 rest_entry_time ;
 extern char net_lobby_mes[128] ;
 extern char net_tour_text[128] ;
 extern char net_entry_text[128] ;
-extern Uint8 net_entry_now ;
+extern Uint8 ENTRY_SUU ;
 extern Uint8 ENTRY_MAX ;	/* the entries */
 extern Uint8 DispBlockNumber ;
 extern Uint8 DispBlockLevel ;
-extern Uint8 net_draw_place_cnt ;
+extern Uint8 CurrentBlockType ;
 extern NET_ENTRY net_my_entry ;	/* our own entry */
 extern NET_ENTRY net_entry_list[10] ;
-extern NET_ENTRY *net_draw_page_p ;	/* the draw's page shown */
+extern NET_ENTRY *DispEntryPtr ;	/* the draw's page shown */
 extern Uint16 net_room_people[10] ;
-extern Sint8 net_menu3_state ;
+extern Sint8 TASK_ACT_FLAG ;
 
 Float unk_8C1C1494[4] = { 0.0f, 1.0f, 1.0f, -120.0f } ;
 
 char *net_entry_mes[4] = { "エントリーメンバー", "開催準備中", "しばらく", "お待ちください" } ;
 
-void net_lobby_pict( PLAYER_WORK *w ) ;
-void net_tour_cursor( PLAYER_WORK *w ) ;
-void net_tour_words( PLAYER_WORK *w ) ;
+static void tk_eff_mv( PLAYER_WORK *w ) ;
+static void tk_cursor_mv( PLAYER_WORK *w ) ;
+static void tk_string_mv( PLAYER_WORK *w ) ;
 void tk_mask_mv_00( PLAYER_WORK *w ) ;
 void set_rest_time( void ) ;
 
@@ -62,9 +62,9 @@ void tk_tournament_entrance( void )
 	tk_bg_set() ;
 	tk_eff_set( 1, 31, tk_eff_dummy ) ;
 	tk_eff_set( 1, 0xa5, tk_eff_dummy ) ;
-	if( ( w = tk_eff_set( 1, 0, net_lobby_pict ) ) != NULL ) w->type = 3 ;
-	if( ( w = tk_eff_set( 1, 0, net_tour_words ) ) != NULL ) w->type = 1 ;
-	if( ( w = tk_eff_set( 1, 27, net_tour_cursor ) ) != NULL ) w->type = 0 ;
+	if( ( w = tk_eff_set( 1, 0, tk_eff_mv ) ) != NULL ) w->type = 3 ;
+	if( ( w = tk_eff_set( 1, 0, tk_string_mv ) ) != NULL ) w->type = 1 ;
+	if( ( w = tk_eff_set( 1, 27, tk_cursor_mv ) ) != NULL ) w->type = 0 ;
 	net_time_disp() ;
 	set_rest_time() ;
 }
@@ -75,27 +75,27 @@ void tk_tournament_lobby( void )
 	PLAYER_WORK *w ;
 
 	tk_bg_set() ;
-	if( ( w = tk_eff_set( 1, 32, net_lobby_pict ) ) != NULL ){
+	if( ( w = tk_eff_set( 1, 32, tk_eff_mv ) ) != NULL ){
 		w->in_screen = 1 ;
 		w->type = 1 ;
 	}
-	if( ( w = tk_eff_set( 1, 0xa6, net_lobby_pict ) ) != NULL ){
+	if( ( w = tk_eff_set( 1, 0xa6, tk_eff_mv ) ) != NULL ){
 		w->in_screen = 1 ;
 		w->type = 1 ;
 	}
-	if( ( w = tk_eff_set( 1, 33, net_lobby_pict ) ) != NULL ){
+	if( ( w = tk_eff_set( 1, 33, tk_eff_mv ) ) != NULL ){
 		w->in_screen = 0 ;
 		w->type = 2 ;
 	}
-	if( ( w = tk_eff_set( 1, 0xa7, net_lobby_pict ) ) != NULL ){
+	if( ( w = tk_eff_set( 1, 0xa7, tk_eff_mv ) ) != NULL ){
 		w->in_screen = 0 ;
 		w->type = 2 ;
 	}
 	nwSetEff_ChatExplain( 1 ) ;
-	if( ( w = tk_eff_set( 1, 0, net_lobby_pict ) ) != NULL ) w->type = 3 ;
-	if( ( w = tk_eff_set( 1, 0, net_tour_words ) ) != NULL ) w->type = 2 ;
-	if( ( w = tk_eff_set( 1, 34, net_lobby_pict ) ) != NULL ) w->type = 4 ;
-	if( ( w = tk_eff_set( 1, 27, net_tour_cursor ) ) != NULL ) w->type = 1 ;
+	if( ( w = tk_eff_set( 1, 0, tk_eff_mv ) ) != NULL ) w->type = 3 ;
+	if( ( w = tk_eff_set( 1, 0, tk_string_mv ) ) != NULL ) w->type = 2 ;
+	if( ( w = tk_eff_set( 1, 34, tk_eff_mv ) ) != NULL ) w->type = 4 ;
+	if( ( w = tk_eff_set( 1, 27, tk_cursor_mv ) ) != NULL ) w->type = 1 ;
 	net_time_disp() ;
 	set_rest_time() ;
 }
@@ -107,17 +107,17 @@ void tk_tournament_gallery( void )
 	int i ;
 
 	tk_bg_set() ;
-	if( ( w = tk_eff_set( 1, 32, net_lobby_pict ) ) != NULL ){
+	if( ( w = tk_eff_set( 1, 32, tk_eff_mv ) ) != NULL ){
 		w->in_screen = 1 ;
 		w->type = 1 ;
 	}
-	if( ( w = tk_eff_set( 1, 0xa6, net_lobby_pict ) ) != NULL ){
+	if( ( w = tk_eff_set( 1, 0xa6, tk_eff_mv ) ) != NULL ){
 		w->in_screen = 1 ;
 		w->type = 1 ;
 	}
-	if( ( w = tk_eff_set( 1, 0, net_tour_words ) ) != NULL ) w->type = 2 ;
-	if( ( w = tk_eff_set( 1, 34, net_lobby_pict ) ) != NULL ) w->type = 4 ;
-	if( ( w = tk_eff_set( 1, 27, net_tour_cursor ) ) != NULL ) w->type = 1 ;
+	if( ( w = tk_eff_set( 1, 0, tk_string_mv ) ) != NULL ) w->type = 2 ;
+	if( ( w = tk_eff_set( 1, 34, tk_eff_mv ) ) != NULL ) w->type = 4 ;
+	if( ( w = tk_eff_set( 1, 27, tk_cursor_mv ) ) != NULL ) w->type = 1 ;
 	for( i = 0 ; i < 2 ; i ++ ){
 		if( ( w = tk_eff_set( 1, 57, tk_mask_mv_00 ) ) != NULL ) w->type = i ;
 	}
@@ -131,7 +131,7 @@ void tk_eff_mv_03( PLAYER_WORK *w ) ;
 void tk_eff_mv_04( PLAYER_WORK *w ) ;
 
 /* the lobby's pictures and words, run by kind */
-void net_lobby_pict( PLAYER_WORK *w )
+static void tk_eff_mv( PLAYER_WORK *w )
 {
 	static void ( *func_tbl[5] )( PLAYER_WORK *w ) = {
 		tk_eff_mv_00, tk_eff_mv_01, tk_eff_mv_02, tk_eff_mv_03, tk_eff_mv_04,
@@ -198,7 +198,7 @@ void tk_eff_mv_03( PLAYER_WORK *w )
 	int i ;
 
 	w->in_screen = 0 ;
-	if( net_draw_on ){
+	if( Tour_start_flag ){
 		tk_eff_release( w ) ;
 		return ;
 	}
@@ -206,13 +206,13 @@ void tk_eff_mv_03( PLAYER_WORK *w )
 	if( Tournament_status != 0 ){
 		if( Tr_matching_chat == 0 ) y = 287.5f ;
 		else y = 38.0f ;
-		if( net_entry_now > ENTRY_MAX / 2 ) col = 17 ;
+		if( ENTRY_SUU > ENTRY_MAX / 2 ) col = 17 ;
 		else col = 16 ;
 		font_col_set( 17 ) ;
 		sprintf( str, "   ／%3d", ENTRY_MAX ) ;
 		font_print( 500.0f, y, 858.0f, str ) ;
 		font_col_set( col ) ;
-		sprintf( str, "%3d", net_entry_now ) ;
+		sprintf( str, "%3d", ENTRY_SUU ) ;
 		font_print( 500.0f, y, 858.0f, str ) ;
 		if( Tr_matching_chat ) return ;
 		font_zoom_set( 1.0f, 1.0f ) ;
@@ -258,7 +258,7 @@ void tk_cursor_mv_00( PLAYER_WORK *w ) ;
 void tk_cursor_mv_01( PLAYER_WORK *w ) ;
 
 /* the cursor, run by its page */
-void net_tour_cursor( PLAYER_WORK *w )
+static void tk_cursor_mv( PLAYER_WORK *w )
 {
 	static void ( *func_tbl[2] )( PLAYER_WORK *w ) = { tk_cursor_mv_00, tk_cursor_mv_01 } ;
 
@@ -346,7 +346,7 @@ void tk_string_mv_01( PLAYER_WORK *w ) ;
 void tk_string_mv_02( PLAYER_WORK *w ) ;
 
 /* the page's words, run by its page */
-void net_tour_words( PLAYER_WORK *w )
+static void tk_string_mv( PLAYER_WORK *w )
 {
 	static void ( *func_tbl[3] )( PLAYER_WORK *w ) = { tk_string_mv_00, tk_string_mv_01, tk_string_mv_02 } ;
 
@@ -366,7 +366,7 @@ void tk_string_mv_00( PLAYER_WORK *w )
 	font_col_set( FONT_WHITE ) ;
 	sprintf( str, "%s%4d%s", "通　常　対　戦（接　続　人　数）　　　　", net_room_people[0], "人" ) ;
 	font_print( 44.0f, 327.0f, 858.0f, str ) ;
-	sprintf( str, "%s%3d%s%3d%s", "トーナメント　（エントリー状況）　", net_entry_now, "人／", ENTRY_MAX, "人" ) ;
+	sprintf( str, "%s%3d%s%3d%s", "トーナメント　（エントリー状況）　", ENTRY_SUU, "人／", ENTRY_MAX, "人" ) ;
 	font_print( 44.0f, 355.0f, 858.0f, str ) ;
 	font_zoom_set( 1.0f, 1.0f ) ;
 }
@@ -391,12 +391,12 @@ void tk_string_mv_02( PLAYER_WORK *w )
 
 	w->in_screen = 0 ;
 	nwDispStr_Html( 22.0f, 37.0f, 858.0f, net_tour_text ) ;
-	if( !net_draw_on ) return ;
+	if( !Tour_start_flag ) return ;
 	if( Tr_matching_chat ) return ;
 	for( i = 0 ; i < 8 ; i ++ ){
-		if( net_draw_page_p[i].out ) font_col_set( 16 ) ;
+		if( DispEntryPtr[i].out ) font_col_set( 16 ) ;
 		else font_col_set( FONT_GREY ) ;
-		sprintf( str, "%s", &net_draw_page_p[i].handle[0] ) ;
+		sprintf( str, "%s", &DispEntryPtr[i].handle[0] ) ;
 		font_print( 414.0f, 84.0f + ( Float )i * 25.5f, 858.0f, str ) ;
 	}
 }
@@ -406,7 +406,7 @@ void Set_disp_tour_info( void )
 {
 	PLAYER_WORK *w ;
 
-	if( ( w = tk_eff_set( 1, 0, net_tour_words ) ) != NULL ) w->type = 0 ;
+	if( ( w = tk_eff_set( 1, 0, tk_string_mv ) ) != NULL ) w->type = 0 ;
 }
 
 /* a mark on the draw's page */
@@ -430,20 +430,20 @@ void tk_mask_mv_00( PLAYER_WORK *w )
 	}
 }
 
-Uint8 net_draw_models[4][2] = { { 90, 89 }, { 99, 98 }, { 104, 103 }, { 0, 0 } } ;	/* the models of each part of the draw */
+static Uint8 tournament_char_tbl[4][2] = { { 90, 89 }, { 99, 98 }, { 104, 103 }, { 0, 0 } } ;	/* the models of each part of the draw */
 Float net_draw_scroll_0[4] = { 0.0f, 0.2f, 0.35f, 0.5f } ;
 Float net_draw_scroll_1[3] = { 0.0f, 0.25f, 0.5f } ;
 Float net_draw_scroll_2[2] = { 0.0f, 0.5f } ;
-Float *net_draw_scroll[3] = { net_draw_scroll_0, net_draw_scroll_1, net_draw_scroll_2 } ;	/* the scroll of each round won */
+static Float *win_tex_u_tbl[3] = { net_draw_scroll_0, net_draw_scroll_1, net_draw_scroll_2 } ;	/* the scroll of each round won */
 Float net_draw_line_y_0[8] = { 120.0f, 80.0f, 40.0f, 0.0f, -40.0f, -80.0f, -120.0f, -160.0f } ;
 Float net_draw_line_y_1[4] = { 100.0f, 20.0f, -60.0f, -140.0f } ;
 Float net_draw_line_y_2[2] = { 60.0f, -100.0f } ;
-Float *net_draw_line_y[3] = { net_draw_line_y_0, net_draw_line_y_1, net_draw_line_y_2 } ;	/* the lines' y on each part of the draw */
-Float net_draw_name_y[8] = { 147.0f, 121.0f, 95.5f, 70.0f, 44.0f, 18.0f, -8.0f, -35.0f } ;
-Uint8 net_draw_part_tbl[9] = { 0, 0, 2, 0, 1, 0, 0, 0, 0 } ;	/* the part of the draw for the players entered */
-Float net_draw_mark_y[8] = { 147.0f, 120.0f, 95.0f, 69.0f, 44.0f, 18.0f, -8.0f, -33.0f } ;
+static Float *tk_tor_num_tbl[3] = { net_draw_line_y_0, net_draw_line_y_1, net_draw_line_y_2 } ;	/* the lines' y on each part of the draw */
+static Float tk_tor_ent_tbl[8] = { 147.0f, 121.0f, 95.5f, 70.0f, 44.0f, 18.0f, -8.0f, -35.0f } ;
+static Uint8 change_current_tbl[9] = { 0, 0, 2, 0, 1, 0, 0, 0, 0 } ;	/* the part of the draw for the players entered */
+static Float my_name_cursor_tbl[8] = { 147.0f, 120.0f, 95.0f, 69.0f, 44.0f, 18.0f, -8.0f, -33.0f } ;
 Float unk_8C1C15A4 = 0.0f ;
-Float net_draw_mark_pos[2] = { 10.0f, 0.0f } ;
+Float tr_pos[2] = { 10.0f, 0.0f } ;
 
 /* the texture's scroll set from a fraction */
 void tournament_uv( PLAYER_WORK *w, Float v, Uint8 no )
@@ -458,7 +458,7 @@ void tk_tournament_mv( PLAYER_WORK *w )
 	Float *tbl ;
 	int n ;
 
-	if( Tr_matching_chat || net_draw_part_tbl[net_draw_place_cnt] != w->type0 ){
+	if( Tr_matching_chat || change_current_tbl[CurrentBlockType] != w->type0 ){
 		w->in_screen = 0 ;
 		return ;
 	}
@@ -469,12 +469,12 @@ void tk_tournament_mv( PLAYER_WORK *w )
 		w->draw_type |= OBJ_UV_SCROLL ;
 		w->timer0 = -1 ;
 	case 1 :
-		if( w->timer0 == net_draw_page_p[w->type].win ) break ;
-		w->timer0 = net_draw_page_p[w->type].win ;
-		tbl = net_draw_scroll[w->type0] ;
-		n = net_draw_page_p[w->type].win ;
+		if( w->timer0 == DispEntryPtr[w->type].win ) break ;
+		w->timer0 = DispEntryPtr[w->type].win ;
+		tbl = win_tex_u_tbl[w->type0] ;
+		n = DispEntryPtr[w->type].win ;
 		if( n > 3 ) n = 3 ;
-		tournament_uv( w, tbl[n], w->type + net_draw_models[w->type0][0] ) ;
+		tournament_uv( w, tbl[n], w->type + tournament_char_tbl[w->type0][0] ) ;
 		break ;
 	}
 }
@@ -490,22 +490,22 @@ void tk_block_mv( PLAYER_WORK *w )
 	}
 	switch( w->type0 ){
 	case 0 :
-		tbl = net_draw_line_y[net_draw_part_tbl[net_draw_place_cnt]] ;
-		if( net_draw_place_cnt > w->type && net_draw_page_p[w->type].block ){
-			if( net_draw_page_p[w->type].block <= 16 ){
+		tbl = tk_tor_num_tbl[change_current_tbl[CurrentBlockType]] ;
+		if( CurrentBlockType > w->type && DispEntryPtr[w->type].block ){
+			if( DispEntryPtr[w->type].block <= 16 ){
 				w->pos.y = tbl[w->type] ;
 				w->in_screen = 1 ;
-				tk_eff_change( w, net_draw_page_p[w->type].block + 116 ) ;
+				tk_eff_change( w, DispEntryPtr[w->type].block + 116 ) ;
 				return ;
 			}
 		}
 		w->in_screen = 0 ;
 		break ;
 	case 1 :
-		if( net_draw_place_cnt > w->type && net_draw_page_p[w->type].block ){
-			if( net_draw_page_p[w->type].block <= 16 ){
+		if( CurrentBlockType > w->type && DispEntryPtr[w->type].block ){
+			if( DispEntryPtr[w->type].block <= 16 ){
 				w->in_screen = 1 ;
-				tk_eff_change( w, net_draw_page_p[w->type].block + 116 ) ;
+				tk_eff_change( w, DispEntryPtr[w->type].block + 116 ) ;
 				return ;
 			}
 		}
@@ -525,22 +525,22 @@ void tk_number_mv( PLAYER_WORK *w )
 	}
 	switch( w->type0 ){
 	case 0 :
-		tbl = net_draw_line_y[net_draw_part_tbl[net_draw_place_cnt]] ;
-		if( net_draw_place_cnt > w->type && net_draw_page_p[w->type].place ){
-			if( net_draw_page_p[w->type].place <= 8 ){
+		tbl = tk_tor_num_tbl[change_current_tbl[CurrentBlockType]] ;
+		if( CurrentBlockType > w->type && DispEntryPtr[w->type].place ){
+			if( DispEntryPtr[w->type].place <= 8 ){
 				w->in_screen = 1 ;
 				w->pos.y = tbl[w->type] ;
-				tk_eff_change( w, net_draw_page_p[w->type].place + 107 ) ;
+				tk_eff_change( w, DispEntryPtr[w->type].place + 107 ) ;
 				return ;
 			}
 		}
 		w->in_screen = 0 ;
 		break ;
 	case 1 :
-		if( net_draw_place_cnt > w->type && net_draw_page_p[w->type].place ){
-			if( net_draw_page_p[w->type].place <= 8 ){
+		if( CurrentBlockType > w->type && DispEntryPtr[w->type].place ){
+			if( DispEntryPtr[w->type].place <= 8 ){
 				w->in_screen = 1 ;
-				tk_eff_change( w, net_draw_page_p[w->type].place + 107 ) ;
+				tk_eff_change( w, DispEntryPtr[w->type].place + 107 ) ;
 				return ;
 			}
 		}
@@ -552,7 +552,7 @@ void tk_number_mv( PLAYER_WORK *w )
 /* a part of the draw shown on the block's page */
 void tk_dummy_mv( PLAYER_WORK *w )
 {
-	if( Tr_matching_chat || net_draw_part_tbl[net_draw_place_cnt] != w->type0 ) w->in_screen = 0 ;
+	if( Tr_matching_chat || change_current_tbl[CurrentBlockType] != w->type0 ) w->in_screen = 0 ;
 	else w->in_screen = 1 ;
 }
 
@@ -640,16 +640,16 @@ void tk_tor_waku_mv( PLAYER_WORK *w )
 {
 	int i ;
 
-	w->pos.x = net_draw_mark_pos[0] ;
-	w->pos.y = net_draw_mark_pos[1] ;
+	w->pos.x = tr_pos[0] ;
+	w->pos.y = tr_pos[1] ;
 	if( Tr_matching_chat || !net_my_entry.block || !net_my_entry.place ){
 		w->in_screen = 0 ;
 		return ;
 	}
-	for( i = 0 ; i < net_draw_place_cnt ; i ++ ){
-		if( net_draw_page_p[i].block == net_my_entry.block && net_draw_page_p[i].place == net_my_entry.place ){
+	for( i = 0 ; i < CurrentBlockType ; i ++ ){
+		if( DispEntryPtr[i].block == net_my_entry.block && DispEntryPtr[i].place == net_my_entry.place ){
 			w->in_screen = 1 ;
-			w->pos.y = net_draw_mark_y[i] ;
+			w->pos.y = my_name_cursor_tbl[i] ;
 			return ;
 		}
 	}
@@ -662,9 +662,9 @@ void tk_lose_mv( PLAYER_WORK *w )
 	Float *tbl ;
 
 	if( !Tr_matching_chat ){
-		if( net_draw_place_cnt > w->type && net_draw_page_p[w->type].out ){
+		if( CurrentBlockType > w->type && DispEntryPtr[w->type].out ){
 			w->in_screen = 1 ;
-			tbl = net_draw_line_y[net_draw_part_tbl[net_draw_place_cnt]] ;
+			tbl = tk_tor_num_tbl[change_current_tbl[CurrentBlockType]] ;
 			w->pos.y = tbl[w->type] ;
 		}
 		else w->in_screen = 0 ;
@@ -679,7 +679,7 @@ void set_tournament( void )
 	int i ;
 
 	for( i = 0 ; i < 8 ; i ++ ){
-		if( ( w = tk_eff_set( 1, net_draw_models[0][0] + i, tk_tournament_mv ) ) != NULL ){
+		if( ( w = tk_eff_set( 1, tournament_char_tbl[0][0] + i, tk_tournament_mv ) ) != NULL ){
 			w->type = i ;
 			w->type0 = 0 ;
 			w->in_screen = 0 ;
@@ -701,7 +701,7 @@ void set_tournament( void )
 			w->in_screen = 0 ;
 			w->type0 = 1 ;
 			w->draw_type |= OBJ_SCALE ;
-			w->pos.y = net_draw_name_y[w->type] ;
+			w->pos.y = tk_tor_ent_tbl[w->type] ;
 			w->pos.x = 60.0f ;
 			w->scale.x = w->scale.y = 0.55f ;
 			w->scale.z = 1.0f ;
@@ -711,7 +711,7 @@ void set_tournament( void )
 			w->in_screen = 0 ;
 			w->type0 = 1 ;
 			w->draw_type |= OBJ_SCALE ;
-			w->pos.y = net_draw_name_y[w->type] ;
+			w->pos.y = tk_tor_ent_tbl[w->type] ;
 			w->pos.x = 80.0f ;
 			w->scale.x = w->scale.y = 0.55f ;
 			w->scale.z = 1.0f ;
@@ -722,27 +722,27 @@ void set_tournament( void )
 			w->in_screen = 0 ;
 		}
 	}
-	w = tk_eff_set( 1, net_draw_models[0][1], tk_dummy_mv ) ;
+	w = tk_eff_set( 1, tournament_char_tbl[0][1], tk_dummy_mv ) ;
 	w->type0 = 0 ;
 	w->in_screen = 0 ;
 	for( i = 0 ; i < 4 ; i ++ ){
-		if( ( w = tk_eff_set( 1, net_draw_models[1][0] + i, tk_tournament_mv ) ) != NULL ){
+		if( ( w = tk_eff_set( 1, tournament_char_tbl[1][0] + i, tk_tournament_mv ) ) != NULL ){
 			w->type = i ;
 			w->type0 = 1 ;
 			w->in_screen = 0 ;
 		}
 	}
-	w = tk_eff_set( 1, net_draw_models[1][1], tk_dummy_mv ) ;
+	w = tk_eff_set( 1, tournament_char_tbl[1][1], tk_dummy_mv ) ;
 	w->type0 = 1 ;
 	w->in_screen = 0 ;
 	for( i = 0 ; i < 2 ; i ++ ){
-		if( ( w = tk_eff_set( 1, net_draw_models[2][0] + i, tk_tournament_mv ) ) != NULL ){
+		if( ( w = tk_eff_set( 1, tournament_char_tbl[2][0] + i, tk_tournament_mv ) ) != NULL ){
 			w->type = i ;
 			w->type0 = 2 ;
 			w->in_screen = 0 ;
 		}
 	}
-	w = tk_eff_set( 1, net_draw_models[2][1], tk_dummy_mv ) ;
+	w = tk_eff_set( 1, tournament_char_tbl[2][1], tk_dummy_mv ) ;
 	w->in_screen = 0 ;
 	w->type0 = 2 ;
 	if( ( w = tk_eff_set( 1, 0x85, tk_medal_mv ) ) != NULL ){
@@ -777,7 +777,7 @@ void rest_time_move( PLAYER_WORK *w )
 	int min, sec ;
 	int len, n ;
 
-	if( net_menu3_state != 0 || rest_entry_time == 0 || net_kbd_open != 0 ){
+	if( TASK_ACT_FLAG != 0 || rest_entry_time == 0 || kbd_act_flag != 0 ){
 		w->in_screen = 0 ;
 		return ;
 	}

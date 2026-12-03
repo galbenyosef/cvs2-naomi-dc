@@ -44,12 +44,12 @@ static void pl_mv011( PLAYER_WORK *w ) ;
 static void pl_mv012( PLAYER_WORK *w ) ;
 static void pl_mv013( PLAYER_WORK *w ) ;
 static void pl_mv02( PLAYER_WORK *w ) ;
-static void nml_02_0( PLAYER_WORK *w ) ;
+static void pl_mv020( PLAYER_WORK *w ) ;
+static void em_mv20( PLAYER_WORK *w ) ;
 static void pl_mv021( PLAYER_WORK *w ) ;
-static void nml_02_1( PLAYER_WORK *w ) ;
-static void nml_02_2( PLAYER_WORK *w ) ;
+static void pl_mv022( PLAYER_WORK *w ) ;
+static void em_mv22( PLAYER_WORK *w ) ;
 static void pl_mv023( PLAYER_WORK *w ) ;
-static void nml_02_3( PLAYER_WORK *w ) ;
 static void pl_mv03( PLAYER_WORK *w ) ;
 static void pl_mv030( PLAYER_WORK *w ) ;
 static void pl_mv031( PLAYER_WORK *w ) ;
@@ -73,7 +73,7 @@ static void pl_mv061( PLAYER_WORK *w ) ;
 static void pl_mv062( PLAYER_WORK *w ) ;
 static void pl_mv063( PLAYER_WORK *w ) ;
 static void pl_mv064( PLAYER_WORK *w ) ;
-static void nml_07( PLAYER_WORK *w ) ;
+static void pl_mv08( PLAYER_WORK *w ) ;
 static void pl_mv09( PLAYER_WORK *w ) ;
 static void pl_mv0A( PLAYER_WORK *w ) ;
 static void pl_mv0B( PLAYER_WORK *w ) ;
@@ -226,8 +226,8 @@ static int hit_back_sub( PLAYER_WORK *w, Sint8 hit_info ) ;
 
 /* each routine_2 */
 static void ( *nml_tbl[] )( PLAYER_WORK *w ) = {
-	pl_mv00, pl_mv01, pl_mv02, pl_mv03, pl_mv04, pl_mv05, pl_mv06, nml_07,
-	nml_07, pl_mv09, pl_mv0A, pl_mv0B, pl_mv0C, pl_mv0D, pl_mv0E, pl_mv0F,
+	pl_mv00, pl_mv01, pl_mv02, pl_mv03, pl_mv04, pl_mv05, pl_mv06, pl_mv08,
+	pl_mv08, pl_mv09, pl_mv0A, pl_mv0B, pl_mv0C, pl_mv0D, pl_mv0E, pl_mv0F,
 	pl_mv10, pl_mv11, pl_mv12, pl_mv13,
 } ;
 
@@ -1081,29 +1081,29 @@ static void pl_mv013( PLAYER_WORK *w )
 /*==============================================================*/
 static void pl_mv02( PLAYER_WORK *w )
 {
-	static void ( *pl_mv02_tbl[] )( PLAYER_WORK *w ) = { nml_02_0, nml_02_1, nml_02_2, nml_02_3 } ;
+	static void ( *pl_mv02_tbl[] )( PLAYER_WORK *w ) = { pl_mv020, pl_mv021, pl_mv022, pl_mv023 } ;
 
 	w->ukemi_disable = 0 ;
 	pl_mv02_tbl[w->routine_3]( w ) ;
 }
 
-static void nml_02_0( PLAYER_WORK *w )
+static void pl_mv020( PLAYER_WORK *w )
 {
 	w->routine_3 ++ ;
 	w->pl_stand_flag = 0 ;
-	pl_mv021( w ) ;
+	em_mv20( w ) ;
 }
 
-static void pl_mv021( PLAYER_WORK *w )
+static void em_mv20( PLAYER_WORK *w )
 {
 	w->chr_dir = w->pl_chr_dir ;
 	if( w->dir == 0 ) pl_char_set( w, 0, 2 ) ;
 	else pl_char_set( w, 0, 3 ) ;
 	pl_walk_rate( w ) ;
-	nml_02_1( w ) ;
+	pl_mv021( w ) ;
 }
 
-static void nml_02_1( PLAYER_WORK *w )
+static void pl_mv021( PLAYER_WORK *w )
 {
 	if( Sys->time_over_flag != 0 ){
 		pl_time_over( w ) ;
@@ -1116,11 +1116,11 @@ static void nml_02_1( PLAYER_WORK *w )
 		return ;
 	} else if( w->pl_enemy_flag ){
 		if( pl_turn_ck( w ) == 1 ){
-			pl_mv021( w ) ;
+			em_mv20( w ) ;
 			return ;
 		} else if( w->em_dir != w->dir ){
 			w->dir = w->em_dir ;
-			pl_mv021( w ) ;
+			em_mv20( w ) ;
 			return ;
 		}
 		w->xyz.x.l += w->rate_x ;
@@ -1168,21 +1168,21 @@ static void nml_02_1( PLAYER_WORK *w )
 	pl_char_move( w ) ;
 }
 
-static void nml_02_2( PLAYER_WORK *w )
+static void pl_mv022( PLAYER_WORK *w )
 {
 	w->routine_3 ++ ;
 	w->pl_stand_flag = 1 ;
+	em_mv22( w ) ;
+}
+
+static void em_mv22( PLAYER_WORK *w )
+{
+	w->chr_dir = w->pl_chr_dir ;
+	pl_walk_rate( w ) ;
 	pl_mv023( w ) ;
 }
 
 static void pl_mv023( PLAYER_WORK *w )
-{
-	w->chr_dir = w->pl_chr_dir ;
-	pl_walk_rate( w ) ;
-	nml_02_3( w ) ;
-}
-
-static void nml_02_3( PLAYER_WORK *w )
 {
 	if( Sys->time_over_flag != 0 ){
 		pl_time_over( w ) ;
@@ -1195,11 +1195,11 @@ static void nml_02_3( PLAYER_WORK *w )
 		return ;
 	} else if( w->pl_enemy_flag ){
 		if( pl_turn_ck( w ) == 1 ){
-			pl_mv023( w ) ;
+			em_mv22( w ) ;
 			return ;
 		} else if( w->em_dir != w->dir ){
 			w->dir = w->em_dir ;
-			pl_mv023( w ) ;
+			em_mv22( w ) ;
 			return ;
 		}
 		w->xyz.x.l += w->rate_x ;
@@ -1972,7 +1972,7 @@ static void pl_mv064( PLAYER_WORK *w )
 /*==============================================================*/
 /*	routine_2 7 and 8: each fighter's own moves					*/
 /*==============================================================*/
-static void nml_07( PLAYER_WORK *w )
+static void pl_mv08( PLAYER_WORK *w )
 {
 	w->ukemi_disable = 1 ;
 	w->pl_rensya_flag = 0 ;

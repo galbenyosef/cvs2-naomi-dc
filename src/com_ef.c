@@ -16,8 +16,8 @@ typedef struct EF_DUST_POS {
 static void ef_nagenuke_public( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind ) ;
 static void ef_nagenuke_move( PLAYER_WORK *ew ) ;
 static void ef_blocking_move( PLAYER_WORK *ew ) ;
-static void gauge_ef_main( PLAYER_WORK *ew ) ;
 static void ef_power_max_move( PLAYER_WORK *ew ) ;
+static void ring_ef_main( PLAYER_WORK *ew ) ;
 static void ef_tame_move( PLAYER_WORK *ew ) ;
 static void ef_tame_pos_set( PLAYER_WORK *ew ) ;
 static void ef_pgcancel2_set( PLAYER_WORK *w, Sint16 x, Sint16 y ) ;
@@ -26,7 +26,7 @@ static void ef_jmp_set2( PLAYER_WORK *dw ) ;
 static void ef_jmp_move( PLAYER_WORK *ew ) ;
 static void ef_jmp_move2( PLAYER_WORK *ew ) ;
 static void ef_smoke_dash_move( PLAYER_WORK *ew ) ;
-static void follow_main( PLAYER_WORK *ew ) ;
+static void ef_smoke_at_move( PLAYER_WORK *ew ) ;
 static void follow_dir_main( PLAYER_WORK *ew ) ;
 
 /* a throw's escape: each picture's width and height, and the second's brightness and turn, in sixteenths */
@@ -301,7 +301,7 @@ void ef_power_max_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 
 	for( i = 0 ; i < 3 ; i ++ ){
 		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
-		ew->jmp_addr = gauge_ef_main ;
+		ew->jmp_addr = ef_power_max_move ;
 		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
 		ew->pl_no = w->pl_id ;
@@ -340,7 +340,7 @@ void ef_power_max_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /*			Its size, and the rings' turn or the burst's fade,	*/
 /*			by frame, then freed								*/
 /*==============================================================*/
-static void gauge_ef_main( PLAYER_WORK *ew )
+static void ef_power_max_move( PLAYER_WORK *ew )
 {
 	TBL_POINT **tbl ;
 	Sint8 *cnt ;
@@ -374,7 +374,7 @@ void ef_ring_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 
 	for( i = 0 ; i < 2 ; i ++ ){
 		if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
-		ew->jmp_addr = ef_power_max_move ;
+		ew->jmp_addr = ring_ef_main ;
 		ew->master_add = w ;
 		ew->pl_type = w->pl_type ;
 		ew->pl_no = w->pl_id ;
@@ -408,7 +408,7 @@ void ef_ring_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 /*			Shown every other frame, its size and brightness by	*/
 /*			frame, then freed									*/
 /*==============================================================*/
-static void ef_power_max_move( PLAYER_WORK *ew )
+static void ring_ef_main( PLAYER_WORK *ew )
 {
 	TBL_POINT **tbl ;
 	Sint8 *cnt ;
@@ -880,7 +880,7 @@ void ef_smoke_attack_set( PLAYER_WORK *w, Sint16 time )
 	PLAYER_WORK *ew ;
 
 	if( ( ew = Pull_work( 0, 3, 0 ) ) == 0 ) return ;
-	ew->jmp_addr = follow_main ;
+	ew->jmp_addr = ef_smoke_at_move ;
 	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
 	ew->pl_no = w->pl_no ;
@@ -905,7 +905,7 @@ void ef_smoke_attack_set( PLAYER_WORK *w, Sint16 time )
 /*			At the fighter's feet, its 8 pictures over and over	*/
 /*			till its time is up, then to the last				*/
 /*==============================================================*/
-static void follow_main( PLAYER_WORK *ew )
+static void ef_smoke_at_move( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -985,7 +985,7 @@ void ef_follow_dir_set( PLAYER_WORK *w, Sint16 time )
 }
 
 /*==============================================================*/
-/*			As follow_main										*/
+/*			As ef_smoke_at_move										*/
 /*==============================================================*/
 static void follow_dir_main( PLAYER_WORK *ew )
 {

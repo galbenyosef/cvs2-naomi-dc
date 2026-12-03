@@ -19,7 +19,7 @@ extern void ntInfExit( void ) ;
 extern void tk_blacklist_init( void ) ;
 extern void tk_bg_set( void ) ;
 extern Sint16 tk_sw_on_ck( int key ) ;
-extern void net_kbd_read( void ) ;
+extern void kbdExecServer( void ) ;
 extern void Dcon_Work_Init( void ) ;
 extern void CpSnd_BGM_fade_out( int a, int b ) ;
 extern void CpSnd_BGM_fade_in( int a, int b ) ;
@@ -35,33 +35,33 @@ extern void modem_IO_sync_init( void ) ;
 extern Sint8 match_IO_sync( void ) ;
 
 extern NET_WIN dcon_free_w ;
-extern Uint8 net_mes_state ;
-extern Uint8 net_kbd_open ;
-extern Uint8 net_line_lost ;
+extern Uint8 dialog_act ;
+extern Uint8 kbd_act_flag ;
+extern Uint8 shutdown_flag ;
 extern Uint8 COM_R_No_0 ;
 extern Uint8 COM_R_No_1 ;
 extern Uint8 COM_R_No_2 ;
 extern Uint8 COM_R_No_3 ;
-extern Sint8 net_start_step ;
-extern Uint8 net_login_kind ;
+extern Sint8 SYN_RET ;
+extern Uint8 Net_mode_state ;
 extern Sint16 Vs_Cnt_0 ;
-extern Sint16 net_dial_left ;
-extern char net_target_id[8] ;
+extern Sint16 Vs_Cnt_1 ;
+extern char SEARCH_ID[8] ;
 extern char net_my_mes[128] ;
 extern Sint8 NET_FLAG ;
-extern Uint8 unk_8C26C925 ;
-extern NET_ROW unk_8C26D084[6] ;
-extern NET_ROW unk_8C26D0F0[6] ;
+extern Uint8 vms_check_flag ;
+extern NET_ROW NtsDISP_USER_MESS[6] ;
+extern NET_ROW NtsDISP_USER_MESS_G[6] ;
 extern Uint8 *download_ptr ;
-extern Uint16 net_file_blocks ;
-extern Uint32 net_file_size ;
-extern Uint16 net_file_sent ;
+extern Uint16 download_split ;
+extern Uint32 download_data_length ;
+extern Uint16 read_download_num ;
 extern Uint8 net_disp_set ;
 extern Uint8 dialog_signal ;
 
 static Sint32 net_inf_ret ;	/* what ntInfInit gave */
 static Uint8 unk_8C266694 ;	/* unused */
-static NET_ROW unk_8C266695[6] ;
+static NET_ROW keep_mess[6] ;
 extern Sint32 net_info_ret ;	/* what reading the settings gave: 0 read, -3 none */
 extern NET_INFO net_info ;
 extern NET_INFO *net_info_p ;
@@ -84,7 +84,7 @@ void network_data_load( void ) ;
 void network_rules_and_regulation( void ) ;
 void network_connect( void ) ;
 void Set_DirectModemError( Sint8 mes ) ;
-void net_end( Uint8 mes ) ;
+void Set_PPPModemError( Uint8 mes ) ;
 void tk_sw_set( void ) ;
 void net_char_load() ;	/* declared without its parameter: its callers pass an int */
 void net_info_init( void ) ;
@@ -102,10 +102,10 @@ void dcon_task_init( void )
 	net_bgm_on = 1 ;
 	Play_Junle = 0 ;
 	download_ptr = ( Uint8 * )&ReplayWork ;
-	net_file_sent = 0 ;
-	net_file_size = 0x3980 ;
-	net_file_blocks = 28 ;
-	net_file_sent = 0x180 ;
+	read_download_num = 0 ;
+	download_data_length = 0x3980 ;
+	download_split = 28 ;
+	read_download_num = 0x180 ;
 }
 
 /* the network game run a frame: 1 back to the menu, 2 to the title */
@@ -118,13 +118,13 @@ Sint32 dcon_task( void )
 	tk_sw_set() ;
 	switch( dcon_tk_w.r_no[0] ){
 	case 0 :
-		unk_8C26C925 = 0 ;
-		net_kbd_open = 0 ;
-		net_mes_state = 0 ;
+		vms_check_flag = 0 ;
+		kbd_act_flag = 0 ;
+		dialog_act = 0 ;
 		dcon_tk_w.r_no[0] ++ ;
 		pdKbdInit() ;
 	case 1 :
-		net_kbd_read() ;
+		kbdExecServer() ;
 		net_jmp[dcon_tk_w.r_no[1]]() ;
 		break ;
 	case 2 :
@@ -142,7 +142,7 @@ Sint32 dcon_task( void )
 	case 3 :
 		NET_R_NO_SET( 0, 0x201 ) ;
 		NET_R_NO_SET( 4, 0 ) ;
-		net_kbd_open = 0 ;
+		kbd_act_flag = 0 ;
 		Dcon_Work_Init() ;
 		net_char_load( 0 ) ;
 		if( !net_bgm_on ){
@@ -225,24 +225,24 @@ void network_select_menu( void )
 		NET_FLAG = 0 ;
 		Dcon_Work_Init() ;
 		memset( &dcon_free_w, 0, sizeof( dcon_free_w ) ) ;
-		memset( net_target_id, 0, 8 ) ;
+		memset( SEARCH_ID, 0, 8 ) ;
 		memset( net_my_mes, 0, sizeof( net_my_mes ) ) ;
 		break ;
 	case 1 :
 		ret = netSetMenu_NetworkMode( &dcon_free_w ) ;
 		switch( ret ){
 		case 0 :
-			net_login_kind = 1 ;
+			Net_mode_state = 1 ;
 			dcon_tk_w.r_no[2] ++ ;
 			dcon_tk_w.r_no[3] = ret ;
 			break ;
 		case 1 :
-			net_login_kind = 0 ;
+			Net_mode_state = 0 ;
 			dcon_tk_w.r_no[2] ++ ;
 			dcon_tk_w.r_no[3] = ret ;
 			break ;
 		case 3 :
-			net_login_kind = 2 ;
+			Net_mode_state = 2 ;
 			dcon_tk_w.r_no[2] ++ ;
 			dcon_tk_w.r_no[3] = ret ;
 			break ;
@@ -360,10 +360,10 @@ void mess_setting( void )
 		dcon_tk_w.r_no[4] ++ ;
 		Dcon_Work_Init() ;
 		memset( &network_work, 0, sizeof( network_work ) ) ;
-		memset( unk_8C266695, 0, sizeof( unk_8C266695 ) ) ;
+		memset( keep_mess, 0, sizeof( keep_mess ) ) ;
 		for( i = 0 ; i < 6 ; i ++ ){
-			memcpy( unk_8C26D084[i].text, unk_8C26D0F0[i].text, sizeof( unk_8C26D084[i].text ) ) ;
-			memcpy( unk_8C266695[i].text, unk_8C26D0F0[i].text, sizeof( unk_8C266695[i].text ) ) ;
+			memcpy( NtsDISP_USER_MESS[i].text, NtsDISP_USER_MESS_G[i].text, sizeof( NtsDISP_USER_MESS[i].text ) ) ;
+			memcpy( keep_mess[i].text, NtsDISP_USER_MESS_G[i].text, sizeof( keep_mess[i].text ) ) ;
 		}
 	case 1 :
 		switch( nwSetMenu_BalloonMessage( &network_work ) ){
@@ -443,7 +443,7 @@ void network_connect( void )
 			dcon_tk_w.r_no[5] ++ ;
 			net_char_load( 1 ) ;
 			modem_connect_init() ;
-			net_line_lost = 0 ;
+			shutdown_flag = 0 ;
 			memset( &dcon_free_w, 0, sizeof( dcon_free_w ) ) ;
 			CpSnd_BGM_fade_out( 30, 0 ) ;
 			dcon_tk_w.timer[0] = 32 ;
@@ -492,7 +492,7 @@ void network_connect( void )
 			Set_DirectModemError( 7 ) ;
 			break ;
 		case -8 :
-			net_end( 75 ) ;
+			Set_PPPModemError( 75 ) ;
 			break ;
 		case -9 :
 			if( !modem_finish() ) dcon_exit2() ;
@@ -512,25 +512,25 @@ void network_connect( void )
 			dcon_tk_w.r_no[5] = 0 ;
 			break ;
 		case -13 :
-			net_end( 41 ) ;
+			Set_PPPModemError( 41 ) ;
 			break ;
 		case -14 :
-			net_end( 8 ) ;
+			Set_PPPModemError( 8 ) ;
 			break ;
 		case -15 :
 			break ;
 		case -17 :
-			net_end( 80 ) ;
+			Set_PPPModemError( 80 ) ;
 			break ;
 		case -19 :
-			net_end( 54 ) ;
+			Set_PPPModemError( 54 ) ;
 			break ;
 		}
 		return ;
 	case 2 :
 		ret = match_IO_sync() ;
 		if( ret < 0 ) Set_DirectModemError( 43 ) ;
-		if( net_start_step == 5 ){
+		if( SYN_RET == 5 ){
 			Sys->r_no_3 = 1 ;
 			Sys->r_no_4 = 0 ;
 			Sys->game_timer = 0 ;
@@ -562,7 +562,7 @@ void network_connect( void )
 			break ;
 		case 2 :
 			if( -- dcon_tk_w.timer[0] > 0 ) break ;
-			net_line_lost = 0 ;
+			shutdown_flag = 0 ;
 			ret_lobby_init( 0 ) ;
 			break ;
 		}
@@ -603,14 +603,14 @@ void network_connect( void )
 			Dcon_Work_Init() ;
 			tk_bg_set() ;
 			Vs_Cnt_0 = 0 ;
-			net_dial_left = 0 ;
-			tk_disp_dialog2( 78, &net_dial_left ) ;
+			Vs_Cnt_1 = 0 ;
+			tk_disp_dialog2( 78, &Vs_Cnt_1 ) ;
 			screen_fade_set( 0xff000000, 1, SCREEN_FADE_IN ) ;
 		case 1 :
 			if( ++ Vs_Cnt_0 < 32 ) break ;
 			dcon_tk_w.r_no[5] ++ ;
 		case 2 :
-			tk_lever_ck( &net_dial_left, 1, SEL_UD_STOP ) ;
+			tk_lever_ck( &Vs_Cnt_1, 1, SEL_UD_STOP ) ;
 			if( tk_sw_on_ck( 0x1010 ) ){
 				dialog_signal = 1 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
@@ -622,12 +622,12 @@ void network_connect( void )
 			if( -- Vs_Cnt_0 > 0 ) break ;
 			dcon_tk_w.r_no[5] ++ ;
 			dcon_tk_w.timer[0] = 20 ;
-			if( !net_dial_left ) screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
+			if( !Vs_Cnt_1 ) screen_fade_set( 0xff000000, 20, SCREEN_FADE_OUT ) ;
 			else screen_fade_set( -1, 20, SCREEN_FADE_OUT ) ;
 			break ;
 		case 4 :
 			if( -- dcon_tk_w.timer[0] > 0 ) break ;
-			if( net_dial_left == 0 ) ret_lobby_init( 0 ) ;
+			if( Vs_Cnt_1 == 0 ) ret_lobby_init( 0 ) ;
 			else dcon_exit2() ;
 			break ;
 		}
@@ -648,7 +648,7 @@ void Set_DirectModemError( Sint8 mes )
 }
 
 /* the message shown, then back to the menu */
-void net_end( Uint8 mes )
+void Set_PPPModemError( Uint8 mes )
 {
 	dcon_tk_w.r_no[4] = 4 ;
 	dcon_tk_w.r_no[5] = 0 ;

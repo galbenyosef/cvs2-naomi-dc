@@ -28,25 +28,25 @@ static Uint8 net_six_col ;	/* the grid's column */
 static Uint8 net_six_row ;	/* and row */
 extern char net_six_texts[6][18] ;	/* the texts typed */
 
-Float net_six_cursor_pos[16] = {	/* the cursor's place on the grid: x and y, two to a row */
+Float mess_in_pos_tbl[16] = {	/* the cursor's place on the grid: x and y, two to a row */
 	-145.0f, 70.0f, 145.0f, 70.0f,
 	-145.0f, -15.0f, 145.0f, -15.0f,
 	-145.0f, -100.0f, 145.0f, -100.0f,
 	140.0f, -190.0f, 140.0f, -190.0f,
 } ;
-Float net_six_texts_pos[6][2] = {	/* the texts' places */
+Float net_mess_pos_tbl[6][2] = {	/* the texts' places */
 	{ 78.0f, 184.0f }, { 370.0f, 184.0f },
 	{ 78.0f, 270.0f }, { 370.0f, 270.0f },
 	{ 78.0f, 354.0f }, { 370.0f, 354.0f },
 } ;
-Sint8 net_six_shut[8] = { 0, 0, 0, 0, 0, 0, -1, 0 } ;	/* the grid's places shut, two to a row */
 
-void net_six_texts_disp( PLAYER_WORK *w ) ;
+static void tk_eff_mv( PLAYER_WORK *w ) ;
 static void tk_eff0_mv( PLAYER_WORK *w ) ;
 
 /* the settings typed: 1 when kept, -2 when backed out of, -1 until then */
 Sint16 nwSetMenu_BalloonMessage( NET_FILE *file )
 {
+	static Sint8 mess_in_ok_tbl[8] = { 0, 0, 0, 0, 0, 0, -1, 0 } ;	/* the grid's places shut, two to a row */
 	PLAYER_WORK *w ;
 	Sint32 ret ;
 	int i ;
@@ -71,7 +71,7 @@ Sint16 nwSetMenu_BalloonMessage( NET_FILE *file )
 		file->routine_3 = 0 ;
 		net_six_row = 0 ;
 		net_six_col = 0 ;
-		tk_eff_set2( 0, net_six_texts_disp ) ;
+		tk_eff_set2( 0, tk_eff_mv ) ;
 		w = tk_eff_set2( 1, tk_eff_dummy ) ;
 		w->pos.z = 0.1f ;
 		w = tk_eff_set( 1, 26, tk_eff0_mv ) ;
@@ -86,7 +86,7 @@ Sint16 nwSetMenu_BalloonMessage( NET_FILE *file )
 			file->routine_2 = 0 ;
 		case 1 :
 			if( !Task_bar_ck() ){
-				tk_lever_ck_tou( &net_six_col, &net_six_row, 2, 4, net_six_shut ) ;
+				tk_lever_ck_tou( &net_six_col, &net_six_row, 2, 4, mess_in_ok_tbl ) ;
 				if( tk_sw_OK_ck() ){
 					file->routine_1 ++ ;
 					file->routine_2 = 0 ;
@@ -195,14 +195,14 @@ Sint16 nwSetMenu_BalloonMessage( NET_FILE *file )
 }
 
 /* the texts */
-void net_six_texts_disp( PLAYER_WORK *w )
+static void tk_eff_mv( PLAYER_WORK *w )
 {
 	Float *p ;
 	int i ;
 
 	font_col_set( FONT_GREY ) ;
 	font_zoom_set( 1.0f, 1.0f ) ;
-	p = net_six_texts_pos[0] ;
+	p = net_mess_pos_tbl[0] ;
 	for( i = 0 ; i < 6 ; i ++ ){
 		font_print( p[0], p[1], 858.0f, net_six_texts[i] ) ;
 		p = p + 2 ;
@@ -219,8 +219,8 @@ static void tk_eff0_mv( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		w->in_screen = 1 ;
 	case 1 :
-		w->pos.x = net_six_cursor_pos[net_six_row * 4 + net_six_col * 2] ;
-		w->pos.y = net_six_cursor_pos[net_six_row * 4 + net_six_col * 2 + 1] ;
+		w->pos.x = mess_in_pos_tbl[net_six_row * 4 + net_six_col * 2] ;
+		w->pos.y = mess_in_pos_tbl[net_six_row * 4 + net_six_col * 2 + 1] ;
 		w->pos.z = 0.05f ;
 		if( file->mes_no ) w->routine_0 ++ ;
 		else tk_bright_sub( w ) ;

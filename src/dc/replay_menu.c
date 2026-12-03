@@ -594,7 +594,7 @@ static int gr_decision_sub( Sint8 msg )
 	yn_disp() ;
 	mes = ask_tbl[msg] ;
 	strcpy( buf, *mes ) ;
-	font_col_print( 320 - ( int )strlen( buf ) / 2 * 10, 366.0f, FONT_WHITE, buf ) ;
+	gfDisp_yu( 320 - ( int )strlen( buf ) / 2 * 10, 366.0f, FONT_WHITE, buf ) ;
 	return ret ;
 }
 
@@ -1834,7 +1834,7 @@ static void gr_mes_disp( void )
 	if( !gr_mes_on ) return ;
 	mes = msg_tbl[rp_msg] ;
 	strcpy( buf, mes[0] ) ;
-	font_col_print( 320 - ( int )strlen( buf ) / 2 * 10, 366.0f, FONT_WHITE, buf ) ;
+	gfDisp_yu( 320 - ( int )strlen( buf ) / 2 * 10, 366.0f, FONT_WHITE, buf ) ;
 	strcpy( buf, mes[1] ) ;
-	font_col_print( 320 - ( int )strlen( buf ) / 2 * 10, 394.0f, FONT_WHITE, buf ) ;
+	gfDisp_yu( 320 - ( int )strlen( buf ) / 2 * 10, 394.0f, FONT_WHITE, buf ) ;
 }

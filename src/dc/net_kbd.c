@@ -18,7 +18,7 @@ extern char *strcat( char *s1, const char *s2 ) ;
 extern int strcmp( const char *s1, const char *s2 ) ;
 extern int strncmp( const char *s1, const char *s2, unsigned long n ) ;
 extern char *strchr( const char *s, int c ) ;
-extern Uint8 net_kbd_open ;	/* the keyboard is open */
+extern Uint8 kbd_act_flag ;	/* the keyboard is open */
 
 typedef struct KBD_WORK {	/* the keyboard's work */
 	Sint32	unk_00;
@@ -68,15 +68,15 @@ typedef struct KBD_POS {	/* a key's place */
 	Sint16	x, y ;
 } KBD_POS ;
 
-static KBD_WORK kb_wk ;
+static KBD_WORK kb_work ;
 static KBD_WORK *kb ;
-static char kb_text[128] ;	/* the text typed */
+static char basebuf[128] ;	/* the text typed */
 static char inbuf[128] ;	/* the kana not yet decided, two bytes a letter */
-static char kb_yomi[128] ;	/* and in Shift-JIS */
-static char kb_conv_done[128] ;	/* the part converted */
-static char kb_conv[128] ;	/* the part being converted */
-static char kb_rest[128] ;	/* the part still to convert */
-static char kb_kouho_buf[128] ;	/* the conversion's choice */
+static char nihongo[128] ;	/* and in Shift-JIS */
+static char zenpo[128] ;	/* the part converted */
+static char kouho[128] ;	/* the part being converted */
+static char kouzoku[128] ;	/* the part still to convert */
+static char line[128] ;	/* the conversion's choice */
 static char unk_8C26900C[128] ;	/* unused */
 
 void kbd_exit( void ) ;
@@ -103,7 +103,7 @@ void kanainp_set( void ) ;
 void kanainp_clr( void ) ;
 int letlenB( char *s, int max ) ;
 int letlenU( char *top, int pos ) ;
-int kb_str_ins( char *s, char *ins, int pos, int max ) ;
+int insert( char *s, char *ins, int pos, int max ) ;
 int dakuten_ck( char *tbl ) ;
 void delete_all( char *s, int n ) ;
 int backspace_all( char *s, int n ) ;
@@ -158,10 +158,10 @@ void kmj_exec( void ) ;
 void kmj_kill( void ) ;
 void kbd_exec( void ) ;
 void kbd_kill( void ) ;
-void kb_mark( PLAYER_WORK *w ) ;
+static void tk_eff_mv( PLAYER_WORK *w ) ;
 void tk_eff_mv_window( PLAYER_WORK *w ) ;
 void tk_eff_mv_cursor( PLAYER_WORK *w ) ;
-int kkc_init( void ) ;
+int comkan_init( void ) ;
 int kkc_henkan( char *s, char *a, char *b ) ;
 int kkc_prev( char *a, char *b ) ;
 int kkc_next( char *a, char *b ) ;
@@ -174,7 +174,7 @@ int unk_8C059220( char *a, char *b ) ;
 int kkc_first( char *a, char *b ) ;
 int kkc_cancel( char *a, char *b ) ;
 
-KBD_POS kb_key_pos[74] = {	/* the keys' places */
+static KBD_POS csr_pos_tbl[74] = {	/* the keys' places */
 	{ -81, -105 }, { -45, -105 }, { -9, -105 }, { 27, -105 }, { -126, -105 }, { 54, -105 },
 	{ 72, -105 }, { 90, -105 }, { 108, -105 }, { 126, -105 }, { -126, -123 }, { -108, -123 },
 	{ -90, -123 }, { -72, -123 }, { -54, -123 }, { -36, -123 }, { -18, -123 }, { 0, -123 },
@@ -189,7 +189,7 @@ KBD_POS kb_key_pos[74] = {	/* the keys' places */
 	{ 90, -177 }, { 108, -177 }, { 126, -177 }, { -99, -195 }, { -27, -195 }, { -108, -105 },
 	{ 36, -195 }, { 99, -195 },
 } ;
-Uint8 kb_key_move[74][4] = {	/* the key the cursor goes to from each, left, right, up and down */
+static Uint8 csr_next[74][4] = {	/* the key the cursor goes to from each, left, right, up and down */
 	{ 71, 1, 69, 12 }, { 0, 2, 70, 14 }, { 1, 3, 70, 16 }, { 2, 5, 72, 18 }, { 9, 71, 69, 10 }, { 3, 6, 72, 20 },
 	{ 5, 7, 73, 21 }, { 6, 8, 73, 22 }, { 7, 9, 73, 23 }, { 8, 4, 73, 24 }, { 24, 11, 4, 25 }, { 10, 12, 71, 26 },
 	{ 11, 13, 0, 27 }, { 12, 14, 0, 28 }, { 13, 15, 1, 29 }, { 14, 16, 1, 30 }, { 15, 17, 2, 31 }, { 16, 18, 2, 32 },
@@ -204,7 +204,7 @@ Uint8 kb_key_move[74][4] = {	/* the key the cursor goes to from each, left, righ
 	{ 65, 67, 51, 73 }, { 66, 68, 52, 73 }, { 67, 54, 53, 73 }, { 73, 70, 54, 4 }, { 69, 72, 58, 1 }, { 4, 0, 69, 11 },
 	{ 70, 73, 62, 3 }, { 72, 69, 65, 6 },
 } ;
-char *kb_hard_kana_tbl[10] = {	/* by shift and page */
+static char *kbd_zen_dat[10] = {	/* by shift and page */
 	"ろー　　ちこそしいはきくにまのりもみらせたすとかなひてさんつぬふあうえおやゆよわ　　　　　ほへ゛゜　むれけ　ねるめ",
 	"ロー　　チコソシイハキクニマノリモミラセタストカナヒテサンツヌフアウエオヤユヨワ　　　　　ホヘ゛゜　ムレケ　ネルメ",
 	"＼￥　　ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ１２３４５６７８９０　　　　　－＾＠［　］；：　，．／",
@@ -216,26 +216,26 @@ char *kb_hard_kana_tbl[10] = {	/* by shift and page */
 	"＿｜　　ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ！”＃＄％＆’（）～　　　　　＝～‘｛　｝＋＊　＜＞？",
 	"＿｜　　A B C D E F G H I J K L M N O P Q R S T U V W X Y Z ！”＃＄％＆’（）～　　　　　＝～‘｛　｝＋＊　＜＞？",
 } ;
-char *kb_hard_alnum_tbl[4] = {	/* by shift and page */
+static char *kbd_han_moji[4] = {	/* by shift and page */
 	"\\\\  ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890     -^@[ ];: ,./",
 	"\\\\  abcdefghijklmnopqrstuvwxyz1234567890     -^@[ ];: ,./",
 	"_|  abcdefghijklmnopqrstuvwxyz!\"#$%&'()0     =~`{ }+* <>?",
 	"_|  ABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&'()0     =~`{ }+* <>?",
 } ;
-char *kb_soft_kana_tbl[4] = {
+static char *skb_zen_moji[4] = {
 	"あいうえおなにぬねのらりるれろかきくけこはひふへほわをん＃さしすせそまみむめもー！？「」たちつてとやゆよ゛゜、。～『』　",
 	"アイウエオナニヌネノラリルレロカキクケコハヒフヘホワヲン＃サシスセソマミムメモー！？「」タチツテトヤユヨ゛゜、。～『』　",
 	"１２３４５６７８９０＠，．；：ＡＢＣＤＥＦＧＨＩＪ／～＿＃ＫＬＭＮＯＰＱＲＳＴ・！？＜＞ＵＶＷＸＹＺ＋－＊＝％’”（）　",
 	"１２３４５６７８９０＠，．；：ａｂｃｄｅｆｇｈｉｊ／～＿＃ｋｌｍｎｏｐｑｒｓｔ・！？＜＞ｕｖｗｘｙｚ＋－＊＝％’”（）　",
 } ;
-char *kb_soft_alnum_tbl[2] = {
+static char *skb_han_moji[2] = {
 	"1234567890@,.;:ABCDEFGHIJ/~_#KLMNOPQRST･!?<>UVWXYZ+-*=%'\"() ",
 	"1234567890@,.;:abcdefghij/~_#klmnopqrst･!?<>uvwxyz+-*=%'\"() ",
 } ;
-char *kb_small_tbl = "あぁいぃうぅえぇおぉつっやゃゆゅよょアァイィウゥエェオォツッヤャユュヨョ" ;
-char *kb_dakuten_tbl = "かがきぎくぐけげこごさざしじすずせぜそぞただちぢつづてでとどはばひびふぶへべほぼぱばぴびぷぶぺべぽぼカガキギクグケゲコゴサザシジスズセゼソゾタダチヂツヅテデトドハバヒビフブヘベホボパバピビプブペベポボウヴ" ;
-char *kb_handakuten_tbl = "はぱひぴふぷへぺほぽハパヒピフプヘペホポばぱびぴぶぷべぺぼぽバパビピブプベペボポ" ;
-char *kb_roma_tbl[232][3] = {	/* romaji and their kana, in hiragana and katakana */
+static char *ko_moji = "あぁいぃうぅえぇおぉつっやゃゆゅよょアァイィウゥエェオォツッヤャユュヨョ" ;
+static char *ten_moji = "かがきぎくぐけげこごさざしじすずせぜそぞただちぢつづてでとどはばひびふぶへべほぼぱばぴびぷぶぺべぽぼカガキギクグケゲコゴサザシジスズセゼソゾタダチヂツヅテデトドハバヒビフブヘベホボパバピビプブペベポボウヴ" ;
+static char *maru_moji = "はぱひぴふぷへぺほぽハパヒピフプヘペホポばぱびぴぶぷべぺぼぽバパビピブプベペボポ" ;
+static char *roma_tbl[232][3] = {	/* romaji and their kana, in hiragana and katakana */
 	{ "a", "あ", "ア" },
 	{ "i", "い", "イ" },
 	{ "u", "う", "ウ" },
@@ -497,15 +497,15 @@ char *kb_ng_words[26] = {	/* the words it won't take */
 	"ＳＥＸ　　　　　",
 	"",
 } ;
-char *kb_num_chars = "0123456789-" ;
-char *kb_n_kana[2] = { "ん", "ン" } ;
+static char *num_tbl = "0123456789-" ;
+static char *nn_tbl[2] = { "ん", "ン" } ;
 
 /* the keyboard shut from outside */
 void kbd_exit( void )
 {
-	if( net_kbd_open != 0 ){
-		net_kbd_open = 0 ;
-		kb_wk.result = -1 ;
+	if( kbd_act_flag != 0 ){
+		kbd_act_flag = 0 ;
+		kb_work.result = -1 ;
 	}
 }
 
@@ -556,8 +556,8 @@ void kb_input_init( int x, int y, char *str, int max, int kind )
 {
 	PLAYER_WORK *w ;
 
-	kb = &kb_wk ;
-	memset( &kb_wk, 0, sizeof( kb_wk ) ) ;
+	kb = &kb_work ;
+	memset( &kb_work, 0, sizeof( kb_work ) ) ;
 	kb->sw[0] = net_pad[0].on ;
 	kb->key[0] = net_kbd.now ;
 	kb->kind = kind ;
@@ -566,8 +566,8 @@ void kb_input_init( int x, int y, char *str, int max, int kind )
 	kb->y = y ;
 	kb->str = str ;
 	kb->max = max ;
-	memset( kb_conv, 0, sizeof( kb_conv ) ) ;
-	memset( kb_rest, 0, sizeof( kb_rest ) ) ;
+	memset( kouho, 0, sizeof( kouho ) ) ;
+	memset( kouzoku, 0, sizeof( kouzoku ) ) ;
 	if( !( kind & 0x80 ) ){
 		w = tk_eff_set( 1, 7, tk_eff_mv_window ) ;
 		KBD_OBJ_WK( w )->kw = kb ;
@@ -608,12 +608,12 @@ void kb_input_init( int x, int y, char *str, int max, int kind )
 		break ;
 	}
 	skb_exec() ;
-	memset( kb_text, 0, sizeof( kb_text ) ) ;
+	memset( basebuf, 0, sizeof( basebuf ) ) ;
 	memset( inbuf, 0, sizeof( inbuf ) ) ;
-	strcpy( kb_text, kb->str ) ;
-	kb->len = strlen( kb_text ) ;
-	kkc_init() ;
-	net_kbd_open = 1 ;
+	strcpy( basebuf, kb->str ) ;
+	kb->len = strlen( basebuf ) ;
+	comkan_init() ;
+	kbd_act_flag = 1 ;
 }
 
 /* the keyboard's frame: 0 while it is typed in, then 1 with the text decided or -1 shut */
@@ -622,8 +622,8 @@ Sint32 kb_input_sub( void )
 	kbd_main() ;
 	skb_main() ;
 	if( kb->result == 0 ) disp_input() ;
-	if( kb->result == 1 ) strcpy( kb->str, kb_text ) ;
-	if( kb->result != 0 ) net_kbd_open = 0 ;
+	if( kb->result == 1 ) strcpy( kb->str, basebuf ) ;
+	if( kb->result != 0 ) kbd_act_flag = 0 ;
 	return kb->result ;
 }
 
@@ -632,7 +632,7 @@ void kb_wk_reset( void )
 {
 	PLAYER_WORK *w ;
 
-	if( net_kbd_open == 0 ) return ;
+	if( kbd_act_flag == 0 ) return ;
 	if( !( kb->kind & 0x80 ) ){
 		w = tk_eff_set( 1, 7, tk_eff_mv_window ) ;
 		KBD_OBJ_WK( w )->kw = kb ;
@@ -731,7 +731,7 @@ void skb_main( void )
 			else if( skb_on_ck( 1 ) ) dir = 2 ;
 			else if( skb_on_ck( 2 ) ) dir = 3 ;
 			else return ;
-			kb->cursor = kb_key_move[kb->cursor][dir] ;
+			kb->cursor = csr_next[kb->cursor][dir] ;
 			skb_kill() ;
 			skb_exec() ;
 			Sound_Heart_SYSTEM( 0, 0x9a ) ;
@@ -1013,7 +1013,7 @@ int letlenU( char *top, int pos )
 }
 
 /* ins put into s at pos, as much of it as max takes; its length */
-int kb_str_ins( char *s, char *ins, int pos, int max )
+int insert( char *s, char *ins, int pos, int max )
 {
 	char tmp[128] ;
 	int len, n ;
@@ -1092,11 +1092,11 @@ int roma_ck_sub( int kana, char *s )
 	len = strlen( buf ) ;
 	i = 0 ;
 	for( ; i < 232 ; i++ ){
-		roma = kb_roma_tbl[i][0] ;
+		roma = roma_tbl[i][0] ;
 		if( strlen( roma ) != len ) continue ;
 		if( strncmp( buf, roma, len ) ) continue ;
 		inbuf[kb->kana_pos - n] = 0 ;
-		k = kb_roma_tbl[i][kana + 1] ;
+		k = roma_tbl[i][kana + 1] ;
 		strcat( inbuf, k ) ;
 		strcat( inbuf, inbuf + kb->kana_pos ) ;
 		if( !strncmp( s, s - 2, 2 ) ) strncpy( &inbuf[kb->kana_pos - n - 2], !kana ? "っ" : "ッ", 2 ) ;
@@ -1120,7 +1120,7 @@ void roma_ck( int kana )
 	if( roma_ck_sub( kana, buf + 4 ) ) return ;
 	if( roma_ck_sub( kana, buf + 6 ) ) return ;
 	if( ( Uint8 )buf[4] == 'N' || ( Uint8 )buf[4] == 'n' ){
-		if( ( Uint8 )buf[6] != 'Y' && ( Uint8 )buf[6] != 'y' ) strncpy( &inbuf[kb->kana_pos - 4], kb_n_kana[kana], 2 ) ;
+		if( ( Uint8 )buf[6] != 'Y' && ( Uint8 )buf[6] != 'y' ) strncpy( &inbuf[kb->kana_pos - 4], nn_tbl[kana], 2 ) ;
 	}
 }
 
@@ -1153,11 +1153,11 @@ void kata_kouho_set( void )
 {
 	char buf[128] ;
 
-	strcpy( buf, kb_conv ) ;
-	kkc_first( kb_conv, kb_rest ) ;
+	strcpy( buf, kouho ) ;
+	kkc_first( kouho, kouzoku ) ;
 	for( ;; ){
-		kb->kouho_no = kkc_next( kb_conv, kb_rest ) ;
-		if( strcmp( kb_conv, buf ) == 0 ) break ;
+		kb->kouho_no = kkc_next( kouho, kouzoku ) ;
+		if( strcmp( kouho, buf ) == 0 ) break ;
 		if( kb->kouho_no == 0 ) break ;
 	}
 }
@@ -1320,13 +1320,13 @@ void cmd_henkan( void )
 	while( *p ){
 		n = p[0] ;
 		c = p[2] ;
-		if( ( ( Uint8 )n == 'N' || ( Uint8 )n == 'n' ) && ( Uint8 )c != 'Y' && ( Uint8 )c != 'y' ) strncpy( p, kb_n_kana[( Uint8 )p[1] - 1], 2 ) ;
+		if( ( ( Uint8 )n == 'N' || ( Uint8 )n == 'n' ) && ( Uint8 )c != 'Y' && ( Uint8 )c != 'y' ) strncpy( p, nn_tbl[( Uint8 )p[1] - 1], 2 ) ;
 		p += 2 ;
 	}
-	han2zen2( inbuf, ( Uint8 * )kb_yomi ) ;
-	kb->conv_ret = kkc_henkan( kb_yomi, kb_conv, kb_rest ) ;
+	han2zen2( inbuf, ( Uint8 * )nihongo ) ;
+	kb->conv_ret = kkc_henkan( nihongo, kouho, kouzoku ) ;
 	kata_kouho_set() ;
-	kb_conv_done[0] = 0 ;
+	zenpo[0] = 0 ;
 	kb->conv = 1 ;
 }
 
@@ -1337,10 +1337,10 @@ void cmd_muhenkan( void )
 
 	kw = kb ;
 	if( kw->conv_ret > 1 ){
-		kkc_cancel( kb_conv, kb_rest ) ;
+		kkc_cancel( kouho, kouzoku ) ;
 		kata_kouho_set() ;
 	}
-	else if( kw->kouho_no == 1 ) kw->kouho_no = kkc_next( kb_conv, kb_rest ) ;
+	else if( kw->kouho_no == 1 ) kw->kouho_no = kkc_next( kouho, kouzoku ) ;
 }
 
 /* the part being converted decided */
@@ -1349,13 +1349,13 @@ void cmd_next_bun( void )
 	int n, m ;
 
 	if( kb->conv == 0 ) return ;
-	if( kb_rest[0] == 0 ) return ;
-	kkc_kouho_get( kb->kouho_no, kb_kouho_buf, kb_conv, kb_rest, &n ) ;
-	unk_8C059210( kb_conv, kb_rest ) ;
-	m = unk_8C059220( kb_conv, kb_rest ) ;
+	if( kouzoku[0] == 0 ) return ;
+	kkc_kouho_get( kb->kouho_no, line, kouho, kouzoku, &n ) ;
+	unk_8C059210( kouho, kouzoku ) ;
+	m = unk_8C059220( kouho, kouzoku ) ;
 	kb->conv_ret = m ;
 	kata_kouho_set() ;
-	strcat( kb_conv_done, kb_kouho_buf ) ;
+	strcat( zenpo, line ) ;
 }
 
 /* the part converted taken back */
@@ -1364,15 +1364,15 @@ void cmd_prev_bun( void )
 	int n, len, m ;
 
 	if( kb->conv == 0 ) return ;
-	if( kb_conv_done[0] == 0 ) return ;
-	kkc_kouho_get( kb->kouho_no, kb_kouho_buf, kb_conv, kb_rest, &n ) ;
-	unk_8C059210( kb_conv, kb_rest ) ;
-	m = unk_8C059210( kb_conv, kb_rest ) ;
+	if( zenpo[0] == 0 ) return ;
+	kkc_kouho_get( kb->kouho_no, line, kouho, kouzoku, &n ) ;
+	unk_8C059210( kouho, kouzoku ) ;
+	m = unk_8C059210( kouho, kouzoku ) ;
 	kb->conv_ret = m ;
 	kata_kouho_set() ;
 	if( m != 0 ){
-		len = strlen( kb_conv_done ) ;
-		kb_conv_done[len - ( int )strlen( kb_conv )] = 0 ;
+		len = strlen( zenpo ) ;
+		zenpo[len - ( int )strlen( kouho )] = 0 ;
 	}
 }
 
@@ -1384,12 +1384,12 @@ void cmd_kakutei_all( void )
 
 	p = inbuf ;
 	if( *p == 0 ) return ;
-	han2zen2( p, ( Uint8 * )kb_yomi ) ;
+	han2zen2( p, ( Uint8 * )nihongo ) ;
 	if( kb->conv != 0 ){
-		kkc_fix( kb_yomi ) ;
+		kkc_fix( nihongo ) ;
 		kb->conv = 0 ;
 	}
-	n = kb_str_ins( kb_text, kb_yomi, kb->len, kb->max ) ;
+	n = insert( basebuf, nihongo, kb->len, kb->max ) ;
 	memset( inbuf, 0, sizeof( inbuf ) ) ;
 	kb->len += n ;
 	kb->kana_pos = 0 ;
@@ -1412,7 +1412,7 @@ void cmd_komoji( void )
 void cmd_dakuten( void )
 {
 	if( kb->conv != 0 ) return ;
-	if( inp_mode_get() > 1 || !dakuten_ck( kb_dakuten_tbl ) ) cmd_input() ;
+	if( inp_mode_get() > 1 || !dakuten_ck( ten_moji ) ) cmd_input() ;
 	else kmj_kill() ;
 }
 
@@ -1420,7 +1420,7 @@ void cmd_dakuten( void )
 void cmd_handakuten( void )
 {
 	if( kb->conv != 0 ) return ;
-	if( inp_mode_get() > 1 || !dakuten_ck( kb_handakuten_tbl ) ) cmd_input() ;
+	if( inp_mode_get() > 1 || !dakuten_ck( maru_moji ) ) cmd_input() ;
 	else kmj_kill() ;
 }
 
@@ -1437,7 +1437,7 @@ void cmd_delete( void )
 		n = 2 ;
 	}
 	else {
-		s = kb_text ;
+		s = basebuf ;
 		pos = kb->len ;
 		n = letlenU( s, pos ) ;
 	}
@@ -1464,7 +1464,7 @@ void cmd_backspace( int a )
 			kb->kana_pos -= 2 ;
 		}
 		else {
-			s = kb_text ;
+			s = basebuf ;
 			pos = kb->len ;
 			if( pos == 0 ) return ;
 			n = letlenB( s, pos ) ;
@@ -1475,7 +1475,7 @@ void cmd_backspace( int a )
 		kb->blink = 0 ;
 		kmj_kill() ;
 	}
-	else if( a == 0 ) kb->kouho_no = kkc_prev( kb_conv, kb_rest ) ;
+	else if( a == 0 ) kb->kouho_no = kkc_prev( kouho, kouzoku ) ;
 	else {
 		kb->conv = 0 ;
 		kb->blink = 0 ;
@@ -1505,7 +1505,7 @@ void kbd_input_sub( void )
 	page = mode = inp_mode_get() ;
 	if( zenkaku_ck() ){
 		if( !kanainp_ck() && page <= 1 ) page = 4 ;
-		p = kb_hard_kana_tbl[shift * 5 + page] + key * 2 ;
+		p = kbd_zen_dat[shift * 5 + page] + key * 2 ;
 		strncpy( buf, p, 2 ) ;
 		if( page == 4 ){
 			ch = ( Uint8 )buf[0] ;
@@ -1513,14 +1513,14 @@ void kbd_input_sub( void )
 		}
 		buf[2] = 0 ;
 		if( !strncmp( buf, "　", 2 ) ) return ;
-		n = kb_str_ins( inbuf, buf, kb->kana_pos, 38 ) ;
+		n = insert( inbuf, buf, kb->kana_pos, 38 ) ;
 		kb->kana_pos += n ;
 		if( page == 4 ) roma_ck( mode ) ;
 	}
 	else {
 		if( page < 2 ) return ;
-		c = kb_hard_alnum_tbl[shift * 2 + page - 2][key] ;
-		strchr( kb_num_chars, c ) ;
+		c = kbd_han_moji[shift * 2 + page - 2][key] ;
+		strchr( num_tbl, c ) ;
 		if( kb->kinds & 4 ){
 			if( !( c >= '0' && c <= '9' ) ) return ;
 		}
@@ -1535,7 +1535,7 @@ void kbd_input_sub( void )
 		}
 		buf[0] = c ;
 		buf[1] = 0 ;
-		n = kb_str_ins( kb_text, buf, kb->len, kb->max ) ;
+		n = insert( basebuf, buf, kb->len, kb->max ) ;
 		kb->len += n ;
 	}
 	if( n != 0 ) kb->blink = 0 ;
@@ -1553,18 +1553,18 @@ void skb_input_sub( void )
 	if( kb->conv != 0 ) cmd_kakutei_all() ;
 	mode = inp_mode_get() ;
 	if( zenkaku_ck() ){
-		p = kb_soft_kana_tbl[mode] + ( kb->cursor - 10 ) * 2 ;
+		p = skb_zen_moji[mode] + ( kb->cursor - 10 ) * 2 ;
 		strncpy( buf, p, 2 ) ;
 		buf[2] = 0 ;
 		if( !strncmp( buf, "　", 2 ) ) goto text_ins ;	/* a full-width space goes straight into the text */
-		n = kb_str_ins( inbuf, buf, kb->kana_pos, 38 ) ;
+		n = insert( inbuf, buf, kb->kana_pos, 38 ) ;
 		kb->kana_pos += n ;
-		if( kb->small_on != 0 ) dakuten_ck( kb_small_tbl ) ;
+		if( kb->small_on != 0 ) dakuten_ck( ko_moji ) ;
 	}
 	else {
 		if( mode < 2 ) return ;
-		c = kb_soft_alnum_tbl[mode - 2][kb->cursor - 10] ;
-		strchr( kb_num_chars, c ) ;
+		c = skb_han_moji[mode - 2][kb->cursor - 10] ;
+		strchr( num_tbl, c ) ;
 		if( kb->kinds & 4 ){
 			if( !( c >= '0' && c <= '9' ) ) return ;
 		}
@@ -1580,7 +1580,7 @@ void skb_input_sub( void )
 		buf[0] = c ;
 		buf[1] = 0 ;
 text_ins:
-		n = kb_str_ins( kb_text, buf, kb->len, kb->max ) ;
+		n = insert( basebuf, buf, kb->len, kb->max ) ;
 		kb->len += n ;
 	}
 	if( n != 0 ) kb->blink = 0 ;
@@ -1617,7 +1617,7 @@ void key_backspace( void )
 		Sound_Heart_SYSTEM( 0, 0x9c ) ;
 	}
 	else if( inbuf[0] != 0 ) kb->kana_pos -= backspace_all( inbuf, kb->kana_pos ) ;
-	else kb->len -= backspace_all( kb_text, kb->len ) ;
+	else kb->len -= backspace_all( basebuf, kb->len ) ;
 }
 
 /* the space bar: the conversion, or a space */
@@ -1629,7 +1629,7 @@ void key_space( int a )
 		}
 		else cmd_henkan() ;
 	}
-	else kb->kouho_no = kkc_next( kb_conv, kb_rest ) ;
+	else kb->kouho_no = kkc_next( kouho, kouzoku ) ;
 }
 
 /* the dakuten's key, as kana are typed */
@@ -1758,7 +1758,7 @@ void key_f6( void )
 	if( !zenkaku_ck() || inbuf[0] == 0 ) return ;
 	if( kb->conv == 0 ){
 		cmd_henkan() ;
-		while( ( n = kkc_long( kb_conv, kb_rest ) ) ) kb->conv_ret = n ;
+		while( ( n = kkc_long( kouho, kouzoku ) ) ) kb->conv_ret = n ;
 	}
 	cmd_muhenkan() ;
 }
@@ -1771,9 +1771,9 @@ void key_f7( void )
 	if( !zenkaku_ck() || inbuf[0] == 0 ) return ;
 	if( kb->conv == 0 ){
 		cmd_henkan() ;
-		while( ( n = kkc_long( kb_conv, kb_rest ) ) ) kb->conv_ret = n ;
+		while( ( n = kkc_long( kouho, kouzoku ) ) ) kb->conv_ret = n ;
 	}
-	kkc_first( kb_conv, kb_rest ) ;
+	kkc_first( kouho, kouzoku ) ;
 	kata_kouho_set() ;
 }
 
@@ -1793,7 +1793,7 @@ void key_delete( void )
 	if( kb->conv != 0 ) return ;
 	if( !ctrl_key_ck() ) cmd_delete() ;
 	else if( inbuf[0] != 0 ) delete_all( inbuf, kb->kana_pos ) ;
-	else delete_all( kb_text, kb->len ) ;
+	else delete_all( basebuf, kb->len ) ;
 }
 
 /* End */
@@ -1802,7 +1802,7 @@ void key_end( void )
 	int n ;
 
 	if( kb->conv == 0 && inbuf[0] == 0 ){
-		n = strlen( kb_text ) ;
+		n = strlen( basebuf ) ;
 		if( kb->len != n ){
 			kb->len = n ;
 			kb->blink = 0 ;
@@ -1823,15 +1823,15 @@ void key_r_cursor( void )
 				kb->blink = 0 ;
 			}
 		}
-		else if( kb->len < ( int )strlen( kb_text ) ){
-			if( !ctrl_key_ck() ) kb->len += letlenU( kb_text, kb->len ) ;
-			else kb->len = strlen( kb_text ) ;
+		else if( kb->len < ( int )strlen( basebuf ) ){
+			if( !ctrl_key_ck() ) kb->len += letlenU( basebuf, kb->len ) ;
+			else kb->len = strlen( basebuf ) ;
 			kb->blink = 0 ;
 		}
 		kmj_kill() ;
 	}
 	else {
-		n = kkc_long( kb_conv, kb_rest ) ;
+		n = kkc_long( kouho, kouzoku ) ;
 		if( n > 0 ){
 			kb->conv_ret = n ;
 			kata_kouho_set() ;
@@ -1853,14 +1853,14 @@ void key_l_cursor( void )
 			}
 		}
 		else if( kb->len != 0 ){
-			if( !ctrl_key_ck() ) kb->len -= letlenB( kb_text, kb->len ) ;
+			if( !ctrl_key_ck() ) kb->len -= letlenB( basebuf, kb->len ) ;
 			else kb->len = 0 ;
 			kb->blink = 0 ;
 		}
 		kmj_kill() ;
 	}
 	else {
-		n = kkc_short( kb_conv, kb_rest ) ;
+		n = kkc_short( kouho, kouzoku ) ;
 		if( n > 0 ){
 			kb->conv_ret = n ;
 			kata_kouho_set() ;
@@ -1885,7 +1885,7 @@ void key_henkan( void )
 	if( kb->conv == 0 ){
 		if( inbuf[0] != 0 ) cmd_henkan() ;
 	}
-	else kb->kouho_no = kkc_prev( kb_conv, kb_rest ) ;
+	else kb->kouho_no = kkc_prev( kouho, kouzoku ) ;
 }
 
 /* the key that leaves the kana unconverted */
@@ -1905,17 +1905,17 @@ void disp_input( void )
 
 	font_zoom_set( 1.0f, 1.0f ) ;
 	if( kb->conv == 0 ) d = kb->len + kb->kana_pos - kb->scroll ;
-	else d = kb->len + strlen( kb_conv_done ) - kb->scroll ;
+	else d = kb->len + strlen( zenpo ) - kb->scroll ;
 	if( d < 2 ){
 		kb->scroll += d - 6 ;
 		if( kb->scroll < 0 ) kb->scroll = 0 ;
 	}
 	if( kb->conv == 0 ) d = kb->len + kb->kana_pos - kb->scroll ;
-	else d = kb->len + strlen( kb_conv_done ) + strlen( kb_conv ) - kb->scroll ;
+	else d = kb->len + strlen( zenpo ) + strlen( kouho ) - kb->scroll ;
 	if( d > 28 ) kb->scroll += d - 24 ;
-	if( ( int )strlen( kb_text ) > kb->scroll ){
-		if( ( n = kb->scroll ) > 0 && letlenU( kb_text, n ) < 0 ) kb->scroll-- ;
-		strncpy( str, kb_text + kb->scroll, 30 ) ;
+	if( ( int )strlen( basebuf ) > kb->scroll ){
+		if( ( n = kb->scroll ) > 0 && letlenU( basebuf, n ) < 0 ) kb->scroll-- ;
+		strncpy( str, basebuf + kb->scroll, 30 ) ;
 		str[30] = 0 ;
 		if( ( kb->kind & ~0x80 ) == 2 ){
 			len = strlen( str ) ;
@@ -1947,16 +1947,16 @@ void disp_input( void )
 			}
 		}
 		else {
-			if( ( int )strlen( kb_conv_done ) > skip ){
-				strcpy( str, kb_conv_done + skip ) ;
+			if( ( int )strlen( zenpo ) > skip ){
+				strcpy( str, zenpo + skip ) ;
 				font_col_set( 19 ) ;
 				font_print( ( Float )( kb->x + x * 12 ), ( Float )kb->y, 850.1f, str ) ;
 				x += strlen( str ) ;
 				skip = 0 ;
 			}
 			n = 29 - x ;
-			if( ( int )strlen( kb_conv ) > skip ){
-				strncpy( str, kb_conv + skip, 30 - x ) ;
+			if( ( int )strlen( kouho ) > skip ){
+				strncpy( str, kouho + skip, 30 - x ) ;
 				str[30 - x] = 0 ;
 				font_col_set( 20 ) ;
 				if( letlenU( str, n ) == 2 ) str[n] = 0 ;
@@ -1964,7 +1964,7 @@ void disp_input( void )
 				x += strlen( str ) ;
 			}
 			if( x < 30 ){
-				strncpy( str, kb_rest, 30 - x ) ;
+				strncpy( str, kouzoku, 30 - x ) ;
 				str[30 - x] = 0 ;
 				font_col_set( 19 ) ;
 				if( letlenU( str, 29 - x ) == 2 ) str[29 - x] = 0 ;
@@ -1988,22 +1988,22 @@ void skb_exec( void )
 	PLAYER_WORK *w ;
 	int no ;
 
-	w = tk_eff_set( 1, inp_mode_get(), kb_mark ) ;
+	w = tk_eff_set( 1, inp_mode_get(), tk_eff_mv ) ;
 	KBD_OBJ_WK( w )->kw = kb ;
 	w->pos.z = 105.0f ;
 	kb->page_w = w ;
-	w = tk_eff_set( 1, 53, kb_mark ) ;
+	w = tk_eff_set( 1, 53, tk_eff_mv ) ;
 	KBD_OBJ_WK( w )->kw = kb ;
 	no = !zenkaku_ck() ? 71 : 4 ;
-	w->pos.x = kb_key_pos[no].x ;
-	w->pos.y = kb_key_pos[no].y + 30.0f ;
+	w->pos.x = csr_pos_tbl[no].x ;
+	w->pos.y = csr_pos_tbl[no].y + 30.0f ;
 	w->pos.z = 105.2f ;
 	kb->mode_w = w ;
-	w = tk_eff_set( 1, 53, kb_mark ) ;
+	w = tk_eff_set( 1, 53, tk_eff_mv ) ;
 	KBD_OBJ_WK( w )->kw = kb ;
 	no = inp_mode_get() ;
-	w->pos.x = kb_key_pos[no].x ;
-	w->pos.y = kb_key_pos[no].y + 30.0f ;
+	w->pos.x = csr_pos_tbl[no].x ;
+	w->pos.y = csr_pos_tbl[no].y + 30.0f ;
 	w->pos.z = 105.2f ;
 	w->draw_type |= OBJ_SCALE ;
 	w->scale.x = 2.0f ;
@@ -2031,8 +2031,8 @@ void skb_exec( void )
 	}
 	w = tk_eff_set( 1, no, tk_eff_mv_cursor ) ;
 	KBD_OBJ_WK( w )->kw = kb ;
-	w->pos.x = kb_key_pos[kb->cursor].x ;
-	w->pos.y = kb_key_pos[kb->cursor].y + 30.0f ;
+	w->pos.x = csr_pos_tbl[kb->cursor].x ;
+	w->pos.y = csr_pos_tbl[kb->cursor].y + 30.0f ;
 	w->pos.z = 105.2f ;
 	kb->cursor_w = w ;
 	kb->pad_on = 1 ;
@@ -2053,10 +2053,10 @@ void kmj_exec( void )
 {
 	PLAYER_WORK *w ;
 
-	w = tk_eff_set( 1, 53, kb_mark ) ;
+	w = tk_eff_set( 1, 53, tk_eff_mv ) ;
 	KBD_OBJ_WK( w )->kw = kb ;
-	w->pos.x = kb_key_pos[38].x ;
-	w->pos.y = kb_key_pos[38].y + 30.0f ;
+	w->pos.x = csr_pos_tbl[38].x ;
+	w->pos.y = csr_pos_tbl[38].y + 30.0f ;
 	w->draw_type |= OBJ_SCALE ;
 	w->scale.x = 2.0f ;
 	w->scale.y = w->scale.z = 1.0f ;
@@ -2078,24 +2078,24 @@ void kbd_exec( void )
 	int no, mode ;
 
 	no = !zenkaku_ck() ? 44 : 45 ;
-	w = tk_eff_set( 1, no, kb_mark ) ;
+	w = tk_eff_set( 1, no, tk_eff_mv ) ;
 	KBD_OBJ_WK( w )->kw = kb ;
 	w->pos.z = 5.0f ;
 	kb->mode_w = w ;
 	mode = inp_mode_get() ;
-	w = tk_eff_set( 1, mode + 46, kb_mark ) ;
+	w = tk_eff_set( 1, mode + 46, tk_eff_mv ) ;
 	KBD_OBJ_WK( w )->kw = kb ;
 	w->pos.z = 5.0f ;
 	kb->page_mark = w ;
 	if( mode <= 1 ){
 		no = !kanainp_ck() ? 50 : 51 ;
-		w = tk_eff_set( 1, no, kb_mark ) ;
+		w = tk_eff_set( 1, no, tk_eff_mv ) ;
 		KBD_OBJ_WK( w )->kw = kb ;
 		w->pos.z = 5.0f ;
 		kb->kana_mark = w ;
 	}
 	else kb->kana_mark = 0 ;
-	w = tk_eff_set( 1, 52, kb_mark ) ;
+	w = tk_eff_set( 1, 52, tk_eff_mv ) ;
 	KBD_OBJ_WK( w )->kw = kb ;
 	w->pos.z = 4.8f ;
 	kb->mark_back = w ;
@@ -2111,7 +2111,7 @@ void kbd_kill( void )
 }
 
 /* a mark's work: gone once the keyboard is shut */
-void kb_mark( PLAYER_WORK *w )
+static void tk_eff_mv( PLAYER_WORK *w )
 {
 	if( kb->result != 0 ) tk_eff_release( w ) ;
 }
@@ -2144,7 +2144,7 @@ void tk_eff_mv_cursor( PLAYER_WORK *w )
 /* the kana-kanji converter's routines, from its table at 8C8E0000 */
 #define KKC_FUNC( n )	( ( ( int ( ** )() )0x8C8E0000 )[n] )
 
-int kkc_init( void )
+int comkan_init( void )
 {
 	int ( *func )() ;
 

@@ -40,12 +40,12 @@ static void demo_spr_work_pull( int no ) ;
 static void demo_spr_work_move( PLAYER_WORK *w ) ;
 #ifdef TARGET_DC
 static void demo_auto( void ) ;
-static void attract_link( void ) ;
+static void ngp_check( void ) ;
 static void attract_link_init( void ) ;
 static void attract_link_wait( void ) ;
 static void attract_link_disp( void ) ;
 static void attract_link_end( void ) ;
-static void attract_logo( void ) ;
+static void demo_flush( void ) ;
 static void attract_logo_init( void ) ;
 static void attract_logo_move( void ) ;
 static void demo_acc( void ) ;
@@ -76,11 +76,11 @@ void MainDemo( void )
 		demo_wait,
 #ifdef TARGET_DC
 		demo_auto,
-		attract_logo,
+		demo_flush,
 		demo_acc,
 		demo_adx,
 		demo_pal,
-		attract_link,
+		ngp_check,
 #endif
 	} ;
 
@@ -282,16 +282,16 @@ static void demo_auto( void )
 /*==============================================================*/
 /*			The link to Card Fighters 2							*/
 /*==============================================================*/
-static void attract_link( void )
+static void ngp_check( void )
 {
-	static void ( *attract_link_jmp[] )( void ) = {
+	static void ( *ngp_check_jmp[] )( void ) = {
 		attract_link_init,
 		attract_link_wait,
 		attract_link_disp,
 		attract_link_end,
 	} ;
 
-	attract_link_jmp[Sys->r_no_2]() ;
+	ngp_check_jmp[Sys->r_no_2]() ;
 }
 
 /*==============================================================*/
@@ -343,14 +343,14 @@ static void attract_link_end( void )
 /*			A logo (scene 66), faded in from black and out to	*/
 /*			white												*/
 /*==============================================================*/
-static void attract_logo( void )
+static void demo_flush( void )
 {
-	static void ( *attract_logo_jmp[] )( void ) = {
+	static void ( *demo_flush_jmp[] )( void ) = {
 		attract_logo_init,
 		attract_logo_move,
 	} ;
 
-	attract_logo_jmp[Sys->r_no_2]() ;
+	demo_flush_jmp[Sys->r_no_2]() ;
 }
 
 /*==============================================================*/

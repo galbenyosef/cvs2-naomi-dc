@@ -14,9 +14,9 @@ extern void Sound_Heart_SYSTEM( int a, int b ) ;
 
 extern Uint8 dialog_signal ;
 
-Float net_mode_cursor_y[6] = { 66.0f, 16.0f, -35.0f, -84.0f, -134.0f, -184.0f } ;	/* the cursor's y on each mode */
+Float netmenu_pos_tbl[6] = { 66.0f, 16.0f, -35.0f, -84.0f, -134.0f, -184.0f } ;	/* the cursor's y on each mode */
 
-void net_mode_cursor( PLAYER_WORK *w ) ;
+static void tk_eff_mv( PLAYER_WORK *w ) ;
 
 /* the network game's first menu: the mode chosen, 0 to 5 (5 back), once made sure of, -1 until then */
 Sint32 netSetMenu_NetworkMode( NET_ASK *ask )
@@ -35,7 +35,7 @@ Sint32 netSetMenu_NetworkMode( NET_ASK *ask )
 		w->pos.x = 0.0f ;
 		w->pos.y = -1.5f ;
 		w->pos.z = 0.1f ;
-		w = tk_eff_set( 0, 26, net_mode_cursor ) ;
+		w = tk_eff_set( 0, 26, tk_eff_mv ) ;
 		w->ef_w = ( PLAYER_WORK * )ask ;
 		ask->fade_timer = 60 ;
 		screen_fade_set( -1, 60, SCREEN_FADE_IN ) ;
@@ -153,7 +153,7 @@ wait : ;
 }
 
 /* its cursor */
-void net_mode_cursor( PLAYER_WORK *w )
+static void tk_eff_mv( PLAYER_WORK *w )
 {
 	NET_ASK *ask = ( NET_ASK * )w->ef_w ;
 
@@ -168,7 +168,7 @@ void net_mode_cursor( PLAYER_WORK *w )
 		w->draw_type |= OBJ_SCALE ;
 		netInit_Cursor( w ) ;
 	case 1 :
-		w->pos.y = net_mode_cursor_y[ask->sel] ;
+		w->pos.y = netmenu_pos_tbl[ask->sel] ;
 		tk_bright_sub( w ) ;
 		if( ask->decided ){
 			w->routine_0 ++ ;

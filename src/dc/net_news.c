@@ -22,26 +22,26 @@ extern void font_zoom_set( Float x, Float y ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
 extern unsigned long strlen( const char *s ) ;
 
-extern Uint8 net_news_kinds ;	/* the kinds of news */
+extern Uint8 news_suu ;	/* the kinds of news */
 extern char net_news_kind_name[4][64] ;	/* their names */
 extern char net_news_kind_mes[4][768] ;	/* their messages */
 extern char net_list_title[768] ;	/* the list's title */
 extern Uint8 net_list_pages ;	/* the list's pages */
 extern Uint8 net_news_cnt ;	/* the news listed */
-extern Uint8 net_news_no[5] ;	/* their numbers */
+extern Uint8 invitation_button[5] ;	/* their numbers */
 extern char net_news_titles[5][128] ;	/* their titles */
 extern char net_news_texts[5][768] ;
 extern char anser_string[] ;
 extern Uint8 dialog_signal ;
 
-Float net_news_kind_x[4] = { 89.0f, 241.0f, 396.0f, 550.0f } ;	/* the kinds' names' x */
+Float info_pos[4] = { 89.0f, 241.0f, 396.0f, 550.0f } ;	/* the kinds' names' x */
 Float net_news_mes_pos[2] = { 100.0f, 94.0f } ;	/* the message's place */
 Float net_news_title_pos[8] = { 100.0f, 94.0f, 540.0f, 65.0f, 320.0f, 70.0f, 320.0f, 410.0f } ;	/* the title, the page and the marks */
 Float net_news_list_pos[6] = { 100.0f, 382.0f, 358.0f, 334.0f, 310.0f, 286.0f } ;	/* the list's x, then its first y for each count */
 
-void net_news_kinds_disp( PLAYER_WORK *w ) ;
-void net_news_tab( PLAYER_WORK *w ) ;
-void net_news_kind_cursor( PLAYER_WORK *w ) ;
+static void tk_eff_mv( PLAYER_WORK *w ) ;
+static void tk_eff_mv1( PLAYER_WORK *w ) ;
+static void tk_eff_mv3( PLAYER_WORK *w ) ;
 
 /* the kind of news chosen: 0 once one is, -1 until then */
 Sint32 nwSetMenu_Infomation( NET_FILE *file )
@@ -54,23 +54,23 @@ Sint32 nwSetMenu_Infomation( NET_FILE *file )
 	case 0 :
 		file->routine_0 ++ ;
 		tk_bg_set() ;
-		w = tk_eff_set( 1, 0x94, net_news_kinds_disp ) ;
+		w = tk_eff_set( 1, 0x94, tk_eff_mv ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
 		tk_eff_set( 1, 0xb4, tk_eff_dummy ) ;
-		for( i = 0 ; i < net_news_kinds ; i ++ ){
-			w = tk_eff_set( 1, no_tbl[i], net_news_tab ) ;
+		for( i = 0 ; i < news_suu ; i ++ ){
+			w = tk_eff_set( 1, no_tbl[i], tk_eff_mv1 ) ;
 			/* type: its tab, the kind of news it stands for */
 			w->type = i ;
 			w->ef_w = ( PLAYER_WORK * )file ;
 		}
-		w = tk_eff_set( 1, 26, net_news_kind_cursor ) ;
+		w = tk_eff_set( 1, 26, tk_eff_mv3 ) ;
 		w->type = 0 ;
 		w->ef_w = ( PLAYER_WORK * )file ;
 		net_time_disp() ;
 		break ;
 	case 1 :
 		if( Task_bar_ck() ) break ;
-		if( tk_lever_ck( &file->sel_no, net_news_kinds - 1, SEL_LR_STOP ) ){
+		if( tk_lever_ck( &file->sel_no, news_suu - 1, SEL_LR_STOP ) ){
 			file->routine_0 = 2 ;
 			file->routine_1 = 0 ;
 		}
@@ -115,7 +115,7 @@ Sint32 nwSetMenu_Infomation( NET_FILE *file )
 }
 
 /* the kinds' names and the message of the one chosen */
-void net_news_kinds_disp( PLAYER_WORK *w )
+static void tk_eff_mv( PLAYER_WORK *w )
 {
 	NET_FILE *file = ( NET_FILE * )w->ef_w ;
 	char str[32] ;
@@ -124,15 +124,15 @@ void net_news_kinds_disp( PLAYER_WORK *w )
 
 	font_col_set( FONT_WHITE ) ;
 	font_zoom_set( 0.7f, 0.7f ) ;
-	for( i = 0 ; i < net_news_kinds ; i ++ ){
+	for( i = 0 ; i < news_suu ; i ++ ){
 		len = strlen( net_news_kind_name[i] ) ;
-		font_print( net_news_kind_x[i] - ( Float )len * 8.4f / 2.0f, 65.0f, 858.0f, net_news_kind_name[i] ) ;
+		font_print( info_pos[i] - ( Float )len * 8.4f / 2.0f, 65.0f, 858.0f, net_news_kind_name[i] ) ;
 	}
 	nwDispStr_Html( net_news_mes_pos[0], net_news_mes_pos[1], 858.0f, net_news_kind_mes[file->sel_no] ) ;
 }
 
 /* a kind's tab, lit while it is the one chosen */
-void net_news_tab( PLAYER_WORK *w )
+static void tk_eff_mv1( PLAYER_WORK *w )
 {
 	NET_FILE *file = ( NET_FILE * )w->ef_w ;
 
@@ -169,7 +169,7 @@ void net_news_tab( PLAYER_WORK *w )
 }
 
 /* the cursor on the choice of a kind */
-void net_news_kind_cursor( PLAYER_WORK *w )
+static void tk_eff_mv3( PLAYER_WORK *w )
 {
 	static const Float pos_tbl[20] = {	/* x, y and the scale */
 		-230.0f, 167.0f, 0.6f, 0.5f, -80.0f, 167.0f, 0.6f, 0.5f, 75.0f, 167.0f, 0.6f, 0.5f,
@@ -342,7 +342,7 @@ Sint32 nwSetMenu_Invitation( NET_FILE *file )
 			else {
 				file->routine_0 = 5 ;
 				file->routine_1 = 0 ;
-				nwReq_InvitationRequest( net_news_no[file->sel_no] ) ;
+				nwReq_InvitationRequest( invitation_button[file->sel_no] ) ;
 			}
 			break ;
 		}

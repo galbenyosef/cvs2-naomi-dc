@@ -6,28 +6,28 @@
 #include "pl1e_def.h"
 
 static void pshl1e_move( PLAYER_WORK *ew ) ;
-static void fly_main( PLAYER_WORK *ew ) ;
-static void fly_init( PLAYER_WORK *ew ) ;
-static void fly_move( PLAYER_WORK *ew ) ;
-static void fly_hit( PLAYER_WORK *ew ) ;
-static void shoot_main( PLAYER_WORK *ew ) ;
-static void shoot_init( PLAYER_WORK *ew ) ;
-static void shoot_move( PLAYER_WORK *ew ) ;
-static void shoot_hit( PLAYER_WORK *ew ) ;
-static void dive_main( PLAYER_WORK *ew ) ;
-static void dive_init( PLAYER_WORK *ew ) ;
-static void dive_move( PLAYER_WORK *ew ) ;
+static void type00_move( PLAYER_WORK *ew ) ;
+static void type00_int( PLAYER_WORK *ew ) ;
+static void type00_mov( PLAYER_WORK *ew ) ;
+static void type00_die( PLAYER_WORK *ew ) ;
+static void type01_move( PLAYER_WORK *ew ) ;
+static void type01_int( PLAYER_WORK *ew ) ;
+static void type01_mov( PLAYER_WORK *ew ) ;
+static void type01_die( PLAYER_WORK *ew ) ;
+static void type02_move( PLAYER_WORK *ew ) ;
+static void type02_int( PLAYER_WORK *ew ) ;
+static void type02_mov( PLAYER_WORK *ew ) ;
 static void type02_die( PLAYER_WORK *ew ) ;
-static void slash_main( PLAYER_WORK *ew ) ;
-static void slash_init( PLAYER_WORK *ew ) ;
-static void slash_move( PLAYER_WORK *ew ) ;
-static void slash_hit( PLAYER_WORK *ew ) ;
-static void slash_pos( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void type03_move( PLAYER_WORK *ew ) ;
+static void type03_int( PLAYER_WORK *ew ) ;
+static void type03_mov( PLAYER_WORK *ew ) ;
+static void type03_die( PLAYER_WORK *ew ) ;
+static void type03_pos_set( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void type04_move( PLAYER_WORK *ew ) ;
-static void sc9_init( PLAYER_WORK *ew ) ;
-static void sc9_move( PLAYER_WORK *ew ) ;
-static void nako_hit( PLAYER_WORK *ew ) ;
-static void nako_free( PLAYER_WORK *ew ) ;
+static void type04_int( PLAYER_WORK *ew ) ;
+static void type04_mov( PLAYER_WORK *ew ) ;
+static void pshl1e_die( PLAYER_WORK *ew ) ;
+static void pshl1e_ers( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
 /*			A shot of Mamahaha's set, by what she does			*/
@@ -95,10 +95,10 @@ PLAYER_WORK *pshl1e_set2( PLAYER_WORK *w, Uint8 no, Uint8 kind )
 static void pshl1e_move( PLAYER_WORK *ew )
 {
 	static void ( *pshl1e_jmp_tbl[] )( PLAYER_WORK *ew ) = {
-		fly_main,
-		shoot_main,
-		dive_main,
-		slash_main,
+		type00_move,
+		type01_move,
+		type02_move,
+		type03_move,
 		type04_move
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
@@ -110,13 +110,13 @@ static void pshl1e_move( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			Mamahaha's as she flies at the opponent, by step	*/
 /*==============================================================*/
-static void fly_main( PLAYER_WORK *ew )
+static void type00_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		fly_init,
-		fly_move,
-		fly_hit,
-		nako_free
+		type00_int,
+		type00_mov,
+		type00_die,
+		pshl1e_ers
 	} ;
 
 	tbl[ew->routine_0]( ew ) ;
@@ -125,7 +125,7 @@ static void fly_main( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			At Mamahaha, its picture by strength				*/
 /*--------------------------------------------------------------*/
-static void fly_init( PLAYER_WORK *ew )
+static void type00_int( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *hk = ew->ef_w ;
@@ -157,14 +157,14 @@ static void fly_init( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	fly_move( ew ) ;
+	type00_mov( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			With Mamahaha till she stops flying at the			*/
 /*			opponent or reaches the floor						*/
 /*--------------------------------------------------------------*/
-static void fly_move( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *hk = ew->ef_w ;
 	PLAYER_WORK *w = ew->master_add ;
@@ -186,21 +186,21 @@ static void fly_move( PLAYER_WORK *ew )
 }
 
 /*--------------------------------------------------------------*/
-static void fly_hit( PLAYER_WORK *ew )
+static void type00_die( PLAYER_WORK *ew )
 {
-	nako_hit( ew ) ;
+	pshl1e_die( ew ) ;
 }
 
 /*==============================================================*/
 /*			Mamahaha's as she shoots, by step					*/
 /*==============================================================*/
-static void shoot_main( PLAYER_WORK *ew )
+static void type01_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		shoot_init,
-		shoot_move,
-		shoot_hit,
-		nako_free
+		type01_int,
+		type01_mov,
+		type01_die,
+		pshl1e_ers
 	} ;
 
 	tbl[ew->routine_0]( ew ) ;
@@ -209,7 +209,7 @@ static void shoot_main( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			At Mamahaha, its picture by the shot				*/
 /*--------------------------------------------------------------*/
-static void shoot_init( PLAYER_WORK *ew )
+static void type01_int( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *hk = ew->ef_w ;
@@ -240,13 +240,13 @@ static void shoot_init( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	shoot_move( ew ) ;
+	type01_mov( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			With Mamahaha while she shoots (act 3)				*/
 /*--------------------------------------------------------------*/
-static void shoot_move( PLAYER_WORK *ew )
+static void type01_mov( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *hk = ew->ef_w ;
 
@@ -261,21 +261,21 @@ static void shoot_move( PLAYER_WORK *ew )
 }
 
 /*--------------------------------------------------------------*/
-static void shoot_hit( PLAYER_WORK *ew )
+static void type01_die( PLAYER_WORK *ew )
 {
-	nako_hit( ew ) ;
+	pshl1e_die( ew ) ;
 }
 
 /*==============================================================*/
 /*			Mamahaha's as she dives, by step					*/
 /*==============================================================*/
-static void dive_main( PLAYER_WORK *ew )
+static void type02_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		dive_init,
-		dive_move,
+		type02_int,
+		type02_mov,
 		type02_die,
-		nako_free
+		pshl1e_ers
 	} ;
 
 	tbl[ew->routine_0]( ew ) ;
@@ -285,7 +285,7 @@ static void dive_main( PLAYER_WORK *ew )
 /*			At Mamahaha, its vitality, box and picture by		*/
 /*			strength											*/
 /*--------------------------------------------------------------*/
-static void dive_init( PLAYER_WORK *ew )
+static void type02_int( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *hk = ew->ef_w ;
@@ -318,14 +318,14 @@ static void dive_init( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	dive_move( ew ) ;
+	type02_mov( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			With Mamahaha while she dives (act 5), her pause	*/
 /*			at its first hit; a pause between its hits			*/
 /*--------------------------------------------------------------*/
-static void dive_move( PLAYER_WORK *ew )
+static void type02_mov( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *hk = ew->ef_w ;
 
@@ -384,24 +384,24 @@ static void type02_die( PLAYER_WORK *ew )
 			tbl = ( Sint32 * )( hd->shot_tbl + w->table_bin->bin_tbl ) ;
 			shell_char_set( ew, tbl, ew->atck_level + 7 ) ;
 		}
-		else nako_hit( ew ) ;
+		else pshl1e_die( ew ) ;
 	}
 	else {
 		shell_char_move( ew ) ;
-		if( ew->cg_end_flag < 0 ) nako_hit( ew ) ;
+		if( ew->cg_end_flag < 0 ) pshl1e_die( ew ) ;
 	}
 }
 
 /*==============================================================*/
 /*			Move 10's slash, by step							*/
 /*==============================================================*/
-static void slash_main( PLAYER_WORK *ew )
+static void type03_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		slash_init,
-		slash_move,
-		slash_hit,
-		nako_free
+		type03_int,
+		type03_mov,
+		type03_die,
+		pshl1e_ers
 	} ;
 
 	tbl[ew->routine_0]( ew ) ;
@@ -411,7 +411,7 @@ static void slash_main( PLAYER_WORK *ew )
 /*			Before her, as she is drawn; the EX move's its own	*/
 /*			picture												*/
 /*--------------------------------------------------------------*/
-static void slash_init( PLAYER_WORK *ew )
+static void type03_int( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
@@ -436,7 +436,7 @@ static void slash_init( PLAYER_WORK *ew )
 	ew->color_flag = 1 ;
 	ew->obj_color = w->obj_color ;
 	ew->chr_dir = w->chr_dir ;
-	slash_pos( ew, w ) ;
+	type03_pos_set( ew, w ) ;
 	ew->in_screen = 1 ;
 	ew->hit_flag = 0 ;
 	ew->range_u = ew->range_d = 16 ;
@@ -444,14 +444,14 @@ static void slash_init( PLAYER_WORK *ew )
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
 	ew->timer0 = 9 ;
-	slash_move( ew ) ;
+	type03_mov( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Before her for 9 frames, held while she is in a		*/
 /*			hit's pause; gone if she is hit						*/
 /*--------------------------------------------------------------*/
-static void slash_move( PLAYER_WORK *ew )
+static void type03_mov( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -462,14 +462,14 @@ static void slash_move( PLAYER_WORK *ew )
 		ew->in_screen = 0 ;
 		return ;
 	}
-	slash_pos( ew, w ) ;
+	type03_pos_set( ew, w ) ;
 	shell_char_move( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Its hit: no longer out								*/
 /*--------------------------------------------------------------*/
-static void slash_hit( PLAYER_WORK *ew )
+static void type03_die( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -482,7 +482,7 @@ static void slash_hit( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			Before her, by her size								*/
 /*--------------------------------------------------------------*/
-static void slash_pos( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void type03_pos_set( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	if( ew->chr_dir == 1 ) ew->xyz.x.w.h = w->xyz.x.w.h + ( Sint16 )( 80.0f * w->scale.x ) ;
 	else ew->xyz.x.w.h = w->xyz.x.w.h - ( Sint16 )( 80.0f * w->scale.x ) ;
@@ -495,10 +495,10 @@ static void slash_pos( PLAYER_WORK *ew, PLAYER_WORK *w )
 static void type04_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		sc9_init,
-		sc9_move,
-		nako_hit,
-		nako_free
+		type04_int,
+		type04_mov,
+		pshl1e_die,
+		pshl1e_ers
 	} ;
 
 	tbl[ew->routine_0]( ew ) ;
@@ -507,7 +507,7 @@ static void type04_move( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			At Mamahaha, its vitality and box by strength		*/
 /*--------------------------------------------------------------*/
-static void sc9_init( PLAYER_WORK *ew )
+static void type04_int( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *hk = ew->ef_w ;
@@ -540,7 +540,7 @@ static void sc9_init( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 32 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	sc9_move( ew ) ;
+	type04_mov( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
@@ -548,7 +548,7 @@ static void sc9_init( PLAYER_WORK *ew )
 /*			(act 11), her pause at its first hit; a pause		*/
 /*			between its hits									*/
 /*--------------------------------------------------------------*/
-static void sc9_move( PLAYER_WORK *ew )
+static void type04_mov( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *hk = ew->ef_w ;
 
@@ -591,7 +591,7 @@ static void sc9_move( PLAYER_WORK *ew )
 /*--------------------------------------------------------------*/
 /*			Its hit: no longer out								*/
 /*--------------------------------------------------------------*/
-static void nako_hit( PLAYER_WORK *ew )
+static void pshl1e_die( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -601,7 +601,7 @@ static void nako_hit( PLAYER_WORK *ew )
 }
 
 /*--------------------------------------------------------------*/
-static void nako_free( PLAYER_WORK *ew )
+static void pshl1e_ers( PLAYER_WORK *ew )
 {
 	ew->in_screen = 0 ;
 	Push_hitck( ew ) ;

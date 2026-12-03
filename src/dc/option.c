@@ -1,6 +1,6 @@
 /* The home game's options: the menu of pages, the game settings' page, and the menus' keys and sounds
    the other home modes share; and the pages' works: a page's panel, and the game settings' and the menu
-   of pages' pieces, each run by opt_obj_main. */
+   of pages' pieces, each run by op_mode_move. */
 #include "dc.h"
 #include "scr.h"
 #include "player.h"
@@ -37,7 +37,7 @@ void cs_snd_ok2( int side ) ;
 void menu_se_ng( int side ) ;
 void cs_snd_can( int side ) ;
 void menu_se_9a( void ) ;
-void opt_obj_main( PLAYER_WORK *w ) ;
+void op_mode_move( PLAYER_WORK *w ) ;
 int op_dead_check( PLAYER_WORK *w ) ;
 static void op_model_000( PLAYER_WORK *w ) ;
 static void op_model_001( PLAYER_WORK *w ) ;
@@ -70,7 +70,7 @@ NLCOLOR op_argb_tbl[14] = {
 
 OPTION_WORK opt_old_w ;	/* the options as the menu opened */
 Sint8 game_option_buff[11] ;	/* the game settings as edited */
-Sint8 opt_chg_flag ;	/* set when what the options save changed elsewhere (the ranking cleared) */
+Sint8 op_his_clear ;	/* set when what the options save changed elsewhere (the ranking cleared) */
 Uint8 rp_from_end ;	/* the replay mode's list came from a replay's end, and goes back to it */
 
 /****************************************************************/
@@ -488,7 +488,7 @@ void menu_se_9a( void )
 /****************************************************************/
 /*			The options' works									*/
 /****************************************************************/
-void opt_obj_main( PLAYER_WORK *w )
+void op_mode_move( PLAYER_WORK *w )
 {
 	static void ( *opt_obj_jmp[] )( PLAYER_WORK *w ) = {
 		op_model_000, op_model_001, op_model_002, op_model_003, op_model_004, op_model_005, op_model_006, op_model_007, op_model_008,
@@ -870,7 +870,7 @@ void option_set_common_sub( void )
 
 	for( i = 0 ; i < sizeof( obj_tbl ) / sizeof( obj_tbl[0] ) ; i ++ ){
 		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
-		w->jmp_addr = opt_obj_main ;
+		w->jmp_addr = op_mode_move ;
 		w->draw_type = OBJ_POS ;
 		w->in_screen = 0 ;
 		w->rate_x = obj_tbl[i].model ;
@@ -894,7 +894,7 @@ void option_bg_set( Sint32 model )
 	PLAYER_WORK *w ;
 
 	if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
-	w->jmp_addr = opt_obj_main ;
+	w->jmp_addr = op_mode_move ;
 	w->draw_type = OBJ_POS | OBJ_TRNSL | OBJ_FADE ;
 	w->in_screen = 0 ;
 	w->rate_x = model ;
@@ -944,7 +944,7 @@ void option_set00( void )
 
 	for( i = 0 ; i < sizeof( game_tbl ) / sizeof( game_tbl[0] ) ; i ++ ){
 		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
-		w->jmp_addr = opt_obj_main ;
+		w->jmp_addr = op_mode_move ;
 		w->draw_type = OBJ_POS ;
 		w->in_screen = 0 ;
 		w->rate_x = game_tbl[i].model ;
@@ -964,7 +964,7 @@ void option_set00( void )
 	if( !OPTION_OPEN( secret_flag ) ) n -- ;
 	for( i = 0 ; i < n ; i ++ ){
 		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
-		w->jmp_addr = opt_obj_main ;
+		w->jmp_addr = op_mode_move ;
 		w->draw_type = OBJ_POS | OBJ_FADE ;
 		w->in_screen = 0 ;
 		w->rate_x = game_name_tbl[i].model ;
@@ -983,7 +983,7 @@ void option_set00( void )
 	if( !OPTION_OPEN( secret_flag ) ) n = 35 ;
 	for( i = 0 ; i < n ; i ++ ){
 		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
-		w->jmp_addr = opt_obj_main ;
+		w->jmp_addr = op_mode_move ;
 		w->draw_type = OBJ_POS | OBJ_FADE ;
 		w->in_screen = 0 ;
 		w->rate_x = game_val_tbl[i].model ;
@@ -1023,7 +1023,7 @@ void op_menu_set00( void )
 
 	for( i = 0 ; i < sizeof( sel_tbl ) / sizeof( sel_tbl[0] ) ; i ++ ){
 		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
-		w->jmp_addr = opt_obj_main ;
+		w->jmp_addr = op_mode_move ;
 		w->in_screen = 0 ;
 		w->rate_x = sel_tbl[i].model ;
 		w->obj_no = w->rate_x ;
@@ -1041,7 +1041,7 @@ void op_menu_set00( void )
 	if( !OPTION_OPEN( side_open ) ) n -- ;
 	for( j = 0 ; j < n ; j ++ ){
 		if( ( w = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
-		w->jmp_addr = opt_obj_main ;
+		w->jmp_addr = op_mode_move ;
 		w->draw_type = OBJ_POS | OBJ_FADE ;
 		w->in_screen = 0 ;
 		w->rate_x = sel_name_tbl[j].model ;

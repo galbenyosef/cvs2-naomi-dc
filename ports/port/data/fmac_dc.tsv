@@ -41,7 +41,7 @@ net_game	Display_StringData	6/7	r	merged
 net_game	Display_StringData	7/7	r
 net_kbd	tk_eff_mv_cursor	1/1	l
 net_news	net_news_list_disp	1/1	r
-net_rank	net_rank_disp	1/17	r
+net_rank	tk_eff_mv	1/17	r
 net_result	tk_side_vs	1/1	r
 net_rival	tk_eff_mv8	1/7	r
 net_rival	tk_eff_mv9	1/1	r

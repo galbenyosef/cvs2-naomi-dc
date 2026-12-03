@@ -5,7 +5,7 @@
 extern void tk_eff_release( PLAYER_WORK *w ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
 
-extern Sint8 net_menu3_state ;
+extern Sint8 TASK_ACT_FLAG ;
 extern Sint32 isp_connect_timer ;	/* the frames connected */
 extern Sint32 net_mdm_mark_on ;
 
@@ -48,7 +48,7 @@ void net_time_move( PLAYER_WORK *w )
 			w->timer0 = 120 ;
 			break ;
 		case 1 :
-			if( net_menu3_state == 0 ){
+			if( TASK_ACT_FLAG == 0 ){
 				if( -- w->timer0 == 0 ){
 					w->routine_0 = 1 ;
 					w->routine_1 = 0 ;
@@ -72,7 +72,7 @@ void net_time_move( PLAYER_WORK *w )
 			net_time_str( w->col.a ) ;
 			break ;
 		case 2 :
-			if( net_menu3_state != 0 ){
+			if( TASK_ACT_FLAG != 0 ){
 				w->routine_0 = 0 ;
 				w->routine_1 = 0 ;
 				w->in_screen = 0 ;

@@ -12,9 +12,14 @@ no other core is needed.
 Copy `cvs2-mister-VERSION.tar.gz` and `cvs2_setup.sh` into `/media/fat/Scripts`, then run `cvs2_setup` from the
 MiSTer's Scripts menu. It says which Pinedra it found, puts the game's files in place, adds a `[CVS2 Pinedra]`
 section to MiSTer.ini (after keeping a dated copy of it, `MiSTer.ini.cvs2-DATE`) and says which game data it
-found. Run it again to update; `cvs2_setup.sh --uninstall` removes it all except the game's data and saves.
+found. Run it again to update from a newer package; `cvs2_setup.sh --uninstall` removes it all except the game's
+data and saves.
 The menu entries load Pinedra's core, `pinedra/config/Pinedra Collection.rbf`; with a Pinedra from before release
 20261122, which called it Pinedra Config, they load that one, and after updating Pinedra, run `cvs2_setup` again.
+
+To update over the network instead, run `cvs2_update` from the Scripts menu: it downloads the latest release's
+package from GitHub over HTTPS, checks its SHA-256 and installs it the same way (or says the latest is installed
+already). Nothing is changed if the download fails.
 
 Besides that section and the copy, it writes only these:
 
@@ -23,6 +28,7 @@ Besides that section and the copy, it writes only these:
     /media/fat/_Other/CVS2 Arcade USA (Pinedra).mgl
     /media/fat/_Other/CVS2 Dreamcast (Pinedra).mgl
     /media/fat/Scripts/cvs2_setup.sh
+    /media/fat/Scripts/cvs2_update.sh
     /media/fat/games/cvs2/                  the game (cvs2-pinedra, bin/), this README, licenses/, logs/
 
 ## The game's data

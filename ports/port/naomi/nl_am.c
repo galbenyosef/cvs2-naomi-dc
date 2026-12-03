@@ -348,7 +348,8 @@ void nla_frame_input(void) {
     }
     r[6] = 0;       /* no analog report */
     nlaInput6149[5] = 0xFF;
-    if (in->coin) {
+    /* a coin counts in the arcade's programs alone (the Dreamcast's has no load table): the credits outlast a switch */
+    if (in->coin && board_program() != NULL && board_program()->table != 0) {
         add_credit();
     }
 }

@@ -72,7 +72,7 @@ extern void cs_snd_ok( int side ) ;
 extern void cs_snd_ok2( int side ) ;
 extern void menu_se_ng( int side ) ;
 extern void cs_snd_can( int side ) ;
-extern void opt_obj_main( PLAYER_WORK *w ) ;
+extern void op_mode_move( PLAYER_WORK *w ) ;
 extern int op_dead_check( PLAYER_WORK *w ) ;	/* 1, with the work ended, once a page is left */
 extern void option_set_common( void ) ;
 extern void option_set_common_sub( void ) ;
@@ -81,12 +81,12 @@ extern void option_set00( void ) ;
 extern void op_menu_set00( void ) ;
 extern OPTION_WORK opt_old_w ;	/* the options as the menu opened */
 extern Sint8 game_option_buff[11] ;	/* the game settings as edited */
-extern Sint8 opt_chg_flag ;	/* set when the ranking was cleared */
+extern Sint8 op_his_clear ;	/* set when the ranking was cleared */
 extern int op_change_ck( void ) ;	/* the menus' helpers (opt_sub.c): 1 if the options were changed */
 extern void yes_no_disp_yu( Sint8 no, int y ) ;	/* the yes and no choice drawn at y */
-extern void yes_no_disp_xy( Sint8 no, int x, int y ) ;
+extern void yes_no_disp_yu2( Sint8 no, int x, int y ) ;
 extern void op_buff_set( void ) ;	/* the options kept as the menu opens */
-extern void font_col_print( Float x, Float y, Uint32 col, char *str ) ;
+extern void gfDisp_yu( Float x, Float y, Uint32 col, char *str ) ;
 extern void op_item_flash_sub( PLAYER_WORK *w ) ;	/* the choice under the cursor */
 extern void arrow_flash_move( PLAYER_WORK *w, Sint8 dir ) ;	/* a work sliding as it fades, again and again */
 extern void arrow_flash_move2( PLAYER_WORK *w, Sint8 dir ) ;
@@ -97,7 +97,7 @@ extern void history_option_move( void ) ;	/* the ranking page (opt_rank.c) */
 extern void his_rank_init( void ) ;	/* the groove's ranking chosen, shown from its top */
 extern void his_rank_move( void ) ;	/* and drawn, scrolled with up and down */
 extern Sint8 hr_scr_ok_check( Sint8 dir ) ;	/* 1 if the ranking can scroll up (0) or down */
-extern Sint16 opt_rank_w ;	/* the SNK groove chosen on the ranking page */
+extern Sint16 op_free ;	/* the SNK groove chosen on the ranking page */
 
 /* the memory card's work (opt_card.c), which the card page and the other menus run */
 typedef struct CARD_WORK {
@@ -109,7 +109,7 @@ typedef struct CARD_WORK {
 
 extern Sint8 card_auto ;
 extern Sint8 card_msg_no ;
-extern Sint8 card_disp_flag ;
+extern Sint8 mc_mes_on ;
 extern Sint8 mc_yn_f ;
 extern Sint8 card_sel_end ;
 extern Sint8 bgm_work ;
@@ -201,7 +201,7 @@ extern Sint16 netEnter_UserInfomarion( NET_FILE *file ) ;
 extern Sint16 nwSetMenu_RulesAndRegulation( NET_FILE *file ) ;
 extern Sint16 nwSetMenu_BalloonMessage( NET_FILE *file ) ;
 extern Sint32 nwSetMenu_SelectHandleName( NET_FILE *file ) ;
-extern Sint32 net_name_sel( NET_FILE *file ) ;
+extern Sint32 nwSetMenu_InputHandleName( NET_FILE *file ) ;
 extern Sint32 nwSetMenu_LobbyTop( NET_FILE *file ) ;
 extern Sint32 nwSetMenu_Infomation( NET_FILE *file ) ;
 extern Sint32 nwSetMenu_DataBase( NET_FILE *file ) ;

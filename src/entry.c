@@ -11,10 +11,10 @@
 #define NAME_LETTERS	50
 
 extern void rank_data_set( PLAYER_WORK *pl_w ) ;	/* the side's game as a ranking entry */
-extern void rank_entry( PLAYER_WORK *pl_w ) ;	/* it goes in the score's ranking */
-extern void vs_rank_entry( PLAYER_WORK *pl_w ) ;	/* and in the wins' */
+extern void sort_score( PLAYER_WORK *pl_w ) ;	/* it goes in the score's ranking */
+extern void sort_win( PLAYER_WORK *pl_w ) ;	/* and in the wins' */
 #ifdef TARGET_DC
-extern void surv_rank_entry( PLAYER_WORK *pl_w ) ;	/* the side's game in survival's ranking */
+extern void sort_survival( PLAYER_WORK *pl_w ) ;	/* the side's game in survival's ranking */
 #endif
 
 static void pl_over_main( PLAYER_WORK *pl_w ) ;
@@ -370,16 +370,16 @@ static void pl_entry_init( PLAYER_WORK *pl_w )
 #ifdef TARGET_DC
 	if( Sys->cs_mode_flag == HOME_SURVIVAL ){
 		pl_w->pl_disp_rank = 10 ;
-		surv_rank_entry( pl_w ) ;
+		sort_survival( pl_w ) ;
 	} else {
-		rank_entry( pl_w ) ;
-		vs_rank_entry( pl_w ) ;
+		sort_score( pl_w ) ;
+		sort_win( pl_w ) ;
 		pl_w->pl_disp_rank = pl_w->pl_sc_rank ;
 		if( pl_w->pl_vs_rank < pl_w->pl_sc_rank ) pl_w->pl_disp_rank = pl_w->pl_vs_rank ;
 	}
 #else
-	rank_entry( pl_w ) ;
-	vs_rank_entry( pl_w ) ;
+	sort_score( pl_w ) ;
+	sort_win( pl_w ) ;
 	pl_w->pl_disp_rank = pl_w->pl_sc_rank ;
 	if( pl_w->pl_vs_rank < pl_w->pl_sc_rank ) pl_w->pl_disp_rank = pl_w->pl_vs_rank ;
 #endif

@@ -15,20 +15,20 @@ extern int sprintf( char *s, const char *format, ... ) ;
 extern unsigned long strlen( const char *s ) ;
 extern char *strcpy( char *s1, const char *s2 ) ;
 
-extern Uint8 net_mes_state ;
+extern Uint8 dialog_act ;
 extern Uint8 Shot_ptr ;
-extern Uint16 net_total_win, net_total_lose, net_total_draw ;	/* the totals kept */
+extern Uint16 Today_Win, Today_Lose, Today_Draw ;	/* the totals kept */
 extern char net_my_id[8] ;
 extern char net_my_handle[18] ;
 extern Uint32 USER_MONEY ;	/* the player's money */
 extern Uint8 USER_RANK ;
-extern Uint32 net_my_place ;	/* the player's place in the ranking */
-extern Uint32 net_ranked_cnt ;	/* the players ranked */
-extern Uint16 net_my_win, net_my_lose, net_my_draw ;
-extern Sint8 net_menu3_state ;
+extern Uint32 USER_RANKING ;	/* the player's place in the ranking */
+extern Uint32 USER_RANKING_TOTAL ;	/* the players ranked */
+extern Uint16 USER_WIN, USER_LOSE, USER_DRAW ;
+extern Sint8 TASK_ACT_FLAG ;
 
 void tk_status_mv( PLAYER_WORK *w ) ;
-void net_prof_cursor( PLAYER_WORK *w ) ;
+void tk_st_cur_mv( PLAYER_WORK *w ) ;
 
 /* the page put up */
 void Set_DispPrivateStatus( void )
@@ -36,7 +36,7 @@ void Set_DispPrivateStatus( void )
 	tk_bg_set() ;
 	tk_eff_set( 1, 19, tk_status_mv ) ;
 	tk_eff_set( 1, 0xa3, tk_eff_dummy ) ;
-	tk_eff_set( 1, 26, net_prof_cursor ) ;
+	tk_eff_set( 1, 26, tk_st_cur_mv ) ;
 	tk_rank_set( USER_RANK, 200.0f, 45.0f ) ;
 	net_time_disp() ;
 }
@@ -56,17 +56,17 @@ void tk_status_mv( PLAYER_WORK *w )
 	font_str_zen( net_my_id, &zen[0] ) ;
 	font_print( 405.0f, 115.0f, 858.0f, &zen[0] ) ;
 	font_col_set( 16 ) ;
-	sprintf( &str[0], "%10u", net_my_place ) ;
+	sprintf( &str[0], "%10u", USER_RANKING ) ;
 	font_print( 55.0f, 198.0f, 858.0f, &str[0] ) ;
 	font_col_set( FONT_GREY ) ;
 	font_print( 175.0f, 198.0f, 858.0f, "à Å^" ) ;
-	sprintf( &str[0], "%10u", net_ranked_cnt ) ;
+	sprintf( &str[0], "%10u", USER_RANKING_TOTAL ) ;
 	font_print( 223.0f, 198.0f, 858.0f, &str[0] ) ;
 	font_print( 343.0f, 198.0f, 858.0f, "êlíÜ" ) ;
 
 	/* each count is passed as unsigned, as it is tested */
-	if( net_my_win + net_my_lose + net_my_draw < 100000U ){
-		sprintf( &str[0], "%5d", ( Uint32 )( net_my_win + net_my_lose + net_my_draw ) ) ;
+	if( USER_WIN + USER_LOSE + USER_DRAW < 100000U ){
+		sprintf( &str[0], "%5d", ( Uint32 )( USER_WIN + USER_LOSE + USER_DRAW ) ) ;
 		font_str_zen( &str[0], &zen[0] ) ;
 	}
 	else strcpy( &zen[0], "ÇXÇXÇXÇXÇX" ) ;
@@ -75,13 +75,13 @@ void tk_status_mv( PLAYER_WORK *w )
 	font_col_set( FONT_GREY ) ;
 	font_print( 255.0f, 238.0f, 858.0f, "êÌ" ) ;
 	font_col_set( 16 ) ;
-	sprintf( &str[0], "%5d", net_my_win ) ;
+	sprintf( &str[0], "%5d", USER_WIN ) ;
 	font_str_zen( &str[0], &zen[0] ) ;
 	font_print( 288.0f, 238.0f, 858.0f, &zen[0] ) ;
 	font_col_set( FONT_GREY ) ;
 	font_print( 408.0f, 238.0f, 858.0f, "èü" ) ;
-	if( net_my_lose + net_my_draw < 100000U ){
-		sprintf( &str[0], "%5d", ( Uint32 )( net_my_lose + net_my_draw ) ) ;
+	if( USER_LOSE + USER_DRAW < 100000U ){
+		sprintf( &str[0], "%5d", ( Uint32 )( USER_LOSE + USER_DRAW ) ) ;
 		font_str_zen( &str[0], &zen[0] ) ;
 	}
 	else strcpy( &zen[0], "ÇXÇXÇXÇXÇX" ) ;
@@ -90,8 +90,8 @@ void tk_status_mv( PLAYER_WORK *w )
 	font_col_set( FONT_GREY ) ;
 	font_print( 561.0f, 238.0f, 858.0f, "îs" ) ;
 
-	if( net_total_win + net_total_lose + net_total_draw < 100000U ){
-		sprintf( &str[0], "%5d", ( Uint32 )( net_total_win + net_total_lose + net_total_draw ) ) ;
+	if( Today_Win + Today_Lose + Today_Draw < 100000U ){
+		sprintf( &str[0], "%5d", ( Uint32 )( Today_Win + Today_Lose + Today_Draw ) ) ;
 		font_str_zen( &str[0], &zen[0] ) ;
 	}
 	else strcpy( &zen[0], "ÇXÇXÇXÇXÇX" ) ;
@@ -100,13 +100,13 @@ void tk_status_mv( PLAYER_WORK *w )
 	font_col_set( FONT_GREY ) ;
 	font_print( 255.0f, 278.0f, 858.0f, "êÌ" ) ;
 	font_col_set( 16 ) ;
-	sprintf( &str[0], "%5d", net_total_win ) ;
+	sprintf( &str[0], "%5d", Today_Win ) ;
 	font_str_zen( &str[0], &zen[0] ) ;
 	font_print( 288.0f, 278.0f, 858.0f, &zen[0] ) ;
 	font_col_set( FONT_GREY ) ;
 	font_print( 408.0f, 278.0f, 858.0f, "èü" ) ;
-	if( net_total_lose + net_total_draw < 100000U ){
-		sprintf( &str[0], "%5d", ( Uint32 )( net_total_lose + net_total_draw ) ) ;
+	if( Today_Lose + Today_Draw < 100000U ){
+		sprintf( &str[0], "%5d", ( Uint32 )( Today_Lose + Today_Draw ) ) ;
 		font_str_zen( &str[0], &zen[0] ) ;
 	}
 	else strcpy( &zen[0], "ÇXÇXÇXÇXÇX" ) ;
@@ -123,7 +123,7 @@ void tk_status_mv( PLAYER_WORK *w )
 }
 
 /* the cursor on the page, taken away once the server's answer is in */
-void net_prof_cursor( PLAYER_WORK *w )
+void tk_st_cur_mv( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0 :
@@ -134,7 +134,7 @@ void net_prof_cursor( PLAYER_WORK *w )
 	case 1 :
 	case 2 :
 		tk_bright_sub( w ) ;
-		if( Shot_ptr && !net_menu3_state && !net_mes_state ){
+		if( Shot_ptr && !TASK_ACT_FLAG && !dialog_act ){
 			w->routine_0 ++ ;
 			netInit_Cursor( w ) ;
 		}

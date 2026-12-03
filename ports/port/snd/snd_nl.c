@@ -1046,10 +1046,14 @@ void snd_prepare(void) {
     PROF_STOP(PZ_SND_PREPARE, t);
 }
 
-/* at a restart, before the statics are put back: aica_init's pointer is among them */
+/* at a restart, before the statics are put back: aica_init's pointer and the packs' copies are among them */
 void snd_free(void) {
+    int i;
     snd_sync();
     aica_free();
+    for (i = 0; i < KEPT_MOST; i++) {
+        free(kept[i].data);
+    }
 }
 
 void snd_close(void) {

@@ -39,12 +39,12 @@ extern void win_box_disp( NLVERTEX01 *vt ) ;
 
 static void memory_card00_sub( void ) ;
 static void op_bgm_check( void ) ;
-static void card_none( void ) ;
-static void card_rd_ck( int no, int bits ) ;
+static void no_vm_err_sub( void ) ;
+static void data_load_sub2( int no, int bits ) ;
 static int card_auto_ck( void ) ;
-static void card_load( void ) ;
+static void mc_loading_sub( void ) ;
 static void card_net_load( int no ) ;
-static void card_save( void ) ;
+static void mc_saving_sub( void ) ;
 static void card_sys_save( int no ) ;
 static void card_free_ck( int no ) ;
 static void card_over_ask( int no ) ;
@@ -55,18 +55,18 @@ static void card_edit_save_go( int no ) ;
 static void card_edit2_save( int no ) ;
 static void card_edit2_load( int no ) ;
 static void card_edit2_save_go( int no ) ;
-static void card_rd_save( int no ) ;
+static void data_save_sub2( int no ) ;
 static void card_net_save( int no, int flag ) ;
 static void card_net_free_ck( int no, Sint8 flag ) ;
 static void card_net_save_go( int no, Sint8 flag ) ;
-static void card_unit_get( void ) ;
+static void vm_port_ck( void ) ;
 static void vm_disp_ck( PLAYER_WORK *w ) ;
 static void card_port_move( Sint16 add ) ;
-static int card_slot_ck( void ) ;
+static int vm_ok_ck( void ) ;
 static int card_unit_ck( int no ) ;
 static int card_slot_find( void ) ;
-static void card_msg_disp( void ) ;
-static int card_auto_save( int no, Sint8 flag ) ;
+static void mc_mes_disp( void ) ;
+static int netfile_save_common( int no, Sint8 flag ) ;
 static void card_net_new( void ) ;
 static void mc_card_move( PLAYER_WORK *w ) ;
 static void mc_card_move_0000( PLAYER_WORK *w ) ;
@@ -84,20 +84,20 @@ static void mc_card_set01( Sint8 load ) ;
 static void mc_card_yn_set( void ) ;
 static int auto_save10( void ) ;
 static int auto_save00( void ) ;
-static int card_sv_1( void ) ;
-static int card_sv_2( void ) ;
-static int card_sv_3( void ) ;
-static int card_sv_4( void ) ;
-static int card_sv_5( void ) ;
-static int card_sv_6( void ) ;
-static int card_sv_7( void ) ;
-static int card_sv_8( void ) ;
-static int card_sv_9( void ) ;
-static int card_sv_10( void ) ;
-static int card_sv_11( void ) ;
+static int auto_save01( void ) ;
+static int auto_save02( void ) ;
+static int auto_save03( void ) ;
+static int auto_save04( void ) ;
+static int auto_save05( void ) ;
+static int auto_save06( void ) ;
+static int auto_save07( void ) ;
+static int auto_save08( void ) ;
+static int auto_save09( void ) ;
+static int auto_save0a( void ) ;
+static int auto_save0b( void ) ;
 static Float card_str_w( char *str ) ;
 static void auto_mes_disp( Uint8 no ) ;
-static void card_sv_box( void ) ;
+static void auto_save_window( void ) ;
 
 /* a work of the card's screens: its routine, its model, its row and which of a row's choices or
    its place */
@@ -201,7 +201,7 @@ Sint8 card_info_lines[13] = { 1, 2, 2, 3, 2, 2, 1, 2, 4, 3, 5, 4, 3 } ;
 
 Sint8 card_auto ;	/* the auto save, as the page edits it */
 Sint8 card_msg_no ;	/* the message shown */
-Sint8 card_disp_flag ;	/* set while the message is shown */
+Sint8 mc_mes_on ;	/* set while the message is shown */
 Sint8 mc_yn_f ;	/* the yes and no cursor, -1 while there is no question */
 Sint8 card_sel_end ;	/* set once the card is chosen or the choice left */
 Sint8 bgm_work ;	/* the music setting as the page opened */
@@ -230,7 +230,7 @@ void memorycard_option_move( void )
 			Sys->r_no_6 ++ ;
 			card_auto = CS_Option_Work.auto_save_flag ;
 			bgm_work = CS_Option_Work.bgm_on ;
-			card_disp_flag = 0 ;
+			mc_mes_on = 0 ;
 			Sys->cnt_3 = 0 ;
 			option_set_common() ;
 			mc_card_set00() ;
@@ -354,14 +354,14 @@ int memory_card_move( Sint8 mode )
 	Uint16 sw ;
 
 	ret = 0 ;
-	card_unit_get() ;
+	vm_port_ck() ;
 	unit = card_unit ;
 	switch( Sys->cnt_4 ){
 	case 0:
 		Sys->cnt_4 ++ ;
 		card_auto = CS_Option_Work.auto_save_flag ;
 		memory_card00_sub() ;
-		card_disp_flag = 0 ;
+		mc_mes_on = 0 ;
 		if( CS_Option_Work.auto_save_flag ){
 			if( Sys->auto_drive & 1 ) mc_w.slot = 1 ;
 			else mc_w.slot = 0 ;
@@ -383,12 +383,12 @@ int memory_card_move( Sint8 mode )
 		Sys->cnt_4 ++ ;
 		card_sel_end = 0 ;
 	case 2:
-		card_disp_flag = 1 ;
+		mc_mes_on = 1 ;
 		Sys->cnt_4 ++ ;
 	case 3:
 		if( card_unit == -1 ) break ;
 		if( card_unit == 0 ){
-			card_none() ;
+			no_vm_err_sub() ;
 			break ;
 		}
 		switch( mc_w.mode & CARD_STEP ){
@@ -454,8 +454,8 @@ int memory_card_move( Sint8 mode )
 		break ;
 	case 4:
 		if( unit == -1 ) break ;
-		if( card_unit == 0 || !card_slot_ck() ){
-			card_none() ;
+		if( card_unit == 0 || !vm_ok_ck() ){
+			no_vm_err_sub() ;
 			mc_yn_f = -1 ;
 			break ;
 		}
@@ -493,8 +493,8 @@ int memory_card_move( Sint8 mode )
 		break ;
 	case 5:
 		card_msg_no = 0 ;
-		if( ( mc_w.mode & CARD_STEP ) == CARD_LOAD ) card_load() ;
-		else card_save() ;
+		if( ( mc_w.mode & CARD_STEP ) == CARD_LOAD ) mc_loading_sub() ;
+		else mc_saving_sub() ;
 		break ;
 	case 6:
 		if( unit == -1 ) break ;
@@ -574,7 +574,7 @@ int memory_card_move( Sint8 mode )
 		Sys->cnt_4 ++ ;
 		Sys->cnt_5 = 60 ;
 	case 10:
-		card_disp_flag = 0 ;
+		mc_mes_on = 0 ;
 		if( Sys->cnt_5 == 31 ) screen_fade_set( -1, 30, SCREEN_FADE_OUT ) ;
 		if( -- Sys->cnt_5 ) break ;
 		ret = 1 ;
@@ -585,12 +585,12 @@ int memory_card_move( Sint8 mode )
 		Sys->cnt_7 = 0 ;
 		break ;
 	}
-	card_msg_disp() ;
+	mc_mes_disp() ;
 	return ret ;
 }
 
 /* no card: the message, and the work's result */
-static void card_none( void )
+static void no_vm_err_sub( void )
 {
 	card_msg_no = 2 ;
 	Sys->cnt_4 = 6 ;
@@ -598,7 +598,7 @@ static void card_none( void )
 }
 
 /* a card checked for replays: bits the cards with them */
-static void card_rd_ck( int no, int bits )
+static void data_load_sub2( int no, int bits )
 {
 	if( bits & ( 1 << no ) ){
 		Sys->cnt_4 = 9 ;
@@ -637,7 +637,7 @@ static int card_auto_ck( void )
 }
 
 /* the file read */
-static void card_load( void )
+static void mc_loading_sub( void )
 {
 	int no ;
 	int rc ;
@@ -668,7 +668,7 @@ static void card_load( void )
 		else card_msg_no = 11 ;
 		break ;
 	case CARD_REPLAY:
-		card_rd_ck( no, vms_check_rd_file() ) ;
+		data_load_sub2( no, vms_check_rd_file() ) ;
 		break ;
 	case CARD_COL:
 	case 0x30:
@@ -749,7 +749,7 @@ static void card_net_load( int no )
 		Sys->cnt_6 -- ;
 		if( Sys->cnt_6 > 0 ) break ;
 		if( card_unit == 0 || !card_unit_ck( no ) ){
-			card_none() ;
+			no_vm_err_sub() ;
 			break ;
 		}
 		Sys->cnt_7 ++ ;
@@ -760,7 +760,7 @@ static void card_net_load( int no )
 	case 3:
 		card_msg_no = 27 ;
 		if( card_unit == 0 || !card_unit_ck( no ) ){
-			card_none() ;
+			no_vm_err_sub() ;
 			mc_yn_f = -1 ;
 			break ;
 		}
@@ -797,7 +797,7 @@ static void card_net_load( int no )
 }
 
 /* the file written */
-static void card_save( void )
+static void mc_saving_sub( void )
 {
 	int no ;
 
@@ -808,7 +808,7 @@ static void card_save( void )
 		card_sys_save( no ) ;
 		break ;
 	case CARD_REPLAY:
-		card_rd_save( no ) ;
+		data_save_sub2( no ) ;
 		break ;
 	case CARD_COL:
 		card_edit_save( no ) ;
@@ -840,7 +840,7 @@ static void card_free_ck( int no )
 {
 	int rc ;
 
-	card_unit_get() ;
+	vm_port_ck() ;
 	if( card_unit == -1 ) return ;
 	rc = vms_check_free_12() ;
 	if( card_unit_ck( no ) ){
@@ -878,10 +878,10 @@ static void card_over_ask( int no )
 {
 	Uint16 sw ;
 
-	card_unit_get() ;
+	vm_port_ck() ;
 	if( card_unit == -1 ) return ;
 	if( !card_unit_ck( no ) ){
-		card_none() ;
+		no_vm_err_sub() ;
 		mc_yn_f = -1 ;
 		return ;
 	}
@@ -1007,12 +1007,12 @@ static void card_edit2_save_go( int no )
 }
 
 /* a card checked for a replay's room (the replay mode writes it) */
-static void card_rd_save( int no )
+static void data_save_sub2( int no )
 {
 	int free ;
 	int rc ;
 
-	card_unit_get() ;
+	vm_port_ck() ;
 	if( card_unit == -1 ) return ;
 	else {
 		free = vms_port_free_30( card_unit_tbl[mc_w.slot * 4 + mc_w.port] ) ;
@@ -1051,7 +1051,7 @@ static void card_net_free_ck( int no, Sint8 flag )
 {
 	int rc ;
 
-	card_unit_get() ;
+	vm_port_ck() ;
 	if( card_unit == -1 ) return ;
 	if( flag ) rc = vms_check_free_4() ;
 	else rc = vms_check_free_6() ;
@@ -1108,7 +1108,7 @@ static void card_net_save_go( int no, Sint8 flag )
 }
 
 /* the cards in the ports looked at again */
-static void card_unit_get( void )
+static void vm_port_ck( void )
 {
 	card_unit = vms_check_unit() ;
 }
@@ -1130,13 +1130,13 @@ static void card_port_move( Sint16 add )
 	for( i = 0 ; i < 4 ; i ++ ){
 		mc_w.port += add ;
 		mc_w.port &= 3 ;
-		if( card_slot_ck() ) break ;
+		if( vm_ok_ck() ) break ;
 	}
 	if( mc_w.port != old ) cs_snd_cur2( 0 ) ;
 }
 
 /* 1 when the card chosen is in */
-static int card_slot_ck( void )
+static int vm_ok_ck( void )
 {
 	Sint8 n ;
 
@@ -1157,7 +1157,7 @@ static int card_slot_find( void )
 {
 	Sint8 i, n ;
 
-	if( card_slot_ck() ) return 1 ;
+	if( vm_ok_ck() ) return 1 ;
 	if( mc_w.slot ){
 		if( !( card_unit & 0xaa ) ) return 0 ;
 	}else if( !( card_unit & 0x55 ) ) return 0 ;
@@ -1172,14 +1172,14 @@ static int card_slot_find( void )
 }
 
 /* the message's two lines, centred; with the card chosen's date, or the blocks a file needs */
-static void card_msg_disp( void )
+static void mc_mes_disp( void )
 {
 	char **mes ;
 	char str[80] ;
 	Float x ;
 	int n ;
 
-	if( !card_disp_flag ) return ;
+	if( !mc_mes_on ) return ;
 	mes = card_msg_tbl[card_msg_no] ;
 	strcpy( str, mes[0] ) ;
 	switch( card_msg_no ){
@@ -1188,41 +1188,41 @@ static void card_msg_disp( void )
 	case 22:
 	case 34:
 		x = 320.0f - ( int )strlen( str ) / 2 * 10.0f ;
-		font_col_print( x, 350.0f, FONT_WHITE, str ) ;
+		gfDisp_yu( x, 350.0f, FONT_WHITE, str ) ;
 		if( Sys->cs_mode_flag == HOME_NETWORK ) break ;
 		if( vms_port_sys_ck( card_unit_tbl[mc_w.slot * 4 + mc_w.port] ) <= 0 ) break ;
 		strcpy( str, mes[1] ) ;
 		x = 320.0f - ( int )strlen( str ) / 2 * 10.0f ;
-		font_col_print( x, 378.0f, FONT_WHITE, str ) ;
+		gfDisp_yu( x, 378.0f, FONT_WHITE, str ) ;
 		n = card_date.year ;
 		sprintf( str, "%4d", n ) ;
-		font_col_print( x, 378.0f, FONT_WHITE, str ) ;
+		gfDisp_yu( x, 378.0f, FONT_WHITE, str ) ;
 		n = card_date.month ;
 		sprintf( str, "%2d", n ) ;
-		font_col_print( x + 80.0f, 378.0f, FONT_WHITE, str ) ;
+		gfDisp_yu( x + 80.0f, 378.0f, FONT_WHITE, str ) ;
 		n = card_date.day ;
 		sprintf( str, "%2d", n ) ;
-		font_col_print( x + 146.66667f, 378.0f, FONT_WHITE, str ) ;
+		gfDisp_yu( x + 146.66667f, 378.0f, FONT_WHITE, str ) ;
 		n = card_date.hour ;
 		sprintf( str, "%2d", n ) ;
-		font_col_print( x + 213.33333f, 378.0f, FONT_WHITE, str ) ;
-		font_col_print( x + 240.0f, 378.0f, FONT_WHITE, ":" ) ;
+		gfDisp_yu( x + 213.33333f, 378.0f, FONT_WHITE, str ) ;
+		gfDisp_yu( x + 240.0f, 378.0f, FONT_WHITE, ":" ) ;
 		n = card_date.minute ;
 		if( n < 10 ){
 			sprintf( str, "%1d", 0 ) ;
-			font_col_print( x + 253.33333f, 378.0f, FONT_WHITE, str ) ;
+			gfDisp_yu( x + 253.33333f, 378.0f, FONT_WHITE, str ) ;
 			sprintf( str, "%1d", n ) ;
-			font_col_print( x + 266.66666f, 378.0f, FONT_WHITE, str ) ;
+			gfDisp_yu( x + 266.66666f, 378.0f, FONT_WHITE, str ) ;
 		}else{
 			sprintf( str, "%2d", n ) ;
-			font_col_print( x + 253.33333f, 378.0f, FONT_WHITE, str ) ;
+			gfDisp_yu( x + 253.33333f, 378.0f, FONT_WHITE, str ) ;
 		}
 		break ;
 	case 18:
 	case 24:
 	case 36:
 		x = 320 - ( int )strlen( str ) / 2 * 10 ;
-		font_col_print( x, 350.0f, FONT_WHITE, str ) ;
+		gfDisp_yu( x, 350.0f, FONT_WHITE, str ) ;
 		switch( mc_w.mode & CARD_FILE ){
 		case CARD_SYS:
 		case CARD_COL:
@@ -1241,16 +1241,16 @@ static void card_msg_disp( void )
 			sprintf( str, "%2d", 4 ) ;
 			break ;
 		}
-		font_col_print( x + 180.0f, 350.0f, FONT_YELLOW, str ) ;
+		gfDisp_yu( x + 180.0f, 350.0f, FONT_YELLOW, str ) ;
 		strcpy( str, mes[1] ) ;
-		font_col_print( 320 - ( int )strlen( str ) / 2 * 10, 378.0f, FONT_WHITE, str ) ;
+		gfDisp_yu( 320 - ( int )strlen( str ) / 2 * 10, 378.0f, FONT_WHITE, str ) ;
 		break ;
 	default:
 		x = 320 - ( int )strlen( str ) / 2 * 10 ;
-		font_col_print( x, 350.0f, FONT_WHITE, str ) ;
+		gfDisp_yu( x, 350.0f, FONT_WHITE, str ) ;
 		strcpy( str, mes[1] ) ;
 		x = 320 - ( int )strlen( str ) / 2 * 10 ;
-		font_col_print( x, 378.0f, FONT_WHITE, str ) ;
+		gfDisp_yu( x, 378.0f, FONT_WHITE, str ) ;
 		break ;
 	}
 }
@@ -1282,7 +1282,7 @@ int netfile_save_sub( Sint8 slot, Sint8 port )
 
 	mc_w.mode = CARD_NET | CARD_SAVE ;
 	no = card_unit_tbl[slot * 4 + port] ;
-	return card_auto_save( no, 0 ) ;
+	return netfile_save_common( no, 0 ) ;
 }
 
 /* and of the system file */
@@ -1292,16 +1292,16 @@ int card_sys_auto( Sint8 slot, Sint8 port )
 
 	mc_w.mode = CARD_SYS | CARD_SAVE ;
 	no = card_unit_tbl[slot * 4 + port] ;
-	return card_auto_save( no, 1 ) ;
+	return netfile_save_common( no, 1 ) ;
 }
 
-static int card_auto_save( int no, Sint8 flag )
+static int netfile_save_common( int no, Sint8 flag )
 {
 	int ret ;
 	int rc ;
 
 	ret = 0 ;
-	card_unit_get() ;
+	vm_port_ck() ;
 	switch( Sys->cnt_4 ){
 	case 0:
 		if( card_unit == -1 ) break ;
@@ -1803,14 +1803,14 @@ static void mc_card_yn_set( void )
    step; 0 once done */
 int AutoSave( void )
 {
-	static int ( *card_sv_jmp[] )( void ) = {
-		auto_save00, card_sv_1, card_sv_2, card_sv_3, card_sv_4, card_sv_5, card_sv_6,
-		card_sv_7, card_sv_8, card_sv_9, card_sv_10, card_sv_11, auto_save10,
+	static int ( *auto_save_jmp[] )( void ) = {
+		auto_save00, auto_save01, auto_save02, auto_save03, auto_save04, auto_save05, auto_save06,
+		auto_save07, auto_save08, auto_save09, auto_save0a, auto_save0b, auto_save10,
 	} ;
 
 	int ret ;
 
-	ret = card_sv_jmp[Sys->r_no_6]() ;
+	ret = auto_save_jmp[Sys->r_no_6]() ;
 	return ret ;
 }
 
@@ -1842,7 +1842,7 @@ static int auto_save10( void )
 		if( sw ) Sys->cnt_0 = 0 ;
 		else Sys->cnt_0 -- ;
 	}
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
@@ -1887,7 +1887,7 @@ static int auto_save00( void )
 }
 
 /* the card used looked at for the system file */
-static int card_sv_1( void )
+static int auto_save01( void )
 {
 	int rc ;
 
@@ -1907,12 +1907,12 @@ static int card_sv_1( void )
 			Sys->cnt_1 = 1 ;
 		}
 	}
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
 /* the question: the file written over or not (Sys->cnt_1 0 yes, 1 no) */
-static int card_sv_2( void )
+static int auto_save02( void )
 {
 	int yes, no ;
 	Uint16 sw ;
@@ -1945,12 +1945,12 @@ static int card_sv_2( void )
 	GTrPrint( 0x13b, 0xf8, 16, "/" ) ;
 	GTrPrint( 0x10e, 0xf8, yes, "YES" ) ;
 	GTrPrint( 0x14a, 0xf8, no, "NO" ) ;
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
 /* no system file there: the first card with one used */
-static int card_sv_3( void )
+static int auto_save03( void )
 {
 	int rc ;
 	int i ;
@@ -1965,12 +1965,12 @@ static int card_sv_3( void )
 			Sys->cnt_1 = 1 ;
 		}else Sys->r_no_6 = 4 ;
 	}
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
 /* none with one: the first card in */
-static int card_sv_4( void )
+static int auto_save04( void )
 {
 	int rc ;
 	int i ;
@@ -1991,12 +1991,12 @@ static int card_sv_4( void )
 			Sys->vm_busy_flag = 0 ;
 		}
 	}
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
 /* the card checked for room */
-static int card_sv_5( void )
+static int auto_save05( void )
 {
 	int rc ;
 	int i ;
@@ -2011,12 +2011,12 @@ static int card_sv_5( void )
 			else Sys->r_no_6 = 7 ;
 		}else Sys->r_no_6 = 7 ;
 	}
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
 /* the system file written */
-static int card_sv_6( void )
+static int auto_save06( void )
 {
 	int rc ;
 
@@ -2031,12 +2031,12 @@ static int card_sv_6( void )
 			Sys->vm_busy_flag = 0 ;
 		}
 	}
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
 /* no room: the auto save turned off */
-static int card_sv_7( void )
+static int auto_save07( void )
 {
 	auto_mes_disp( 3 ) ;
 	if( !Sys->cnt_0 || joy_ok_ck() || joy_cancel_ck() ){
@@ -2044,12 +2044,12 @@ static int card_sv_7( void )
 		Sys->r_no_6 = 8 ;
 		Sys->vm_busy_flag = 0 ;
 	}else Sys->cnt_0 -- ;
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
 /* the save failed */
-static int card_sv_8( void )
+static int auto_save08( void )
 {
 	auto_mes_disp( 4 ) ;
 	if( joy_ok_ck() || joy_cancel_ck() ){
@@ -2057,12 +2057,12 @@ static int card_sv_8( void )
 		Sys->vm_busy_flag = 0 ;
 		return 0 ;
 	}
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
 /* the card was pulled out */
-static int card_sv_9( void )
+static int auto_save09( void )
 {
 	auto_mes_disp( 7 ) ;
 	if( !Sys->cnt_0 || joy_ok_ck() || joy_cancel_ck() ){
@@ -2070,12 +2070,12 @@ static int card_sv_9( void )
 		Sys->vm_busy_flag = 0 ;
 		return 0 ;
 	} else Sys->cnt_0 -- ;
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
 /* not written over: the auto save turned off */
-static int card_sv_10( void )
+static int auto_save0a( void )
 {
 	auto_mes_disp( 5 ) ;
 	if( joy_ok_ck() || joy_cancel_ck() ){
@@ -2083,12 +2083,12 @@ static int card_sv_10( void )
 		Sys->vm_busy_flag = 0 ;
 		return 0 ;
 	}
-	card_sv_box() ;
+	auto_save_window() ;
 	return 1 ;
 }
 
 /* saved */
-static int card_sv_11( void )
+static int auto_save0b( void )
 {
 	auto_mes_disp( 6 ) ;
 	if( !Sys->cnt_0 || joy_ok_ck() || joy_cancel_ck() ){
@@ -2098,7 +2098,7 @@ static int card_sv_11( void )
 		return 0 ;
 	}else{
 		Sys->cnt_0 -- ;
-		card_sv_box() ;
+		auto_save_window() ;
 		return 1 ;
 	}
 }
@@ -2326,7 +2326,7 @@ void AutoSaveInit( void )
 }
 
 /* the messages' box */
-static void card_sv_box( void )
+static void auto_save_window( void )
 {
 	NLVERTEX01 vt[2] ;
 

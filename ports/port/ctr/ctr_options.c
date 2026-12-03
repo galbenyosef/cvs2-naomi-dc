@@ -14,14 +14,14 @@
 #include "ctr_front.h"
 #include "ctr_render.h"
 #include "ctr_audio.h"
+#ifdef CVS2_NETPLAY
+#include "net_play.h"
+#endif
 
 volatile int ctr_bottom_lost;
 
-enum { BUTTON_W = 116, BUTTON_H = 29 };
-enum { B_SCALE, B_VERSION, B_WIDE, B_CONTROLS, B_TEST, B_SERVICE, BUTTONS };
-static const struct {
-    int x, y;
-} places[BUTTONS] = { { 28, 72 }, { 176, 72 }, { 28, 120 }, { 176, 120 }, { 28, 168 }, { 176, 168 } };
+enum { BUTTON_W = 116, BUTTON_H = 29, LEFT_X = 28, RIGHT_X = 176 };
+enum { B_SCALE, B_VERSION, B_WIDE, B_CONTROLS, B_TEST, B_SERVICE, B_NET, BUTTONS };
 
 static int shown;           /* the screen is ours: drawn once, and again only when it changes */
 static int pressed = -1;    /* the button under a touch held */
@@ -41,18 +41,54 @@ static int arcade(void) {
     return strstr(game_title(), "Dreamcast") == NULL;
 }
 
+static int netplay(void) {
+#ifdef CVS2_NETPLAY
+    return net_on();
+#else
+    return 0;
+#endif
+}
+
+static int net_built(void) {
+#ifdef CVS2_NETPLAY
+    return 1;
+#else
+    return 0;
+#endif
+}
+
+/* in netplay only the picture's buttons and LEAVE: the others would stop this side's game */
 static int visible(int b) {
+    if (netplay() && b != B_SCALE && b != B_WIDE && b != B_NET) {
+        return 0;
+    }
+    if (b == B_NET) {
+        return net_built();
+    }
     return b == B_WIDE ? wide >= 0 : (b != B_CONTROLS && b != B_TEST && b != B_SERVICE) || arcade();
 }
 
-/* the shown buttons in order, two to a row */
+/* netplay: the session's line, in a band of its own */
+enum { NET_Y = 124, NET_H = 22 };
+static char net_text[96];
+
+static void draw_net(u16* fb) {
+    ctr_art_fill(fb, 28, NET_Y, 264, NET_H, 0x000000);
+    ctr_art_label(fb, 28, NET_Y + (NET_H - 12) / 2, 264, 12, net_text, 0xFFD810, 12);
+}
+
+/* the shown buttons in order, two to a row, closer with four rows; in netplay LEAVE below the session's band */
 static int place(int b, int* y) {
-    int i, n = 0;
-    for (i = 0; i < b; i++) {
-        n += visible(i);
+    int i, n = 0, all = 0;
+    for (i = 0; i < BUTTONS; i++) {
+        n += i < b && visible(i);
+        all += visible(i);
     }
-    *y = places[n].y;
-    return places[n].x;
+    if (netplay() && n >= 2) {
+        n += 2;
+    }
+    *y = all > 6 ? 66 + n / 2 * 35 : 72 + n / 2 * 48;
+    return n % 2 ? RIGHT_X : LEFT_X;
 }
 
 static int at_button(int x, int y) {
@@ -85,11 +121,12 @@ static void draw_back(u16* fb) {
 }
 
 static void draw_button(u16* fb, int b, int down) {
-    static const char* const label[BUTTONS] = { NULL, "SWITCH", NULL, "CONTROLS", "TEST", "SERVICE" };
-    const char* s = b == B_SCALE ? (stretch ? "STRETCH" : "NATIVE") : b == B_WIDE ? (wide ? "HI RES" : "LO RES") : label[b];
+    static const char* const label[BUTTONS] = { NULL, "SWITCH", NULL, "CONTROLS", "TEST", "SERVICE", NULL };
+    const char* s = b == B_SCALE ? (stretch ? "STRETCH" : "NATIVE") : b == B_WIDE ? (wide ? "HI RES" : "LO RES")
+                    : b == B_NET ? (netplay() ? "LEAVE" : "NETPLAY") : label[b];
     int y, x = place(b, &y);
     /* player 1's red diamond on the left, player 2's blue on the right */
-    ctr_art_button(fb, x, y, BUTTON_W, BUTTON_H, s, x == places[0].x ? 0xE01820 : 0x2050E0, down);
+    ctr_art_button(fb, x, y, BUTTON_W, BUTTON_H, s, x == LEFT_X ? 0xE01820 : 0x2050E0, down);
 }
 
 static void draw(void) {
@@ -101,8 +138,13 @@ static void draw(void) {
             draw_button(fb, b, b == pressed);
         }
     }
-    ctr_art_label(fb, 0, 210, 320, 12, "SELECT coin   SELECT+START switch", 0xC0C8D8, 10);
-    ctr_art_label(fb, 0, 224, 320, 12, "SELECT+B quit", 0xC0C8D8, 10);
+    if (netplay()) {
+        draw_net(fb);
+        ctr_art_label(fb, 0, 224, 320, 12, "SELECT coin   SELECT+B quit", 0xC0C8D8, 10);
+    } else {
+        ctr_art_label(fb, 0, 210, 320, 12, "SELECT coin   SELECT+START switch", 0xC0C8D8, 10);
+        ctr_art_label(fb, 0, 224, 320, 12, "SELECT+B quit", 0xC0C8D8, 10);
+    }
     ctr_art_flush();
     shown = 1;
 }
@@ -295,6 +337,18 @@ void ctr_options_print(void) {
     pressed = -1;
 }
 
+/* drawn now when it changed, unless the test program's text is there */
+void ctr_options_net(const char* text) {
+    if (strcmp(text, net_text) == 0) {
+        return;
+    }
+    snprintf(net_text, sizeof net_text, "%s", text);
+    if (shown && print_shown_n < 0) {
+        draw_net(ctr_art_bottom());
+        ctr_art_flush();
+    }
+}
+
 void ctr_options_show(void) {
     if (!apt_hooked) {
         aptHook(&apt_cookie, apt_event, NULL);
@@ -308,6 +362,9 @@ void ctr_options_show(void) {
     pressed = -1;
     test_held = service_held = 0;
     print_shown_n = -1;
+    if (!netplay()) {
+        net_text[0] = 0;
+    }
     draw();
 }
 
@@ -380,6 +437,9 @@ int ctr_options_input(void) {
             ctr_audio_idle();
             controls();
             wait_release();
+            break;
+        case B_NET:
+            act = netplay() ? OPT_LEAVE : OPT_NET;
             break;
         }
     }

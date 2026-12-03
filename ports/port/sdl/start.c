@@ -282,6 +282,15 @@ static const struct {
     { "keys", "Y,X,L,B,A,R", ON_3DS, NEEDS_ANY,
       "The buttons for light, medium and heavy punch, then light, medium and heavy kick (the bottom screen's\n"
       "CONTROLS sets them)" },
+#ifdef CVS2_NETPLAY
+    { "net_host", "7000", ON_3DS, NEEDS_ANY,
+      "Netplay (delay-based): host a match on this UDP port at each start. Without the line, the game plays alone" },
+    { "net_join", "lan", ON_3DS, NEEDS_ANY,
+      "Netplay: join a match at each start: lan (the first host on this network), the host's code, or IP:PORT" },
+    { "net_delay", "auto", ON_3DS, NEEDS_ANY, "Netplay: frames of input delay, auto (from the ping) or 0 to 10" },
+    { "net_last", "203.0.113.10:7000", ON_3DS, NEEDS_ANY,
+      "Netplay: the host last joined by code or IP:PORT on the Netplay page, offered there again" },
+#endif
     /* the PSP's */
     { "clock", "222", ON_PSP, NEEDS_ANY,
       "The CPU's MHz: 222 (the PSP's own), 266 or 333, from the next start (SELECT + TRIANGLE's options set it too)" },
@@ -624,7 +633,7 @@ static const char* path[MODES];
 static const char* arg_version;     /* --version: the arcade disc, over cvs2.cfg's */
 static int found[MODES];
 #ifdef CVS2_NETPLAY
-static int net_game = -1;   /* the game agreed with the other side (a GAME_), or -1 */
+static int net_game = -1;   /* the game agreed with the other side (a GAME_), or -1; read while a session is on */
 #endif
 
 int pick_game(int argc, char** argv) {
@@ -1056,7 +1065,7 @@ static void english(const char* dir) {
     const char* lang = env != NULL ? env : test ? "ja" : config_get("language");
     const char* err;
 #ifdef CVS2_NETPLAY
-    if (net_game >= 0) {
+    if (net_game >= 0 && net_play()) {
         lang = net_game == GAME_DC_EN ? "en" : "ja";
     }
 #endif
@@ -1393,7 +1402,7 @@ int start_game(void) {
             host_arcade.version = NAOMI_AUTO;
         }
 #ifdef CVS2_NETPLAY
-        if (net_game >= 0) {
+        if (net_game >= 0 && net_play()) {
             host_arcade.version = net_game == GAME_0008 ? NAOMI_0008 : NAOMI_0007A;   /* the host's */
         }
 #endif

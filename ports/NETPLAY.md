@@ -34,8 +34,10 @@ On a LAN, `--join lan` finds the host by broadcast, with no code. A host can als
 - `port/ext/monocypher`: [Monocypher](https://monocypher.org), for the keys and encryption.
 - `port/naomi/naomi_state.c`, `state_undo.c`, `state_syms.c` and `port/sys/state_watch.c`: saving and loading the
   game's state for rollback, and the checksum both sides compare.
-- The front ends: `port/sdl/netplay.c` and `netmenu_sdl.c` (Windows, Linux) and `port/mister/mister_net.c` with the
-  wrapper's Netplay page. Each fills in a `NET_FRONT`: its clock, the connecting screen, and whether it can roll back.
+- The front ends: `port/sdl/netplay.c` and `netmenu_sdl.c` (Windows, Linux), `port/mister/mister_net.c` with the
+  wrapper's Netplay page, and `port/ctr/ctr_net.c` with `ctr_netmenu.c`'s Netplay page (the 3DS, delay-based only).
+  Each fills in a `NET_FRONT`: its clock, the connecting screen, and whether it can roll back. A delay-based front
+  can play several sessions in a run: `net_close` lets one go, and the game is started again after it.
 
 ## Rollback and delay-based
 
@@ -48,6 +50,13 @@ On a LAN, `--join lan` finds the host by broadcast, with no code. A host can als
 
 The two sides agree on the lower of their settings: if either asks for delay-based, both play it. They also need
 the same release (the game's code, `port/tools/game_id.py`) and the same game data.
+
+The two sides play at the slower one's rate. A PC takes it; a MiSTer's or a 3DS's display runs at its own fixed
+rate, so a faster one leaves frames out (`net_step`): from three quarters of a frame ahead, or in delay-based play
+from half a frame short of the delay, nearer which the other side's input is in time and a frame left out would
+only show. Delay-based, a side whose fixed rate is faster than the agreed one leaves its share of frames out evenly
+whatever the gap (the 3DS leaves out no others, as it reads the other side's frames a frame and more late and its
+count of frames ahead runs high), and plays a frame more of delay, as its frames meet the other side's at any point.
 
 Both sides must run every frame the same way. So denormals are flushed to zero (as on the SH-4), there are no fused
 multiply-adds, and the checksum reads the program's own pointers by what they point to and a NaN without its sign
@@ -126,7 +135,13 @@ cvs2 --join 127.0.0.1:7124
   reads on a thread of their own. A send queues the sealed datagram and the thread sends the queue in order; it
   reads each datagram as it comes, into a queue the session's reads take from. GekkoNet stays on the game's thread.
   Off on the MiSTer: there the thread shares CPU1 with the driver's and waits behind it, so it cut the game's
-  send time but doubled the ping and made more frames slow.
+  send time but doubled the ping and made more frames slow. On by default on a New 3DS, on core 2
+  (`CVS2_NET_SOCK_THREAD=0` turns it off, `CVS2_NET_SOCK_CORE=N` places it; an Old 3DS keeps the game's thread
+  unless given a core, and refuses netplay unless `CVS2_NET_O3DS=1`): each soc:U call waits for the system's
+  socket service. The thread waits 2 ms at most (`CVS2_NET_SOCK_WAIT=ms`) for a send, sends the queue, then reads
+  until none is left; not in a `poll()` with a timeout, which would hold a send queued meanwhile till its end.
+- run.log's "the socket's calls a frame" line: sendto, recvfrom and poll calls a frame (a read that finds none
+  counts), and on a thread, its time in the sends and reads.
 - `CVS2_NET_POLL_THREAD=1` (Linux; `CVS2_NET_POLL_CPU=N` places it): the polls between frames on a thread of their
   own. The game's thread holds the session's lock for its own calls, except while a frame runs.
 - run.log's "a frame's packets" line: the socket's sends and reads and the crypto, a frame.

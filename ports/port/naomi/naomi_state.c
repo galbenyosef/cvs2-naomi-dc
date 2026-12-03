@@ -346,7 +346,7 @@ uint32_t state_hash(const STATE* s) {
 extern char __executable_start[], _end[];
 #endif
 #ifdef __3DS__
-extern char __start__[], __end__[];
+extern char __start__[], __cvs2_pbss_end__[];
 #endif
 
 static void image_span(uintptr_t* lo, uintptr_t* hi) {
@@ -358,7 +358,7 @@ static void image_span(uintptr_t* lo, uintptr_t* hi) {
     *hi = base + nt->OptionalHeader.SizeOfImage;
 #elif defined(__3DS__)
     *lo = (uintptr_t)__start__;     /* 3dsx.ld's: the code at 0x00100000, then the data and bss */
-    *hi = (uintptr_t)__end__;
+    *hi = (uintptr_t)__cvs2_pbss_end__;     /* to the end of the programs' .bss, laid apart below main RAM */
 #elif !defined(__PSP__)
     *lo = (uintptr_t)__executable_start;
     *hi = (uintptr_t)_end;
@@ -439,20 +439,26 @@ static uint32_t same_word(uint32_t w) {
 #define FNV 0x01000193u
 #define LANES 8
 
+/* the seed in the first lane only: in all eight, its low bits would cancel at the end */
 static void lanes_start(uint32_t a[LANES], uint32_t h) {
     int l;
-    for (l = 0; l < LANES; l++) {
-        a[l] = h ^ 0x9E3779B9u * (uint32_t)(l + 1);
+    a[0] = h ^ 0x9E3779B9u;
+    for (l = 1; l < LANES; l++) {
+        a[l] = 0x9E3779B9u * (uint32_t)(l + 1);
     }
 }
 
+/* the lanes together, then mixed down as well as up (FNV's multiply moves bits only up), so that a hash chained
+   through many regions still depends on the first */
 static uint32_t lanes_end(const uint32_t a[LANES]) {
     uint32_t h = 0;
     int l;
     for (l = 0; l < LANES; l++) {
         h = (h ^ a[l]) * FNV;
     }
-    return h;
+    h ^= h >> 16, h *= 0x85EBCA6Bu;
+    h ^= h >> 13, h *= 0xC2B2AE35u;
+    return h ^ h >> 16;
 }
 
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
@@ -485,15 +491,33 @@ static void lanes_blocks(uint32_t a[LANES], const unsigned char* d, size_t block
     vst1q_u32(a + 4, x1);
 }
 #else
+#define LANE_RUN 64     /* blocks a lane goes through at a time: 2 KB, still in the data cache for the next lane */
+
+/* each lane alone through a run of blocks, its words 32 bytes apart, so that its sum and the bounds stay in
+   registers; same_word's tests, without branches */
 static void lanes_blocks(uint32_t a[LANES], const unsigned char* d, size_t blocks) {
-    size_t b;
-    int l;
-    for (b = 0; b < blocks; b++, d += 32) {
+    const uint32_t size = host_ram_size, plo = peer_lo, pspan = peer_hi > peer_lo ? peer_hi - peer_lo : 0;
+    const uintptr_t ilo = image_lo, ispan = image_hi > image_lo ? image_hi - image_lo : 0;
+    while (blocks > 0) {
+        size_t run = blocks < LANE_RUN ? blocks : LANE_RUN;
+        int l;
         for (l = 0; l < LANES; l++) {
-            uint32_t w;
-            memcpy(&w, d + l * 4, 4);
-            a[l] = (a[l] ^ same_word(w)) * FNV;
+            const unsigned char* p = d + l * 4;
+            const unsigned char* end = p + run * 32;
+            uint32_t x = a[l];
+            for (; p < end; p += 32) {
+                uint32_t w, r, c;
+                memcpy(&w, p, 4);
+                r = w - NAOMI_RAM_BASE;
+                c = ((uintptr_t)w - ilo < ispan) | (w - plo < pspan) ? 0xE0000000u : w;
+                c = r < size ? r + SH4_RAM_BASE : c;
+                c = (w & 0x7FFFFFFFu) == NAN_BITS ? NAN_BITS : c;
+                x = (x ^ c) * FNV;
+            }
+            a[l] = x;
         }
+        d += run * 32;
+        blocks -= run;
     }
 }
 #endif
@@ -895,12 +919,13 @@ static void pieces_check(unsigned frame, const void* m, size_t mn) {
 /* for comparing peers: main RAM and the game's names by their pieces, then the host's regions but the sound's and
    the disc handles' (the host's own), the matrices (floats a host may round differently, which only the drawing
    reads) and the stack. Made right after a save, from the live memory it saved */
+static int sums_done;
+
 static void sums_init(void) {
-    static int done;
-    if (!done) {
+    if (!sums_done) {
         syms_init();
         pieces_ok = pieces_init();
-        done = 1;
+        sums_done = 1;
     }
 }
 
@@ -913,9 +938,10 @@ static int peer_summed(const char* name) {
 }
 
 /* peer_summed for region i, kept */
+static unsigned char known[MAX_REGIONS];
+static int known_syms = -1, known_regions;
+
 static int summed(int i) {
-    static unsigned char known[MAX_REGIONS];
-    static int known_syms = -1, known_regions;
     if (known_syms != nsyms || known_regions != nregions) {
         memset(known, 0, sizeof known);
         known_syms = nsyms, known_regions = nregions;
@@ -924,6 +950,46 @@ static int summed(int i) {
         known[i] = peer_summed(region[i].name) ? 1 : 2;
     }
     return known[i] == 1;
+}
+
+static void pieces_free(PIECES* p) {
+    free(p->hash);
+    free(p->mark);
+    free(p->redo);
+    free(p->always);
+    free(p->sym);
+    free(p->at);
+    memset(p, 0, sizeof *p);
+}
+
+void state_close(void) {
+    if (undo) {
+        return;
+    }
+    pieces_free(&units);
+    pieces_free(&names);
+    free(page_first);
+    free(page_names);
+    free(name_words);
+    page_first = page_names = NULL;
+    name_words = NULL;
+    syms = NULL;
+    nsyms = 0;
+    nram_regions = nlive_prog = 0;
+    pieces_ok = sums_done = 0;
+    pieces_m = NULL;
+    pieces_mn = 0;
+    pieces_whole = 1;
+    peer_lo = peer_hi = 0;
+    memset(region_sum, 0, sizeof region_sum);
+    memset(region_stale, 0, sizeof region_stale);
+    known_syms = -1;
+    nregions = 0;
+    fixed_bytes = stack_most = 0;
+    kept_live = ram_all = 0;
+    watch = NULL;
+    state_sums_only = 0;
+    inited = 0;
 }
 
 static uint64_t mix64(uint64_t z) {
@@ -970,8 +1036,47 @@ static uint32_t sum_all(void) {
     return sum_of(units.sum, names.sum, region_sum);
 }
 
-/* the pieces whose number is part of parts, hashed again */
-static void pieces_part(PIECES* p, unsigned part, unsigned parts, const void* m, size_t mn) {
+/* CVS2_STATE_SUMS: the file opened at the first checksum from CVS2_STATE_SUMS_AT on */
+static void sums_open(unsigned frame) {
+    if (sums_left > 0 && sums_file == NULL && getenv("CVS2_STATE_SUMS") != NULL &&
+        frame >= (getenv("CVS2_STATE_SUMS_AT") != NULL ? strtoul(getenv("CVS2_STATE_SUMS_AT"), NULL, 10) : 0)) {
+        sums_file = fopen(getenv("CVS2_STATE_SUMS"), "w");
+    }
+}
+
+/* CVS2_STATE_SUMS: a checksum's pieces and regions, written */
+static void sums_dump(unsigned frame, const void* m, size_t mn) {
+    uint32_t k;
+    int i;
+    if (sums_file == NULL) {
+        return;
+    }
+    fprintf(sums_file, "checksum frame %u\n", frame);
+    for (k = 0; k < units.n; k++) {
+        if (units.mark[k] != KEPT_NONE) {
+            fprintf(sums_file, "ram %04X %08X\n", (unsigned)k, (unsigned)units.hash[k]);
+        }
+    }
+    for (k = 0; k < names.n; k++) {
+        fprintf(sums_file, "name %08X %X %08X\n", (unsigned)syms[names.sym[k]].id, (unsigned)names.at[k],
+                (unsigned)names.hash[k]);
+    }
+    for (i = 0; i < nregions; i++) {
+        const char* name = region[i].name;
+        if (peer_summed(name)) {
+            const unsigned char* d = (const unsigned char*)region[i].p;
+            fprintf(sums_file, "region %s %lu %08X\n", name, (unsigned long)region[i].n,
+                    (unsigned)hash_less(0, d, d, region[i].n, m, mn));
+            sums_words(d, region[i].n);
+        }
+    }
+    if (--sums_left == 0) {
+        fclose(sums_file);
+        sums_file = NULL;
+    }
+}
+
+/* the pieces whose number is part of parts, hashed again */static void pieces_part(PIECES* p, unsigned part, unsigned parts, const void* m, size_t mn) {
     uint32_t k, i, n = 0;
     for (k = part; k < p->n; k += parts) {
         if (p->mark[k] != KEPT_NONE) {
@@ -991,6 +1096,7 @@ uint32_t state_sum_rolling(unsigned frame, unsigned parts) {
     const void* m;
     size_t mn;
     sums_init();
+    sums_open(frame);
     if (!pieces_ok) {
         return 0;
     }
@@ -1006,6 +1112,7 @@ uint32_t state_sum_rolling(unsigned frame, unsigned parts) {
         pieces_part(&names, frame % parts, parts, m, mn);
     }
     regions_hash(1, 1, 1, m, mn);
+    sums_dump(frame, m, mn);
     return sum_all();
 }
 
@@ -1015,13 +1122,10 @@ uint32_t state_checksum(const STATE* s) {
     const void* m;
     size_t mn;
     uint32_t h;
-    int i, seen, whole;
+    int seen, whole;
     sums_init();
     later_drop();
-    if (sums_left > 0 && sums_file == NULL && getenv("CVS2_STATE_SUMS") != NULL &&
-        s->frame >= (getenv("CVS2_STATE_SUMS_AT") != NULL ? strtoul(getenv("CVS2_STATE_SUMS_AT"), NULL, 10) : 0)) {
-        sums_file = fopen(getenv("CVS2_STATE_SUMS"), "w");
-    }
+    sums_open(s->frame);
     nl_matrices(&m, &mn);
     seen = undo && state_undo_changes(page_changed);
     if (!pieces_ok) {
@@ -1056,32 +1160,7 @@ uint32_t state_checksum(const STATE* s) {
     }
     regions_hash(1, 1, whole, m, mn);
     h = sum_all();
-    if (sums_file != NULL) {
-        uint32_t k;
-        fprintf(sums_file, "checksum frame %u\n", s->frame);
-        for (k = 0; k < units.n; k++) {
-            if (units.mark[k] != KEPT_NONE) {
-                fprintf(sums_file, "ram %04X %08X\n", (unsigned)k, (unsigned)units.hash[k]);
-            }
-        }
-        for (k = 0; k < names.n; k++) {
-            fprintf(sums_file, "name %08X %X %08X\n", (unsigned)syms[names.sym[k]].id, (unsigned)names.at[k],
-                    (unsigned)names.hash[k]);
-        }
-    }
-    for (i = 0; i < nregions; i++) {
-        const char* name = region[i].name;
-        if (peer_summed(name) && sums_file != NULL) {
-            const unsigned char* d = (const unsigned char*)region[i].p;
-            fprintf(sums_file, "region %s %lu %08X\n", name, (unsigned long)region[i].n,
-                    (unsigned)hash_less(0, d, d, region[i].n, m, mn));
-            sums_words(d, region[i].n);
-        }
-    }
-    if (sums_file != NULL && --sums_left == 0) {
-        fclose(sums_file);
-        sums_file = NULL;
-    }
+    sums_dump(s->frame, m, mn);
     return h;
 }
 

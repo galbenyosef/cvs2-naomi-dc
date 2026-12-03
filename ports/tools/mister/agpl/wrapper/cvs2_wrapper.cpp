@@ -52,6 +52,7 @@ constexpr const char *kTestRun   = "/tmp/cvs2-run";
 constexpr const char *kLogDir    = "/media/fat/games/cvs2/logs";
 constexpr const char *kLog       = "/media/fat/games/cvs2/logs/wrapper.log";
 constexpr const char *kRunLog    = "/media/fat/games/cvs2/logs/last-run.log";
+constexpr const char *kPrevLog   = "/media/fat/games/cvs2/logs/prev-run.log";   // the run before (a session's, after it)
 constexpr off_t       kCtrlPhys  = 0x3A000000;
 
 constexpr int kBitEnable  = 9;
@@ -358,6 +359,8 @@ char g_net_code[21] = "000000-000000-000000";
 bool g_net_editing;
 int g_net_cursor;
 char g_net_said[96];         // why the last session ended
+bool g_net_cfg_off;          // cvs2.cfg's net_host or net_join has had its session: the game started again without
+uint64_t g_net_cfg_drawn;
 uint32_t g_net_shown_state, g_net_shown_ping;
 char g_net_shown_code[24];
 
@@ -480,11 +483,25 @@ int net_rows(char (*line)[32], int max, uint32_t *pick, int *raw)
 		}
 		else strcpy(line[n++], " On this network, they join");
 		if (!code[0]) strcpy(line[n++], " with \"Join on this network\"");
+		if (st & CVS2_NET_OTHER)
+		{
+			line[n++][0] = 0;
+			strcpy(line[n++], " A player here has another");
+			strcpy(line[n++], " version: both need the");
+			strcpy(line[n++], " same release");
+		}
 	}
 	else if (g_net == NET_LAN)
 	{
 		strcpy(line[n++], " Looking for a game on");
 		strcpy(line[n++], " this network");
+		if (st & CVS2_NET_OTHER)
+		{
+			line[n++][0] = 0;
+			strcpy(line[n++], " A game here runs another");
+			strcpy(line[n++], " version: both need the");
+			strcpy(line[n++], " same release");
+		}
 	}
 	else
 	{
@@ -555,10 +572,25 @@ int net_poll()
 	return MENU_EXTRA_DRAW;
 }
 
+// a session cvs2.cfg starts (net_host, net_join) has no page of the OSD's: while it connects, a note says so
+void net_cfg_show()
+{
+	if (g_net != NET_NONE || !g_joy || (g_joy->net_state & 0xFF) != CVS2_NET_CONNECTING) return;
+	uint64_t now = now_ms();
+	if (now - g_net_cfg_drawn < 1000) return;
+	g_net_cfg_drawn = now;
+	char text[200];
+	const char *code = (const char *)g_joy->net_code;
+	snprintf(text, sizeof(text), "\n\n Waiting for the other\n player\n%s%s%s\n Hold Start + Coin to\n play alone",
+		code[0] ? "\n Your code:\n    " : "", code, code[0] ? "\n" : "");
+	InfoMessage(text, 2000, "Netplay");
+}
+
 pid_t game_start()
 {
 	if (g_joy) g_joy->unpack_kb_total = 0;
 	g_unpack_step = -1;
+	rename(kRunLog, kPrevLog);
 	int log = open(kRunLog, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
 	pid_t pid = fork();
 	if (pid == 0)
@@ -612,6 +644,7 @@ pid_t game_start()
 		if (g_net == NET_HOST) argv[argc++] = "--host", argv[argc++] = "7000";
 		if (g_net == NET_LAN) argv[argc++] = "--join", argv[argc++] = "lan";
 		if (g_net == NET_CODE) argv[argc++] = "--join", argv[argc++] = g_net_code;
+		if (g_net == NET_NONE && g_net_cfg_off) argv[argc++] = "--net", argv[argc++] = "off";
 		execv(exe, (char *const *)argv);
 		_exit(127);
 	}
@@ -646,6 +679,7 @@ int game_wait(pid_t pid, bool *restart, bool *quit)
 			}
 		}
 		unpack_show();
+		net_cfg_show();
 		if (g_net != NET_NONE && g_joy)
 		{
 			static uint32_t was;
@@ -812,8 +846,9 @@ int main(int argc, char *argv[])
 			if (g_joy) g_joy->net_state = 0, g_joy->net_code[0] = 0;
 			continue;
 		}
-		if (g_net != NET_NONE && WIFEXITED(status) && WEXITSTATUS(status) == CVS2_NET_EXIT)
+		if (WIFEXITED(status) && WEXITSTATUS(status) == CVS2_NET_EXIT)
 		{
+			g_net_cfg_off = g_net_cfg_off || g_net == NET_NONE;
 			// the session over, or never made: the game as it was, and why on the page and a note
 			snprintf(g_net_said, sizeof(g_net_said), "%s", g_joy ? (const char *)g_joy->note : "");
 			if (!g_net_said[0]) strcpy(g_net_said, "The other player left.");

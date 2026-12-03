@@ -22,7 +22,7 @@ typedef struct BONUS_OBJ {
 	Sint8	no ;		/* 000: a piece's number in its line, or the routine it runs */
 	Uint8	minus ;		/* 001: a flying score is a loss */
 	Sint8	first_paid ;	/* 002: the first attack's bonus has been paid */
-	Sint8	unk_03 ;	/* 003: a line's number, or a flying score's step */
+	Sint8	id ;		/* 003: its own number: a line's, or a message effect's kind (sign_pit_mv) */
 	Sint8	kind ;		/* 004: the bonus's kind */
 	Sint8	combo ;		/* 005: a combo is running */
 } BONUS_OBJ ;
@@ -170,7 +170,7 @@ static PLAYER_WORK *pull_sign_sub( PLAYER_WORK *mw, Sint8 plno, Sint8 id )
 	ew->draw_type |= OBJ_POS ;
 	BONUS_OBJ_WK( ew )->no = 0 ;
 	ew->pl_no = plno ;
-	BONUS_OBJ_WK( ew )->unk_03 = id ;
+	BONUS_OBJ_WK( ew )->id = id ;
 	ew->ef_w = mw ;
 	if( plno ){
 		ew->draw_type |= OBJ_ROT_Y ;
@@ -186,7 +186,7 @@ static PLAYER_WORK *pull_sign_sub( PLAYER_WORK *mw, Sint8 plno, Sint8 id )
 		ew->draw_type |= OBJ_POS ;
 		BONUS_OBJ_WK( ew )->no = ctr ;
 		ew->pl_no = plno ;
-		BONUS_OBJ_WK( ew )->unk_03 = id ;
+		BONUS_OBJ_WK( ew )->id = id ;
 		ew->ef_w = mw ;
 		if( ew->pl_no && ( ctr == 0 || ctr == 5 ) ){
 			ew->draw_type |= OBJ_ROT_Y ;
@@ -210,8 +210,8 @@ static void gp_point_set( PLAYER_WORK *ew, PLAYER_WORK *w )
 		if( ( fw = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
 		fw->jmp_addr = sign_pit_mv ;
 		fw->in_screen = 1 ;
-		BONUS_OBJ_WK( fw )->unk_03 = 5 ;
-		BONUS_OBJ_WK( fw )->no = BONUS_OBJ_WK( ew )->unk_03 ;
+		BONUS_OBJ_WK( fw )->id = 5 ;
+		BONUS_OBJ_WK( fw )->no = BONUS_OBJ_WK( ew )->id ;
 		BONUS_OBJ_WK( fw )->minus = BONUS_WK( ew )->pts < 0 ? 1 : 0 ;
 		fw->draw_type |= OBJ_POS | OBJ_ROT_Y ;
 		if( ( fw->pl_no = w->vs_player->pl_id ) != 0 ) fw->rot.y = 180.0f ;
@@ -237,7 +237,7 @@ static void sign_mess_set( PLAYER_WORK *ew, Sint16 mes )
 	n = ABS( BONUS_WK( ew )->pts ) / 100 ;
 	switch( BONUS_OBJ_WK( ew )->no ){
 	case 0 :
-		ew->pos = sign_pos_tbl[ew->pl_no + BONUS_OBJ_WK( ew )->unk_03 * 4] ;
+		ew->pos = sign_pos_tbl[ew->pl_no + BONUS_OBJ_WK( ew )->id * 4] ;
 #ifdef TARGET_DC
 		if( Sys->monitor_type ) ew->pos.y -= 1.0f ;	/* lower on a television */
 #endif
@@ -323,7 +323,7 @@ static void sign_pos_calc( PLAYER_WORK *ew )
 {
 	VEC3 *s ;
 
-	s = &sign_pos_tbl[ew->pl_no + BONUS_OBJ_WK( ew )->unk_03 * 4] ;
+	s = &sign_pos_tbl[ew->pl_no + BONUS_OBJ_WK( ew )->id * 4] ;
 	ew->pos.x += ( s[2].x - s[0].x ) / 6.0f ;
 	ew->pos.y += ( s[2].y - s[0].y ) / 6.0f ;
 	ew->pos.z += ( s[2].z - s[0].z ) / 6.0f ;
@@ -855,7 +855,7 @@ again :
 			if( ( fw = Pull_work( NULL, 6, 0 ) ) == NULL ) return ;
 			fw->jmp_addr = sign_pit_mv ;
 			fw->in_screen = 1 ;
-			BONUS_OBJ_WK( fw )->unk_03 = 4 ;
+			BONUS_OBJ_WK( fw )->id = 4 ;
 			fw->draw_type |= OBJ_POS | OBJ_ROT_Z | OBJ_SCALE ;
 			fw->pos = ew->pos ;
 			fw->scale.x = fw->scale.y = 0.0f ;
@@ -976,7 +976,7 @@ static void sign_mv( PLAYER_WORK *ew )
 /*==============================================================*/
 static void sign_pit_mv( PLAYER_WORK *ew )
 {
-	switch( BONUS_OBJ_WK( ew )->unk_03 ){
+	switch( BONUS_OBJ_WK( ew )->id ){
 	case 0 :
 		sign_pit00_mv( ew ) ;
 		break ;

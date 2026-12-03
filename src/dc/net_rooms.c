@@ -16,9 +16,9 @@ extern int sprintf( char *s, const char *format, ... ) ;
 extern Uint8 COM_R_No_2 ;
 extern Sint8 net_cursor ;	/* the room under the cursor */
 extern Uint8 Shot_ptr ;
-extern Sint8 net_room_last_page ;	/* the last page */
-extern Sint8 net_room_page ;	/* the page shown */
-extern Sint8 net_room_known ;	/* the rooms known on the page */
+extern Sint8 RoomPageMax ;	/* the last page */
+extern Sint8 RoomPageNo ;	/* the page shown */
+extern Sint8 RoomDispCount ;	/* the rooms known on the page */
 
 static void net_vs_room_obj01_mv( PLAYER_WORK *w ) ;
 static void net_vs_room_obj02_mv( PLAYER_WORK *w ) ;
@@ -26,21 +26,21 @@ static void net_vs_room_obj03_mv( PLAYER_WORK *w ) ;
 static void net_vs_room_obj04_mv( PLAYER_WORK *w ) ;
 static void net_vs_room_obj05_mv( PLAYER_WORK *w ) ;
 
-Float net_rooms_page_mark_x[5] = { 78.0f, 123.0f, 168.0f, 213.0f, 258.0f } ;	/* the page mark's x, by the page */
-Float net_rooms_page_no_x[5] = { 78.0f, 123.0f, 168.0f, 213.0f, 258.0f } ;	/* the pages' numbers' x */
+static Float room_page_pos_tbl[5] = { 78.0f, 123.0f, 168.0f, 213.0f, 258.0f } ;	/* the page mark's x, by the page */
+static Float room_page_pos_tbl2[5] = { 78.0f, 123.0f, 168.0f, 213.0f, 258.0f } ;	/* the pages' numbers' x */
 Float net_room_open_pos[3] = { 168.0f, -154.0f, 638.0f } ;	/* the mark of a room that can be entered */
 Float net_rooms_dummy[12] = {	/* not read */
 	5.8379f, 9.1622f, -18.712f, 9.03f, 9.1622f, -18.712f,
 	12.242f, 9.1622f, -18.712f, 15.43f, 9.1622f, -18.712f,
 } ;
-VEC3 net_rooms_cursor_pos[10] = {	/* the cursor's place on each room */
+static VEC3 room_cursor_tbl[10] = {	/* the cursor's place on each room */
 	{ 3.0f, 132.5f, 638.0f }, { 3.0f, 101.0f, 638.0f }, { 3.0f, 69.5f, 638.0f },
 	{ 3.0f, 37.0f, 638.0f }, { 3.0f, 6.0f, 638.0f }, { 3.0f, -25.0f, 638.0f },
 	{ 3.0f, -56.5f, 638.0f }, { 3.0f, -88.0f, 638.0f }, { 3.0f, -120.0f, 638.0f },
 	{ 3.0f, -152.5f, 638.0f },
 } ;
-char *net_people_mes = "l" ;
-char *net_room_state_mes[2] = { "›", "~" } ;	/* a room open, and full */
+static char *sonota_tbl = "l" ;
+static char *marubatsu_tbl[2] = { "›", "~" } ;	/* a room open, and full */
 
 void net_vs_room_obj_init( void )
 {
@@ -103,8 +103,8 @@ static void net_vs_room_obj02_mv( PLAYER_WORK *w )
 		tk_bright_sub( w ) ;
 		if( COM_R_No_2 >= 3 && COM_R_No_2 <= 6 ) w->in_screen = 1 ;
 		else w->in_screen = 0 ;
-		w->pos.x = net_rooms_cursor_pos[net_cursor].x ;
-		w->pos.y = net_rooms_cursor_pos[net_cursor].y ;
+		w->pos.x = room_cursor_tbl[net_cursor].x ;
+		w->pos.y = room_cursor_tbl[net_cursor].y ;
 		if( Shot_ptr ){
 			w->routine_0 = 2 ;
 			netInit_Cursor( w ) ;
@@ -125,10 +125,10 @@ static void net_vs_room_obj03_mv( PLAYER_WORK *w )
 	char str[16] ;
 	char **mes ;
 
-	if( net_room_known >= 10 ) n = 10 ;
-	else n = net_room_known ;
+	if( RoomDispCount >= 10 ) n = 10 ;
+	else n = RoomDispCount ;
 	font_zoom_set( 1.0f, 1.0f ) ;
-	mes = &net_people_mes ;
+	mes = &sonota_tbl ;
 	for( i = 0 ; i < n ; i ++ ){
 		font_col_set( FONT_WHITE ) ;
 		font_print( 35.0f, 96.0f + i * 31.5f, 858.0f, RoomInfo[i].name ) ;
@@ -139,11 +139,11 @@ static void net_vs_room_obj03_mv( PLAYER_WORK *w )
 		font_print( 315.0f, 96.0f + i * 31.5f, 858.0f, *mes ) ;
 		if( RoomInfo[i].state == 3 ){
 			font_col_set( 22 ) ;
-			font_print( 340.0f, 96.0f + i * 31.5f, 858.0f, net_room_state_mes[0] ) ;
+			font_print( 340.0f, 96.0f + i * 31.5f, 858.0f, marubatsu_tbl[0] ) ;
 		}
 		else {
 			font_col_set( 5 ) ;
-			font_print( 340.0f, 96.0f + i * 31.5f, 858.0f, net_room_state_mes[1] ) ;
+			font_print( 340.0f, 96.0f + i * 31.5f, 858.0f, marubatsu_tbl[1] ) ;
 		}
 	}
 }
@@ -161,7 +161,7 @@ static void net_vs_room_obj04_mv( PLAYER_WORK *w )
 	case 1 :
 		if( COM_R_No_2 == 3 ) w->in_screen = 1 ;
 		else w->in_screen = 0 ;
-		w->pos.x = net_rooms_page_mark_x[net_room_page] ;
+		w->pos.x = room_page_pos_tbl[RoomPageNo] ;
 		tk_bright_sub( w ) ;
 		break ;
 	}
@@ -175,11 +175,11 @@ static void net_vs_room_obj05_mv( PLAYER_WORK *w )
 		w->routine_0 ++ ;
 		w->scale.x = 1.0f ;
 		w->scale.y = 1.0f ;
-		w->pos.x = net_rooms_page_no_x[w->pl_no] ;
+		w->pos.x = room_page_pos_tbl2[w->pl_no] ;
 		w->pos.y = 25.0f ;
 		netInit_Cursor( w ) ;
 	case 1 :
-		if( w->pl_no <= net_room_last_page && COM_R_No_2 == 3 ) w->in_screen = 0 ;
+		if( w->pl_no <= RoomPageMax && COM_R_No_2 == 3 ) w->in_screen = 0 ;
 		else w->in_screen = 1 ;
 		break ;
 	}

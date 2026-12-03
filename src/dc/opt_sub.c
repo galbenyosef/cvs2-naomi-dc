@@ -39,7 +39,7 @@ int op_change_ck( void )
 	if( opt_old_w.guard_gauge_mode_2p != CS_Option_Work.guard_gauge_mode_2p ) return 1 ;
 	if( opt_old_w.same_char != CS_Option_Work.same_char ) return 1 ;
 	if( opt_old_w.exop_pit_on != CS_Option_Work.exop_pit_on ) return 1 ;
-	if( opt_chg_flag ) return 1 ;
+	if( op_his_clear ) return 1 ;
 	if( opt_old_w.key_conf[0].key[0] != CS_Option_Work.key_conf[0].key[0] ) return 1 ;
 	if( opt_old_w.key_conf[0].key[1] != CS_Option_Work.key_conf[0].key[1] ) return 1 ;
 	if( opt_old_w.key_conf[0].key[2] != CS_Option_Work.key_conf[0].key[2] ) return 1 ;
@@ -72,7 +72,7 @@ void yes_no_disp_yu( Sint8 no, int y )
 }
 
 /* and at x and y */
-void yes_no_disp_xy( Sint8 no, int x, int y )
+void yes_no_disp_yu2( Sint8 no, int x, int y )
 {
 	int col[2] = { 17, 17 } ;
 
@@ -87,11 +87,11 @@ void yes_no_disp_xy( Sint8 no, int x, int y )
 void op_buff_set( void )
 {
 	opt_old_w = CS_Option_Work ;
-	opt_chg_flag = 0 ;
+	op_his_clear = 0 ;
 }
 
 /* a line of text in a colour */
-void font_col_print( Float x, Float y, Uint32 col, char *str )
+void gfDisp_yu( Float x, Float y, Uint32 col, char *str )
 {
 	font_col_set( col ) ;
 	font_print( x, y, 11.91f, str ) ;

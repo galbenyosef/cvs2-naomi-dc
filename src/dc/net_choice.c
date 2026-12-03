@@ -14,15 +14,14 @@ extern void Sound_Heart_SYSTEM( int a, int b ) ;
 extern void net_time_disp( void ) ;
 extern Sint32 Task_bar_ck( void ) ;
 
-extern Uint8 net_file_cnt ;	/* the files to take */
+extern Uint8 download_suu ;	/* the files to take */
 
-Uint8 net_choice_shut[8] = { 0, 0, 0, 0, 0, 0xff, 0, 0 } ;	/* the choices shut, with files and without */
-
-void net_choice_cursor( PLAYER_WORK *w ) ;
+static void tk_eff_mv3( PLAYER_WORK *w ) ;
 
 /* the choice made: its number once made, -1 until then */
 Sint32 nwSetMenu_DataBase( NET_FILE *file )
 {
+	static Uint8 menu_sel_tbl[8] = { 0, 0, 0, 0, 0, 0xff, 0, 0 } ;	/* the choices shut, with files and without */
 	PLAYER_WORK *w ;
 	Uint8 *tbl ;
 
@@ -32,10 +31,10 @@ Sint32 nwSetMenu_DataBase( NET_FILE *file )
 		tk_bg_set() ;
 		tk_eff_set( 1, 0x96, tk_eff_dummy ) ;
 		tk_eff_set( 1, 0xb5, tk_eff_dummy ) ;
-		w = tk_eff_set( 1, 26, net_choice_cursor ) ;
+		w = tk_eff_set( 1, 26, tk_eff_mv3 ) ;
 		w->type = 0 ;
 		w->ef_w = ( PLAYER_WORK * )file ;
-		if( !net_file_cnt ){
+		if( !download_suu ){
 			w = tk_eff_set( 1, 28, tk_eff_dummy ) ;
 			w->draw_type |= OBJ_SCALE ;
 			w->pos.x = -5.0f ;
@@ -53,8 +52,8 @@ Sint32 nwSetMenu_DataBase( NET_FILE *file )
 		break ;
 	case 1 :
 		if( !Task_bar_ck() ){
-			tbl = net_choice_shut ;
-			if( !net_file_cnt ) tk_lever_ck4( &file->sel_no, 3, SEL_UD_STOP, tbl + 4 ) ;
+			tbl = menu_sel_tbl ;
+			if( !download_suu ) tk_lever_ck4( &file->sel_no, 3, SEL_UD_STOP, tbl + 4 ) ;
 			else tk_lever_ck4( &file->sel_no, 3, SEL_UD_STOP, tbl ) ;
 			if( tk_sw_on_ck( 0x1010 ) ){
 				file->routine_0 ++ ;
@@ -77,7 +76,7 @@ Sint32 nwSetMenu_DataBase( NET_FILE *file )
 }
 
 /* the cursor */
-void net_choice_cursor( PLAYER_WORK *w )
+static void tk_eff_mv3( PLAYER_WORK *w )
 {
 	static const Float pos_tbl[4] = { 116.0f, 65.0f, 16.0f, -34.0f } ;	/* its y on each choice */
 	NET_FILE *file = ( NET_FILE * )w->ef_w ;

@@ -4,21 +4,21 @@
 #include "player.h"
 #include "pl1e_def.h"
 
-static void shl30_hawk_main( PLAYER_WORK *ew ) ;
-static void hawk_init( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_move( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_move( PLAYER_WORK *ew ) ;
+static void pet1e_int( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mov( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv00_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv00_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_00_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void pet1e_mv01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv01_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv01_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv02_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv02_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_02_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_03( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_03_0( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
-static void hawk_03_1( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void pet1e_mv03( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv03_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
+static void mv03_01( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv03_02( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void pet1e_mv04( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
 static void mv04_00( PLAYER_WORK *ew, PLAYER_WORK *w ) ;
@@ -95,7 +95,7 @@ void pet1e_set( PLAYER_WORK *w )
 	PLAYER_WORK *ew ;
 
 	if( ( ew = Pull_work( NULL, 0, 0 ) ) ){
-		ew->jmp_addr = shl30_hawk_main ;
+		ew->jmp_addr = pet1e_move ;
 		ew->master_add = w ;
 		w->ef_w = ew ;
 		ew->pl_type = w->pl_type ;
@@ -114,11 +114,11 @@ void pet1e_set( PLAYER_WORK *w )
 /*			Each frame, drawn as she is; still while the		*/
 /*			opponent's hit stops him							*/
 /*==============================================================*/
-static void shl30_hawk_main( PLAYER_WORK *ew )
+static void pet1e_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
-		hawk_init,
-		hawk_move,
+		pet1e_int,
+		pet1e_mov,
 		pet1e_die,
 		pet1e_ers
 	} ;
@@ -135,7 +135,7 @@ static void shl30_hawk_main( PLAYER_WORK *ew )
 /*			The first step: her data, its picture, and its		*/
 /*			place over her head									*/
 /*==============================================================*/
-static void hawk_init( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_int( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_0 ++ ;
 	ew->table_bin = w->table_bin ;
@@ -153,20 +153,20 @@ static void hawk_init( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
 	PL1E_LW( w )->idle_timer = 0 ;
-	hawk_move( ew, w ) ;
+	pet1e_mov( ew, w ) ;
 }
 
 /*==============================================================*/
 /*			Its act; gone once her work is another fighter's,	*/
 /*			still while a super stops the screen				*/
 /*==============================================================*/
-static void hawk_move( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mov( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
-		hawk_00,
+		pet1e_mv00,
 		pet1e_mv01,
-		hawk_02,
-		hawk_03,
+		pet1e_mv02,
+		pet1e_mv03,
 		pet1e_mv04,
 		pet1e_mv05,
 		pet1e_mv06,
@@ -195,17 +195,17 @@ static void hawk_move( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 /*			0: by her, waiting for what her moves ask			*/
 /*==============================================================*/
-static void hawk_00( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
-		mv00_01,
-		hawk_00_1
+		mv00_00,
+		mv00_01
 	} ;
 
 	tbl[ew->routine_2]( ew, w ) ;
 }
 
-static void mv00_01( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv00_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_2 ++ ;
 	PL1E_LW( w )->hawk_flag = 1 ;
@@ -213,10 +213,10 @@ static void mv00_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ew->chr_dir = w->chr_dir ;
 	pet1e_char_set( ew, 3 ) ;
 	prio_sub( ew, w, 1 ) ;
-	hawk_00_1( ew, w ) ;
+	mv00_01( ew, w ) ;
 }
 
-static void hawk_00_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv00_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	XYZ pos ;
 	int dx ;
@@ -296,25 +296,25 @@ static void mv01_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*==============================================================*/
 /*			2: back to her										*/
 /*==============================================================*/
-static void hawk_02( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv02( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
-		mv02_01,
-		hawk_02_1
+		mv02_00,
+		mv02_01
 	} ;
 
 	if( pet1e_ere_ck( ew, w ) == 0 ) tbl[ew->routine_2]( ew, w ) ;
 }
 
-static void mv02_01( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv02_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	ew->routine_2 ++ ;
 	pet1e_char_set( ew, 3 ) ;
 	PL1E_LW( w )->hawk_turn_flag = 0 ;
-	hawk_02_1( ew, w ) ;
+	mv02_01( ew, w ) ;
 }
 
-static void hawk_02_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv02_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	XYZ pos ;
 	int dx ;
@@ -340,18 +340,18 @@ static void hawk_02_1( PLAYER_WORK *ew, PLAYER_WORK *w )
 /*			3: flown up at the opponent, then round him,		*/
 /*			shooting											*/
 /*==============================================================*/
-static void hawk_03( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void pet1e_mv03( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew, PLAYER_WORK *w ) = {
-		hawk_03_0,
-		hawk_03_1,
+		mv03_00,
+		mv03_01,
 		mv03_02
 	} ;
 
 	tbl[ew->routine_2]( ew, w ) ;
 }
 
-static void hawk_03_0( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv03_00( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static Sint32 spd_tbl[3 * 4] = {	/* x's speed and its change, y's, by the strength */
 		-0x90000, 0x2000, -0x50000, 0x2000,
@@ -376,10 +376,10 @@ static void hawk_03_0( PLAYER_WORK *ew, PLAYER_WORK *w )
 	ew->ef_w = sw ;
 	CpSnd_wk_vo_Req( ew, 42 ) ;
 	CpSnd_wk_vo_Req( ew, 43 ) ;
-	hawk_03_1( ew, w ) ;
+	mv03_01( ew, w ) ;
 }
 
-static void hawk_03_1( PLAYER_WORK *ew, PLAYER_WORK *w )
+static void mv03_01( PLAYER_WORK *ew, PLAYER_WORK *w )
 {
 	static Uint8 time_tbl[3] = { 40, 60, 80 } ;	/* the frames round him, by the strength */
 

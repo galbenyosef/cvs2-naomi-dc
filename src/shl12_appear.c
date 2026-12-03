@@ -9,11 +9,11 @@ typedef struct SHL12_APPEAR_WORK {
 #define APPEAR_WK( w )	( ( SHL12_APPEAR_WORK * )&( w )->obj_mtx )
 
 static void pl0c_eff_main( PLAYER_WORK *ew ) ;
-static void appear_init( PLAYER_WORK *ew ) ;
-static void appear_move( PLAYER_WORK *ew ) ;
+static void pl0c_eff_init( PLAYER_WORK *ew ) ;
+static void pl0c_eff_move( PLAYER_WORK *ew ) ;
 static void type_0000( PLAYER_WORK *ew ) ;
-static void appear_die( PLAYER_WORK *ew ) ;
-static void appear_free( PLAYER_WORK *ew ) ;
+static void pl0c_eff_die( PLAYER_WORK *ew ) ;
+static void pl0c_eff_erase( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
 /*			Her entrance effect of type type set, its work		*/
@@ -43,10 +43,10 @@ PLAYER_WORK *pl0c_eff_set( PLAYER_WORK *w, Uint8 type )
 static void pl0c_eff_main( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		appear_init,
-		appear_move,
-		appear_die,
-		appear_free
+		pl0c_eff_init,
+		pl0c_eff_move,
+		pl0c_eff_die,
+		pl0c_eff_erase
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -64,7 +64,7 @@ static void pl0c_eff_main( PLAYER_WORK *ew )
 /*			The first step: her data and pictures' table taken,	*/
 /*			hidden until she lands								*/
 /*==============================================================*/
-static void appear_init( PLAYER_WORK *ew )
+static void pl0c_eff_init( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w ;
 	PL_CHAR_HEAD *hd ;
@@ -79,13 +79,13 @@ static void appear_init( PLAYER_WORK *ew )
 	ew->in_screen = 0 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
-	appear_move( ew ) ;
+	pl0c_eff_move( ew ) ;
 }
 
 /*==============================================================*/
 /*			Its steps, by its type								*/
 /*==============================================================*/
-static void appear_move( PLAYER_WORK *ew )
+static void pl0c_eff_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		type_0000,
@@ -152,13 +152,13 @@ static void type_0000( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			The end												*/
 /*==============================================================*/
-static void appear_die( PLAYER_WORK *ew )
+static void pl0c_eff_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
 	ew->in_screen = 0 ;
 }
 
-static void appear_free( PLAYER_WORK *ew )
+static void pl0c_eff_erase( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }

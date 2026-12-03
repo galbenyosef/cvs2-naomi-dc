@@ -43,7 +43,7 @@ void his_rank_init( void )
 	int kind ;
 
 	if( Sys->cnt_2 == 0 ) kind = Sys->cnt_1 ;
-	else if( Sys->cnt_2 == 1 ) kind = opt_rank_w + 3 ;
+	else if( Sys->cnt_2 == 1 ) kind = op_free + 3 ;
 	else if( Sys->cnt_2 == 2 ) kind = Sys->cnt_4 + 6 ;
 	Sys->cnt_6 = 0 ;
 	Sys->cnt_7 = kind ;

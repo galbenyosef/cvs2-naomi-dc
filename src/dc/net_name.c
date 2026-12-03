@@ -18,16 +18,16 @@ extern void kb_input_init( int a, int b, char *str, int c, int d ) ;
 extern Sint32 kb_input_sub( void ) ;
 extern void check_kinsoku( char *str, int size ) ;
 
-extern Uint8 net_login_kind ;
+extern Uint8 Net_mode_state ;
 extern char net_my_handle[18] ;
 extern char net_handle_buf[18] ;
 extern char tmp_user_handle[3][18] ;
-extern Uint8 net_entry_id_cnt ;
-extern Uint8 net_entry_used ;	/* the entry used */
+extern Uint8 user_handle_suu ;
+extern Uint8 select_handle ;	/* the entry used */
 extern Uint8 dialog_signal ;
 
 /* the name chosen: 1 when it is, 0 when backed out of, -1 while it is chosen */
-Sint32 net_name_sel( NET_FILE *file )
+Sint32 nwSetMenu_InputHandleName( NET_FILE *file )
 {
 	static Sint8 shut_tbl[4] = { 0, 0, 0, 0 } ;	/* no place of the grid shut */
 	static Float unk_tbl[2] = { 50.0f, 50.0f } ;	/* never read */
@@ -37,7 +37,7 @@ Sint32 net_name_sel( NET_FILE *file )
 	case 0 :
 		file->routine_0 ++ ;
 		memset( net_handle_buf, 0, sizeof( net_handle_buf ) ) ;
-		strcpy( net_handle_buf, tmp_user_handle[net_entry_used] ) ;
+		strcpy( net_handle_buf, tmp_user_handle[select_handle] ) ;
 		tk_bg_set() ;
 		w = tk_eff_set( 1, 0x91, tk_eff_moji ) ;
 		w->type = 1 ;
@@ -48,7 +48,7 @@ Sint32 net_name_sel( NET_FILE *file )
 		w = tk_eff_set( 1, 26, tk_eff_mv6 ) ;
 		w->type = 1 ;
 		w->ef_w = (PLAYER_WORK *)file ;
-		if( net_login_kind == 1 || net_entry_id_cnt == 0 ){
+		if( Net_mode_state == 1 || user_handle_suu == 0 ){
 			w = tk_eff_set( 1, 28, tk_eff_dummy ) ;
 			w->draw_type |= OBJ_SCALE ;
 			w->pos.x = -141.0f ;
@@ -61,7 +61,7 @@ Sint32 net_name_sel( NET_FILE *file )
 		break ;
 	case 1 :
 		tk_lever_ck_tou( &file->sel_no, &file->ans_no, 2, 2, shut_tbl ) ;
-		if( net_login_kind == 1 || net_entry_id_cnt == 0 ) file->sel_no = 1 ;
+		if( Net_mode_state == 1 || user_handle_suu == 0 ) file->sel_no = 1 ;
 		if( tk_sw_OK_ck() ){
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			if( file->ans_no == 0 ){
@@ -83,7 +83,7 @@ Sint32 net_name_sel( NET_FILE *file )
 			}
 		}
 		else if( tk_sw_CANCEL_ck() ){
-			if( net_login_kind != 1 && net_entry_id_cnt ){
+			if( Net_mode_state != 1 && user_handle_suu ){
 				Sound_Heart_SYSTEM( 0, NET_SE_CANCEL ) ;
 				return 0 ;
 			}

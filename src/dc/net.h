@@ -14,7 +14,7 @@
 #define NC_SRV_EXIT	0x6004	/* the server's way out */
 #define NC_LOGIN	0x6101	/* the server's first command, answered */
 #define NC_LOGIN_NEWS	0x6103	/* the news at the log-in, and the answer once it is read */
-#define NC_LOGIN_KIND	0x6110	/* how the log-in goes (net_login_kind); from the server, the next step */
+#define NC_LOGIN_KIND	0x6110	/* how the log-in goes (Net_mode_state); from the server, the next step */
 #define NC_ID_LIST	0x6111	/* the IDs and handles the server knows */
 #define NC_MY_ID	0x6112	/* the ID and handle chosen, and the ID the server gives */
 #define NC_LOBBY_ID	0x6113	/* the player's ID, sent to go into the lobby */
@@ -184,7 +184,7 @@ typedef struct NET_KEY {
 	Uint16	sw;	/* 000: the keys, Psw[0].now as sent; taken into net_game_sw */
 	Uint16	sw2;	/* 002: the copy's keys, Csw[0].now as sent; taken into net_game_sw2 */
 	Uint8	pad;	/* 004: the pad's kind (pad_kind); 0x10, a word of the message is sent with them */
-	Uint8	flag;	/* 005: the side's net_side_flag: 1 while it may keep the other waiting longer */
+	Uint8	flag;	/* 005: the side's com_load_flag: 1 while it may keep the other waiting longer */
 	Uint16	no;	/* 006: the frame's number, 0 to 63 */
 } NET_KEY;
 #define NET_KEY_WORD	0x10	/* pad's bit: a word of the message comes with the keys */
@@ -222,7 +222,7 @@ typedef struct NET_USER {
 	char	zip_code[0x0a];	/* 200: the postal code, seven figures */
 	char	address[0x80];	/* 20a */
 	Sint8	age;		/* 28a: the player's age, two figures */
-	Uint8	no_want;	/* 28b: 1 if "not wanted" is chosen (net_no_want_mes), sent inverted (0x6137) */
+	Uint8	no_want;	/* 28b: 1 if "not wanted" is chosen (dummy_d_mail_no), sent inverted (0x6137) */
 } NET_USER;
 
 /* a room of the server's list, ten to a page */

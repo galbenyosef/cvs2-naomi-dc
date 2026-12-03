@@ -12,7 +12,7 @@ extern int isdigit( int c ) ;
 extern KEYBOARD net_kbd ;
 extern char net_my_id[8] ;	/* the player's own name */
 extern Sint16 CHAT_LOG_VIEW ;	/* the help shown: the chat is scrolled by hand */
-extern Sint8 net_menu3_state ;
+extern Sint8 TASK_ACT_FLAG ;
 
 /* nothing */
 void nfExit( void )
@@ -229,7 +229,7 @@ void chat_msg_disp( void )
 		lines = 13 ;
 	}
 	if( CHAT_LOG_VIEW ){
-		if( !net_menu3_state ){
+		if( !TASK_ACT_FLAG ){
 			if( ( n = chat_lever_up_ck() ) ){
 				for( i = 0 ; i < n ; i ++ ){
 					if( net_chat_p->old_no != net_chat_p->disp_no ){

@@ -13,14 +13,14 @@ extern void tk_bg_set( void ) ;
 extern void net_time_disp( void ) ;
 
 extern Sint8 net_mes_ans ;	/* the server's answer to the search */
-extern Uint8 net_mes_state ;
+extern Uint8 dialog_act ;
 extern Uint16 LOBBY_JOIN[10] ;	/* [0] the people in the tournament's lobby */
-extern Sint8 net_stop_sel ;	/* the choice to stop: 0 not shown, 2 taken */
+extern Sint8 Wait_cancel_flag ;	/* the choice to stop: 0 not shown, 2 taken */
 
-Float net_search_cursor_x[2] = { -110.0f, 110.0f } ;	/* the cursor's x on each choice */
+Float dialog_pos_tbl2[2] = { -110.0f, 110.0f } ;	/* the cursor's x on each choice */
 
 /* the word over the page: searching, or choosing once there are rivals */
-void net_search_word( PLAYER_WORK *w )
+static void tk_dialog_mv02( PLAYER_WORK *w )
 {
 	switch( w->routine_0 ){
 	case 0 :
@@ -49,7 +49,7 @@ void net_search_word( PLAYER_WORK *w )
 }
 
 /* the cursor on the choice to stop the search */
-void net_search_cursor( PLAYER_WORK *w )
+static void tk_dialog_mv03( PLAYER_WORK *w )
 {
 	Uint8 *no = ( Uint8 * )w->ef_w ;
 
@@ -61,7 +61,7 @@ void net_search_cursor( PLAYER_WORK *w )
 		w->scale.x = 1.3f ;
 		w->scale.y = 1.0f ;
 		w->scale.z = 1.0f ;
-		w->pos.x = net_search_cursor_x[*no] ;
+		w->pos.x = dialog_pos_tbl2[*no] ;
 		w->pos.y = -130.0f ;
 		w->pos.z = 7.0f ;
 		w->timer0 = 32 ;
@@ -74,21 +74,21 @@ void net_search_cursor( PLAYER_WORK *w )
 			tk_eff_release( w ) ;
 			break ;
 		}
-		w->pos.x = net_search_cursor_x[*no] ;
+		w->pos.x = dialog_pos_tbl2[*no] ;
 		tk_bright_sub( w ) ;
-		if( net_stop_sel ){
+		if( Wait_cancel_flag ){
 			w->routine_0 ++ ;
 			netInit_Cursor( w ) ;
 		}
 		break ;
 	case 3 :
 		tk_kettei_sub( w ) ;
-		if( net_stop_sel == 0 ){
+		if( Wait_cancel_flag == 0 ){
 			w->routine_0 -- ;
 			netInit_Cursor( w ) ;
 			break ;
 		}
-		if( net_stop_sel != 2 ) break ;
+		if( Wait_cancel_flag != 2 ) break ;
 		w->routine_0 ++ ;
 	default :
 		tk_kettei_sub( w ) ;
@@ -120,19 +120,19 @@ void nwSetEff_AutoFight( int mode, Uint8 *p )
 	PLAYER_WORK *w ;
 
 	net_mes_ans = -1 ;
-	net_mes_state = 1 ;
+	dialog_act = 1 ;
 	tk_bg_set() ;
 	tk_machiai_set( mode ) ;
 	tk_disp_dialog( 12 ) ;
-	w = tk_eff_set( 1, 55, net_search_word ) ;
+	w = tk_eff_set( 1, 55, tk_dialog_mv02 ) ;
 	w->ef_w = ( PLAYER_WORK * )p ;
 	w->type = mode ;
 	w->pl_no = 0 ;
-	w = tk_eff_set( 1, 0xaa, net_search_word ) ;
+	w = tk_eff_set( 1, 0xaa, tk_dialog_mv02 ) ;
 	w->ef_w = ( PLAYER_WORK * )p ;
 	w->type = mode ;
 	w->pl_no = 1 ;
-	w = tk_eff_set( 1, 27, net_search_cursor ) ;
+	w = tk_eff_set( 1, 27, tk_dialog_mv03 ) ;
 	w->ef_w = ( PLAYER_WORK * )p ;
 	net_time_disp() ;
 }

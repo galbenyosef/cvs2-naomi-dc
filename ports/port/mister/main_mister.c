@@ -1221,6 +1221,9 @@ int main(int argc, char** argv) {
                 net_debt -= 1;
                 net_hold();
                 input_kept = hunting;   /* a script's input is a frame's: this one's for the next frame run */
+                if (!hunting) {
+                    net_keep_coin(&input);
+                }
                 continue;
             }
             if (net_debt <= -1) {

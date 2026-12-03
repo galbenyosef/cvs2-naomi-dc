@@ -13,7 +13,7 @@ extern void tk_kettei_sub( PLAYER_WORK *w ) ;
 extern void net_time_disp( void ) ;
 
 extern Sint16 rank_set_tbl[] ;	/* the works' pictures, by the network's mode */
-extern Uint8 net_my_rank_old ;
+extern Uint8 Rank_Old ;
 extern Uint8 USER_RANK ;
 
 const Float net_obj_dummy_0[2] = { -80.0f, -160.0f } ;	/* not read */
@@ -129,7 +129,7 @@ void tk_rank_mark2( PLAYER_WORK *w )
 }
 
 /* the logo's spin, for its first two seconds */
-void net_logo_spin( PLAYER_WORK *w )
+static void scale_z_move00( PLAYER_WORK *w )
 {
 	switch( w->routine_1 ){
 	case 0 :
@@ -169,7 +169,7 @@ void tk_rankup_eff( PLAYER_WORK *w )
 		w->timer1 = 0 ;
 		CpSnd_cm_sd_Req( 105, 8 ) ;
 	case 1 :
-		net_logo_spin( w ) ;
+		scale_z_move00( w ) ;
 		if( w->timer1 >= time_tbl[w->dir] ){
 			w->dir ++ ;
 			if( w->dir >= 5 ){
@@ -207,7 +207,7 @@ void tk_rankup_eff( PLAYER_WORK *w )
 }
 
 /* a piece of the logo, flown out from it and faded with it */
-void net_logo_piece( PLAYER_WORK *w )
+static void dm09_00_move( PLAYER_WORK *w )
 {
 	static Float move_tbl[8][6] = {
 		{ -15.0f, 2.0f, 15.0f, 0.05f, 0.05f, 0.0f },
@@ -262,7 +262,7 @@ void net_logo_piece( PLAYER_WORK *w )
 Float net_obj_dummy_2[7] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f } ;	/* not read */
 
 /* the pieces: their waits, their places and sizes to start from */
-NET_PIECE net_logo_pieces[8] = {
+NET_PIECE rank_cube_tbl[8] = {
 	{ 1, 10, { -270.0f, 60.0f, 150.0f }, { 1.3f, 1.3f, 1.0f } },
 	{ 5, 10, { -310.0f, -100.0f, 200.0f }, { 2.8f, 2.8f, 1.0f } },
 	{ 10, 10, { -190.0f, 90.0f, 150.0f }, { 3.8f, 3.8f, 1.0f } },
@@ -281,7 +281,7 @@ void nwSetEff_RankUpDown( Uint8 flag )
 	PLAYER_WORK *logo ;
 	int i ;
 
-	w = tk_eff_set( 1, rank_set_tbl[net_my_rank_old], tk_rank_mark ) ;
+	w = tk_eff_set( 1, rank_set_tbl[Rank_Old], tk_rank_mark ) ;
 	w->obj_color = net_logo_waits[0] ;
 	w->in_screen = 0 ;
 	w->type0 = 0 ;
@@ -293,7 +293,7 @@ void nwSetEff_RankUpDown( Uint8 flag )
 	logo->obj_color = net_logo_waits[2] ;
 	logo->in_screen = 0 ;
 	for( i = 0 ; i < 7 ; i ++ ){
-		w = tk_eff_set( 1, 9, net_logo_piece ) ;
+		w = tk_eff_set( 1, 9, dm09_00_move ) ;
 		w->in_screen = 0 ;
 		/* a model's bytes: type its row of moves, dir the step it is in */
 		w->id = 0 ;
@@ -301,24 +301,24 @@ void nwSetEff_RankUpDown( Uint8 flag )
 		w->type = i ;
 		w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
 		w->master_add = logo ;
-		w->timer0 = net_logo_pieces[i].timer0 ;
-		w->timer1 = net_logo_pieces[i].timer1 ;
+		w->timer0 = rank_cube_tbl[i].timer0 ;
+		w->timer1 = rank_cube_tbl[i].timer1 ;
 		w->obj_color = net_logo_waits[3] ;
-		w->pos = net_logo_pieces[i].pos ;
-		w->scale = net_logo_pieces[i].scale ;
+		w->pos = rank_cube_tbl[i].pos ;
+		w->scale = rank_cube_tbl[i].scale ;
 	}
-	if( flag == 0 ) w = tk_eff_set( 1, 0xba, net_logo_piece ) ;
-	else w = tk_eff_set( 1, 42, net_logo_piece ) ;
+	if( flag == 0 ) w = tk_eff_set( 1, 0xba, dm09_00_move ) ;
+	else w = tk_eff_set( 1, 42, dm09_00_move ) ;
 	w->in_screen = 0 ;
 	w->id = 0 ;
 	w->dir = 0 ;
 	w->type = i ;
 	w->draw_type = OBJ_POS | OBJ_SCALE | OBJ_TRNSL ;
 	w->master_add = logo ;
-	w->timer0 = net_logo_pieces[7].timer0 ;
-	w->timer1 = net_logo_pieces[7].timer1 ;
+	w->timer0 = rank_cube_tbl[7].timer0 ;
+	w->timer1 = rank_cube_tbl[7].timer1 ;
 	w->obj_color = net_logo_waits[3] ;
-	w->pos = net_logo_pieces[7].pos ;
-	w->scale = net_logo_pieces[7].scale ;
+	w->pos = rank_cube_tbl[7].pos ;
+	w->scale = rank_cube_tbl[7].scale ;
 	net_time_disp() ;
 }

@@ -6,9 +6,9 @@
 #include "work.h"
 #include "pl_work.h"
 
-static int rank_ng_ck( PLAYER_WORK *pl_w ) ;
+static int ex_option_ck( PLAYER_WORK *pl_w ) ;
 #ifdef TARGET_DC
-static int surv_rank_ck( PLAYER_WORK *pl_w, RANK_DATA *rd ) ;
+static int sv_rank_ck( PLAYER_WORK *pl_w, RANK_DATA *rd ) ;
 #endif
 
 /****************************************************************/
@@ -38,7 +38,7 @@ void rank_data_set( PLAYER_WORK *pl_w )
 /****************************************************************/
 /*			The entry in the score's ranking, at its place		*/
 /****************************************************************/
-void rank_entry( PLAYER_WORK *pl_w )
+void sort_score( PLAYER_WORK *pl_w )
 {
 	RANK_DATA *rd ;
 	RANK_DATA *up ;
@@ -54,7 +54,7 @@ void rank_entry( PLAYER_WORK *pl_w )
 	rd = &RankingWork[Sys->battle_type][rank] ;
 	up = rd - 1 ;
 #endif
-	if( !rank_ng_ck( pl_w ) ){
+	if( !ex_option_ck( pl_w ) ){
 		do {
 			if( up->score > pl_w->rank.score ) break ;
 			*rd = *up ;
@@ -83,7 +83,7 @@ void rank_entry( PLAYER_WORK *pl_w )
 /****************************************************************/
 /*			The entry in the wins' ranking, at its place		*/
 /****************************************************************/
-void vs_rank_entry( PLAYER_WORK *pl_w )
+void sort_win( PLAYER_WORK *pl_w )
 {
 	RANK_DATA *rd ;
 	RANK_DATA *up ;
@@ -99,7 +99,7 @@ void vs_rank_entry( PLAYER_WORK *pl_w )
 	rd = &RankingWork[3][rank] ;
 	up = rd - 1 ;
 #endif
-	if( !rank_ng_ck( pl_w ) ){
+	if( !ex_option_ck( pl_w ) ){
 		do {
 			if( up->wins > pl_w->rank.wins ) break ;
 			*rd = *up ;
@@ -133,7 +133,7 @@ void vs_rank_entry( PLAYER_WORK *pl_w )
 /*			Set if the game was played with other settings		*/
 /*			than the first, and the entry marked so				*/
 /*--------------------------------------------------------------*/
-static int rank_ng_ck( PLAYER_WORK *pl_w )
+static int ex_option_ck( PLAYER_WORK *pl_w )
 {
 	if( Sys->life_type[0] != option_def.vital_mode_1p ) goto ng ;
 	if( Sys->guard_type[0] != option_def.dummy_guard_1p ) goto ng ;
@@ -152,7 +152,7 @@ ng :
 /****************************************************************/
 /*			The entry in survival's ranking, at its place		*/
 /****************************************************************/
-void surv_rank_entry( PLAYER_WORK *pl_w )
+void sort_survival( PLAYER_WORK *pl_w )
 {
 	RANK_DATA *rd ;
 	RANK_DATA *up ;
@@ -163,9 +163,9 @@ void surv_rank_entry( PLAYER_WORK *pl_w )
 	if( !Sys->battle_type ) up = rd = &RankingWork[6][rank] ;
 	else if( Sys->battle_type == BATTLE_SINGLE ) up = rd = &RankingWork[7][rank] ;
 	up -- ;
-	if( surv_rank_ck( pl_w, up ) && !rank_ng_ck( pl_w ) ){
+	if( sv_rank_ck( pl_w, up ) && !ex_option_ck( pl_w ) ){
 		do {
-			if( !surv_rank_ck( pl_w, up ) ) break ;
+			if( !sv_rank_ck( pl_w, up ) ) break ;
 			*rd = *up ;
 			rd = up ;
 			up -- ;
@@ -194,7 +194,7 @@ void surv_rank_entry( PLAYER_WORK *pl_w )
 /*			wins, or as many in less time, or in as much time	*/
 /*			with a higher score									*/
 /*--------------------------------------------------------------*/
-static int surv_rank_ck( PLAYER_WORK *pl_w, RANK_DATA *rd )
+static int sv_rank_ck( PLAYER_WORK *pl_w, RANK_DATA *rd )
 {
 	if( pl_w->rank.sv_wins > rd->sv_wins ) goto ok ;
 	if( pl_w->rank.sv_wins < rd->sv_wins ) goto ng ;
@@ -210,7 +210,7 @@ ng :
 /*--------------------------------------------------------------*/
 /*			Set if the entry is kept out of the rankings: never	*/
 /*--------------------------------------------------------------*/
-static int rank_ng_ck( PLAYER_WORK *pl_w )
+static int ex_option_ck( PLAYER_WORK *pl_w )
 {
 #ifndef TARGET_US
 	pl_w->rank.default_flag = 0 ;

@@ -39,7 +39,7 @@ void Replay_play_main( void ) ;
 static void Replay_common_init( void ) ;
 static void Replay_record_sub( int i, int net ) ;
 void Replay_record_pause( void ) ;
-static void play_key_get( int side ) ;
+static void Replay_play_sub( int side ) ;
 void net_patch_init( void ) ;
 void net_rule_set( void *data ) ;
 #endif
@@ -766,7 +766,7 @@ void Replay_play_set( void )
 /*			The side's next keys played back, as the game's		*/
 /*			keys, with the newly pressed and released			*/
 /*==============================================================*/
-static void play_key_get( int side )
+static void Replay_play_sub( int side )
 {
 	int key ;
 
@@ -815,7 +815,7 @@ void Replay_play_main( void )
 {
 	int side ;
 
-	for( side = 0 ; side < 2 ; side ++ ) play_key_get( side ) ;
+	for( side = 0 ; side < 2 ; side ++ ) Replay_play_sub( side ) ;
 }
 
 /****************************************************************/
@@ -825,7 +825,7 @@ void Replay_play_pause( void )
 {
 	int i ;
 
-	for( i = 0 ; i < 2 ; i ++ ) play_key_get( i ) ;
+	for( i = 0 ; i < 2 ; i ++ ) Replay_play_sub( i ) ;
 	Sys->replay_status = REPLAY_END ;
 }
 
@@ -1278,7 +1278,7 @@ void CS_ConfigSet( void )
 		break ;
 	}
 	Sys->pass_lv = conf_pass_lv ;
-	Sys->pass_open = conf_unk_get( Sys->pass_lv ) ;
+	Sys->pass_open = conf_pass_lv_get( Sys->pass_lv ) ;
 	if( !Sys->pass_open ) Sys->battle_type = BATTLE_RATIO ;
 	Sys->adjust_flag = 0 ;
 }

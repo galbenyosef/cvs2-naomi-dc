@@ -42,7 +42,7 @@ extern char *strncpy( char *d, const char *s, unsigned long n ) ;
 extern void *memset( void *d, int c, unsigned long n ) ;
 extern void *memcpy( void *d, const void *s, unsigned long n ) ;
 
-extern char net_target_id[8] ;	/* the player's name */
+extern char SEARCH_ID[8] ;	/* the player's name */
 extern char net_my_mes[128] ;	/* the player's message */
 extern Sint8 Hear_Come_Enable ;
 extern Uint8 net_mdm_loaded ;	/* the modem's settings were read from the memory card */
@@ -58,12 +58,12 @@ static Sint8 net_reg_sel ;	/* the choice under the cursor */
 static Sint8 net_reg_send_step ;	/* the step of the page's sending */
 static Sint8 net_riv_sel ;	/* the rival under the cursor */
 static Sint8 net_riv_first ;	/* the first rival shown */
-static Sint32 net_reg_kbd_wait ;	/* the wait before the keyboard */
-static Sint8 net_reg_mes_no ;	/* the message shown */
-static Uint8 net_reg_sel_done ;
-static Uint8 net_riv_sel_done ;
-static NET_REC net_riv_save[50] ;	/* the rivals, as they were before the page */
-static Sint8 net_reg_send_mes ;
+static Sint32 timer_0 ;	/* the wait before the keyboard */
+static Sint8 dialog_no ;	/* the message shown */
+static Uint8 signal ;
+static Uint8 signal2 ;
+static NET_REC tmp_friend_data[50] ;	/* the rivals, as they were before the page */
+static Sint8 dialog_no_buff ;
 
 const Uint8 net_reg_cursor_tbl[2][8 * 7] = {	/* the choice the cursor moves to from each, by the key: seven keys a choice */
 	{
@@ -88,7 +88,7 @@ const Uint8 net_reg_cursor_tbl[2][8 * 7] = {	/* the choice the cursor moves to f
 	},
 } ;
 
-Uint8 net_reg_name_whole = 0 ;	/* the name is whole */
+static Uint8 id_ok = 0 ;	/* the name is whole */
 Float net_reg_name_x = 110.0f ;	/* the name's x */
 Float net_reg_mes_x = 38.0f ;	/* the message's x */
 Float net_riv_cursor_pos[3] = { 161.0f, -59.0f, 54.0f } ;	/* the rivals' cursor: its x, its step and first y */
@@ -100,12 +100,12 @@ void search_init( void )
 	net_reg_send_step = 0 ;
 	net_reg_sel = 0 ;
 	net_riv_first = 0 ;
-	net_reg_sel_done = 0 ;
-	net_riv_sel_done = 0 ;
+	signal = 0 ;
+	signal2 = 0 ;
 	Dcon_Work_Init() ;
-	if( net_target_id[0] && strlen( net_target_id ) == 6 ) net_reg_name_whole = 1 ;
-	else net_reg_name_whole = 0 ;
-	memcpy( net_riv_save, net_rival_rec, sizeof( net_riv_save ) ) ;
+	if( SEARCH_ID[0] && strlen( SEARCH_ID ) == 6 ) id_ok = 1 ;
+	else id_ok = 0 ;
+	memcpy( tmp_friend_data, net_rival_rec, sizeof( tmp_friend_data ) ) ;
 }
 
 /* the page's text and its cursor */
@@ -132,7 +132,7 @@ void tk_eff_mv8( PLAYER_WORK *w )
 
 	if( w->pl_no == 0 ){
 		font_col_set( FONT_GREY ) ;
-		font_str_zen( net_target_id, str ) ;
+		font_str_zen( SEARCH_ID, str ) ;
 		font_print( net_reg_name_x, 161.0f, 858.0f, str ) ;
 		font_col_set( FONT_GREY ) ;
 		len = strlen( net_my_mes ) ;
@@ -168,14 +168,14 @@ void tk_eff_mv8( PLAYER_WORK *w )
 		w->draw_type |= OBJ_SCALE | OBJ_FADE ;
 		netInit_Cursor( w ) ;
 	case 1 :
-		if( net_reg_sel_done != 0 ){
+		if( signal != 0 ){
 			w->routine_1 = 2 ;
 			netInit_Cursor( w ) ;
 		}
 		else tk_bright_sub( w ) ;
 		break ;
 	case 2 :
-		if( net_reg_sel_done != 0 ){
+		if( signal != 0 ){
 			if( tk_kettei_sub( w ) ){
 				w->routine_1 ++ ;
 				break ;
@@ -186,7 +186,7 @@ void tk_eff_mv8( PLAYER_WORK *w )
 		netInit_Cursor( w ) ;
 		break ;
 	case 3 :
-		if( net_reg_sel_done == 0 ){
+		if( signal == 0 ){
 			w->routine_1 = 1 ;
 			netInit_Cursor( w ) ;
 		}
@@ -209,16 +209,16 @@ void tk_eff_mv9( PLAYER_WORK *w )
 		w->routine_1 ++ ;
 		netInit_Cursor( w ) ;
 	case 1 :
-		if( net_riv_sel_done ) w->routine_1 ++ ;
+		if( signal2 ) w->routine_1 ++ ;
 		else tk_bright_sub( w ) ;
 	case 2 :
-		if( net_riv_sel_done ){
+		if( signal2 ){
 			if( tk_kettei_sub( w ) ) w->routine_1 ++ ;
 		}
 		else w->routine_1 = 1 ;
 		break ;
 	case 3 :
-		if( net_riv_sel_done == 0 ) w->routine_1 = 1 ;
+		if( signal2 == 0 ) w->routine_1 = 1 ;
 		else tk_bright_sub( w ) ;
 		break ;
 	default :
@@ -228,7 +228,7 @@ void tk_eff_mv9( PLAYER_WORK *w )
 }
 
 /* the name's page: the name and the cursor */
-void net_reg_name_disp( PLAYER_WORK *w )
+static void tk_eff_mv7( PLAYER_WORK *w )
 {
 	static const Float pos_tbl[2 * 4] = {
 		-150.0f, -160.0f, 1.0f, 0.7f, 157.0f, -160.0f, 1.0f, 0.7f,
@@ -237,7 +237,7 @@ void net_reg_name_disp( PLAYER_WORK *w )
 	char str[128] ;
 
 	font_col_set( FONT_GREY ) ;
-	font_str_zen( net_target_id, str ) ;
+	font_str_zen( SEARCH_ID, str ) ;
 	font_print( str_pos[0], str_pos[1], 858.0f, str ) ;
 	nwDispStr_Html( str_pos[2], str_pos[3], 858.0f, Site_info.place ) ;
 	w->pos.x = pos_tbl[net_reg_sel * 4] ;
@@ -251,14 +251,14 @@ void net_reg_name_disp( PLAYER_WORK *w )
 		w->draw_type |= OBJ_SCALE | OBJ_FADE ;
 		netInit_Cursor( w ) ;
 	case 1 :
-		if( net_reg_sel_done != 0 ){
+		if( signal != 0 ){
 			w->routine_1 = 2 ;
 			netInit_Cursor( w ) ;
 		}
 		else tk_bright_sub( w ) ;
 		break ;
 	case 2 :
-		if( net_reg_sel_done == 0 ) w->routine_1 = 0 ;
+		if( signal == 0 ) w->routine_1 = 0 ;
 		else tk_kettei_sub( w ) ;
 		break ;
 	}
@@ -272,8 +272,8 @@ void Input_UserId( Uint8 flag )
 		if( Task_bar_ck() ) return ;
 		if( tk_sw_OK_ck() ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 1 ;
-			net_reg_kbd_wait = 16 ;
+			signal = 1 ;
+			timer_0 = 16 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			break ;
 		}
@@ -284,18 +284,18 @@ void Input_UserId( Uint8 flag )
 		else net_reg_sel = Check_InputLever( flag ) ;
 		break ;
 	case 1 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait < 0 ){
+		timer_0 -- ;
+		if( timer_0 < 0 ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 0 ;
-			kb_input_init( 0, 0, net_target_id, 6, 6 ) ;
+			signal = 0 ;
+			kb_input_init( 0, 0, SEARCH_ID, 6, 6 ) ;
 		}
 		break ;
 	default :
 		if( kb_input_sub() ){
 			net_reg_send_step = 0 ;
-			if( net_target_id[0] != 0 && strlen( net_target_id ) == 6 ) net_reg_name_whole = 1 ;
-			else net_reg_name_whole = 0 ;
+			if( SEARCH_ID[0] != 0 && strlen( SEARCH_ID ) == 6 ) id_ok = 1 ;
+			else id_ok = 0 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 		}
 		break ;
@@ -310,8 +310,8 @@ void Input_UserComment( Uint8 flag )
 		if( Task_bar_ck() ) return ;
 		if( tk_sw_OK_ck() ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 1 ;
-			net_reg_kbd_wait = 16 ;
+			signal = 1 ;
+			timer_0 = 16 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			break ;
 		}
@@ -322,10 +322,10 @@ void Input_UserComment( Uint8 flag )
 		else net_reg_sel = Check_InputLever( flag ) ;
 		break ;
 	case 1 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait < 0 ){
+		timer_0 -- ;
+		if( timer_0 < 0 ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 0 ;
+			signal = 0 ;
 			kb_input_init( 0, 0, net_my_mes, 96, 3 ) ;
 		}
 		break ;
@@ -349,8 +349,8 @@ void Move_SaveDataEdit( Uint8 flag )
 		if( Task_bar_ck() ) return ;
 		if( tk_sw_OK_ck() ){
 			net_reg_send_step ++ ;
-			net_reg_kbd_wait = 16 ;
-			net_reg_sel_done = 1 ;
+			timer_0 = 16 ;
+			signal = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			break ;
 		}
@@ -361,19 +361,19 @@ void Move_SaveDataEdit( Uint8 flag )
 		else net_reg_sel = Check_InputLever( flag ) ;
 		break ;
 	case 1 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait < 0 ){
+		timer_0 -- ;
+		if( timer_0 < 0 ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 0 ;
+			signal = 0 ;
 			net_riv_sel = 0 ;
 			tk_eff_set( 1, 59, tk_eff_mv9 ) ;
 		}
 		break ;
 	case 2 :
-		if( tk_sw_OK_ck() && net_riv_save[net_riv_first + net_riv_sel].name[0] ){
+		if( tk_sw_OK_ck() && tmp_friend_data[net_riv_first + net_riv_sel].name[0] ){
 			net_reg_send_step ++ ;
-			net_riv_sel_done = 1 ;
-			net_reg_kbd_wait = 16 ;
+			signal2 = 1 ;
+			timer_0 = 16 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			Hear_Come_Enable = 0 ;
 			break ;
@@ -389,7 +389,7 @@ void Move_SaveDataEdit( Uint8 flag )
 			if( net_riv_sel < 0 ){
 				if( net_riv_first == 0 ){
 					for( i = 0 ; i < 50 ; i ++ ){
-						if( net_riv_save[i].name[0] == 0 ) break ;
+						if( tmp_friend_data[i].name[0] == 0 ) break ;
 					}
 					if( i < 3 ) net_riv_sel = !i ? 0 : i - 1 ;
 					else {
@@ -407,7 +407,7 @@ void Move_SaveDataEdit( Uint8 flag )
 			net_riv_sel ++ ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 			if( net_riv_sel > 2 ){
-				if( net_riv_first + net_riv_sel >= 50 || net_riv_save[net_riv_first + net_riv_sel].name[0] == 0 ){
+				if( net_riv_first + net_riv_sel >= 50 || tmp_friend_data[net_riv_first + net_riv_sel].name[0] == 0 ){
 					net_riv_sel = 0 ;
 					net_riv_first = 0 ;
 				}
@@ -416,17 +416,17 @@ void Move_SaveDataEdit( Uint8 flag )
 					net_riv_first ++ ;
 				}
 			}
-			else if( net_riv_save[net_riv_first + net_riv_sel].name[0] == 0 ) net_riv_sel -- ;
+			else if( tmp_friend_data[net_riv_first + net_riv_sel].name[0] == 0 ) net_riv_sel -- ;
 		}
 		break ;
 	case 3 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait < 0 ){
+		timer_0 -- ;
+		if( timer_0 < 0 ){
 			net_reg_send_step ++ ;
-			net_riv_sel_done = 0 ;
-			net_reg_mes_no = 1 ;
+			signal2 = 0 ;
+			dialog_no = 1 ;
 			dcon_tk_w.timer[0] = 32 ;
-			tk_erase_ID_dialog( 60, &net_reg_mes_no, &net_riv_save[net_riv_first + net_riv_sel] ) ;
+			tk_erase_ID_dialog( 60, &dialog_no, &tmp_friend_data[net_riv_first + net_riv_sel] ) ;
 		}
 		break ;
 	case 4 :
@@ -447,12 +447,12 @@ void Move_SaveDataEdit( Uint8 flag )
 			dcon_tk_w.timer[0] = 16 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 		}
-		else tk_lever_ck3( &net_reg_mes_no, 1, SEL_UD ) ;
+		else tk_lever_ck3( &dialog_no, 1, SEL_UD ) ;
 		break ;
 	case 6 :
 		dcon_tk_w.timer[0] -- ;
 		if( dcon_tk_w.timer[0] < 0 ){
-			if( net_reg_mes_no == 0 ){
+			if( dialog_no == 0 ){
 				net_reg_send_step = 8 ;
 				dcon_tk_w.timer[0] = 12 ;
 				tk_erase_dialog( 60 ) ;
@@ -471,21 +471,21 @@ void Move_SaveDataEdit( Uint8 flag )
 		break ;
 	case 8 :
 		if( -- dcon_tk_w.timer[0] > 0 ) break ;
-		memcpy( &net_riv_save[net_riv_first + net_riv_sel], &net_riv_save[net_riv_first + net_riv_sel + 1],
+		memcpy( &tmp_friend_data[net_riv_first + net_riv_sel], &tmp_friend_data[net_riv_first + net_riv_sel + 1],
 			( 49 - net_riv_first - net_riv_sel ) * sizeof( NET_REC ) ) ;
-		net_riv_save[49].name[0] = 0 ;
-		net_riv_save[49].handle[0] = 0 ;
-		net_riv_save[49].cnt = 0 ;
+		tmp_friend_data[49].name[0] = 0 ;
+		tmp_friend_data[49].handle[0] = 0 ;
+		tmp_friend_data[49].cnt = 0 ;
 		if( !net_mdm_loaded ){
 			net_reg_send_step = 0 ;
 			Hear_Come_Enable = 1 ;
-			memcpy( net_rival_rec, net_riv_save, sizeof( net_rival_rec ) ) ;
+			memcpy( net_rival_rec, tmp_friend_data, sizeof( net_rival_rec ) ) ;
 		}
 		else {
 			net_reg_send_step ++ ;
 			Hear_Come_Enable = 0 ;
 			netfile_save_sub_init() ;
-			memcpy( CS_net_Tomodachi, net_riv_save, sizeof( CS_net_Tomodachi ) ) ;
+			memcpy( CS_net_Tomodachi, tmp_friend_data, sizeof( CS_net_Tomodachi ) ) ;
 		}
 		break ;
 	case 9 :
@@ -493,7 +493,7 @@ void Move_SaveDataEdit( Uint8 flag )
 			net_reg_send_step = 0 ;
 			Hear_Come_Enable = 1 ;
 			if( n < 0 ){
-				memcpy( net_riv_save, net_rival_rec, sizeof( net_riv_save ) ) ;
+				memcpy( tmp_friend_data, net_rival_rec, sizeof( tmp_friend_data ) ) ;
 				memcpy( CS_net_Tomodachi, net_rival_rec, sizeof( CS_net_Tomodachi ) ) ;
 			}
 			else memcpy( net_rival_rec, CS_net_Tomodachi, sizeof( net_rival_rec ) ) ;
@@ -519,12 +519,12 @@ void search_move_20( void )
 	case 0 :
 		if( Task_bar_ck() ) return ;
 		if( tk_sw_OK_ck() ){
-			if( net_reg_name_whole ){
+			if( id_ok ){
 				net_reg_send_step ++ ;
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-				net_reg_kbd_wait = 20 ;
-				tk_disp_dialog( net_reg_mes_no = 53 ) ;
-				net_reg_sel_done = 1 ;
+				timer_0 = 20 ;
+				tk_disp_dialog( dialog_no = 53 ) ;
+				signal = 1 ;
 				Hall_search_request() ;
 				break ;
 			}
@@ -537,10 +537,10 @@ void search_move_20( void )
 		else net_reg_sel = Check_InputLever( 0 ) ;
 		break ;
 	case 1 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ){
+		timer_0 -- ;
+		if( timer_0 <= 0 ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 0 ;
+			signal = 0 ;
 		}
 		break ;
 	case 2 :
@@ -549,14 +549,14 @@ void search_move_20( void )
 			break ;
 		default :
 			net_reg_send_step = 3 ;
-			net_reg_kbd_wait = 16 ;
-			tk_erase_dialog( net_reg_mes_no ) ;
+			timer_0 = 16 ;
+			tk_erase_dialog( dialog_no ) ;
 			break ;
 		}
 		break ;
 	case 3 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ){
+		timer_0 -- ;
+		if( timer_0 <= 0 ){
 			net_reg_send_step ++ ;
 			nwSetEff_FreeDialog( 20, anser_string ) ;
 		}
@@ -577,8 +577,8 @@ void search_move_30( void )
 			dcon_tk_w.timer[0] = 16 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			Hear_Come_Enable = 0 ;
-			memcpy( net_rival_rec, net_riv_save, sizeof( net_rival_rec ) ) ;
-			net_reg_sel_done = 1 ;
+			memcpy( net_rival_rec, tmp_friend_data, sizeof( net_rival_rec ) ) ;
+			signal = 1 ;
 			return ;
 		}
 		else net_reg_sel = Check_InputLever( 0 ) ;
@@ -602,8 +602,8 @@ void search_move_40( void )
 		if( Task_bar_ck() ) return ;
 		if( tk_sw_OK_ck() ){
 			net_reg_send_step ++ ;
-			net_reg_kbd_wait = 16 ;
-			net_reg_sel_done = 1 ;
+			timer_0 = 16 ;
+			signal = 1 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			break ;
 		}
@@ -615,19 +615,19 @@ void search_move_40( void )
 		else net_reg_sel = Check_InputLever( 0 ) ;
 		break ;
 	case 1 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait < 0 ){
+		timer_0 -- ;
+		if( timer_0 < 0 ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 0 ;
+			signal = 0 ;
 			net_riv_sel = 0 ;
 			tk_eff_set( 1, 59, tk_eff_mv9 ) ;
 		}
 		break ;
 	case 2 :
-		if( tk_sw_OK_ck() && net_riv_save[net_riv_first + net_riv_sel].name[0] ){
+		if( tk_sw_OK_ck() && tmp_friend_data[net_riv_first + net_riv_sel].name[0] ){
 			net_reg_send_step ++ ;
-			net_riv_sel_done = 1 ;
-			net_reg_kbd_wait = 16 ;
+			signal2 = 1 ;
+			timer_0 = 16 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			break ;
 		}
@@ -642,7 +642,7 @@ void search_move_40( void )
 			if( net_riv_sel < 0 ){
 				if( !net_riv_first ){
 					for( i = 0 ; i < 50 ; i ++ ){
-						if( net_riv_save[i].name[0] == 0 ) break ;
+						if( tmp_friend_data[i].name[0] == 0 ) break ;
 					}
 					if( i < 3 ) net_riv_sel = !i ? 0 : i - 1 ;
 					else {
@@ -660,7 +660,7 @@ void search_move_40( void )
 			net_riv_sel ++ ;
 			Sound_Heart_SYSTEM( 0, NET_SE_CURSOR ) ;
 			if( net_riv_sel > 2 ){
-				if( net_riv_first + net_riv_sel >= 50 || net_riv_save[net_riv_first + net_riv_sel].name[0] == 0 ){
+				if( net_riv_first + net_riv_sel >= 50 || tmp_friend_data[net_riv_first + net_riv_sel].name[0] == 0 ){
 					net_riv_sel = 0 ;
 					net_riv_first = 0 ;
 				}
@@ -669,17 +669,17 @@ void search_move_40( void )
 					net_riv_first ++ ;
 				}
 			}
-			else if( net_riv_save[net_riv_first + net_riv_sel].name[0] == 0 ) net_riv_sel -- ;
+			else if( tmp_friend_data[net_riv_first + net_riv_sel].name[0] == 0 ) net_riv_sel -- ;
 		}
 		break ;
 	case 3 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait < 0 ){
+		timer_0 -- ;
+		if( timer_0 < 0 ){
 			net_reg_send_step = 0 ;
-			net_riv_sel_done = 0 ;
-			strcpy( net_target_id, net_riv_save[net_riv_first + net_riv_sel].name ) ;
-			if( net_target_id[0] && strlen( net_target_id ) == 6 ) net_reg_name_whole = 1 ;
-			else net_reg_name_whole = 0 ;
+			signal2 = 0 ;
+			strcpy( SEARCH_ID, tmp_friend_data[net_riv_first + net_riv_sel].name ) ;
+			if( SEARCH_ID[0] && strlen( SEARCH_ID ) == 6 ) id_ok = 1 ;
+			else id_ok = 0 ;
 		}
 		break ;
 	}
@@ -697,12 +697,12 @@ void search_move_60( void )
 	case 0 :
 		if( Task_bar_ck() ) return ;
 		if( tk_sw_OK_ck() ){
-			if( net_reg_name_whole ){
+			if( id_ok ){
 				net_reg_send_step ++ ;
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-				tk_disp_dialog( net_reg_mes_no = 92 ) ;
-				net_reg_kbd_wait = 20 ;
-				net_reg_sel_done = 1 ;
+				tk_disp_dialog( dialog_no = 92 ) ;
+				timer_0 = 20 ;
+				signal = 1 ;
 				Koso_message_request() ;
 			}
 		}
@@ -714,10 +714,10 @@ void search_move_60( void )
 		else net_reg_sel = Check_InputLever( 0 ) ;
 		break ;
 	case 1 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ){
+		timer_0 -- ;
+		if( timer_0 <= 0 ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 0 ;
+			signal = 0 ;
 		}
 		break ;
 	case 2 :
@@ -726,14 +726,14 @@ void search_move_60( void )
 			break ;
 		default :
 			net_reg_send_step = 3 ;
-			net_reg_kbd_wait = 16 ;
-			tk_erase_dialog( net_reg_mes_no ) ;
+			timer_0 = 16 ;
+			tk_erase_dialog( dialog_no ) ;
 			break ;
 		}
 		break ;
 	case 3 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ){
+		timer_0 -- ;
+		if( timer_0 <= 0 ){
 			net_reg_send_step ++ ;
 			nwSetEff_FreeDialog( 20, anser_string ) ;
 		}
@@ -750,12 +750,12 @@ void search_move_70( void )
 	case 0 :
 		if( Task_bar_ck() ) return ;
 		if( tk_sw_OK_ck() ){
-			if( net_reg_name_whole ){
+			if( id_ok ){
 				net_reg_send_step ++ ;
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-				net_reg_kbd_wait = 62 ;
-				tk_disp_dialog( net_reg_mes_no = 114 ) ;
-				net_reg_sel_done = 1 ;
+				timer_0 = 62 ;
+				tk_disp_dialog( dialog_no = 114 ) ;
+				signal = 1 ;
 				Request_UserSite() ;
 				break ;
 			}
@@ -768,10 +768,10 @@ void search_move_70( void )
 		else net_reg_sel = Check_InputLever( 0 ) ;
 		break ;
 	case 1 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ){
+		timer_0 -- ;
+		if( timer_0 <= 0 ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 0 ;
+			signal = 0 ;
 		}
 		break ;
 	case 2 :
@@ -780,19 +780,19 @@ void search_move_70( void )
 			break ;
 		case 1 :
 			net_reg_send_step = 3 ;
-			net_reg_kbd_wait = 16 ;
-			tk_erase_dialog( net_reg_mes_no ) ;
+			timer_0 = 16 ;
+			tk_erase_dialog( dialog_no ) ;
 			break ;
 		case 2 :
 			net_reg_send_step = 5 ;
-			net_reg_kbd_wait = 16 ;
-			tk_erase_dialog( net_reg_mes_no ) ;
+			timer_0 = 16 ;
+			tk_erase_dialog( dialog_no ) ;
 			break ;
 		}
 		break ;
 	case 3 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ){
+		timer_0 -- ;
+		if( timer_0 <= 0 ){
 			net_reg_send_step ++ ;
 			nwSetEff_FreeDialog( 20, anser_string ) ;
 			break ;
@@ -816,10 +816,10 @@ void SearchResult( void )
 	case 0 :
 		net_reg_send_step ++ ;
 		net_reg_sel = 0 ;
-		net_reg_sel_done = 0 ;
+		signal = 0 ;
 		Dcon_Work_Init() ;
 		tk_bg_set() ;
-		tk_eff_set( 1, 27, net_reg_name_disp ) ;
+		tk_eff_set( 1, 27, tk_eff_mv7 ) ;
 		tk_eff_set( 1, 39, tk_eff_dummy ) ;
 		tk_eff_set( 1, 0xa8, tk_eff_dummy ) ;
 		net_time_disp() ;
@@ -851,15 +851,15 @@ void SearchResult( void )
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			if( !net_reg_sel ){
 				net_reg_send_step ++ ;
-				net_reg_kbd_wait = 62 ;
-				tk_disp_dialog( net_reg_mes_no = 52 ) ;
-				net_reg_sel_done = 1 ;
+				timer_0 = 62 ;
+				tk_disp_dialog( dialog_no = 52 ) ;
+				signal = 1 ;
 				Reqest_SiteMovement() ;
 			}
 			else {
-				net_reg_sel_done = 1 ;
+				signal = 1 ;
 				net_reg_send_step = 6 ;
-				net_reg_kbd_wait = 16 ;
+				timer_0 = 16 ;
 			}
 		}
 		else if( tk_sw_CANCEL_ck() ){
@@ -869,8 +869,8 @@ void SearchResult( void )
 		}
 		break ;
 	case 2 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ) net_reg_send_step ++ ;
+		timer_0 -- ;
+		if( timer_0 <= 0 ) net_reg_send_step ++ ;
 		break ;
 	case 3 :
 		switch( rival_answer_wait( 0 ) ){
@@ -878,14 +878,14 @@ void SearchResult( void )
 			break ;
 		default :
 			net_reg_send_step = 4 ;
-			net_reg_kbd_wait = 16 ;
-			tk_erase_dialog( net_reg_mes_no ) ;
+			timer_0 = 16 ;
+			tk_erase_dialog( dialog_no ) ;
 			break ;
 		}
 		break ;
 	case 4 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ){
+		timer_0 -- ;
+		if( timer_0 <= 0 ){
 			net_reg_send_step ++ ;
 			nwSetEff_FreeDialog( 20, anser_string ) ;
 		}
@@ -893,8 +893,8 @@ void SearchResult( void )
 	case 5 :
 		break ;
 	case 6 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ) Return_BattleApplyMode() ;
+		timer_0 -- ;
+		if( timer_0 <= 0 ) Return_BattleApplyMode() ;
 		break ;
 	}
 }
@@ -963,12 +963,12 @@ void message_move_20( void )
 	switch( net_reg_send_step ){
 	case 0 :
 		if( tk_sw_OK_ck() ){
-			if( net_reg_name_whole ){
+			if( id_ok ){
 				net_reg_send_step ++ ;
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
-				tk_disp_dialog( net_reg_mes_no = 92 ) ;
-				net_reg_kbd_wait = 20 ;
-				net_reg_sel_done = 1 ;
+				tk_disp_dialog( dialog_no = 92 ) ;
+				timer_0 = 20 ;
+				signal = 1 ;
 				Koso_message_request() ;
 			}
 		}
@@ -980,10 +980,10 @@ void message_move_20( void )
 		else net_reg_sel = Check_InputLever( 1 ) ;
 		break ;
 	case 1 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ){
+		timer_0 -- ;
+		if( timer_0 <= 0 ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 0 ;
+			signal = 0 ;
 		}
 		break ;
 	case 2 :
@@ -992,14 +992,14 @@ void message_move_20( void )
 			break ;
 		default :
 			net_reg_send_step = 3 ;
-			net_reg_kbd_wait = 16 ;
-			tk_erase_dialog( net_reg_mes_no ) ;
+			timer_0 = 16 ;
+			tk_erase_dialog( dialog_no ) ;
 			break ;
 		}
 		break ;
 	case 3 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait <= 0 ){
+		timer_0 -- ;
+		if( timer_0 <= 0 ){
 			net_reg_send_step ++ ;
 			nwSetEff_FreeDialog( 20, anser_string ) ;
 		}
@@ -1016,11 +1016,11 @@ void message_move_30( void )
 	case 0 :
 		if( tk_sw_OK_ck() ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 1 ;
+			signal = 1 ;
 			dcon_tk_w.timer[0] = 16 ;
 			Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 			Hear_Come_Enable = 0 ;
-			memcpy( net_rival_rec, net_riv_save, sizeof( net_rival_rec ) ) ;
+			memcpy( net_rival_rec, tmp_friend_data, sizeof( net_rival_rec ) ) ;
 		}
 		else net_reg_sel = Check_InputLever( 1 ) ;
 		break ;
@@ -1051,14 +1051,14 @@ void message_move_40( void )
 		if( tk_sw_OK_ck() ){
 			found = 0 ;
 			for( j = 0 ; j < 50 ; j ++ ){
-				if( strcmp( net_riv_save[j].name, net_riv_id ) == 0 ){
-					if( strcmp( net_riv_save[j].handle, net_riv_handle ) == 0 ) found = 1 ;
+				if( strcmp( tmp_friend_data[j].name, net_riv_id ) == 0 ){
+					if( strcmp( tmp_friend_data[j].handle, net_riv_handle ) == 0 ) found = 1 ;
 				}
 			}
 			if( !found ){
 				net_reg_send_step ++ ;
-				net_reg_kbd_wait = 16 ;
-				net_reg_sel_done = 1 ;
+				timer_0 = 16 ;
+				signal = 1 ;
 				Sound_Heart_SYSTEM( 0, NET_SE_DECIDE ) ;
 				break ;
 			}
@@ -1071,13 +1071,13 @@ void message_move_40( void )
 		else net_reg_sel = Check_InputLever( 1 ) ;
 		break ;
 	case 1 :
-		net_reg_kbd_wait -- ;
-		if( net_reg_kbd_wait < 0 ){
+		timer_0 -- ;
+		if( timer_0 < 0 ){
 			net_reg_send_step ++ ;
-			net_reg_sel_done = 0 ;
-			net_reg_mes_no = 1 ;
+			signal = 0 ;
+			dialog_no = 1 ;
 			dcon_tk_w.timer[0] = 32 ;
-			tk_disp_dialog2( 32, &net_reg_mes_no ) ;
+			tk_disp_dialog2( 32, &dialog_no ) ;
 		}
 		break ;
 	case 2 :
@@ -1086,7 +1086,7 @@ void message_move_40( void )
 		net_reg_send_step ++ ;
 		break ;
 	case 3 :
-		tk_lever_ck3( &net_reg_mes_no, 1, SEL_UD_STOP ) ;
+		tk_lever_ck3( &dialog_no, 1, SEL_UD_STOP ) ;
 		if( tk_sw_OK_ck() ){
 			net_reg_send_step ++ ;
 			dialog_signal = 1 ;
@@ -1103,7 +1103,7 @@ void message_move_40( void )
 	case 4 :
 		dcon_tk_w.timer[0] -- ;
 		if( dcon_tk_w.timer[0] >= 0 ) return ;
-		if( !net_reg_mes_no ){
+		if( !dialog_no ){
 			net_reg_send_step ++ ;
 			dcon_tk_w.timer[0] = 32 ;
 		}
@@ -1115,16 +1115,16 @@ void message_move_40( void )
 		net_reg_send_step ++ ;
 		found = 0 ;
 		for( i = 0 ; i < 50 ; i ++ ){
-			if( strcmp( net_riv_save[i].name, net_riv_id ) == 0 ){
-				strcpy( net_riv_save[i].handle, net_riv_handle ) ;
+			if( strcmp( tmp_friend_data[i].name, net_riv_id ) == 0 ){
+				strcpy( tmp_friend_data[i].handle, net_riv_handle ) ;
 				found = 1 ;
 				Hear_Come_Enable = 0 ;
 				break ;
 			}
-			else if( !net_riv_save[i].name[0] ){
-				strcpy( net_riv_save[i].name, net_riv_id ) ;
-				strcpy( net_riv_save[i].handle, net_riv_handle ) ;
-				net_riv_save[i].cnt = 0 ;
+			else if( !tmp_friend_data[i].name[0] ){
+				strcpy( tmp_friend_data[i].name, net_riv_id ) ;
+				strcpy( tmp_friend_data[i].handle, net_riv_handle ) ;
+				tmp_friend_data[i].cnt = 0 ;
 				found = 1 ;
 				Hear_Come_Enable = 0 ;
 				break ;
@@ -1133,15 +1133,15 @@ void message_move_40( void )
 		if( !found ){
 			net_reg_send_step = 9 ;
 			dcon_tk_w.timer[0] = 332 ;
-			tk_disp_dialog( net_reg_send_mes = 22 ) ;
+			tk_disp_dialog( dialog_no_buff = 22 ) ;
 		}
 		break ;
 	case 6 :
-		memcpy( CS_net_Tomodachi, net_riv_save, sizeof( CS_net_Tomodachi ) ) ;
+		memcpy( CS_net_Tomodachi, tmp_friend_data, sizeof( CS_net_Tomodachi ) ) ;
 		if( net_mdm_loaded == 0 ){
 			net_reg_send_step = 0 ;
 			Hear_Come_Enable = 1 ;
-			memcpy( net_rival_rec, net_riv_save, sizeof( net_rival_rec ) ) ;
+			memcpy( net_rival_rec, tmp_friend_data, sizeof( net_rival_rec ) ) ;
 		}
 		else {
 			net_reg_send_step ++ ;
@@ -1154,7 +1154,7 @@ void message_move_40( void )
 			net_reg_send_step = 0 ;
 			Hear_Come_Enable = 1 ;
 			if( n < 0 ){
-				memcpy( net_riv_save, net_rival_rec, sizeof( net_riv_save ) ) ;
+				memcpy( tmp_friend_data, net_rival_rec, sizeof( tmp_friend_data ) ) ;
 				memcpy( CS_net_Tomodachi, net_rival_rec, sizeof( CS_net_Tomodachi ) ) ;
 			}
 			else memcpy( net_rival_rec, CS_net_Tomodachi, sizeof( net_rival_rec ) ) ;
@@ -1166,7 +1166,7 @@ void message_move_40( void )
 		if( -- dcon_tk_w.timer[0] > 0 ) break ;
 		net_reg_send_step ++ ;
 		dcon_tk_w.timer[0] = 32 ;
-		tk_erase_dialog( net_reg_send_mes ) ;
+		tk_erase_dialog( dialog_no_buff ) ;
 		break ;
 	case 10 :
 		if( -- dcon_tk_w.timer[0] > 0 ) break ;

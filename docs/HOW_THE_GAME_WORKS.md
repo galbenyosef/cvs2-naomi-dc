@@ -120,7 +120,7 @@ changed to S. `Sys->nando1` is set to 7, the highest, and the clock to 1800 fram
 starts with a full gauge and at its "pinch" vitality (`pinch_vital`), and `total_calc` takes no damage off.
 
 The Dreamcast's attract adds the memory card's load (`demo_auto`), two logos, one of them ADX's
-(`attract_logo`, `demo_adx`), and the link to the Neo Geo Pocket (`attract_link`).
+(`demo_flush`, `demo_adx`), and the link to the Neo Geo Pocket (`ngp_check`).
 
 ### A game
 

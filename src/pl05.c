@@ -79,12 +79,12 @@ static void pl05_spa3( PLAYER_WORK *w ) ;
 static void pl05_spa4( PLAYER_WORK *w ) ;
 static void pl05_spd0( PLAYER_WORK *w ) ;
 static void pl05_spd1( PLAYER_WORK *w ) ;
-static void pl05_catch0_0( PLAYER_WORK *w ) ;
-static void pl05_catch0_1( PLAYER_WORK *w ) ;
-static void pl05_catch0_2( PLAYER_WORK *w ) ;
 static void pl05_P_nage0( PLAYER_WORK *w ) ;
-static void pl05_catch1_1( PLAYER_WORK *w ) ;
+static void pl05_P_nage1( PLAYER_WORK *w ) ;
 static void pl05_P_nage2( PLAYER_WORK *w ) ;
+static void pl05_K_nage0( PLAYER_WORK *w ) ;
+static void pl05_K_nage1( PLAYER_WORK *w ) ;
+static void pl05_K_nage2( PLAYER_WORK *w ) ;
 
 /****************************************************************/
 /*			His effects: none to set up							*/
@@ -1474,15 +1474,15 @@ static void pl05_spd1( PLAYER_WORK *w )
 void pl05_nage( PLAYER_WORK *w )
 {
 	static void ( *tbl0[] )( PLAYER_WORK *w ) = {
-		pl05_catch0_0,
-		pl05_catch0_1,
-		pl05_catch0_2,
+		pl05_P_nage0,
+		pl05_P_nage1,
+		pl05_P_nage2,
 		pl_suki_move,
 	} ;
 	static void ( *tbl1[] )( PLAYER_WORK *w ) = {
-		pl05_P_nage0,
-		pl05_catch1_1,
-		pl05_P_nage2,
+		pl05_K_nage0,
+		pl05_K_nage1,
+		pl05_K_nage2,
 	} ;
 
 	if( !w->nage_status ) tbl0[w->routine_3]( w ) ;
@@ -1491,17 +1491,17 @@ void pl05_nage( PLAYER_WORK *w )
 }
 
 /* the hold: he strikes the opponent held till it breaks free */
-static void pl05_catch0_0( PLAYER_WORK *w )
+static void pl05_P_nage0( PLAYER_WORK *w )
 {
 	w->routine_3 ++ ;
 	w->timer = 180 ;
 	w->timer0 = 0 ;
 	w->timer1 = 0 ;
 	pl_char_set( w, 2, 4 ) ;
-	pl05_catch0_1( w ) ;
+	pl05_P_nage1( w ) ;
 }
 
-static void pl05_catch0_1( PLAYER_WORK *w )
+static void pl05_P_nage1( PLAYER_WORK *w )
 {
 	PLAYER_WORK *em = w->vs_player ;
 
@@ -1524,7 +1524,7 @@ static void pl05_catch0_1( PLAYER_WORK *w )
 	if( w->timer0 != 0 && pl_nige_check( w, em ) == 1 ) w->timer1 = 1 ;
 }
 
-static void pl05_catch0_2( PLAYER_WORK *w )
+static void pl05_P_nage2( PLAYER_WORK *w )
 {
 	pl_char_move( w ) ;
 	if( w->cg_type != 0 ){
@@ -1536,7 +1536,7 @@ static void pl05_catch0_2( PLAYER_WORK *w )
 }
 
 /* the throw behind */
-static void pl05_P_nage0( PLAYER_WORK *w )
+static void pl05_K_nage0( PLAYER_WORK *w )
 {
 	w->routine_3 ++ ;
 	pl_char_set( w, 2, 6 ) ;
@@ -1544,7 +1544,7 @@ static void pl05_P_nage0( PLAYER_WORK *w )
 	w->pl_chr_dir ^= 1 ;
 }
 
-static void pl05_catch1_1( PLAYER_WORK *w )
+static void pl05_K_nage1( PLAYER_WORK *w )
 {
 	if( w->cg_type ){
 		w->routine_3 ++ ;
@@ -1553,7 +1553,7 @@ static void pl05_catch1_1( PLAYER_WORK *w )
 	else pl_char_move( w ) ;
 }
 
-static void pl05_P_nage2( PLAYER_WORK *w )
+static void pl05_K_nage2( PLAYER_WORK *w )
 {
 	if( w->cg_end_flag < 0 ){
 		w->chr_dir ^= 1 ;

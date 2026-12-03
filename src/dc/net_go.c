@@ -14,7 +14,7 @@ extern void Sound_Heart_SYSTEM( int a, int b ) ;
 
 extern Uint8 dialog_signal ;
 
-void net_go_cursor( PLAYER_WORK *w ) ;
+static void tk_eff_mv( PLAYER_WORK *w ) ;
 
 /* network_rules_and_regulation's menu of two: 1 or 2 once chosen, 0 until then */
 Sint16 go_kiyaku( NET_ASK *ask )
@@ -40,7 +40,7 @@ Sint16 go_kiyaku( NET_ASK *ask )
 		ask->step ++ ;
 		ask->step2 = 0 ;
 		ask->sel2 = 1 ;
-		w = tk_eff_set( 0, 26, net_go_cursor ) ;
+		w = tk_eff_set( 0, 26, tk_eff_mv ) ;
 		w->pl_no = 2 ;	/* char_side: here the work's own number */
 		w->ef_w = ( PLAYER_WORK * )ask ;
 		break ;
@@ -137,7 +137,7 @@ Sint16 go_kiyaku( NET_ASK *ask )
 }
 
 /* its cursor */
-void net_go_cursor( PLAYER_WORK *w )
+static void tk_eff_mv( PLAYER_WORK *w )
 {
 	NET_ASK *ask = ( NET_ASK * )w->ef_w ;
 

@@ -1939,6 +1939,9 @@ int main(int argc, char** argv) {
                 net_held++;
                 pace();     /* a frame left out, as a front at a fixed rate does */
                 input_kept = hunting;   /* a script's input is a frame's: this one's for the next frame run */
+                if (!hunting) {
+                    net_keep_coin(&input);
+                }
                 continue;
             }
             if (net_fixed && net_debt <= -1) {

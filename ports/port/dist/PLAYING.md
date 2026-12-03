@@ -224,7 +224,8 @@ keep it in a file, `cvs2.exe > log.txt 2>&1` in cmd, or `.\cvs2.exe 2>&1 | Out-F
 ## Netplay
 
 Two players over a LAN or the internet ([GekkoNet](https://github.com/HeatXD/GekkoNet)), each with their own
-player 1 controls, against a PC, a Linux machine or a MiSTer. Both need the same release and the data of the game the
+player 1 controls, against a PC, a Linux machine, a MiSTer or a New 3DS (3DS.md: delay-based only, and for
+friendly games). Both need the same release and the data of the game the
 host plays (the arcade disc it chose, or the Dreamcast's). Both start from the game's own defaults, with no saves
 read or written, and the host's unlock, free play, country and clock. F1, F2 and F9 are off while playing; Escape
 leaves.

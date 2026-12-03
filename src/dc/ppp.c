@@ -102,7 +102,7 @@ extern void Dcon_Work_Init( void ) ;
 
 extern Sint8 net_outside_flag ;	/* an outside line is dialled first */
 extern char net_outside_no[] ;	/* its number */
-extern Sint8 net_dial_type ;	/* the dial type: 0 tone, 1 pulse */
+extern Sint8 DialType ;	/* the dial type: 0 tone, 1 pulse */
 extern Uint8 net_line_up ;	/* the line is open */
 extern Uint8 COM_R_No_0 ;	/* the connection's step */
 extern Uint8 COM_R_No_1 ;	/* the step within it */
@@ -110,19 +110,19 @@ extern Uint8 COM_R_No_2 ;
 extern Uint8 COM_R_No_3 ;
 extern Uint8 net_line_close_step ;	/* the line's closing step */
 extern Sint8 COM_RET ;
-extern Uint8 net_login_kind ;
+extern Uint8 Net_mode_state ;
 extern Sint16 Vs_Cnt_0 ;	/* the connection's timer */
-extern Sint16 net_dial_left ;	/* the dials left */
-extern Sint16 net_ppp_retry ;
-extern Sint8 net_dial_mode ;
+extern Sint16 Vs_Cnt_1 ;	/* the dials left */
+extern Sint16 Vs_Cnt_2 ;
+extern Sint8 SEL_PLAYER ;
 extern Uint8 net_exit_flag ;
 extern Uint8 net_mdm_kind ;
 extern int net_sock ;	/* the socket to the game's server */
-extern Sint32 net_cancel_hold ;	/* the frames the cancel button has been held */
-extern Sint16 net_alive_timer ;
-extern Uint16 net_cmd_seen ;
-extern Sint32 net_idle_timer ;
-extern Sint16 net_srv_end ;
+extern Sint32 Connect_cansel_ctr ;	/* the frames the cancel button has been held */
+extern Sint16 isp_ping_timer ;
+extern Uint16 isp_ping_flag ;
+extern Sint32 isp_rest_timer ;
+extern Sint16 DISCONNECT_FLAG ;
 
 /* a long's bytes reversed, for the network's order */
 #define SWAP32( x )	( ( ( x ) & 0xff00 ) << 8 | ( ( x ) & 0xff0000 ) >> 8 | ( ( x ) & 0xff000000 ) >> 24 \
@@ -215,7 +215,7 @@ void dialing_10_00( void )
 	ppp_prm.serial->databit = 0 ;
 	ppp_prm.serial->reserved_1 = 0 ;
 	ppp_prm.serial->reserved_2 = 0 ;
-	ppp_prm.telephone->dialtype = net_dial_type ;
+	ppp_prm.telephone->dialtype = DialType ;
 	ppp_prm.telephone->outside_line = net_outside_flag ;
 	ppp_prm.telephone->timeout = 120 ;
 	ppp_prm.telephone->dial_retry = 0 ;
@@ -245,8 +245,8 @@ void dialing_10_00( void )
 void dialing_10_01( void )
 {
 	COM_R_No_2 ++ ;
-	net_dial_left = 3 ;
-	net_ppp_retry = 2 ;
+	Vs_Cnt_1 = 3 ;
+	Vs_Cnt_2 = 2 ;
 	Dcon_Work_Init() ;
 	tk_bg_set() ;
 	Vs_Cnt_0 = 32 ;
@@ -265,7 +265,7 @@ void dialing_10_02( void )
 	Vs_Cnt_0 = 100 ;
 	net_exit_flag = 1 ;
 	net_line_up = 1 ;
-	net_cancel_hold = 0 ;
+	Connect_cansel_ctr = 0 ;
 	AvepppInitialize() ;
 	ppp_lib_on() ;
 	AvepppSetDns( 0, 0, 0, 0, 0, 0 ) ;
@@ -285,9 +285,9 @@ void dialing_10( void )
 void dialing_20( void )
 {
 	net_exit_flag = 1 ;
-	if( tk_sw_new_ck( 0x8000 ) ) net_cancel_hold ++ ;
-	else net_cancel_hold = 0 ;
-	if( net_cancel_hold > 60 ) Vs_Cnt_0 = 0 ;
+	if( tk_sw_new_ck( 0x8000 ) ) Connect_cansel_ctr ++ ;
+	else Connect_cansel_ctr = 0 ;
+	if( Connect_cansel_ctr > 60 ) Vs_Cnt_0 = 0 ;
 	if( -- Vs_Cnt_0 < 0 ) COM_R_No_1 ++ ;
 	else AvepppGetStatus( &ppp_st ) ;
 }
@@ -301,9 +301,9 @@ void dialing_30( void )
 		COM_R_No_1 ++ ;
 	}
 	else {
-		if( tk_sw_new_ck( 0x8000 ) ) net_cancel_hold ++ ;
-		else net_cancel_hold = 0 ;
-		if( net_cancel_hold > 60 ){
+		if( tk_sw_new_ck( 0x8000 ) ) Connect_cansel_ctr ++ ;
+		else Connect_cansel_ctr = 0 ;
+		if( Connect_cansel_ctr > 60 ){
 			COM_R_No_0 = 5 ;
 			COM_R_No_1 = 0 ;
 			sdStreamStopN() ;
@@ -316,33 +316,33 @@ void dialing_30( void )
 				ppp_err = -12 ;
 				break ;
 			case AvepppErrorNoDialTone :
-				if( net_login_kind != 3 ){
+				if( Net_mode_state != 3 ){
 					ppp_err = -14 ;
-					net_ppp_retry = 0 ;
+					Vs_Cnt_2 = 0 ;
 					break ;
 				}
-				if( -- net_ppp_retry, net_ppp_retry ){
+				if( -- Vs_Cnt_2, Vs_Cnt_2 ){
 					COM_R_No_1 = 7 ;
 					COM_R_No_2 = 0 ;
-					net_cancel_hold = 0 ;
+					Connect_cansel_ctr = 0 ;
 					return ;
 				}
 				else {
 					ppp_err = -14 ;
-					net_ppp_retry = 0 ;
+					Vs_Cnt_2 = 0 ;
 					break ;
 				}
 			case AvepppErrorAuth :
 				ppp_err = -13 ;
 				break ;
 			case AvepppErrorModem :
-				if( -- net_dial_left, net_dial_left ){
+				if( -- Vs_Cnt_1, Vs_Cnt_1 ){
 					COM_R_No_1 = 7 ;
 					COM_R_No_2 = 0 ;
-					net_cancel_hold = 0 ;
+					Connect_cansel_ctr = 0 ;
 					return ;
 				}
-				else net_dial_left = 0 ;
+				else Vs_Cnt_1 = 0 ;
 			case AvepppErrorScript :
 			case AvepppErrorLcp :
 			case AvepppErrorIpcp :
@@ -406,9 +406,9 @@ void dialing_70( void )
 		}
 		break ;
 	case 2 :
-		if( tk_sw_new_ck( 0x8000 ) ) net_cancel_hold ++ ;
-		else net_cancel_hold = 0 ;
-		if( net_cancel_hold > 60 ){
+		if( tk_sw_new_ck( 0x8000 ) ) Connect_cansel_ctr ++ ;
+		else Connect_cansel_ctr = 0 ;
+		if( Connect_cansel_ctr > 60 ){
 			COM_R_No_0 = 5 ;
 			COM_R_No_1 = 0 ;
 			Vs_Cnt_0 = 0 ;
@@ -516,10 +516,10 @@ void internet_connect_10( void )
 		COM_R_No_0 ++ ;
 		COM_R_No_1 = 0 ;
 		COM_R_No_2 = 0 ;
-		net_idle_timer = 54000 ;
-		net_alive_timer = 7200 ;
-		net_cmd_seen = 1 ;
-		net_srv_end = 0 ;
+		isp_rest_timer = 54000 ;
+		isp_ping_timer = 7200 ;
+		isp_ping_flag = 1 ;
+		DISCONNECT_FLAG = 0 ;
 	}
 }
 
@@ -563,8 +563,8 @@ void internet_to_modem( void )
 	case 6 :
 		COM_R_No_0 = 8 ;
 		COM_R_No_1 = COM_R_No_2 = COM_R_No_3 = 0 ;
-		if( USER_PL_ID ) net_dial_mode = 2 ;
-		else net_dial_mode = 1 ;
+		if( USER_PL_ID ) SEL_PLAYER = 2 ;
+		else SEL_PLAYER = 1 ;
 		break ;
 	}
 }

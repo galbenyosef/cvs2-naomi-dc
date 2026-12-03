@@ -20,8 +20,8 @@ static void pl0f_nml_k00( PLAYER_WORK *w ) ;
 static void pl0f_nml_k02( PLAYER_WORK *w ) ;
 static void pl0f_sit_p00( PLAYER_WORK *w ) ;
 static void pl0f_sit_k00( PLAYER_WORK *w ) ;
+static void pl0f_jatck00( PLAYER_WORK *w ) ;
 static void pl0f_jatck01( PLAYER_WORK *w ) ;
-static void pl0f_atck_j1( PLAYER_WORK *w ) ;
 int cmd_gc0f_ck( PLAYER_WORK *w ) ;
 static int com_pleasure( PLAYER_WORK *w ) ;
 static int com_sp_syoryu( PLAYER_WORK *w ) ;
@@ -266,8 +266,8 @@ void pl0f_atck( PLAYER_WORK *w )
 		pl_atck_move,
 	} ;
 	static void ( *j_tbl[] )( PLAYER_WORK *w ) = {
+		pl0f_jatck00,
 		pl0f_jatck01,
-		pl0f_atck_j1,
 	} ;
 
 	if( w->atck_status == 0 ){
@@ -434,7 +434,7 @@ static void pl0f_sit_k00( PLAYER_WORK *w )
 }
 
 /* the kick down from a jump forward, set by pl0f_jatck_set */
-static void pl0f_jatck01( PLAYER_WORK *w )
+static void pl0f_jatck00( PLAYER_WORK *w )
 {
 	w->routine_3 ++ ;
 	w->rate_y = -0x4c000 ;
@@ -442,10 +442,10 @@ static void pl0f_jatck01( PLAYER_WORK *w )
 	w->rate_gx = 0 ;
 	w->rate_gy = 0 ;
 	rate_x_dir( w ) ;
-	pl0f_atck_j1( w ) ;
+	pl0f_jatck01( w ) ;
 }
 
-static void pl0f_atck_j1( PLAYER_WORK *w )
+static void pl0f_jatck01( PLAYER_WORK *w )
 {
 	pl_char_move( w ) ;
 	if( !w->cg_type ) pl_rate_add( w ) ;

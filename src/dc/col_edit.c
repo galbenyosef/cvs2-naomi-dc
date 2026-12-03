@@ -158,7 +158,7 @@ static void omake_sub_mess00( Float y ) ;
 static void omake_sub_mess02( Float y ) ;
 static void omake_sub_mess04( Float y ) ;
 static void omake_sub_mess05( Float y ) ;
-static void ce_tool_disp_7( Float y ) ;
+static void omake_sub_messxx( Float y ) ;
 
 
 static CE_WORK color_edit_work ;
@@ -2130,13 +2130,13 @@ static void omake_window( void )
 /* the tool chosen's setting, on its line */
 static void omake_sub_mess( Sint8 no, Float y )
 {
-	static void ( *ce_tool_disp_jmp[] )( Float y ) = {
+	static void ( *omake_sub_mess_jmp_tbl[] )( Float y ) = {
 		omake_sub_mess00, omake_sub_mess00, omake_sub_mess02, omake_sub_mess02, omake_sub_mess04,
-		omake_sub_mess05, omake_sub_mess02, ce_tool_disp_7, ce_tool_disp_7,
+		omake_sub_mess05, omake_sub_mess02, omake_sub_messxx, omake_sub_messxx,
 	} ;
 
 	if( color_edit_work.tool != no ) return ;
-	ce_tool_disp_jmp[color_edit_work.tool]( y ) ;
+	omake_sub_mess_jmp_tbl[color_edit_work.tool]( y ) ;
 }
 
 /* the copies: the character's name */
@@ -2209,6 +2209,6 @@ static void omake_sub_mess05( Float y )
 }
 
 /* nothing */
-static void ce_tool_disp_7( Float y )
+static void omake_sub_messxx( Float y )
 {
 }

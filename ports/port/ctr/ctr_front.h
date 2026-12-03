@@ -6,6 +6,8 @@
 
 #include <stdint.h>
 
+#include "naomi_input.h"
+
 void ctr_tell(const char* title, const char* text);    /* shown on the bottom screen until START */
 void ctr_stop(const char* text);                        /* said as ctr_tell, then the program ends (main thread) */
 void ctr_hung(const char* text, int cpu_too);           /* the same with the GPU stuck (or another thread too) */
@@ -30,13 +32,30 @@ void ctr_art_cell(uint16_t* fb, int x, int y, char c, uint32_t colour, int size)
 void ctr_art_logo(uint16_t* fb, int x, int y, int h);   /* x < 0: centred */
 extern volatile int ctr_bottom_lost;                    /* the bottom screen to draw again (after the HOME Menu) */
 
-/* the options on the bottom screen while the game runs (ctr_options.c) */
-enum { OPT_NONE, OPT_SWITCH, OPT_RESTART };
+/* the options on the bottom screen while the game runs (ctr_options.c); OPT_NET: the Netplay page asked for, OPT_LEAVE:
+   the session left */
+enum { OPT_NONE, OPT_SWITCH, OPT_RESTART, OPT_NET, OPT_LEAVE };
 void ctr_options_show(void);                            /* after a start or a switch */
 int ctr_options_input(void);                            /* each frame, after hidScanInput: OPT_ */
 uint32_t ctr_options_keys(uint32_t held);               /* the 3DS's buttons as the player's (JVS_), and service */
 int ctr_options_test(void);                             /* the arcade's test button, held on the bottom screen */
 void ctr_options_print(void);                           /* each frame: the test program's text, shown there */
+void ctr_options_net(const char* text);                 /* netplay: the session's line there */
+
+/* netplay (ctr_net.c), delay-based. A session that doesn't start is let go, why kept for the page */
+int ctr_net_start(void);                                /* before the game starts: 0 when asked for and not started */
+void ctr_net_choose(const char* flag, const char* value);  /* the page's: --host PORT, or --join lan, CODE or IP:PORT */
+int ctr_net_chosen(void);                               /* with the game stopped: 1 when the page's session started */
+const char* ctr_net_unable(void);                       /* why this 3DS can't play netplay, or NULL */
+const char* ctr_net_why(void);                          /* why the last ended or didn't start, "" if cancelled */
+int ctr_net_frame(HOST_INPUT* in, int test_run);        /* 1 when a frame of the game ran */
+void ctr_net_end(void);                                 /* the session over or left: logged and let go */
+/* netplay's screens (ctr_netmenu.c) */
+int ctr_netmenu(const char* said);                      /* the page, the game held (said, if any, first): 1 when it
+                                                           chose a session (ctr_net_choose), 0 back to the game */
+int ctr_netmenu_lobby(void);                            /* while the other side is found: 0 when the player cancels */
+int ctr_netmenu_scripted(void);                         /* CVS2_NET_MENU (tests) works the screens */
+void ctr_shot_bottom(const char* name);                 /* the bottom screen saved as a BMP (tests) */
 
 #define CTR_HOME "sdmc:/3ds/cvs2"
 #ifdef OLD_3DS_TEST

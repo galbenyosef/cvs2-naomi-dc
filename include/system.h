@@ -89,7 +89,7 @@ typedef struct SYSTEM_WORK {
 	Sint8	monitor_type;	/* 031: the cable: 1 as the work starts; 0 VGA, 1 NTSC, 2 PAL (syCblCheck) on the Dreamcast; 0 on the arcade */
 	Sint8	here_busy_flag;		/* 032: a side has joined mid-fight: the fight holds while it comes in */
 	Sint8	here_r_no;		/* 033: the step of a side's joining the fight (here_demo_jmp) */
-	Sint8	pass_open;		/* 034: the password's level, as conf_unk_get gives it from pass_lv: 0 none, and the match is then ratio; else the attract shows the match's kind, and 3 opens the arcade's code */
+	Sint8	pass_open;		/* 034: the password's level, as conf_pass_lv_get gives it from pass_lv: 0 none, and the match is then ratio; else the attract shows the match's kind, and 3 opens the arcade's code */
 	Sint8	pass_lv;		/* 035: a setting, conf_pass_lv */
 	Sint8	event_flag;		/* 036: both sides start a game together; on the Dreamcast, set as the network game's fight starts, and as versus starts */
 	Sint8	nando0;		/* 037: the difficulty setting, copied to nando1 as the game starts */
@@ -105,7 +105,7 @@ typedef struct SYSTEM_WORK {
 	Uint8	unk_41;		/* 041 */
 	Sint8	vm_busy_flag;	/* 042: set while a card task runs; on the Dreamcast it holds back the way out */
 	Sint8	sd_pause_flag;	/* 043: on the Dreamcast, the sound is held */
-	Uint8	unk_44;
+	Uint8	sys_dummy44;	/* 044: spare */
 	Sint8	continue_timer;		/* 045: the continue's count, as shown */
 	Sint8	cs_mode_flag;		/* 046: on the Dreamcast, the mode chosen in the mode menu (HOME_ARCADE ...) */
 	Uint8	adjust_flag;	/* 047: CS_Option_Work.adjust_flag1 as the options are set, before the screen's place (CS_ConfigSet); 0 in the arcade; never read */
@@ -586,7 +586,7 @@ extern void jamma_err_ck( void ) ;
 extern Sint8 credit_enough_ck( int side, int cont ) ;
 extern void credit_str_set( void ) ;
 extern void play_time_ck( void ) ;
-extern Sint8 conf_unk_get( Sint8 no ) ;
+extern Sint8 conf_pass_lv_get( Sint8 no ) ;
 extern void sys_data_load( void ) ;
 #if defined( HOST_PORT ) && defined( TARGET_DC )
 extern FILE_DATA stream_tbl[] ;	/* every file on the disc, by number: the host's English patch renames some */

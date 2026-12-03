@@ -11,9 +11,9 @@ typedef struct EF3_WORK {
 #define EF3_WK( w )	( ( EF3_WORK * )&( w )->obj_mtx )
 
 static void pl0e_eff_main( PLAYER_WORK *ew ) ;
-static void ef3_init( PLAYER_WORK *ew ) ;
-static void ef3_move( PLAYER_WORK *ew ) ;
-static void trail_0( PLAYER_WORK *ew ) ;
+static void pl0e_eff_init( PLAYER_WORK *ew ) ;
+static void pl0e_eff_move( PLAYER_WORK *ew ) ;
+static void type_0000( PLAYER_WORK *ew ) ;
 static void pos_set_00( PLAYER_WORK *ew ) ;
 static void move_0000( PLAYER_WORK *ew ) ;
 static void move_0001( PLAYER_WORK *ew ) ;
@@ -63,8 +63,8 @@ PLAYER_WORK *pl0e_eff_set( PLAYER_WORK *w, Uint8 no, Uint8 type )
 static void pl0e_eff_main( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		ef3_init,
-		ef3_move,
+		pl0e_eff_init,
+		pl0e_eff_move,
 		pl0e_eff_die,
 		pl0e_eff_erase
 	} ;
@@ -82,7 +82,7 @@ static void pl0e_eff_main( PLAYER_WORK *ew )
 }
 
 /* the first step: her pictures, unturned; run at once */
-static void ef3_init( PLAYER_WORK *ew )
+static void pl0e_eff_init( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w ;
 
@@ -95,17 +95,17 @@ static void ef3_init( PLAYER_WORK *ew )
 	ew->in_screen = 1 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	ef3_move( ew ) ;
+	pl0e_eff_move( ew ) ;
 }
 
 /* its moves, by the effect */
-static void ef3_move( PLAYER_WORK *ew )
+static void pl0e_eff_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		trail_0,
-		trail_0,
-		trail_0,
-		trail_0,
+		type_0000,
+		type_0000,
+		type_0000,
+		type_0000,
 		type_0004,
 		type_0005,
 		type_0006,
@@ -121,7 +121,7 @@ static void ef3_move( PLAYER_WORK *ew )
 /*			of her, by its step; its type set, turned the other	*/
 /*			way round her opponent								*/
 /*==============================================================*/
-static void trail_0( PLAYER_WORK *ew )
+static void type_0000( PLAYER_WORK *ew )
 {
 	static void ( *type_0000_jp[] )( PLAYER_WORK *ew ) = {
 		move_0000,

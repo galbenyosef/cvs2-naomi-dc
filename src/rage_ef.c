@@ -8,10 +8,10 @@ typedef struct RAGE_WORK {
 } RAGE_WORK ;
 #define RAGE_WK( w )	( ( RAGE_WORK * )&( w )->rate_x )
 
-static void rage_ef_set( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no ) ;
-static void rage_ef_main( PLAYER_WORK *ew ) ;
-static void rage0_move( PLAYER_WORK *ew ) ;
-static void rage1_move( PLAYER_WORK *ew ) ;
+static void ef_mark_comn( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no ) ;
+static void ef_ikari_move( PLAYER_WORK *ew ) ;
+static void type00_move( PLAYER_WORK *ew ) ;
+static void type01_move( PLAYER_WORK *ew ) ;
 
 /* each kind's width, height and brightness by frame, in sixteenths: a ray's, then the flash's */
 static TBL_POINT rage_sx0[2] = { { 0, 0 }, { 89, 11 } } ;
@@ -36,25 +36,25 @@ static Sint32 rage_rot[6] = { 0xc001, 0x1555, 0x6aab, 0xd556, 0x2aab, 0x8000 } ;
 /****************************************************************/
 void ef_ikari_set( PLAYER_WORK *w, Sint16 x, Sint16 y )
 {
-	rage_ef_set( w, x, y, 0, 0 ) ;
-	rage_ef_set( w, x, y, 0, 1 ) ;
-	rage_ef_set( w, x, y, 0, 2 ) ;
-	rage_ef_set( w, x, y, 0, 3 ) ;
-	rage_ef_set( w, x, y, 0, 4 ) ;
-	rage_ef_set( w, x, y, 0, 5 ) ;
-	rage_ef_set( w, x, y, 1, 0 ) ;
+	ef_mark_comn( w, x, y, 0, 0 ) ;
+	ef_mark_comn( w, x, y, 0, 1 ) ;
+	ef_mark_comn( w, x, y, 0, 2 ) ;
+	ef_mark_comn( w, x, y, 0, 3 ) ;
+	ef_mark_comn( w, x, y, 0, 4 ) ;
+	ef_mark_comn( w, x, y, 0, 5 ) ;
+	ef_mark_comn( w, x, y, 1, 0 ) ;
 }
 
 /*==============================================================*/
 /*			A ray (kind 0, the no'th) or the flash (kind 1), y	*/
 /*			down if the fighter is upside down					*/
 /*==============================================================*/
-static void rage_ef_set( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no )
+static void ef_mark_comn( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no )
 {
 	PLAYER_WORK *ew ;
 
 	if( ( ew = Pull_work( NULL, 3, 0 ) ) == NULL ) return ;
-	ew->jmp_addr = rage_ef_main ;
+	ew->jmp_addr = ef_ikari_move ;
 	ew->master_add = w ;
 	ew->pl_type = w->pl_type ;
 	ew->pl_no = w->pl_id ;
@@ -84,16 +84,16 @@ static void rage_ef_set( PLAYER_WORK *w, Sint16 x, Sint16 y, int kind, int no )
 /*==============================================================*/
 /*			By kind												*/
 /*==============================================================*/
-static void rage_ef_main( PLAYER_WORK *ew )
+static void ef_ikari_move( PLAYER_WORK *ew )
 {
-	if( ew->type == 0 ) rage0_move( ew ) ;
-	else rage1_move( ew ) ;
+	if( ew->type == 0 ) type00_move( ew ) ;
+	else type01_move( ew ) ;
 }
 
 /*==============================================================*/
 /*			A ray: turned, it waits, stretches and is freed		*/
 /*==============================================================*/
-static void rage0_move( PLAYER_WORK *ew )
+static void type00_move( PLAYER_WORK *ew )
 {
 	switch( ew->routine_0 ){
 	case 0 :
@@ -123,7 +123,7 @@ static void rage0_move( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			The flash: it grows and is freed					*/
 /*==============================================================*/
-static void rage1_move( PLAYER_WORK *ew )
+static void type01_move( PLAYER_WORK *ew )
 {
 	switch( ew->routine_0 ){
 	case 0 :

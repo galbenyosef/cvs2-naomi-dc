@@ -7,7 +7,7 @@ extern void tk_bright_sub( PLAYER_WORK *w ) ;
 extern void tk_kettei_sub( PLAYER_WORK *w ) ;
 
 /* the cursor on the entries */
-void net_card_cursor( PLAYER_WORK *w )
+void tk_eff_mv3( PLAYER_WORK *w )
 {
 	static const Float y_tbl[3] = { 0.0f, -80.0f, -160.0f } ;
 	NET_FILE *file ;
@@ -39,7 +39,7 @@ void net_card_cursor( PLAYER_WORK *w )
 }
 
 /* the cursor on yes and no */
-void net_card_yn_cursor( PLAYER_WORK *w )
+void tk_eff_mv5( PLAYER_WORK *w )
 {
 	static const Float pos_tbl[4] = { -140.0f, -190.0f, 140.0f, -190.0f } ;
 	NET_FILE *file ;
@@ -76,7 +76,7 @@ void net_card_yn_cursor( PLAYER_WORK *w )
 }
 
 /* the window, slid down when the entry is chosen */
-void net_card_win( PLAYER_WORK *w )
+void tk_eff_mv4( PLAYER_WORK *w )
 {
 	NET_FILE *file ;
 

@@ -42,24 +42,24 @@ static const Sint16 pages_13[] = { 2, 22, 23 } ;
 static const Sint16 pages_14[] = { 1, 24 } ;
 static const Sint16 pages_15[] = { 1, 25 } ;
 
-Float help_cur_y[17] = {	/* the cursor's y on each topic */
+Float kiyaku_cursor_pos[17] = {	/* the cursor's y on each topic */
 	84.0f, 58.0f, 32.0f, -20.0f, -46.0f, -72.0f, -98.0f, -124.0f,
 	84.0f, 58.0f, 32.0f, 6.0f, -20.0f, -46.0f, -72.0f, -98.0f, -124.0f,
 } ;
-Float help_srv_cur_y[10] = {	/* and on each of the server's */
+Float kiyaku_cursor_pos2[10] = {	/* and on each of the server's */
 	109.0f, 85.0f, 61.0f, 37.0f, 13.0f, -11.0f, -35.0f, -59.0f, -83.0f, -107.0f,
 } ;
-Sint16 help_list_no[17] = { 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3 } ;	/* the list's model for each */
-const Sint16 *help_page_tbl[17] = {
+Sint16 kiyaku_tbl[17] = { 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3 } ;	/* the list's model for each */
+const Sint16 *sub_kiyaku_tbl[17] = {
 	pages_00, pages_01, pages_02, pages_03, pages_04, pages_05, pages_06, pages_07,
 	pages_08, pages_09, pages_10, pages_11, pages_12, pages_13, pages_14, pages_15, pages_15,
 } ;
 char help_exit_str[24] = "PRESS B BUTTON TO EXIT" ;
-Float help_srv_pos[8] = { 100.0f, 94.0f, 540.0f, 65.0f, 1.0f, 1.0f, 0.0f, 0.0f } ;	/* the server's topics' place */
-Float help_mark_pos[10] = {	/* the marks' places */
+Float kiyaku_pos[8] = { 100.0f, 94.0f, 540.0f, 65.0f, 1.0f, 1.0f, 0.0f, 0.0f } ;	/* the server's topics' place */
+Float yajirusi_pos[10] = {	/* the marks' places */
 	296.0f, 355.0f, 296.0f, 85.0f, 296.0f, 52.0f, 296.0f, 400.0f, 370.0f, 418.0f,
 } ;
-Float help_ask_cur[4] = { -148.0f, 148.0f, -180.0f, 1.0f } ;	/* the question's cursor: its x for each answer, its y and scale */
+Float agree_cursor_pos[4] = { -148.0f, 148.0f, -180.0f, 1.0f } ;	/* the question's cursor: its x for each answer, its y and scale */
 
 static void tk_eff_mv( PLAYER_WORK *w ) ;
 static void tk_eff_waku( PLAYER_WORK *w ) ;
@@ -124,7 +124,7 @@ void nwSetChar_RulesAndRegulation( NET_FILE *file )
 }
 
 /* the screen faded out, its textures loaded and the works put up */
-void help_0( NET_FILE *file )
+static void entry_init( NET_FILE *file )
 {
 	switch( file->routine_1 ){
 	case 0 :
@@ -151,7 +151,7 @@ void help_0( NET_FILE *file )
 }
 
 /* the topics: one chosen, its pages turned, and the server's topics read */
-void help_1( NET_FILE *file )
+static void entry_move( NET_FILE *file )
 {
 	const Sint16 *p ;
 	Uint8 n ;
@@ -189,7 +189,7 @@ void help_1( NET_FILE *file )
 				file->routine_2 = 0 ;
 				file->disp_page = 1 ;
 				file->disp_kind = 1 ;
-				p = help_page_tbl[file->list_no] ;
+				p = sub_kiyaku_tbl[file->list_no] ;
 				file->sel_no = *p ;
 				file->ans_no = 0 ;
 			}
@@ -206,7 +206,7 @@ void help_1( NET_FILE *file )
 		switch( file->routine_2 ){
 		case 0 :
 			file->routine_2 ++ ;
-			p = help_page_tbl[file->list_no] ;
+			p = sub_kiyaku_tbl[file->list_no] ;
 			file->sel_no = *p ;
 			file->mes_no = 1 ;
 			file->ans_no = 0 ;
@@ -405,7 +405,7 @@ void help_1( NET_FILE *file )
 }
 
 /* the screen faded out at the end */
-void help_2( NET_FILE *file )
+static void entry_exit( NET_FILE *file )
 {
 	switch( file->routine_1 ){
 	case 0 :
@@ -445,13 +445,13 @@ Sint16 nwSetMenu_RulesAndRegulation( NET_FILE *file )
 {
 	switch( file->routine_0 ){
 	case 0 :
-		help_0( file ) ;
+		entry_init( file ) ;
 		break ;
 	case 1 :
-		help_1( file ) ;
+		entry_move( file ) ;
 		break ;
 	case 2 :
-		help_2( file ) ;
+		entry_exit( file ) ;
 		break ;
 	case 3 :
 		return 0 ;
@@ -471,23 +471,23 @@ static void tk_eff_mv( PLAYER_WORK *w )
 	if( file->disp_kind == 2 || file->disp_kind == 3 ){
 		if( file->disp_page == 0 ){
 			for( i = 0 ; i < reguration_read_num ; i ++ ){
-				nwDispStr_Html( help_srv_pos[0], help_srv_pos[1] + ( Float )( i * 24 ), 858.0f, net_topic_title[i] ) ;
+				nwDispStr_Html( kiyaku_pos[0], kiyaku_pos[1] + ( Float )( i * 24 ), 858.0f, net_topic_title[i] ) ;
 			}
 		}
-		else nwDispStr_Html( help_srv_pos[0], help_srv_pos[1], 858.0f, net_topic_text[file->sel_no] ) ;
+		else nwDispStr_Html( kiyaku_pos[0], kiyaku_pos[1], 858.0f, net_topic_text[file->sel_no] ) ;
 	}
 	if( 0 ) font_col_set( 4 ) ;	/* left out of the build */
 	font_col_set( 4 ) ;
 	font_zoom_set( 1.0f, 1.0f ) ;
 	if( !file->disp_page ){
 		if( !file->disp_kind ){
-			if( file->list_no <= 7 ) font_print( help_mark_pos[0], help_mark_pos[1], 858.0f, "¥" ) ;
-			else font_print( help_mark_pos[2], help_mark_pos[3], 858.0f, "£" ) ;
+			if( file->list_no <= 7 ) font_print( yajirusi_pos[0], yajirusi_pos[1], 858.0f, "¥" ) ;
+			else font_print( yajirusi_pos[2], yajirusi_pos[3], 858.0f, "£" ) ;
 		}
 	}
 	else if( file->disp_kind == 1 ){
-		if( file->ans_no ) font_print( help_mark_pos[4], help_mark_pos[5], 858.0f, "£" ) ;
-		if( file->ans_no + 1 < file->sel_no ) font_print( help_mark_pos[6], help_mark_pos[7], 858.0f, "¥" ) ;
+		if( file->ans_no ) font_print( yajirusi_pos[4], yajirusi_pos[5], 858.0f, "£" ) ;
+		if( file->ans_no + 1 < file->sel_no ) font_print( yajirusi_pos[6], yajirusi_pos[7], 858.0f, "¥" ) ;
 	}
 }
 
@@ -531,7 +531,7 @@ static void tk_eff0_mv( PLAYER_WORK *w )
 		if( !w->type ){
 			if( !file->mes_no ) break ;
 			file->mes_no = 0 ;
-			tk_eff_change( w, help_list_no[file->list_no] ) ;
+			tk_eff_change( w, kiyaku_tbl[file->list_no] ) ;
 		}
 		else if( reguration_read_num && file->list_no >= 8 ) w->in_screen = 1 ;
 		else w->in_screen = 0 ;
@@ -553,7 +553,7 @@ static void tk_eff1_mv( PLAYER_WORK *w )
 		if( file->disp_kind != 1 || !file->mes_no ) break ;
 		w->routine_0 ++ ;
 		file->mes_no = 0 ;
-		p = help_page_tbl[file->list_no] ;
+		p = sub_kiyaku_tbl[file->list_no] ;
 		tk_eff_change( w, p[file->ans_no + 1] ) ;
 		break ;
 	case 2 :
@@ -561,7 +561,7 @@ static void tk_eff1_mv( PLAYER_WORK *w )
 			w->in_screen = 1 ;
 			if( !file->mes_no ) break ;
 			file->mes_no = 0 ;
-			p = help_page_tbl[file->list_no] ;
+			p = sub_kiyaku_tbl[file->list_no] ;
 			tk_eff_change( w, p[file->ans_no + 1] ) ;
 		}
 		else {
@@ -615,8 +615,8 @@ static void tk_eff_cursor1_mv( PLAYER_WORK *w )
 		if( !file->disp_page ) w->in_screen = 1 ;
 		else w->in_screen = 0 ;
 		tk_bright_sub( w ) ;
-		if( !file->disp_kind ) w->pos.y = help_cur_y[file->list_no] ;
-		else w->pos.y = help_srv_cur_y[file->sel_no] ;
+		if( !file->disp_kind ) w->pos.y = kiyaku_cursor_pos[file->list_no] ;
+		else w->pos.y = kiyaku_cursor_pos2[file->sel_no] ;
 		break ;
 	case 2 :
 		if( file->disp_kind != 3 ){
@@ -629,9 +629,9 @@ static void tk_eff_cursor1_mv( PLAYER_WORK *w )
 		if( !file->mes_no ){
 			w->in_screen = 1 ;
 			tk_bright_sub( w ) ;
-			w->pos.x = help_ask_cur[file->ans_no] ;
-			w->pos.y = help_ask_cur[2] ;
-			w->scale.x = help_ask_cur[3] ;
+			w->pos.x = agree_cursor_pos[file->ans_no] ;
+			w->pos.y = agree_cursor_pos[2] ;
+			w->scale.x = agree_cursor_pos[3] ;
 			break ;
 		}
 		w->routine_0 ++ ;

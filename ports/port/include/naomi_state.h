@@ -118,6 +118,8 @@ double state_ticks_ms(uint64_t t);
 typedef struct STATE STATE;
 
 int state_init(void);                   /* once the game runs: 0 if its state can't be kept */
+void state_close(void);                 /* a delay-based session over: its sums let go, so that the next state_init
+                                           starts again (on either program); an undo log stays for the run */
 STATE* state_new(void);
 void state_save(STATE* s);
 void state_load(const STATE* s);

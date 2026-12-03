@@ -31,7 +31,7 @@ typedef struct SEL_WORK {
 	Uint8	r_no[4];	/* 000: the select's step, and the steps within it */
 	Uint8	pl_r_no[2];	/* 004: each side's step (on the Dreamcast, by the select's type) */
 	Uint8	now_sel_no[2];	/* 006: in the arcade, the member each side is choosing; on the Dreamcast, the character
-				   its cursor is on (as SEL_DC_END ...; the handicap, in sel_side_6) */
+				   its cursor is on (as SEL_DC_END ...; the handicap, in esel_handi) */
 	Uint8	end_sel_pl;		/* 008: the sides done, a bit each; in a network game, the side that chooses the stage */
 	Uint8	sel_status;		/* 009: the sides whose team is chosen, a bit each */
 	Uint16	sel_timer;		/* 00a: the frames the select has run; in a network game, the frames left to choose */

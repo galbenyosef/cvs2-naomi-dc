@@ -21,8 +21,8 @@ static void ty03_m00( PLAYER_WORK *ew ) ;
 static void ty03_m01( PLAYER_WORK *ew ) ;
 static void type04_move( PLAYER_WORK *ew ) ;
 static void type04_int( PLAYER_WORK *ew ) ;
-static void ef22_4_move( PLAYER_WORK *ew ) ;
-static void ef22_4_fade( PLAYER_WORK *ew ) ;
+static void type04_mov( PLAYER_WORK *ew ) ;
+static void ty04_m00( PLAYER_WORK *ew ) ;
 static void pls16_die( PLAYER_WORK *ew ) ;
 static void pls16_ers( PLAYER_WORK *ew ) ;
 
@@ -344,7 +344,7 @@ static void type04_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		type04_int,
-		ef22_4_move,
+		type04_mov,
 		pls16_die,
 		pls16_ers
 	} ;
@@ -374,19 +374,19 @@ static void type04_int( PLAYER_WORK *ew )
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
 	ew->timer0 = 30 ;
-	ef22_4_move( ew ) ;
+	type04_mov( ew ) ;
 }
 
-static void ef22_4_move( PLAYER_WORK *ew )
+static void type04_mov( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		ef22_4_fade
+		ty04_m00
 	} ;
 
 	tbl[ew->routine_1]( ew ) ;
 }
 
-static void ef22_4_fade( PLAYER_WORK *ew )
+static void ty04_m00( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 

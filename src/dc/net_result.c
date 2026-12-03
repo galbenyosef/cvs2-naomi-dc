@@ -22,20 +22,20 @@ extern Sint16 rank_set_tbl[] ;	/* the works' pictures, by the network's mode */
 extern Sint8 net_mes_ans ;	/* the server's answer to the search */
 extern Sint8 net_cont_cur[2] ;	/* each side's cursor after the game: 0 play again, 1 end */
 extern Sint8 net_cont_ans[2] ;	/* each side's choice: 1 play again, 2 end */
-extern Sint16 net_cont_timer ;	/* the frames left to choose */
+extern Sint16 rebattle_timer ;	/* the frames left to choose */
 extern Uint8 MAX_REBATTLE ;	/* the games played before the match ends */
 extern char net_my_id[8] ;
 extern char net_my_handle[18] ;
 extern Uint16 BATTLE_CNT ;	/* the games played */
-extern Uint16 net_win_cnt, net_lose_cnt, net_draw_cnt ;	/* won, lost and drawn */
+extern Uint16 WIN_CNT, LOSE_CNT, DRAW_CNT ;	/* won, lost and drawn */
 extern Uint8 USER_RANK ;
-extern Uint16 net_my_win, net_my_lose, net_my_draw ;
+extern Uint16 USER_WIN, USER_LOSE, USER_DRAW ;
 extern char net_riv_id[] ;	/* the rival's name */
 extern char net_riv_handle[] ;
-extern Uint16 net_riv_rank, net_riv_win, net_riv_lose, net_riv_draw ;
-extern Uint8 net_choice_done ;
+extern Uint16 net_riv_rank, VS_USER_WIN, VS_USER_LOSE, VS_USER_DRAW ;
+extern Uint8 PS_shot_flag ;
 
-Float net_result_cursor_x[4] = { 0.0f, -149.0f, 149.0f, 0.0f } ;	/* the cursor's x on each choice */
+Float dialog_pos_tbl3[4] = { 0.0f, -149.0f, 149.0f, 0.0f } ;	/* the cursor's x on each choice */
 
 Float net_result_pos[10][2][2] = {	/* the works' places on each side */
 	{ { -155.0f, 70.0f }, { 155.0f, 70.0f } },	/* the records */
@@ -49,13 +49,13 @@ Float net_result_pos[10][2][2] = {	/* the works' places on each side */
 	{ { 45.0f, 281.0f }, { 378.0f, 281.0f } },
 	{ { 0.0f, 0.0f }, { 0.0f, 0.0f } },
 } ;
-Float net_side_lines_pos[2][10] = {	/* each side's lines, x and y: the title, this match's record, the word, the record in all, the name */
+Float re_xy_tbl[2][10] = {	/* each side's lines, x and y: the title, this match's record, the word, the record in all, the name */
 	{ 65.0f, 175.0f, 44.0f, 205.0f, 44.0f, 235.0f, 44.0f, 265.0f, 124.0f, 150.0f },
 	{ 383.0f, 175.0f, 380.0f, 205.0f, 380.0f, 235.0f, 380.0f, 265.0f, 442.0f, 150.0f },
 } ;
-Float net_side_cursor_x[2][2] = { { -224.0f, -95.0f }, { 95.0f, 224.0f } } ;	/* each side's cursor on each choice */
+Float re_cursor_pos_x_tbl[2][2] = { { -224.0f, -95.0f }, { 95.0f, 224.0f } } ;	/* each side's cursor on each choice */
 
-void net_result_cursor( PLAYER_WORK *w ) ;
+static void tk_dialog_mv04( PLAYER_WORK *w ) ;
 void tk_plate_re( PLAYER_WORK *w ) ;
 
 /* the choice put up */
@@ -66,12 +66,12 @@ void tk_disp_dialog5( Sint8 *p )
 	tk_bg_set() ;
 	tk_eff_set( 1, 65, tk_eff_dummy ) ;
 	tk_eff_set( 1, 0xae, tk_eff_dummy ) ;
-	w = tk_eff_set( 1, 27, net_result_cursor ) ;
+	w = tk_eff_set( 1, 27, tk_dialog_mv04 ) ;
 	w->ef_w = ( PLAYER_WORK * )p ;
 }
 
 /* the cursor, and the seconds left to choose */
-void net_result_cursor( PLAYER_WORK *w )
+static void tk_dialog_mv04( PLAYER_WORK *w )
 {
 	Uint8 *no = ( Uint8 * )w->ef_w ;
 	char zen[8] ;
@@ -82,15 +82,15 @@ void net_result_cursor( PLAYER_WORK *w )
 	case 0 :
 		w->routine_0 ++ ;
 		w->draw_type |= OBJ_FADE ;
-		w->pos.x = net_result_cursor_x[*no] ;
+		w->pos.x = dialog_pos_tbl3[*no] ;
 		w->pos.y = -6.0f ;
 		netInit_Cursor( w ) ;
 	case 1 :
 		w->routine_0 ++ ;
 	case 2 :
-		w->pos.x = net_result_cursor_x[*no] ;
+		w->pos.x = dialog_pos_tbl3[*no] ;
 		tk_bright_sub( w ) ;
-		if( net_choice_done ){
+		if( PS_shot_flag ){
 			w->routine_0 ++ ;
 			netInit_Cursor( w ) ;
 		}
@@ -228,7 +228,7 @@ void tk_cursor_re( PLAYER_WORK *w )
 	case 1 :
 		if( !w->routine_1 ){
 			if( w->type == USER_PL_ID ){
-				t = net_cont_timer ;
+				t = rebattle_timer ;
 				if( t < 0 ) t = 0 ;
 				font_col_set( FONT_YELLOW ) ;
 				sprintf( &str[0], "%2d", ( Uint16 )( t / 60 ) ) ;
@@ -236,22 +236,22 @@ void tk_cursor_re( PLAYER_WORK *w )
 				font_print( 554.0f, 402.0f, 858.0f, &zen[0] ) ;
 			}
 			if( net_cont_ans[w->type] == 0 ){
-				w->pos.x = net_side_cursor_x[w->pl_no][net_cont_cur[w->type]] ;
+				w->pos.x = re_cursor_pos_x_tbl[w->pl_no][net_cont_cur[w->type]] ;
 				tk_bright_sub( w ) ;
 			}
 			else {
 				w->routine_1 ++ ;
-				w->pos.x = net_side_cursor_x[w->pl_no][net_cont_cur[w->type]] ;
+				w->pos.x = re_cursor_pos_x_tbl[w->pl_no][net_cont_cur[w->type]] ;
 				netInit_Cursor( w ) ;
 			}
 		}
 		else {
-			w->pos.x = net_side_cursor_x[w->pl_no][net_cont_cur[w->type]] ;
+			w->pos.x = re_cursor_pos_x_tbl[w->pl_no][net_cont_cur[w->type]] ;
 			if( tk_kettei_sub( w ) ) w->routine_0 ++ ;
 		}
 		break ;
 	case 2 :
-		w->pos.x = net_side_cursor_x[w->pl_no][net_cont_cur[w->type]] ;
+		w->pos.x = re_cursor_pos_x_tbl[w->pl_no][net_cont_cur[w->type]] ;
 		tk_kettei_sub( w ) ;
 		break ;
 	}
@@ -274,32 +274,32 @@ void tk_plate_re( PLAYER_WORK *w )
 		name[1] = net_riv_id ;
 		title[0] = net_my_handle ;
 		title[1] = net_riv_handle ;
-		win[0] = net_my_win ;
-		win[1] = net_riv_win ;
-		win[2] = net_win_cnt ;
-		win[3] = net_lose_cnt ;
-		if( net_my_lose + net_my_draw < 10000U ) lose[0] = net_my_lose + net_my_draw ;
+		win[0] = USER_WIN ;
+		win[1] = VS_USER_WIN ;
+		win[2] = WIN_CNT ;
+		win[3] = LOSE_CNT ;
+		if( USER_LOSE + USER_DRAW < 10000U ) lose[0] = USER_LOSE + USER_DRAW ;
 		else lose[0] = 9999 ;
-		if( net_riv_lose + net_riv_draw < 10000U ) lose[1] = net_riv_lose + net_riv_draw ;
+		if( VS_USER_LOSE + VS_USER_DRAW < 10000U ) lose[1] = VS_USER_LOSE + VS_USER_DRAW ;
 		else lose[1] = 9999 ;
-		lose[2] = net_lose_cnt + net_draw_cnt ;
-		lose[3] = net_win_cnt + net_draw_cnt ;
+		lose[2] = LOSE_CNT + DRAW_CNT ;
+		lose[3] = WIN_CNT + DRAW_CNT ;
 	}
 	else {
 		name[1] = net_my_id ;
 		name[0] = net_riv_id ;
 		title[1] = net_my_handle ;
 		title[0] = net_riv_handle ;
-		win[1] = net_my_win ;
-		win[0] = net_riv_win ;
-		win[3] = net_win_cnt ;
-		win[2] = net_lose_cnt ;
-		if( net_my_lose + net_my_draw < 10000U ) lose[1] = net_my_lose + net_my_draw ;
+		win[1] = USER_WIN ;
+		win[0] = VS_USER_WIN ;
+		win[3] = WIN_CNT ;
+		win[2] = LOSE_CNT ;
+		if( USER_LOSE + USER_DRAW < 10000U ) lose[1] = USER_LOSE + USER_DRAW ;
 		else lose[1] = 9999 ;
-		if( net_riv_lose + net_riv_draw < 10000U ) lose[0] = net_riv_lose + net_riv_draw ;
+		if( VS_USER_LOSE + VS_USER_DRAW < 10000U ) lose[0] = VS_USER_LOSE + VS_USER_DRAW ;
 		else lose[0] = 9999 ;
-		lose[3] = net_lose_cnt + net_draw_cnt ;
-		lose[2] = net_win_cnt + net_draw_cnt ;
+		lose[3] = LOSE_CNT + DRAW_CNT ;
+		lose[2] = WIN_CNT + DRAW_CNT ;
 	}
 	for( i = 0 ; i < 4 ; i ++ ){
 		if( win[i] + lose[i] < 10000U ) game[i] = win[i] + lose[i] ;
@@ -331,24 +331,24 @@ void tk_plate_re( PLAYER_WORK *w )
 		case 1 :
 			font_zoom_set( 1.0f, 1.0f ) ;
 			font_col_set( FONT_CYAN ) ;
-			font_print( net_side_lines_pos[w->pl_no][8], net_side_lines_pos[w->pl_no][9], 858.0f, name[w->pl_no] ) ;
+			font_print( re_xy_tbl[w->pl_no][8], re_xy_tbl[w->pl_no][9], 858.0f, name[w->pl_no] ) ;
 			font_col_set( FONT_YELLOW ) ;
 			len = ( int )strlen( title[w->pl_no] ) / 2 ;
-			font_print( net_side_lines_pos[w->pl_no][0] + ( Float )( ( 8 - len ) * 24 / 2 ), net_side_lines_pos[w->pl_no][1], 858.0f, title[w->pl_no] ) ;
+			font_print( re_xy_tbl[w->pl_no][0] + ( Float )( ( 8 - len ) * 24 / 2 ), re_xy_tbl[w->pl_no][1], 858.0f, title[w->pl_no] ) ;
 			if( !Play_Junle && w->type ){
 				font_col_set( FONT_WHITE ) ;
 				sprintf( str, "%4dí%4dŸ%4d”s", game[w->pl_no + 2], win[w->pl_no + 2], lose[w->pl_no + 2] ) ;
-				font_print( net_side_lines_pos[w->pl_no][2], net_side_lines_pos[w->pl_no][3], 858.0f, str ) ;
+				font_print( re_xy_tbl[w->pl_no][2], re_xy_tbl[w->pl_no][3], 858.0f, str ) ;
 			}
 			font_col_set( FONT_WHITE ) ;
-			font_print( net_side_lines_pos[w->pl_no][4], net_side_lines_pos[w->pl_no][5], 858.0f, "—ÝŒv" ) ;
+			font_print( re_xy_tbl[w->pl_no][4], re_xy_tbl[w->pl_no][5], 858.0f, "—ÝŒv" ) ;
 			if( Play_Junle != 0 ){
 				sprintf( str, "%4dí%4dŸ%4d”s", game[w->pl_no] - game[w->pl_no + 2], win[w->pl_no] - win[w->pl_no + 2], lose[w->pl_no] - lose[w->pl_no + 2] ) ;
-				font_print( net_side_lines_pos[w->pl_no][6], net_side_lines_pos[w->pl_no][7], 858.0f, str ) ;
+				font_print( re_xy_tbl[w->pl_no][6], re_xy_tbl[w->pl_no][7], 858.0f, str ) ;
 			}
 			else {
 				sprintf( str, "%4dí%4dŸ%4d”s", game[w->pl_no], win[w->pl_no], lose[w->pl_no] ) ;
-				font_print( net_side_lines_pos[w->pl_no][6], net_side_lines_pos[w->pl_no][7], 858.0f, str ) ;
+				font_print( re_xy_tbl[w->pl_no][6], re_xy_tbl[w->pl_no][7], 858.0f, str ) ;
 			}
 			break ;
 		}
@@ -370,14 +370,14 @@ void result_char_set( void )
 		w->scale.x = 1.0f ;
 		w->scale.y = 1.05f ;
 		w->scale.z = 1.0f ;
-		w->pos.x = net_side_cursor_x[0][0] ;
+		w->pos.x = re_cursor_pos_x_tbl[0][0] ;
 		w->pos.y = -120.0f ;
 		w = tk_eff_set( 2, 28, tk_eff_dummy ) ;
 		w->draw_type |= OBJ_SCALE ;
 		w->scale.x = 1.0f ;
 		w->scale.y = 1.05f ;
 		w->scale.z = 1.0f ;
-		w->pos.x = net_side_cursor_x[1][0] ;
+		w->pos.x = re_cursor_pos_x_tbl[1][0] ;
 		w->pos.y = -120.0f ;
 	}
 	tk_eff_set( 2, 11, tk_side_vs ) ;

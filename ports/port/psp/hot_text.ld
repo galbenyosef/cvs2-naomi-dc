@@ -274,7 +274,7 @@
     *dc.o(.text.timer_dec_sub)    /* timer_dec_sub */
     *dc.o(.text.dm03_id0c)    /* dm03_id0c */
     *dc.o(.text.dm03_id0a)    /* dm03_id0a */
-    *dc.o(.text.appear_move)    /* appear_move */
+    *dc.o(.text.pl0c_eff_move)    /* pl0c_eff_move */
     *dc.o(.text.dm09_00_move)    /* dm09_00_move */
     *dc.o(.text.pl_move)    /* pl_move */
     *dc.o(.text.damage0)    /* damage0 */
@@ -371,7 +371,7 @@
     *cvs2dc_host.o(.text.nl_tex_frame)    /* nl_tex_frame */
     *dc.o(.text.Replay_demo_cut)    /* Replay_demo_cut */
     *dc.o(.text.CS_PauseCheckSub)    /* CS_PauseCheckSub */
-    *dc.o(.text.nml_07)    /* nml_07 */
+    *dc.o(.text.pl_mv08)    /* pl_mv08 */
     *psp_mem.c.obj(.text.psp_copy)    /* psp_copy */
     *dc.o(.text.font_search)    /* font_search */
     *dc.o(.text.pl_rate_add)    /* pl_rate_add */

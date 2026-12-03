@@ -4,19 +4,19 @@
 
 static void pls08_move( PLAYER_WORK *ew ) ;
 static void type00_move( PLAYER_WORK *ew ) ;
-static void toss_init( PLAYER_WORK *ew ) ;
-static void toss_move( PLAYER_WORK *ew ) ;
-static void toss_wait( PLAYER_WORK *ew ) ;
-static void toss_fall( PLAYER_WORK *ew ) ;
-static void toss_lie( PLAYER_WORK *ew ) ;
-static void toss_fade( PLAYER_WORK *ew ) ;
+static void type00_int( PLAYER_WORK *ew ) ;
+static void type00_mov( PLAYER_WORK *ew ) ;
+static void ty00_m00( PLAYER_WORK *ew ) ;
+static void ty00_m01( PLAYER_WORK *ew ) ;
+static void ty00_m02( PLAYER_WORK *ew ) ;
+static void ty00_m03( PLAYER_WORK *ew ) ;
 static void type01_move( PLAYER_WORK *ew ) ;
-static void drop_init( PLAYER_WORK *ew ) ;
-static void drop_move( PLAYER_WORK *ew ) ;
-static void drop_fall( PLAYER_WORK *ew ) ;
-static void drop_run( PLAYER_WORK *ew ) ;
-static void ef08_die( PLAYER_WORK *ew ) ;
-static void ef08_free( PLAYER_WORK *ew ) ;
+static void type01_int( PLAYER_WORK *ew ) ;
+static void type01_mov( PLAYER_WORK *ew ) ;
+static void ty01_m00( PLAYER_WORK *ew ) ;
+static void ty01_m01( PLAYER_WORK *ew ) ;
+static void pls08_die( PLAYER_WORK *ew ) ;
+static void pls08_ers( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
 /*			An effect of his, by its type; its work returned	*/
@@ -68,17 +68,17 @@ static void pls08_move( PLAYER_WORK *ew )
 static void type00_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		toss_init,
-		toss_move,
-		ef08_die,
-		ef08_free
+		type00_int,
+		type00_mov,
+		pls08_die,
+		pls08_ers
 	} ;
 
 	tbl[ew->routine_0]( ew ) ;
 }
 
 /* the first step: picture 5 at his place and way, in front of his priority */
-static void toss_init( PLAYER_WORK *ew )
+static void type00_int( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
@@ -101,20 +101,20 @@ static void toss_init( PLAYER_WORK *ew )
 }
 
 /* its moves, by its second step */
-static void toss_move( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		toss_wait,
-		toss_fall,
-		toss_lie,
-		toss_fade
+		ty00_m00,
+		ty00_m01,
+		ty00_m02,
+		ty00_m03
 	} ;
 
 	tbl[ew->routine_1]( ew ) ;
 }
 
 /* in his hand until its frame's cg_type: then let go, thrown up towards his opponent */
-static void toss_wait( PLAYER_WORK *ew )
+static void ty00_m00( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PLAYER_WORK *em = w->vs_player ;
@@ -136,7 +136,7 @@ static void toss_wait( PLAYER_WORK *ew )
 }
 
 /* falling to the floor; picture 6 there, to lie 60 frames */
-static void toss_fall( PLAYER_WORK *ew )
+static void ty00_m01( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
@@ -155,7 +155,7 @@ static void toss_fall( PLAYER_WORK *ew )
 }
 
 /* lying there, then 30 frames to fade */
-static void toss_lie( PLAYER_WORK *ew )
+static void ty00_m02( PLAYER_WORK *ew )
 {
 	ef_char_move( ew ) ;
 	if( ew->timer0 -- == 0 ){
@@ -165,7 +165,7 @@ static void toss_lie( PLAYER_WORK *ew )
 }
 
 /* fading out; hidden at the end */
-static void toss_fade( PLAYER_WORK *ew )
+static void ty00_m03( PLAYER_WORK *ew )
 {
 	ew->draw_type |= OBJ_TRNSL ;
 	ew->col.a -= 1.0f / 30.0f ;
@@ -182,17 +182,17 @@ static void toss_fade( PLAYER_WORK *ew )
 static void type01_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		drop_init,
-		drop_move,
-		ef08_die,
-		ef08_free
+		type01_int,
+		type01_mov,
+		pls08_die,
+		pls08_ers
 	} ;
 
 	tbl[ew->routine_0]( ew ) ;
 }
 
 /* the first step: picture 0 high over him, falling; run at once */
-static void drop_init( PLAYER_WORK *ew )
+static void type01_int( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
@@ -215,22 +215,22 @@ static void drop_init( PLAYER_WORK *ew )
 	ew->obj_prio = 0 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
-	drop_move( ew ) ;
+	type01_mov( ew ) ;
 }
 
 /* its moves, by its second step */
-static void drop_move( PLAYER_WORK *ew )
+static void type01_mov( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		drop_fall,
-		drop_run
+		ty01_m00,
+		ty01_m01
 	} ;
 
 	tbl[ew->routine_1]( ew ) ;
 }
 
 /* falling until his frame's cg_type; picture 1 then */
-static void drop_fall( PLAYER_WORK *ew )
+static void ty01_m00( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 	PL_CHAR_HEAD *hd ;
@@ -247,7 +247,7 @@ static void drop_fall( PLAYER_WORK *ew )
 }
 
 /* run until its picture runs out */
-static void drop_run( PLAYER_WORK *ew )
+static void ty01_m01( PLAYER_WORK *ew )
 {
 	ef_char_move( ew ) ;
 	if( ew->cg_end_flag < 0 ) ew->routine_0 ++ ;
@@ -256,13 +256,13 @@ static void drop_run( PLAYER_WORK *ew )
 /*==============================================================*/
 /*			The end												*/
 /*==============================================================*/
-static void ef08_die( PLAYER_WORK *ew )
+static void pls08_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
 	ew->in_screen = 0 ;
 }
 
-static void ef08_free( PLAYER_WORK *ew )
+static void pls08_ers( PLAYER_WORK *ew )
 {
 	Push_work( ew ) ;
 }

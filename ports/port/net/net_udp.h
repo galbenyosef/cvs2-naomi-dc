@@ -22,4 +22,10 @@ int net_udp_random(unsigned char* p, int n);
 int net_udp_read_full(void);              /* the last read stopped at its cap */
 long net_udp_threaded(void);              /* the socket's thread's datagrams dropped (its queues full), -1: no thread */
 
+typedef struct {
+    unsigned long sends, reads, polls;      /* the socket's calls: sendto, recvfrom, poll (the thread's) */
+    double ms;                              /* the thread's time in its sends and reads */
+} NET_UDP_COUNTS;
+void net_udp_counts(NET_UDP_COUNTS* c);   /* since the socket opened */
+
 #endif

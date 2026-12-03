@@ -12,9 +12,9 @@ typedef struct SHL32_EF_WORK {
 #define EF32_WK( w )	( ( SHL32_EF_WORK * )&( w )->base_mtx )
 
 static void pl20_eff_main( PLAYER_WORK *ew ) ;
-static void shl32_init( PLAYER_WORK *ew ) ;
-static void shl32_move( PLAYER_WORK *ew ) ;
-static void shl32_00( PLAYER_WORK *ew ) ;
+static void pl20_eff_init( PLAYER_WORK *ew ) ;
+static void pl20_eff_move( PLAYER_WORK *ew ) ;
+static void type_0000( PLAYER_WORK *ew ) ;
 static void move_0000( PLAYER_WORK *ew ) ;
 static void move_0001( PLAYER_WORK *ew ) ;
 static void type_1000( PLAYER_WORK *ew ) ;
@@ -69,8 +69,8 @@ PLAYER_WORK *pl20_eff_set( PLAYER_WORK *w, Sint8 type, Sint8 no )
 static void pl20_eff_main( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		shl32_init,
-		shl32_move,
+		pl20_eff_init,
+		pl20_eff_move,
 		pl20_eff_die,
 		pl20_eff_erase
 	} ;
@@ -90,7 +90,7 @@ static void pl20_eff_main( PLAYER_WORK *ew )
 }
 
 /* his data and colours, then its kind's first step */
-static void shl32_init( PLAYER_WORK *ew )
+static void pl20_eff_init( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -101,13 +101,13 @@ static void shl32_init( PLAYER_WORK *ew )
 	ew->in_screen = 1 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 5 ;
-	shl32_move( ew ) ;
+	pl20_eff_move( ew ) ;
 }
 
-static void shl32_move( PLAYER_WORK *ew )
+static void pl20_eff_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
-		shl32_00,
+		type_0000,
 		type_1000,
 		type_2000,
 		type_3000,
@@ -124,7 +124,7 @@ static void shl32_move( PLAYER_WORK *ew )
 /*			Kinds 0 and 1: thrown up and back from his hands,	*/
 /*			they fall to the floor								*/
 /*==============================================================*/
-static void shl32_00( PLAYER_WORK *ew )
+static void type_0000( PLAYER_WORK *ew )
 {
 	static void ( *type_0000_jp[] )( PLAYER_WORK *ew ) = {
 		move_0000,

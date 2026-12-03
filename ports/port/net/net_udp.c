@@ -6,6 +6,7 @@
 #ifdef __linux__
 #define _GNU_SOURCE     /* CPU_SET */
 #endif
+#include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,8 +23,13 @@ typedef int socklen_t;
 #else
 #include <arpa/inet.h>
 #include <fcntl.h>
+#ifdef __3DS__
+#include <malloc.h>
+#include <3ds.h>
+#else
 #include <ifaddrs.h>
 #include <net/if.h>
+#endif
 #include <netdb.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -36,7 +42,11 @@ typedef int socklen_t;
 #endif
 typedef int SOCKET;
 #define INVALID_SOCKET (-1)
+#ifdef __3DS__
+#define CLOSE closesocket
+#else
 #define CLOSE close
+#endif
 #endif
 
 #include "net_udp.h"
@@ -46,12 +56,41 @@ typedef int SOCKET;
 static SOCKET s = INVALID_SOCKET;
 static GekkoNetResult* got[NET_UDP_READS_MOST];
 static int full;            /* the last read stopped at its cap: more are waiting */
+static NET_UDP_COUNTS calls;
 
-#ifdef __linux__
-/* CVS2_NET_SOCK_THREAD=1: the socket's sends and reads on a thread of their own (on CVS2_NET_SOCK_CPU), so that their
-   system calls (a send took about 0.17 ms on the MiSTer) are off the game's. A send queues a copy of the datagram,
-   sealed already, and the thread sends the queue in order; it reads each datagram as it comes, into a queue a read
-   takes from. A queue full drops, as the system's would. */
+#ifdef __3DS__
+/* soc:U's memory, page-aligned and the service's own from then on: its sockets' buffers, for a UDP socket or two */
+#define SOC_SIZE 0x20000
+static u32* soc_buf;
+static void thread_stop(void);
+
+static void soc_down(void) {
+    thread_stop();
+    socExit();
+}
+
+static int soc_up(void) {
+    if (soc_buf != NULL) {
+        return 1;
+    }
+    soc_buf = memalign(0x1000, SOC_SIZE);
+    if (soc_buf == NULL || R_FAILED(socInit(soc_buf, SOC_SIZE))) {
+        free(soc_buf);
+        soc_buf = NULL;
+        return 0;
+    }
+    atexit(soc_down);
+    return 1;
+}
+#endif
+
+#if defined(__linux__) || defined(__3DS__)
+#define SOCK_THREAD
+/* The socket's sends and reads on a thread of their own, so that their system calls are off the game's: on Linux
+   with CVS2_NET_SOCK_THREAD=1 (on CVS2_NET_SOCK_CPU), on a New 3DS by default (on core 2, or CVS2_NET_SOCK_CORE;
+   CVS2_NET_SOCK_THREAD=0 keeps them on the game's thread), where each soc:U call waits for the system's socket
+   service. A send queues a copy of the datagram, sealed already, and the thread sends the queue in order; it reads
+   each datagram as it comes, into a queue a read takes from. A queue full drops, as the system's would. */
 #define QUEUE_MOST NET_UDP_READS_MOST
 
 typedef struct {
@@ -66,10 +105,24 @@ typedef struct {
 } QUEUE;
 
 static QUEUE *inq, *outq;
+static int threaded;
+static unsigned long dropped;
+
+#ifdef __3DS__
+static LightLock qlock;
+static LightEvent queued;
+static s64 wait_ns = 2000000;       /* CVS2_NET_SOCK_WAIT, in ms */
+static Thread sock_thread;
+static volatile int stopping;
+#define LOCK() LightLock_Lock(&qlock)
+#define UNLOCK() LightLock_Unlock(&qlock)
+#else
 static pthread_mutex_t qlock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_t sock_thread;
-static int threaded, wake_fd = -1;
-static unsigned long dropped;
+static int wake_fd = -1;
+#define LOCK() pthread_mutex_lock(&qlock)
+#define UNLOCK() pthread_mutex_unlock(&qlock)
+#endif
 
 static int put(QUEUE* q, const struct sockaddr_in* a, const char* data, int n) {
     DGRAM* d;
@@ -98,8 +151,118 @@ static int take(QUEUE* q, DGRAM* out) {
     return 1;
 }
 
-static void* sock_main(void* arg) {
+static double clock_ms(void) {
+#ifdef __3DS__
+    return (double)svcGetSystemTick() * 1000.0 / SYSCLOCK_ARM11;
+#else
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec * 1000.0 + t.tv_nsec / 1e6;
+#endif
+}
+
+/* the thread's queued datagrams sent, and its counts kept */
+static void send_queued(void) {
     static DGRAM d;
+    unsigned long n = 0;
+    double t = clock_ms();
+    for (;;) {
+        int got;
+        LOCK();
+        got = take(outq, &d);
+        UNLOCK();
+        if (!got) {
+            break;
+        }
+        sendto(s, d.data, (size_t)d.n, 0, (struct sockaddr*)&d.a, sizeof d.a);
+        n++;
+    }
+    if (n > 0) {
+        t = clock_ms() - t;
+        LOCK();
+        calls.sends += n, calls.ms += t;
+        UNLOCK();
+    }
+}
+
+/* a datagram read on the thread: 0 when none was there */
+static int read_one(void) {
+    static DGRAM d;
+    socklen_t al = sizeof d.a;
+    double t = clock_ms();
+    int n = (int)recvfrom(s, d.data, sizeof d.data, 0, (struct sockaddr*)&d.a, &al);
+    t = clock_ms() - t;
+    LOCK();
+    calls.reads++, calls.ms += t;
+    if (n > 0 && n <= PACKET_MOST && d.a.sin_family == AF_INET) {
+        put(inq, &d.a, d.data, n);
+    }
+    UNLOCK();
+    return n >= 0;
+}
+
+#ifdef __3DS__
+/* the thread waits 2 ms at most for a send, sends the queue, then reads until none is left. Not in a poll() with
+   a timeout: a send queued meanwhile would wait for its end, and soc:U's ends late */
+static void sock_main(void* arg) {
+    (void)arg;
+    while (!stopping) {
+        LightEvent_WaitTimeout(&queued, wait_ns);
+        send_queued();
+        while (read_one()) {
+        }
+    }
+}
+
+static void thread_start(void) {
+    const char* e = getenv("CVS2_NET_SOCK_THREAD");
+    const char* c = getenv("CVS2_NET_SOCK_CORE");
+    const char* w = getenv("CVS2_NET_SOCK_WAIT");
+    bool n3ds = false;
+    s32 prio = 0x30;
+    int core;
+    APT_CheckNew3DS(&n3ds);
+    core = c != NULL ? atoi(c) : n3ds ? 2 : -1;
+    if ((e != NULL && atoi(e) == 0) || core < 0 || core > (n3ds ? 3 : 1)) {
+        return;
+    }
+    if (w != NULL && atoi(w) >= 1 && atoi(w) <= 16) {
+        wait_ns = (s64)atoi(w) * 1000000;
+    }
+    inq = calloc(1, sizeof *inq);
+    outq = calloc(1, sizeof *outq);
+    LightLock_Init(&qlock);
+    LightEvent_Init(&queued, RESET_ONESHOT);
+    svcGetThreadPriority(&prio, CUR_THREAD_HANDLE);
+    stopping = 0;
+    if (inq == NULL || outq == NULL ||
+        (sock_thread = threadCreate(sock_main, NULL, 16 << 10, prio > 0x18 ? prio - 1 : 0x18, core, false)) == NULL) {
+        free(inq);
+        free(outq);
+        inq = outq = NULL;
+        return;
+    }
+    threaded = 1;
+}
+
+/* the thread ended (at most a poll's wait), before the socket or soc:U is */
+static void thread_stop(void) {
+    if (threaded) {
+        stopping = 1;
+        threadJoin(sock_thread, U64_MAX);
+        threadFree(sock_thread);
+        free(inq);
+        free(outq);
+        inq = outq = NULL;
+        threaded = 0;
+    }
+}
+
+static void wake(void) {
+    LightEvent_Signal(&queued);
+}
+#else
+static void* sock_main(void* arg) {
     struct pollfd p[2];
     const char* e = getenv("CVS2_NET_SOCK_CPU");
     (void)arg;
@@ -113,34 +276,17 @@ static void* sock_main(void* arg) {
     p[1].fd = wake_fd, p[1].events = POLLIN;
     for (;;) {
         uint64_t v;
-        int got;
-        for (;;) {
-            pthread_mutex_lock(&qlock);
-            got = take(outq, &d);
-            pthread_mutex_unlock(&qlock);
-            if (!got) {
-                break;
-            }
-            sendto(s, d.data, (size_t)d.n, 0, (struct sockaddr*)&d.a, sizeof d.a);
-        }
-        for (;;) {
-            socklen_t al = sizeof d.a;
-            int n = (int)recvfrom(s, d.data, sizeof d.data, 0, (struct sockaddr*)&d.a, &al);
-            if (n < 0) {
-                break;
-            }
-            if (n == 0 || n > PACKET_MOST || d.a.sin_family != AF_INET) {
-                continue;
-            }
-            pthread_mutex_lock(&qlock);
-            put(inq, &d.a, d.data, n);
-            pthread_mutex_unlock(&qlock);
+        send_queued();
+        while (read_one()) {
         }
         if (poll(p, 2, -1) > 0 && (p[1].revents & POLLIN)) {
             if (read(wake_fd, &v, sizeof v) < 0) {
                 v = 0;
             }
         }
+        LOCK();
+        calls.polls++;
+        UNLOCK();
     }
     return NULL;
 }
@@ -163,6 +309,22 @@ static void thread_start(void) {
         return;
     }
     threaded = 1;
+}
+
+static void wake(void) {
+    uint64_t one = 1;
+    if (write(wake_fd, &one, sizeof one) < 0) {
+        one = 0;
+    }
+}
+#endif
+
+/* a datagram queued for the thread to send */
+static void queue_send(const struct sockaddr_in* a, const char* data, int n) {
+    LOCK();
+    put(outq, a, data, n);
+    UNLOCK();
+    wake();
 }
 #endif
 
@@ -201,31 +363,26 @@ static void udp_send(GekkoNetAddress* to, const char* data, int n) {
     if (s == INVALID_SOCKET || n <= 0 || n > PACKET_MOST || !parse(to->data, to->size, &a)) {
         return;
     }
-#ifdef __linux__
+#ifdef SOCK_THREAD
     if (threaded) {
-        uint64_t one = 1;
-        pthread_mutex_lock(&qlock);
-        put(outq, &a, data, n);
-        pthread_mutex_unlock(&qlock);
-        if (write(wake_fd, &one, sizeof one) < 0) {
-            one = 0;
-        }
+        queue_send(&a, data, n);
         return;
     }
 #endif
     sendto(s, data, n, 0, (struct sockaddr*)&a, sizeof a);
+    calls.sends++;
 }
 
 /* the next datagram: from the thread's queue, else the socket; its size, -1 when none is waiting (0: skip it) */
 static int next_datagram(char* buf, int size, struct sockaddr_in* a) {
     socklen_t al = sizeof *a;
-#ifdef __linux__
+#ifdef SOCK_THREAD
     if (threaded) {
         static DGRAM d;
         int got;
-        pthread_mutex_lock(&qlock);
+        LOCK();
         got = take(inq, &d);
-        pthread_mutex_unlock(&qlock);
+        UNLOCK();
         if (!got) {
             return -1;
         }
@@ -234,6 +391,7 @@ static int next_datagram(char* buf, int size, struct sockaddr_in* a) {
         return d.n;
     }
 #endif
+    calls.reads++;
     return (int)recvfrom(s, buf, size, 0, (struct sockaddr*)a, &al);
 }
 
@@ -291,8 +449,17 @@ static void udp_free(void* p) {
 
 static GekkoNetAdapter adapter = { udp_send, udp_receive, udp_free };
 
-GekkoNetAdapter* net_udp_open(unsigned short port) {
+static int bind_port(unsigned short port) {
     struct sockaddr_in a;
+    memset(&a, 0, sizeof a);
+    a.sin_family = AF_INET;
+    a.sin_port = htons(port);
+    a.sin_addr.s_addr = htonl(INADDR_ANY);
+    return bind(s, (struct sockaddr*)&a, sizeof a) == 0;
+}
+
+GekkoNetAdapter* net_udp_open(unsigned short port) {
+    int bound;
 #ifdef _WIN32
     WSADATA wsa;
     u_long on = 1;
@@ -301,20 +468,34 @@ GekkoNetAdapter* net_udp_open(unsigned short port) {
     if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
         return NULL;
     }
+#elif defined(__3DS__)
+    if (!soc_up()) {
+        return NULL;
+    }
 #endif
     s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (s == INVALID_SOCKET) {
+        fprintf(stderr, "netplay: no socket (%s)\n", strerror(errno));
         return NULL;
     }
-    memset(&a, 0, sizeof a);
-    a.sin_family = AF_INET;
-    a.sin_port = htons(port);
-    a.sin_addr.s_addr = htonl(INADDR_ANY);
 #ifdef _WIN32
     /* no other program may bind this port too and send as the game */
     setsockopt(s, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, (const char*)&on, sizeof on);
 #endif
-    if (bind(s, (struct sockaddr*)&a, sizeof a) != 0) {
+#ifdef __3DS__
+    /* soc:U gives no port for port 0: a side that takes any port picks one of the dynamic ports, a few times */
+    if (port == 0) {
+        unsigned short r = 0;
+        int i;
+        for (i = 0, bound = 0; i < 8 && !bound; i++) {
+            net_udp_random((unsigned char*)&r, sizeof r);
+            bound = bind_port((unsigned short)(49152 + r % 16384));
+        }
+    } else
+#endif
+        bound = bind_port(port);
+    if (!bound) {
+        fprintf(stderr, "netplay: port %u not bound (%s)\n", port, strerror(errno));
         net_udp_close();
         return NULL;
     }
@@ -325,14 +506,16 @@ GekkoNetAdapter* net_udp_open(unsigned short port) {
 #else
     fcntl(s, F_SETFL, fcntl(s, F_GETFL, 0) | O_NONBLOCK);
 #endif
-#ifdef __linux__
+#ifdef SOCK_THREAD
     thread_start();
 #endif
     return &adapter;
 }
 
 void net_udp_close(void) {
-#ifdef __linux__
+#ifdef __3DS__
+    thread_stop();
+#elif defined(__linux__)
     if (threaded) {
         return;     /* the socket's thread has it until the program ends */
     }
@@ -344,12 +527,16 @@ void net_udp_close(void) {
 }
 
 int net_udp_broadcast(void) {
+#ifdef __3DS__
+    return s != INVALID_SOCKET;     /* soc:U's sockets broadcast without being asked (it has no SO_BROADCAST) */
+#else
 #ifdef _WIN32
     BOOL on = TRUE;
 #else
     int on = 1;
 #endif
     return s != INVALID_SOCKET && setsockopt(s, SOL_SOCKET, SO_BROADCAST, (const char*)&on, sizeof on) == 0;
+#endif
 }
 
 static void send_raw(uint32_t ip, unsigned short port, const void* p, int n) {
@@ -358,7 +545,14 @@ static void send_raw(uint32_t ip, unsigned short port, const void* p, int n) {
     a.sin_family = AF_INET;
     a.sin_port = htons(port);
     a.sin_addr.s_addr = htonl(ip);
+#ifdef SOCK_THREAD
+    if (threaded) {
+        queue_send(&a, (const char*)p, n);
+        return;
+    }
+#endif
     sendto(s, (const char*)p, n, 0, (struct sockaddr*)&a, sizeof a);
+    calls.sends++;
 }
 
 /* 255.255.255.255 leaves by one network alone (a PC's first, which may be a virtual machine's or a VPN's): each
@@ -388,6 +582,14 @@ static int networks(uint32_t* ips, uint32_t* masks, int most, int all) {
         }
     }
     free(list);
+#elif defined(__3DS__)
+    /* the 3DS's one network */
+    struct in_addr ip, mask, broadcast;
+    if (most > 0 && SOCU_GetIPInfo(&ip, &mask, &broadcast) == 0 && ip.s_addr != 0 && mask.s_addr != 0 &&
+        (all || mask.s_addr != 0xFFFFFFFFu)) {
+        ips[n] = ntohl(ip.s_addr);
+        masks[n++] = ntohl(mask.s_addr);
+    }
 #else
     struct ifaddrs *list, *i;
     if (getifaddrs(&list) == 0) {
@@ -482,6 +684,14 @@ int net_udp_random(unsigned char* p, int n) {
         }
     }
     return 1;
+#elif defined(__3DS__)
+    /* ssl:C's, from the system's own generator */
+    int ok = R_SUCCEEDED(sslcInit(0));
+    if (ok) {
+        ok = R_SUCCEEDED(sslcGenerateRandomData(p, (u32)n));
+        sslcExit();
+    }
+    return ok;
 #else
     FILE* f = fopen("/dev/urandom", "rb");
     int ok = f != NULL && fread(p, 1, (size_t)n, f) == (size_t)n;
@@ -497,14 +707,26 @@ int net_udp_read_full(void) {
 }
 
 long net_udp_threaded(void) {
-#ifdef __linux__
+#ifdef SOCK_THREAD
     if (threaded) {
         unsigned long n;
-        pthread_mutex_lock(&qlock);
+        LOCK();
         n = dropped;
-        pthread_mutex_unlock(&qlock);
+        UNLOCK();
         return (long)n;
     }
 #endif
     return -1;
+}
+
+void net_udp_counts(NET_UDP_COUNTS* c) {
+#ifdef SOCK_THREAD
+    if (threaded) {
+        LOCK();
+        *c = calls;
+        UNLOCK();
+        return;
+    }
+#endif
+    *c = calls;
 }

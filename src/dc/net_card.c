@@ -12,9 +12,9 @@ extern void tk_eff_release( PLAYER_WORK *w ) ;
 extern void tk_lever_ck( Uint8 *p, int a, int b ) ;	/* a choice moved by the keys */
 extern void net_time_disp( void ) ;
 extern void nwDispStr_Html( Float x, Float y, Float z, char *str ) ;
-extern void net_card_cursor( PLAYER_WORK *w ) ;
-extern void net_card_yn_cursor( PLAYER_WORK *w ) ;
-extern void net_card_win( PLAYER_WORK *w ) ;
+extern void tk_eff_mv3( PLAYER_WORK *w ) ;
+extern void tk_eff_mv5( PLAYER_WORK *w ) ;
+extern void tk_eff_mv4( PLAYER_WORK *w ) ;
 extern void tk_bg_set( void ) ;
 extern Sint16 tk_sw_on_ck( int key ) ;
 extern void Sound_Heart_SYSTEM( int a, int b ) ;
@@ -24,7 +24,7 @@ static Float progress_bar_ptr ;	/* the gauge, 0 to 100; 200 and more closes it *
 extern char net_handle_buf[18] ;
 extern char net_entry_id[3][8] ;	/* the entries' names, from the memory card */
 extern char tmp_user_handle[3][18] ;
-extern Uint8 net_entry_used ;	/* the entry used */
+extern Uint8 select_handle ;	/* the entry used */
 extern char net_news_kind_mes[4][768] ;
 
 void tk_bar_mv( PLAYER_WORK *w ) ;
@@ -148,9 +148,9 @@ void tk_eff_moji( PLAYER_WORK *w )
 		}
 		break ;
 	case 1 :
-		if( net_entry_id[net_entry_used][0] ){
+		if( net_entry_id[select_handle][0] ){
 			font_col_set( 17 ) ;
-			font_str_zen( net_entry_id[net_entry_used], zen ) ;
+			font_str_zen( net_entry_id[select_handle], zen ) ;
 			font_print( 90.0f, 134.0f, 858.0f, zen ) ;
 		}
 		else {
@@ -178,13 +178,13 @@ Sint32 nwSetMenu_SelectHandleName( NET_FILE *file )
 		w = tk_eff_set( 1, 0x90, tk_eff_moji ) ;
 		w->type = 0 ;
 		if( 0 ) w->type = 0 ;	/* left out of the build */
-		w = tk_eff_set( 1, 0x8f, net_card_cursor ) ;
+		w = tk_eff_set( 1, 0x8f, tk_eff_mv3 ) ;
 		w->ef_w = (PLAYER_WORK *)file ;
-		w = tk_eff_set( 1, 62, net_card_win ) ;
+		w = tk_eff_set( 1, 62, tk_eff_mv4 ) ;
 		w->ef_w = (PLAYER_WORK *)file ;
-		w = tk_eff_set( 1, 0xab, net_card_win ) ;
+		w = tk_eff_set( 1, 0xab, tk_eff_mv4 ) ;
 		w->ef_w = (PLAYER_WORK *)file ;
-		w = tk_eff_set( 1, 26, net_card_yn_cursor ) ;
+		w = tk_eff_set( 1, 26, tk_eff_mv5 ) ;
 		w->ef_w = (PLAYER_WORK *)file ;
 		net_time_disp() ;
 		break ;

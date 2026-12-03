@@ -16,7 +16,7 @@
 0C020D80 sys_set_get
 0C020DD4 sys_set_save
 0C020E34 sys_set_load
-0C020FAC conf_unk_get
+0C020FAC conf_pass_lv_get
 0C021000 cache_inv
 0C02101E cache_purge
 0C02103C icache_inv

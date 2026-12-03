@@ -138,8 +138,8 @@ void pl_data_set( PLAYER_WORK *pl )
 	pa->bin_bin = DATA_ADRS( dat, 0 ) ;
 	pa->bin_trs = DATA_ADRS( dat, 1 ) ;
 	pa->bin_plt = DATA_ADRS( dat, 2 ) ;
-	pa->unk_10 = NULL ;
-	pa->unk_0c = DATA_ADRS( dat, 3 ) ;
+	pa->bin_eff = NULL ;
+	pa->bin_snd = DATA_ADRS( dat, 3 ) ;
 	if( pl->pl_color > 7 ){
 		cpsprpltset( pa->bin_plt, pl->obj_color, 6 ) ;
 		cpsprpltset( Sys->edit_pal, pl->obj_color, 1 ) ;
@@ -168,7 +168,7 @@ void pl_data_set( PLAYER_WORK *pl )
 	pa->bin_emr = DATA_ADRS( tbl, 4 ) ;
 	pa->bin_eml = DATA_ADRS( tbl, 5 ) ;
 	pa->bin_em0 = DATA_ADRS( tbl, 6 ) ;
-	pa->unk_3c = DATA_ADRS( tbl, 7 ) ;
+	pa->bin_em1 = DATA_ADRS( tbl, 7 ) ;
 #ifdef TARGET_DC
 	if( Sys->cs_mode_flag == HOME_SURVIVAL && ( Sys->cs_player_flag & pl->pl_flag ) && player_work[pl->pl_id].surv_win_cnt ) return ;
 #endif

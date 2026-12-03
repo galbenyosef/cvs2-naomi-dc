@@ -19,22 +19,22 @@ extern void net_time_move( PLAYER_WORK *w ) ;
 extern int sprintf( char *s, const char *format, ... ) ;
 extern unsigned long strlen( const char *s ) ;
 
-extern Uint8 net_mes_state ;
+extern Uint8 dialog_act ;
 extern Uint8 COM_R_No_0 ;
 extern Uint8 COM_R_No_1 ;
 extern Uint8 Shot_ptr ;
 extern char net_my_handle[18] ;
 extern Uint32 USER_MONEY ;	/* the player's money */
 extern Uint8 USER_RANK ;
-extern Uint32 net_my_place ;	/* the player's place in the ranking */
-extern Uint32 net_ranked_cnt ;	/* the players ranked */
-extern Uint16 net_my_win ;
-extern Uint16 net_my_lose ;
+extern Uint32 USER_RANKING ;	/* the player's place in the ranking */
+extern Uint32 USER_RANKING_TOTAL ;	/* the players ranked */
+extern Uint16 USER_WIN ;
+extern Uint16 USER_LOSE ;
 extern Uint16 net_room_people[10] ;
 extern Uint16 LOBBY_JOIN[10] ;
-extern Sint8 net_menu3_state ;
+extern Sint8 TASK_ACT_FLAG ;
 extern Sint8 lobby_cursor[3] ;
-extern Uint16 net_req_cnt ;
+extern Uint16 wait_join ;
 extern char net_srv_lines[2][64] ;
 extern Uint8 net_list_pages ;
 
@@ -47,8 +47,8 @@ static void tk_eff_mv3( PLAYER_WORK *w ) ;
 void nwSetEff_AutoSelectMark( Sint8 no ) ;
 
 Sint32 net_mdm_mark_on = 0 ;	/* the modem's mark is up */
-Float net_srv_lines_pos[4] = { 165.0f, 327.0f, 305.0f, 327.0f } ;	/* the places of the two lines of a message */
-Float net_rank_x = 310.0f ;	/* the ranking's x */
+Float invitation_title[4] = { 165.0f, 327.0f, 305.0f, 327.0f } ;	/* the places of the two lines of a message */
+Float rank_pos = 310.0f ;	/* the ranking's x */
 
 /* the choice of what to do on the network: the choice made, or -1 until it is */
 Sint32 nwSetMenu_LobbyTop( NET_FILE *file )
@@ -97,8 +97,8 @@ static void tk_eff_invitaion( PLAYER_WORK *w )
 	font_col_set( FONT_WHITE ) ;
 	font_zoom_set( 1.0f, 1.0f ) ;
 	len = strlen( net_srv_lines[0] ) ;
-	font_print( net_srv_lines_pos[0] - len * 12 / 2, 327.0f, 858.0f, net_srv_lines[0] ) ;
-	font_print( net_srv_lines_pos[2], net_srv_lines_pos[3], 858.0f, net_srv_lines[1] ) ;
+	font_print( invitation_title[0] - len * 12 / 2, 327.0f, 858.0f, net_srv_lines[0] ) ;
+	font_print( invitation_title[2], invitation_title[3], 858.0f, net_srv_lines[1] ) ;
 }
 
 /* the page of the player's ranking */
@@ -132,7 +132,7 @@ void tk_dcon_in_junle( void )
 	w = tk_eff_set( 1, 26, tk_eff_mv3 ) ;
 	w->type = 2 ;
 	w->ef_w = (PLAYER_WORK *)&lobby_cursor[2] ;
-	if( net_my_win + net_my_lose >= 50 ) tk_eff_set( 1, 21, tk_eff_dummy ) ;
+	if( USER_WIN + USER_LOSE >= 50 ) tk_eff_set( 1, 21, tk_eff_dummy ) ;
 	else nwSetEff_AutoSelectMark( 2 ) ;
 	nwSetEff_AutoSelectMark( 1 ) ;
 	tk_rank_set( USER_RANK, 232.0f, 192.0f ) ;
@@ -147,8 +147,8 @@ static void tk_eff_mv( PLAYER_WORK *w )
 	font_col_set( FONT_WHITE ) ;
 	font_print( 322.0f, 50.0f, 858.0f, net_my_handle ) ;
 	font_col_set( FONT_WHITE ) ;
-	sprintf( str, "%8uˆÊ^%8ul’†", net_my_place, net_ranked_cnt ) ;
-	font_print( net_rank_x, 78.0f, 858.0f, str ) ;
+	sprintf( str, "%8uˆÊ^%8ul’†", USER_RANKING, USER_RANKING_TOTAL ) ;
+	font_print( rank_pos, 78.0f, 858.0f, str ) ;
 	if( COM_R_No_1 == 1 ){
 		font_col_set( FONT_WHITE ) ;
 		sprintf( str, "%4dl", net_room_people[0] ) ;
@@ -205,7 +205,7 @@ static void tk_eff_mv3( PLAYER_WORK *w )
 	Uint8 *no = (Uint8 *)w->ef_w ;
 
 	w->pos.y = pos_tbl[w->type][*no] ;
-	if( !net_menu3_state && net_mes_state == 0 ){
+	if( !TASK_ACT_FLAG && dialog_act == 0 ){
 		if( w->routine_1 < 3 && Shot_ptr ){
 			w->routine_1 = 3 ;
 			netInit_Cursor( w ) ;
@@ -238,10 +238,10 @@ static void tk_eff_mv7( PLAYER_WORK *w )
 		switch( w->pl_no ){
 		case 0 :
 			if( COM_R_No_1 == 3 ){
-				if( net_req_cnt > 1 ) w->in_screen = 1 ;
+				if( wait_join > 1 ) w->in_screen = 1 ;
 				else w->in_screen = 0 ;
 			}
-			else if( net_req_cnt ) w->in_screen = 1 ;
+			else if( wait_join ) w->in_screen = 1 ;
 			else w->in_screen = 0 ;
 			break ;
 		case 1 :

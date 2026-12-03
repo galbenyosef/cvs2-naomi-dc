@@ -560,7 +560,7 @@ int sys_set_load( void )
 }
 
 /****************************************************************/
-Sint8 conf_unk_get( Sint8 no )
+Sint8 conf_pass_lv_get( Sint8 no )
 {
 	Sint8 ret ;
 

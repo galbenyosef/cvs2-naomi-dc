@@ -4,11 +4,11 @@
 #include "ef_char.h"
 
 static void pshl04_move( PLAYER_WORK *ew ) ;
-static void banish0_main( PLAYER_WORK *ew ) ;
+static void type00_move( PLAYER_WORK *ew ) ;
 static void type00_int( PLAYER_WORK *ew ) ;
-static void banish_move( PLAYER_WORK *ew ) ;
-static void banish_end( PLAYER_WORK *ew ) ;
-static void banish_free( PLAYER_WORK *ew ) ;
+static void type00_mov( PLAYER_WORK *ew ) ;
+static void pshl04_die( PLAYER_WORK *ew ) ;
+static void pshl04_ers( PLAYER_WORK *ew ) ;
 
 /****************************************************************/
 /*			The Banishing Flat's shot set						*/
@@ -43,7 +43,7 @@ PLAYER_WORK *pshl04_set( PLAYER_WORK *w, Uint8 type, Uint8 type0 )
 static void pshl04_move( PLAYER_WORK *ew )
 {
 	static void ( *pshl04_move_jmp_tbl[] )( PLAYER_WORK *ew ) = {
-		banish0_main
+		type00_move
 	} ;
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -51,13 +51,13 @@ static void pshl04_move( PLAYER_WORK *ew )
 	else pshl04_move_jmp_tbl[ew->type]( ew ) ;
 }
 
-static void banish0_main( PLAYER_WORK *ew )
+static void type00_move( PLAYER_WORK *ew )
 {
 	static void ( *tbl[] )( PLAYER_WORK *ew ) = {
 		type00_int,
-		banish_move,
-		banish_end,
-		banish_free
+		type00_mov,
+		pshl04_die,
+		pshl04_ers
 	} ;
 
 	tbl[ew->routine_0]( ew ) ;
@@ -94,13 +94,13 @@ static void type00_int( PLAYER_WORK *ew )
 	ew->range_l = ew->range_r = 0 ;
 	ew->src_mode = 4 ;
 	ew->dst_mode = 1 ;
-	banish_move( ew ) ;
+	type00_mov( ew ) ;
 }
 
 /*--------------------------------------------------------------*/
 /*			Held at his hand while his move's frame lasts		*/
 /*--------------------------------------------------------------*/
-static void banish_move( PLAYER_WORK *ew )
+static void type00_mov( PLAYER_WORK *ew )
 {
 	PLAYER_WORK *w = ew->master_add ;
 
@@ -122,14 +122,14 @@ static void banish_move( PLAYER_WORK *ew )
 }
 
 /*--------------------------------------------------------------*/
-static void banish_end( PLAYER_WORK *ew )
+static void pshl04_die( PLAYER_WORK *ew )
 {
 	ew->routine_0 ++ ;
 	ew->in_screen = 0 ;
 }
 
 /*--------------------------------------------------------------*/
-static void banish_free( PLAYER_WORK *ew )
+static void pshl04_ers( PLAYER_WORK *ew )
 {
 	Push_hitck( ew ) ;
 }

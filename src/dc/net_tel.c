@@ -15,7 +15,7 @@ extern void tk_kettei_sub( PLAYER_WORK *w ) ;
 extern Sint8 tk_lever_ck( Uint8 *p, Uint8 a, int b ) ;	/* a choice moved by the keys */
 extern void tk_bg_set( void ) ;
 extern Sint16 tk_sw_on_ck( int key ) ;
-extern void net_kbd_read( void ) ;
+extern void kbdExecServer( void ) ;
 extern void Dcon_Work_Init( void ) ;
 extern void Sound_Heart_SYSTEM( int a, int b ) ;
 extern void kb_input_init( int x, int y, char *str, int max, int kind ) ;
@@ -29,13 +29,13 @@ extern void font_zoom_set( Float x, Float y ) ;
 static char net_outside_buf[5] ;	/* the outside line's number, typed */
 extern Sint8 net_outside_flag ;	/* an outside line is dialled first */
 extern char net_outside_no[] ;	/* its number */
-extern Sint8 net_dial_type ;	/* the dial type: 0 tone, 1 pulse */
-extern Uint8 net_kbd_open ;	/* the keyboard is open */
+extern Sint8 DialType ;	/* the dial type: 0 tone, 1 pulse */
+extern Uint8 kbd_act_flag ;	/* the keyboard is open */
 extern Uint8 net_mdm_loaded ;	/* the modem's settings were read from the memory card */
 extern Uint8 net_sys_port, net_sys_slot ;	/* the port and the place of the system file */
 
-void net_wk_stand( PLAYER_WORK *w ) ;
-void net_tel_value( PLAYER_WORK *w ) ;
+static void tk_eff_mv( PLAYER_WORK *w ) ;
+static void tk_eff_mv1( PLAYER_WORK *w ) ;
 void tk_eff_cursor( PLAYER_WORK *w ) ;
 
 /* the modem's settings: 0 when set, -2 when left, -1 until then */
@@ -60,13 +60,13 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 		pdKbdInit() ;
 		memset( net_outside_buf, 0, 5 ) ;
 		memcpy( net_outside_buf, net_outside_no, 5 ) ;
-		file->ans_no = net_dial_type ;
+		file->ans_no = DialType ;
 		file->outside_ans = ( net_outside_flag + 1 ) & 1 ;
 		file->timer = 20 ;
 		screen_fade_set( -1, 20, SCREEN_FADE_IN ) ;
 		tk_bg_set() ;
-		tk_eff_set( 3, 22, net_wk_stand ) ;
-		w = tk_eff_set( 5, 23, net_wk_stand ) ;
+		tk_eff_set( 3, 22, tk_eff_mv ) ;
+		w = tk_eff_set( 5, 23, tk_eff_mv ) ;
 		w->pos.z = 0.1f ;
 		w = tk_eff_set( 3, 26, tk_eff_cursor ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
@@ -75,12 +75,12 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 		w->ef_w = ( PLAYER_WORK * )file ;
 		w->type = 1 ;
 		w->pos.z = 0.5f ;
-		w = tk_eff_set( 3, file->ans_no + 30, net_tel_value ) ;
+		w = tk_eff_set( 3, file->ans_no + 30, tk_eff_mv1 ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
 		w->type = 0 ;
 		w->timer0 = file->ans_no ;
 		w->pos.z = 0.2f ;
-		w = tk_eff_set( 3, file->outside_ans + 32, net_tel_value ) ;
+		w = tk_eff_set( 3, file->outside_ans + 32, tk_eff_mv1 ) ;
 		w->ef_w = ( PLAYER_WORK * )file ;
 		w->type = 1 ;
 		w->timer0 = file->outside_ans ;
@@ -88,7 +88,7 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 		break ;
 	case 1 :
 		tk_sw_set() ;
-		net_kbd_read() ;
+		kbdExecServer() ;
 		switch( file->routine_1 ){
 		case 0 :
 			if( -- file->timer ) break ;
@@ -206,7 +206,7 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 			if( !net_mdm_loaded ){
 				file->routine_1 = 2 ;
 				memcpy( net_outside_no, net_outside_buf, 5 ) ;
-				net_dial_type = file->ans_no ;
+				DialType = file->ans_no ;
 				net_outside_flag = ( file->outside_ans + 1 ) & 1 ;
 			}
 			else {
@@ -222,7 +222,7 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 			file->routine_1 ++ ;
 			if( ret < 0 ) break ;
 			memcpy( net_outside_no, net_outside_buf, 5 ) ;
-			net_dial_type = file->ans_no ;
+			DialType = file->ans_no ;
 			net_outside_flag = ( file->outside_ans + 1 ) & 1 ;
 			break ;
 		case 2 :
@@ -257,7 +257,7 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 	font_col_set( FONT_GREY ) ;
 	font_zoom_set( 1.0f, 1.0f ) ;
 	font_print( num_pos[0], num_pos[1], 858.0f, net_outside_buf ) ;
-	if( !net_kbd_open ){
+	if( !kbd_act_flag ){
 		font_col_set( FONT_WHITE ) ;
 		font_zoom_set( 0.8f, 0.8f ) ;
 		str = help[file->list_no] ;
@@ -270,12 +270,12 @@ Sint16 nwSetMenu_ModemSetting( NET_FILE *file )
 }
 
 /* a model that only stands */
-void net_wk_stand( PLAYER_WORK *w )
+static void tk_eff_mv( PLAYER_WORK *w )
 {
 }
 
 /* a setting's value: the dial type's (type 0) or the outside line's (1) */
-void net_tel_value( PLAYER_WORK *w )
+static void tk_eff_mv1( PLAYER_WORK *w )
 {
 	NET_FILE *file = ( NET_FILE * )w->ef_w ;
 
