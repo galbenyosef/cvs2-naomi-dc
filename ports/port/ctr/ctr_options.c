@@ -102,6 +102,11 @@ static int at_button(int x, int y) {
     return -1;
 }
 
+static int button_at(const void* ctx, int x, int y) {
+    (void)ctx;
+    return at_button(x, y);
+}
+
 /* the keys that closed a screen let go before the game sees them */
 static void wait_release(void) {
     do {
@@ -147,6 +152,18 @@ static void draw(void) {
     }
     ctr_art_flush();
     shown = 1;
+}
+
+/* the button touched lit and the one let go of not, those two alone: a button covers its box */
+static void redraw_pressed(int now) {
+    u16* fb = ctr_art_bottom();
+    if (pressed >= 0 && visible(pressed)) {
+        draw_button(fb, pressed, 0);
+    }
+    if (now >= 0 && visible(now)) {
+        draw_button(fb, now, 1);
+    }
+    ctr_art_flush();
 }
 
 /* the controls: each of the six buttons on one of the 3DS's, kept in cvs2.cfg (keys = Y,X,L,B,A,R) */
@@ -237,8 +254,14 @@ static void draw_controls(int chosen) {
     ctr_art_flush();
 }
 
+static int row_at(const void* ctx, int x, int y) {
+    (void)ctx, (void)x;
+    return y >= ROW_Y - 5 && y < ROW_Y + ACTIONS * ROW_H - 5 ? (y - ROW_Y + 5) / ROW_H : -1;
+}
+
 static void controls(void) {
-    int chosen = 0, drawn = -1, i, k;
+    CTR_TOUCH touch = { 0 };
+    int chosen = 0, drawn = -1, i, k, row, let_go;
     if (custom < 0) {
         read_keys();
     }
@@ -256,12 +279,9 @@ static void controls(void) {
         if (down & (KEY_UP | KEY_DOWN)) {
             chosen = (chosen + (down & KEY_UP ? ACTIONS - 1 : 1)) % ACTIONS;
         }
-        if (down & KEY_TOUCH) {
-            touchPosition t;
-            hidTouchRead(&t);
-            if (t.py >= ROW_Y - 5 && t.py < ROW_Y + ACTIONS * ROW_H - 5) {
-                chosen = (t.py - ROW_Y + 5) / ROW_H;
-            }
+        row = ctr_touch(&touch, row_at, NULL, &let_go);
+        if (row >= 0 || let_go >= 0) {
+            chosen = row >= 0 ? row : let_go;
         }
         for (k = 0; k < PAD; k++) {
             if (down & pad[k].key) {
@@ -371,31 +391,20 @@ void ctr_options_show(void) {
 /* a button acts when the touch on it is let go there, but for test and service, held while touched; the screens a
    button opens hold the game until they close */
 int ctr_options_input(void) {
-    static int touched = -1;
-    int act = OPT_NONE;
+    static CTR_TOUCH touch;
+    int act = OPT_NONE, b, touched;
     if (print_shown_n >= 0) {
-        touched = -1;       /* the test program's text instead of the buttons */
+        memset(&touch, 0, sizeof touch);    /* the test program's text instead of the buttons */
         return OPT_NONE;
     }
-    if (hidKeysHeld() & KEY_TOUCH) {
-        touchPosition t;
-        int b;
-        hidTouchRead(&t);
-        b = at_button(t.px, t.py);
-        if (hidKeysDown() & KEY_TOUCH) {
-            touched = b;
-        }
-        b = b == touched ? b : -1;
-        test_held = b == B_TEST;
-        service_held = b == B_SERVICE;
-        if (b != pressed && shown) {
-            pressed = b;
-            draw();
-        }
-        return OPT_NONE;
+    b = ctr_touch(&touch, button_at, NULL, &touched);
+    test_held = b == B_TEST;
+    service_held = b == B_SERVICE;
+    if (b != pressed && shown && !ctr_bottom_lost && touched < 0) {
+        redraw_pressed(b);
     }
-    test_held = service_held = 0;
-    if (touched >= 0 && pressed == touched) {
+    pressed = b;
+    if (touched >= 0) {
         switch (touched) {
         case B_SCALE:
             stretch = !stretch;
@@ -443,10 +452,8 @@ int ctr_options_input(void) {
             break;
         }
     }
-    touched = -1;
-    if (pressed >= 0 || ctr_bottom_lost) {
+    if (touched >= 0 || ctr_bottom_lost) {
         ctr_bottom_lost = 0;
-        pressed = -1;
         if (shown) {
             draw();
         }

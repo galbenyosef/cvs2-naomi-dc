@@ -36,12 +36,58 @@ static void plot(void* to, int x, int y, uint32_t rgb, int alpha) {
     *p = rgb565(rgb);
 }
 
+/* drawn here, then shown at once: the screen has one framebuffer, read by the display as it is drawn, so a screen
+   drawn in place shows half drawn (the ground over the buttons) and in blocks as the cache writes it back */
+static u16 drawn[320 * 240];
+
 u16* ctr_art_bottom(void) {
-    return (u16*)gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, NULL, NULL);
+    return drawn;
 }
 
 void ctr_art_flush(void) {
-    GSPGPU_FlushDataCache(ctr_art_bottom(), 320 * 240 * 2);
+    u16* fb = (u16*)gfxGetFramebuffer(GFX_BOTTOM, GFX_LEFT, NULL, NULL);
+    memcpy(fb, drawn, sizeof drawn);
+    GSPGPU_FlushDataCache(fb, sizeof drawn);
+}
+
+/* a touch steadied: the panel's first reading after the finger lands is its least sure and is passed over, and a
+   reading must hold for TOUCH_STEADY frames to change the box held, so a touch shaking at a box's edge or sliding as
+   the finger lifts keeps it. Only the box first touched can be held, and it acts when let go */
+enum { TOUCH_STEADY = 3 };
+
+int ctr_touch(CTR_TOUCH* s, int (*at)(const void* ctx, int x, int y), const void* ctx, int* act) {
+    *act = -1;
+    if (hidKeysHeld() & KEY_TOUCH) {
+        touchPosition t;
+        int now;
+        hidTouchRead(&t);
+        now = at(ctx, t.px, t.py);
+        if (s->readings++ == 0) {
+            s->first = s->box = now;        /* the box if the finger goes at once */
+            s->latched = 0;
+            return -1;
+        }
+        if (!s->latched) {
+            s->latched = 1;
+            s->first = s->box = now;
+            s->changing = 0;
+            return s->box;
+        }
+        now = now == s->first ? now : -1;
+        if (now == s->box) {
+            s->changing = 0;
+        } else if (++s->changing >= TOUCH_STEADY) {
+            s->box = now;
+            s->changing = 0;
+        }
+        return s->box;
+    }
+    if (s->readings > 0) {
+        *act = s->box;
+    }
+    s->readings = 0;
+    s->box = -1;
+    return -1;
 }
 
 /* the font: from the disc's files or the arcade's image, else through the disc's pack once it is read in place */

@@ -144,26 +144,26 @@ static void wait_release(void) {
     } while (aptMainLoop() && (hidKeysHeld() & (0xFFFF | KEY_TOUCH)) != 0);
 }
 
-/* a touched box: the one under the touch while it is held (-1 none), acted on when let go there (*act) */
-static int touch(const BOX* boxes, int n, int* touched, int* act) {
+/* the boxes touched: the one held (-1 none), acted on when let go there (*act); steadied (ctr_touch) */
+typedef struct {
+    const BOX* boxes;
+    int n;
+} BOXES;
+
+static int box_at(const void* ctx, int x, int y) {
+    const BOXES* b = ctx;
     int i, at = -1;
-    *act = -1;
-    if (hidKeysHeld() & KEY_TOUCH) {
-        touchPosition t;
-        hidTouchRead(&t);
-        for (i = 0; i < n; i++) {
-            at = in_box(&boxes[i], t.px, t.py) ? i : at;
-        }
-        if (hidKeysDown() & KEY_TOUCH) {
-            *touched = at;
-        }
-        return at == *touched ? at : -1;
+    for (i = 0; i < b->n; i++) {
+        at = in_box(&b->boxes[i], x, y) ? i : at;
     }
-    if (*touched >= 0 && hidKeysUp() & KEY_TOUCH) {
-        *act = *touched;
-    }
-    *touched = -1;
-    return -1;
+    return at;
+}
+
+static int touch(const BOX* boxes, int n, CTR_TOUCH* touched, int* act) {
+    BOXES b;
+    b.boxes = boxes;
+    b.n = n;
+    return ctr_touch(touched, box_at, &b, act);
 }
 
 /* ---- why a session ended or couldn't start, till the player has read it ---- */
@@ -171,7 +171,8 @@ static int touch(const BOX* boxes, int n, int* touched, int* act) {
 static const BOX ok_box = { 100, 196, 120, 28 };
 
 static void said_screen(const char* text) {
-    int touched = -1, drawn = -2, act;
+    int drawn = -2, act;
+    CTR_TOUCH touched = { 0 };
     host_log("netmenu: says %s", text);
     wait_release();
     unshown = 1;
@@ -301,7 +302,8 @@ static int joinable(const char* text) {
 }
 
 int ctr_netmenu(const char* said) {
-    int row = ROW_HOST, touched = -1, drawn_row = -1, drawn_down = -2, chose = -1, act;
+    CTR_TOUCH touched = { 0 };
+    int row = ROW_HOST, drawn_row = -1, drawn_down = -2, chose = -1, act;
     char note[48] = "", port[8], target[64];
     if (said != NULL && said[0] != 0) {
         said_screen(said);
@@ -386,7 +388,8 @@ static const BOX cancel_box = { 100, 196, 120, 28 };
 int ctr_netmenu_lobby(void) {
     static double checked;
     static char shown[512];
-    static int touched = -1, down = -1;
+    static CTR_TOUCH touched;
+    static int down = -1;
     char text[512], line[96], own[32] = "";
     const char* code = net_code();
     const char* stun = config_get("net_stun");
@@ -399,7 +402,8 @@ int ctr_netmenu_lobby(void) {
     }
     now = touch(&cancel_box, 1, &touched, &act);
     if ((hidKeysDown() & KEY_B) || (step_keys(1) & KEY_B) || act == 0) {
-        touched = down = -1;
+        memset(&touched, 0, sizeof touched);
+        down = -1;
         shown[0] = 0;
         return 0;
     }

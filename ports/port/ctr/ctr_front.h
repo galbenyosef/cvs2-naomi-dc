@@ -31,6 +31,12 @@ void ctr_art_label(uint16_t* fb, int x, int y, int w, int h, const char* s, uint
 void ctr_art_cell(uint16_t* fb, int x, int y, char c, uint32_t colour, int size);  /* the test program's letters */
 void ctr_art_logo(uint16_t* fb, int x, int y, int h);   /* x < 0: centred */
 extern volatile int ctr_bottom_lost;                    /* the bottom screen to draw again (after the HOME Menu) */
+/* a touch on the bottom screen's boxes, steadied (ctr_art.c): each frame after hidScanInput, with at the box at a
+   point (-1 none); returns the box held (-1 none) and sets *act to the box let go on (-1 none) */
+typedef struct {
+    int readings, latched, first, box, changing;
+} CTR_TOUCH;
+int ctr_touch(CTR_TOUCH* s, int (*at)(const void* ctx, int x, int y), const void* ctx, int* act);
 
 /* the options on the bottom screen while the game runs (ctr_options.c); OPT_NET: the Netplay page asked for, OPT_LEAVE:
    the session left */
