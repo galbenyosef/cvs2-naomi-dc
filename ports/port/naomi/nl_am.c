@@ -121,15 +121,19 @@ static void credit_status(int pl, int sequence) {
     p->Status = p->Credit >= need ? NLA_CREDIT_ENOUGH : p->Credit ? NLA_CREDIT_MORE : NLA_CREDIT_ZERO;
 }
 
+/* a coin past the most credits is still counted, as the board's is: the game sounds each coin it sees counted */
 static void add_credit(void) {
     NLA_CREDIT_DATA* p = &board.credits.Player[0];
-    if (credit_conf_data.CoinFlag == NLA_FREEPLAY || p->Credit >= credit_conf_data.MaxCredit) {
+    if (credit_conf_data.CoinFlag == NLA_FREEPLAY) {
+        return;
+    }
+    board.book.CoinChute[0]++;
+    board.book.TotalCoin++;
+    if (p->Credit >= credit_conf_data.MaxCredit) {
         return;
     }
     p->Credit++;
     board.credits.Player[1].Credit = p->Credit;   /* a common chute: both sides share the credits */
-    board.book.CoinChute[0]++;
-    board.book.TotalCoin++;
     board.book.CoinCredit++;
     board.book.TotalCredit++;
 }
