@@ -225,6 +225,48 @@ static void level_packs(const SLOT* before) {
     }
 }
 
+/* the requests each of the last frames made, as heard. A frame run again after a load (its first run was on a guess
+   at the other side's input) makes only those its runs before didn't, late by the frames gone back */
+#define HEARD_FRAMES 32
+#define HEARD_MOST 32
+typedef struct {
+    unsigned frame;
+    unsigned run;                   /* the run of the frame matched against it (board_runs) */
+    int n;
+    uint32_t req[HEARD_MOST];
+    uint8_t matched[HEARD_MOST];    /* by that run */
+} HEARD;
+static HEARD heard[HEARD_FRAMES];
+
+/* 1 when the request is to be made */
+static int heard_new(uint32_t request) {
+    unsigned f = host_frame();
+    int i, again = board_resim;
+    HEARD* h = &heard[f % HEARD_FRAMES];
+    if (h->frame != f || (!again && h->run != board_runs)) {
+        /* a frame's first run, or one run again that none heard */
+        h->frame = f;
+        h->run = board_runs;
+        h->n = 0;
+    } else if (h->run != board_runs) {
+        h->run = board_runs;
+        memset(h->matched, 0, sizeof h->matched);
+    }
+    if (again) {
+        for (i = 0; i < h->n; i++) {
+            if (h->req[i] == request && !h->matched[i]) {
+                h->matched[i] = 1;
+                return 0;
+            }
+        }
+    }
+    if (h->n < HEARD_MOST) {
+        h->req[h->n] = request;
+        h->matched[h->n++] = 1;
+    }
+    return 1;
+}
+
 /* the game never looks at the result, so it can be put in after the frame being made */
 int32_t nlsndSeqRequest(uint32_t request) {
     if (!(request & SND_REQ_VALID)) {
@@ -233,7 +275,7 @@ int32_t nlsndSeqRequest(uint32_t request) {
     if (inited) {
         level_request(request);
     }
-    if (!snd_enabled() || !inited || board_resim) {     /* a frame run again after a load was heard the first time */
+    if (!snd_enabled() || !inited || !heard_new(request)) {
         return 0;
     }
     if (!snd_defer(seq_work, (int)request, 0)) {

@@ -211,6 +211,7 @@ static char* wait_low;
 static char* stack_top;
 static int state_on, state_jump;
 int board_resim;
+unsigned board_runs;
 
 static void game_entry(void* arg) {
     (void)arg;
@@ -371,7 +372,8 @@ void naomi_run_frame(void) {
         }
     }
     frames++;
-    this_frame_us = host_frame_us != 0 ? host_frame_us : snd_base_us();
+    board_runs++;
+    this_frame_us =host_frame_us != 0 ? host_frame_us : snd_base_us();
     frames_us += this_frame_us;
     render_done = 0;
     nla_frame_input();

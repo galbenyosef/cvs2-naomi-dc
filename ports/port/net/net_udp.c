@@ -57,6 +57,7 @@ static SOCKET s = INVALID_SOCKET;
 static GekkoNetResult* got[NET_UDP_READS_MOST];
 static int full;            /* the last read stopped at its cap: more are waiting */
 static NET_UDP_COUNTS calls;
+static const char* why;     /* why the last open failed, for the player */
 
 #ifdef __3DS__
 /* soc:U's memory, page-aligned and the service's own from then on: its sockets' buffers, for a UDP socket or two */
@@ -81,6 +82,20 @@ static int soc_up(void) {
     }
     atexit(soc_down);
     return 1;
+}
+
+/* soc:U's sockets fail while the console isn't on a Wi-Fi network: up to 3 s for it to connect */
+static int wifi_up(void) {
+    u32 status = 0;
+    int i;
+    if (R_FAILED(acInit())) {
+        return 1;
+    }
+    for (i = 0; i < 30 && (R_FAILED(ACU_GetWifiStatus(&status)) || status == 0); i++) {
+        svcSleepThread(100000000LL);
+    }
+    acExit();
+    return status != 0;
 }
 #endif
 
@@ -460,6 +475,9 @@ static int bind_port(unsigned short port) {
 
 GekkoNetAdapter* net_udp_open(unsigned short port) {
     int bound;
+#ifdef __3DS__
+    int wifi;
+#endif
 #ifdef _WIN32
     WSADATA wsa;
     u_long on = 1;
@@ -470,12 +488,22 @@ GekkoNetAdapter* net_udp_open(unsigned short port) {
     }
 #elif defined(__3DS__)
     if (!soc_up()) {
+        why = "the system's network service didn't start.";
         return NULL;
     }
+    wifi = wifi_up();     /* an emulator may say not, and its sockets work all the same */
 #endif
+    why = NULL;
     s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (s == INVALID_SOCKET) {
-        fprintf(stderr, "netplay: no socket (%s)\n", strerror(errno));
+        int e = errno < 0 ? -errno : errno;     /* libctru's are negated */
+        fprintf(stderr, "netplay: no socket (errno %d, %s)\n", e, strerror(e));
+#ifdef __3DS__
+        if (!wifi) {
+            fprintf(stderr, "netplay: the system says it isn't on Wi-Fi\n");
+            why = "this 3DS isn't connected to Wi-Fi.";
+        }
+#endif
         return NULL;
     }
 #ifdef _WIN32
@@ -510,6 +538,10 @@ GekkoNetAdapter* net_udp_open(unsigned short port) {
     thread_start();
 #endif
     return &adapter;
+}
+
+const char* net_udp_why(void) {
+    return why;
 }
 
 void net_udp_close(void) {

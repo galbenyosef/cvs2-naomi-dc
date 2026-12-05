@@ -48,6 +48,7 @@ void board_stack_load(const void* from, size_t n);
 const HOST_PROGRAM* board_program(void);
 void state_dump(unsigned frame);         /* CVS2_STATE_DUMP's, for that frame */
 extern int board_resim;                 /* frames run again after a load: none drawn */
+extern unsigned board_runs;             /* frames run, again or not (not in the state) */
 extern int board_flush;                 /* denormals flushed to zero: -1 as CVS2_FLUSH says (on unless 0) */
 
 /* one of the game's names in its program's data or bss (port/tools/state_syms.py), for a checksum that every host

@@ -515,6 +515,7 @@ void nl_obj_state(STATE_ADD add);      /* nl_obj.c */
 void nl_cvs2_state(STATE_ADD add);     /* nl_cvs2.c */
 void nl_strip_state(STATE_ADD add);    /* nl_strip.c */
 void nl_sprite_state(STATE_ADD add);   /* nl_sprite.c */
+void nl_palette_state(STATE_ADD add);  /* nl_tex.c */
 
 #define ADD(v) add(&(v), sizeof(v), #v)
 
@@ -575,4 +576,5 @@ void nl_state(STATE_ADD add) {
     nl_cvs2_state(add);
     nl_strip_state(add);
     nl_sprite_state(add);
+    nl_palette_state(add);
 }

@@ -1228,7 +1228,13 @@ int net_start(const NET_FRONT* f) {
     open_door = config_get("net_open") != NULL && strcmp(config_get("net_open"), "on") == 0;
     sock = net_udp_open(role == HOST ? port : own_port);
     if (sock == NULL) {
-        snprintf(title, sizeof title, "Netplay: UDP port %u could not be opened.", role == HOST ? port : own_port);
+        if (net_udp_why() != NULL) {
+            snprintf(title, sizeof title, "Netplay: %s", net_udp_why());
+        } else if (role == HOST || own_port != 0) {
+            snprintf(title, sizeof title, "Netplay: UDP port %u could not be opened.", role == HOST ? port : own_port);
+        } else {
+            snprintf(title, sizeof title, "Netplay: the network could not be opened.");
+        }
         tell_front(title);
         return 0;
     }

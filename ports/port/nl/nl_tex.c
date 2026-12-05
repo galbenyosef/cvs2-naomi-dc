@@ -1183,18 +1183,24 @@ int nlCommonTextureReloadDrawn(int index, const void* texels, int drawn) {
     return reload(t, texels, side);
 }
 
-/* palettes */
+/* palettes: the game's (in the state, nl_palette_state) and the drawn one made from it, made again whenever they
+   differ, a load of the state included */
 
 static uint16_t pal_work[1024];
-static int pal_dirty;
 static int pal_mode = 2;    /* NL_PALETTE_4444 */
+static uint16_t pal_made[1024];
+static int pal_made_mode = -1;
 int nl_palette_direct;
+
+void nl_palette_state(void (*add)(void* p, size_t n, const char* name)) {
+    add(pal_work, sizeof pal_work, "palette");
+    add(&pal_mode, sizeof pal_mode, "palette mode");
+}
 
 void nlInitPalette(void* work, int n) {
     (void)work;
     (void)n;
     memset(pal_work, 0, sizeof pal_work);
-    pal_dirty = 1;
 }
 
 void nlPaletteDirectMode(int on) {
@@ -1203,7 +1209,6 @@ void nlPaletteDirectMode(int on) {
 
 void nlSetPaletteMode(int mode) {
     pal_mode = mode;
-    pal_dirty = 1;
 }
 
 void nlSetPaletteData(int no, const uint16_t* colours, int n) {
@@ -1214,7 +1219,6 @@ void nlSetPaletteData(int no, const uint16_t* colours, int n) {
         n = 1024 - no;
     }
     memcpy(&pal_work[no], colours, (size_t)n * 2);
-    pal_dirty = 1;
 }
 
 /* sprite.c's name for it */
@@ -1238,14 +1242,15 @@ static uint32_t argb(uint16_t c) {
 
 void nlLoadCorePaletteData(void) {
     int i;
-    if (!pal_dirty) {
+    if (pal_made_mode == pal_mode && memcmp(pal_made, pal_work, sizeof pal_work) == 0) {
         return;
     }
     for (i = 0; i < 1024; i++) {
         rd_palette[i] = argb(pal_work[i]);
     }
+    memcpy(pal_made, pal_work, sizeof pal_work);
+    pal_made_mode = pal_mode;
     rd_palette_serial++;
-    pal_dirty = 0;
 }
 
 void nlFreePaletteAll(void) {
